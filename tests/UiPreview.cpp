@@ -26,6 +26,7 @@ int main (int argc, char** argv)
         juce::OwnedArray<juce::Slider> knobs;
         juce::StringArray names { "INPUT", "CEILING", "RELEASE", "CLIP", "AUTO RELEASE", "STEREO LINK" };
         xalza::LevelBar gr { -24.0f, 0.0f, true }, out { -48.0f, 0.0f };
+        xalza::HardButton a { "A", true }, b { "B", true }, bypass { "Bypass" };
 
         Panel()
         {
@@ -43,6 +44,8 @@ int main (int argc, char** argv)
             }
             gr.setValue (-4.5f);
             out.setValue (-1.2f);
+            a.setToggleState (true, juce::dontSendNotification);
+            addAndMakeVisible (a); addAndMakeVisible (b); addAndMakeVisible (bypass);
             addAndMakeVisible (gr);
             addAndMakeVisible (out);
             setSize (620, 420);
@@ -50,21 +53,25 @@ int main (int argc, char** argv)
 
         void paint (juce::Graphics& g) override
         {
-            xalza::drawHeader (g, getLocalBounds(), "Limiter", activeLnf);
-            g.setColour (xalza::colours::textDim);
-            g.setFont (juce::FontOptions (12.0f, juce::Font::bold));
+            if (activeLnf->getPanelBackground().isValid())
+                xalza::drawHeader (g, getLocalBounds(), "Limit", activeLnf);
+            else
+                xalza::drawChassis (g, getLocalBounds(), "Limit", "Mastering Engine MX-2026");
+            xalza::drawInsetPanel (g, { 20.0f, 60.0f, 450.0f, 310.0f });
             for (int i = 0; i < knobs.size(); ++i)
-                g.drawText (names[i], knobs[i]->getBounds().withHeight (18).translated (0, -18), juce::Justification::centred);
+                xalza::drawEngravedText (g, names[i], knobs[i]->getBounds().withHeight (18).translated (0, -18).toFloat(),
+                                         juce::Justification::centred, 11.0f, true);
         }
 
         void resized() override
         {
-            auto area = getLocalBounds().withTrimmedTop (40);
-            auto meters = area.removeFromRight (140).reduced (10);
+            auto area = getLocalBounds().withTrimmedTop (50).withTrimmedBottom (30);
+            auto meters = area.removeFromRight (140).reduced (16);
             meters.removeFromBottom (36);
             gr.setBounds (meters.removeFromLeft (meters.getWidth() / 2).reduced (12, 4));
             out.setBounds (meters.reduced (12, 4));
-            area = area.reduced (10).withTrimmedBottom (30);
+            a.setBounds (20, 380, 44, 28); b.setBounds (68, 380, 44, 28); bypass.setBounds (120, 380, 90, 28);
+            area = juce::Rectangle<int> (30, 70, 430, 290);
             const auto w = area.getWidth() / 3;
             auto top = area.removeFromTop (area.getHeight() / 2);
             for (int i = 0; i < 6; ++i)

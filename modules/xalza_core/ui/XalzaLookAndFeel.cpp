@@ -5,8 +5,68 @@
 
 namespace xalza
 {
+namespace fonts
+{
+    juce::FontOptions label (float height)
+    {
+        return juce::FontOptions (height, juce::Font::bold).withKerningFactor (0.12f);
+    }
+
+    juce::FontOptions mono (float height)
+    {
+        return juce::FontOptions (juce::Font::getDefaultMonospacedFontName(), height, juce::Font::plain);
+    }
+}
+
+namespace
+{
+    /** Fine matte grain, generated once per size and cached. Breaks the flat digital look. */
+    juce::Image grainTexture (int w, int h, juce::Colour base, float amount)
+    {
+        const auto key = (juce::int64) w * 100003 + h + (juce::int64) base.getARGB() * 7;
+        if (auto cached = juce::ImageCache::getFromHashCode (key); cached.isValid())
+            return cached;
+
+        juce::Image img (juce::Image::RGB, w, h, false);
+        juce::Random rng (42);
+        juce::Image::BitmapData bd (img, juce::Image::BitmapData::writeOnly);
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x)
+            {
+                const auto n = (rng.nextFloat() - 0.5f) * amount;
+                bd.setPixelColour (x, y, n > 0 ? base.brighter (n) : base.darker (-n));
+            }
+        juce::ImageCache::addImageToCache (img, key);
+        return img;
+    }
+}
+
 XalzaLookAndFeel::XalzaLookAndFeel()
 {
+    using namespace colours;
+    setColour (juce::ResizableWindow::backgroundColourId, chassis);
+    setColour (juce::Slider::textBoxTextColourId, phosphor);
+    setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
+    setColour (juce::Slider::textBoxBackgroundColourId, crtBlack);
+    setColour (juce::Slider::textBoxHighlightColourId, crtGrid);
+    setColour (juce::Label::textColourId, textDark);
+    setColour (juce::TextButton::textColourOffId, textLight);
+    setColour (juce::TextButton::textColourOnId, textLight);
+    setColour (juce::TextButton::buttonColourId, button);
+    setColour (juce::TextButton::buttonOnColourId, button);
+    setColour (juce::ToggleButton::textColourId, textDark);
+    setColour (juce::ToggleButton::tickColourId, green);
+    setColour (juce::ComboBox::backgroundColourId, crtBlack);
+    setColour (juce::ComboBox::textColourId, phosphor);
+    setColour (juce::ComboBox::outlineColourId, juce::Colours::transparentBlack);
+    setColour (juce::ComboBox::arrowColourId, green);
+    setColour (juce::PopupMenu::backgroundColourId, crtBlack);
+    setColour (juce::PopupMenu::textColourId, phosphor);
+    setColour (juce::PopupMenu::highlightedBackgroundColourId, crtGrid);
+    setColour (juce::PopupMenu::highlightedTextColourId, phosphor);
+    setColour (juce::TextEditor::backgroundColourId, crtBlack);
+    setColour (juce::TextEditor::textColourId, phosphor);
+
    #if XALZA_HAS_KNOB_FILMSTRIP
     setKnobFilmstrip (XALZA_ASSET (knob_filmstrip), XALZA_KNOB_FRAMES);
    #endif
@@ -23,19 +83,6 @@ XalzaLookAndFeel::XalzaLookAndFeel()
    #if XALZA_HAS_PANEL_BACKGROUND
     setPanelBackground (XALZA_ASSET (panel_background));
    #endif
-
-    setColour (juce::ResizableWindow::backgroundColourId, colours::background);
-    setColour (juce::Slider::textBoxTextColourId, colours::text);
-    setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
-    setColour (juce::Slider::textBoxBackgroundColourId, juce::Colour (0xff0e1014));
-    setColour (juce::Label::textColourId, colours::textDim);
-    setColour (juce::TextButton::textColourOffId, colours::text);
-    setColour (juce::TextButton::textColourOnId, colours::background);
-    setColour (juce::TextButton::buttonColourId, colours::track);
-    setColour (juce::TextButton::buttonOnColourId, colours::accent);
-    setColour (juce::ToggleButton::textColourId, colours::text);
-    setColour (juce::ToggleButton::tickColourId, colours::accent);
-    setColour (juce::ToggleButton::tickDisabledColourId, colours::textDim);
 }
 
 void XalzaLookAndFeel::setKnobFilmstrip (juce::Image strip, int numFrames)
@@ -51,7 +98,7 @@ void XalzaLookAndFeel::setKnobLayers (juce::Image base, juce::Image pointer)
 }
 
 void XalzaLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h, float pos,
-                                         float startAngle, float endAngle, juce::Slider& slider)
+                                         float startAngle, float endAngle, juce::Slider&)
 {
     const auto area = juce::Rectangle<int> (x, y, w, h).toFloat();
     const auto size = juce::jmin (area.getWidth(), area.getHeight());
@@ -62,18 +109,18 @@ void XalzaLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w,
         const auto vertical = filmstrip.getHeight() > filmstrip.getWidth();
         const auto frameSize = vertical ? filmstrip.getWidth() : filmstrip.getHeight();
         const auto frame = juce::jlimit (0, filmstripFrames - 1, (int) std::round (pos * (float) (filmstripFrames - 1)));
-        g.drawImage (filmstrip, bounds.toNearestInt().getX(), bounds.toNearestInt().getY(),
-                     (int) size, (int) size,
-                     vertical ? 0 : frame * frameSize, vertical ? frame * frameSize : 0,
-                     frameSize, frameSize);
+        const auto b = bounds.toNearestInt();
+        g.drawImage (filmstrip, b.getX(), b.getY(), b.getWidth(), b.getHeight(),
+                     vertical ? 0 : frame * frameSize, vertical ? frame * frameSize : 0, frameSize, frameSize);
         return;
     }
 
-    if (knobBase.isValid() || knobPointer.isValid())
+    const auto layered = knobBase.isValid() || knobPointer.isValid();
+    drawPolymerKnob (g, bounds, pos, startAngle, endAngle, ! layered);
+
+    if (layered)
     {
-        // Value arc and ticks stay procedural so the value is always readable; the image is the cap.
-        drawProceduralKnob (g, bounds, pos, startAngle, endAngle, slider.isMouseOverOrDragging(), false);
-        const auto cap = bounds.reduced (bounds.getWidth() * 0.16f);
+        const auto cap = bounds.reduced (bounds.getWidth() * 0.2f);
         const auto angle = startAngle + pos * (endAngle - startAngle);
         if (knobBase.isValid())
             g.drawImage (knobBase, cap, juce::RectanglePlacement::centred);
@@ -83,191 +130,321 @@ void XalzaLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w,
             g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
             g.drawImageTransformed (knobPointer,
                 juce::AffineTransform::translation (-knobPointer.getWidth() * 0.5f, -knobPointer.getHeight() * 0.5f)
-                    .scaled (scale)
-                    .rotated (angle)
-                    .translated (cap.getCentreX(), cap.getCentreY()));
+                    .scaled (scale).rotated (angle).translated (cap.getCentreX(), cap.getCentreY()));
         }
-        return;
     }
-
-    drawProceduralKnob (g, bounds, pos, startAngle, endAngle, slider.isMouseOverOrDragging(), true);
 }
 
-// Light comes from the top-left. Highlights stay fixed while the cap rotates, like a real knob.
-void XalzaLookAndFeel::drawProceduralKnob (juce::Graphics& g, juce::Rectangle<float> bounds, float pos,
-                                           float startAngle, float endAngle, bool hover, bool drawCap)
+// Matte polymer knob. Light from the top; no specular highlights, only soft diffuse shading
+// and ambient occlusion. The value is shown by a ring of green LEDs set into the chassis.
+void XalzaLookAndFeel::drawPolymerKnob (juce::Graphics& g, juce::Rectangle<float> bounds, float pos,
+                                        float startAngle, float endAngle, bool drawCap)
 {
-    using juce::Colour;
+    using namespace colours;
     const auto centre = bounds.getCentre();
     const auto radius = bounds.getWidth() * 0.5f;
     const auto angle = startAngle + pos * (endAngle - startAngle);
-    const auto accent = colours::accent;
 
-    // 1. scale ticks
-    const auto tickOuter = radius * 0.98f, tickInner = radius * 0.90f;
+    // 1. scale ticks engraved in the chassis
     for (int i = 0; i <= 10; ++i)
     {
         const auto a = startAngle + (float) i / 10.0f * (endAngle - startAngle);
-        const auto lit = (float) i / 10.0f <= pos + 1.0e-4f;
-        g.setColour (lit ? accent.withAlpha (0.9f) : colours::textDim.withAlpha (0.35f));
-        g.drawLine ({ centre.getPointOnCircumference (tickInner, a), centre.getPointOnCircumference (tickOuter, a) },
-                    i % 5 == 0 ? 2.0f : 1.2f);
+        g.setColour (textDark.withAlpha (0.7f));
+        g.drawLine ({ centre.getPointOnCircumference (radius * 0.99f, a), centre.getPointOnCircumference (radius * (i % 5 == 0 ? 0.90f : 0.93f), a) },
+                    i % 5 == 0 ? 1.6f : 1.0f);
     }
 
-    // 2. value arc with glow (several strokes, widening and fading)
-    const auto arcR = radius * 0.82f;
-    const auto arcW = juce::jmax (2.5f, radius * 0.07f);
+    // 2. recessed track + green light-pipe arc (the only emissive element on the knob)
+    const auto arcR = radius * 0.84f;
+    const auto arcW = juce::jmax (2.0f, radius * 0.055f);
     juce::Path track, value;
     track.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, startAngle, endAngle, true);
-    value.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, startAngle, angle, true);
-    g.setColour (Colour (0xff0b0c0f));
-    g.strokePath (track, juce::PathStrokeType (arcW, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-    for (int i = 3; i >= 1; --i)
+    g.setColour (juce::Colour (0xff1a1e1b));
+    g.strokePath (track, juce::PathStrokeType (arcW + 1.5f, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
+    if (pos > 0.0005f)
     {
-        g.setColour (accent.withAlpha (0.10f * (hover ? 1.6f : 1.0f)));
-        g.strokePath (value, juce::PathStrokeType (arcW + (float) i * arcW * 0.9f,
-                                                   juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        value.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, startAngle, startAngle + pos * (endAngle - startAngle), true);
+        g.setColour (green.withAlpha (0.20f));
+        g.strokePath (value, juce::PathStrokeType (arcW * 2.6f, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
+        g.setColour (green);
+        g.strokePath (value, juce::PathStrokeType (arcW, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
     }
-    g.setGradientFill (juce::ColourGradient (accent.brighter (0.4f), centre.getPointOnCircumference (arcR, startAngle),
-                                             accent, centre.getPointOnCircumference (arcR, angle), false));
-    g.strokePath (value, juce::PathStrokeType (arcW, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
     if (! drawCap)
         return;
 
-    // 3. drop shadow under the knob (offset down-right, away from the light)
-    const auto bodyR = radius * 0.68f;
+    const auto bodyR = radius * 0.70f;
     const auto body = juce::Rectangle<float> (bodyR * 2.0f, bodyR * 2.0f).withCentre (centre);
+
+    // 2. ambient occlusion: soft, wide, centred slightly below (light from above)
     {
-        const auto sc = centre.translated (bodyR * 0.10f, bodyR * 0.16f);
-        juce::ColourGradient shadow (juce::Colours::black.withAlpha (0.75f), sc,
-                                     juce::Colours::transparentBlack, sc.translated (bodyR * 1.25f, 0.0f), true);
-        shadow.addColour (0.7, juce::Colours::black.withAlpha (0.45f));
-        g.setGradientFill (shadow);
-        g.fillEllipse (body.expanded (bodyR * 0.25f).translated (bodyR * 0.10f, bodyR * 0.16f));
+        const auto c = centre.translated (0.0f, bodyR * 0.10f);
+        juce::ColourGradient ao (juce::Colours::black.withAlpha (0.45f), c,
+                                 juce::Colours::transparentBlack, c.translated (bodyR * 1.22f, 0.0f), true);
+        ao.addColour (0.78, juce::Colours::black.withAlpha (0.30f));
+        g.setGradientFill (ao);
+        g.fillEllipse (body.expanded (bodyR * 0.22f).translated (0.0f, bodyR * 0.10f));
     }
 
-    // 4. skirt: dark knurled ring with bevel
-    g.setGradientFill (juce::ColourGradient (Colour (0xff4a4f5a), body.getTopLeft(),
-                                             Colour (0xff0d0e11), body.getBottomRight(), false));
+    // 3. side wall (seen as a ring because of the slight perspective): darker, fine knurling
+    g.setGradientFill (juce::ColourGradient (knob.brighter (0.18f), body.getCentreX(), body.getY(),
+                                             knob.darker (0.55f), body.getCentreX(), body.getBottom(), false));
     g.fillEllipse (body);
+    for (int i = 0; i < 60; ++i)
     {
-        const auto knurlR1 = bodyR * 0.86f, knurlR2 = bodyR * 0.99f;
-        for (int i = 0; i < 48; ++i)   // grip ridges rotate with the knob
-        {
-            const auto a = angle + juce::MathConstants<float>::twoPi * (float) i / 48.0f;
-            const auto lightness = 0.5f + 0.5f * std::cos (a + juce::MathConstants<float>::pi * 0.25f);
-            g.setColour (juce::Colours::white.withAlpha (0.05f + 0.12f * lightness));
-            g.drawLine ({ centre.getPointOnCircumference (knurlR1, a), centre.getPointOnCircumference (knurlR2, a) }, 1.0f);
-        }
+        const auto a = angle + juce::MathConstants<float>::twoPi * (float) i / 60.0f;
+        const auto shade = 0.5f + 0.5f * -std::cos (a);   // ridges on top catch a bit more light
+        g.setColour (juce::Colours::black.withAlpha (0.10f + 0.10f * (1.0f - shade)));
+        g.drawLine ({ centre.getPointOnCircumference (bodyR * 0.88f, a), centre.getPointOnCircumference (bodyR * 0.995f, a) }, 1.0f);
     }
 
-    // 5. cap: brushed metal with radial gradient + concentric brushing
-    const auto capR = bodyR * 0.82f;
-    const auto cap = juce::Rectangle<float> (capR * 2.0f, capR * 2.0f).withCentre (centre);
+    // 4. top face: flat matte disc, very low contrast diffuse gradient + subtle concave dish
+    const auto capR = bodyR * 0.80f;
+    const auto cap = juce::Rectangle<float> (capR * 2.0f, capR * 2.0f).withCentre (centre.translated (0.0f, -bodyR * 0.04f));
+    g.setGradientFill (juce::ColourGradient (knob.brighter (0.22f), cap.getCentreX(), cap.getY(),
+                                             knob.darker (0.12f), cap.getCentreX(), cap.getBottom(), false));
+    g.fillEllipse (cap);
     {
-        juce::ColourGradient metal (Colour (0xffd9dde4), cap.getTopLeft().translated (capR * 0.35f, capR * 0.25f),
-                                    Colour (0xff3b3f48), cap.getBottomRight(), true);
-        metal.addColour (0.45, Colour (0xff9aa0ab));
-        metal.addColour (0.8, Colour (0xff555a65));
-        g.setGradientFill (metal);
-        g.fillEllipse (cap);
-
-        juce::Random rng (1234);   // fixed seed: stable brushing pattern
-        for (float r = capR * 0.08f; r < capR; r += 1.3f)
-        {
-            g.setColour ((rng.nextBool() ? juce::Colours::white : juce::Colours::black).withAlpha (0.035f + rng.nextFloat() * 0.03f));
-            g.drawEllipse (juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (centre), 0.7f);
-        }
-
-        // anisotropic specular streak along the light axis (characteristic of brushed metal)
-        juce::Path streak;
-        streak.addEllipse (-capR * 0.18f, -capR, capR * 0.36f, capR * 2.0f);
-        g.setGradientFill (juce::ColourGradient (juce::Colours::white.withAlpha (0.35f), centre,
-                                                 juce::Colours::white.withAlpha (0.0f), centre.translated (0.0f, capR), true));
-        g.saveState();
-        juce::Path clip;
-        clip.addEllipse (cap);
-        g.reduceClipRegion (clip);
-        g.fillPath (streak, juce::AffineTransform::rotation (-juce::MathConstants<float>::pi * 0.25f).translated (centre));
-        g.restoreState();
+        juce::ColourGradient dish (juce::Colours::black.withAlpha (0.10f), cap.getCentre().translated (0.0f, -capR * 0.25f),
+                                   juce::Colours::transparentBlack, cap.getCentre().translated (capR * 0.6f, 0.0f), true);
+        g.setGradientFill (dish);
+        g.fillEllipse (cap.reduced (capR * 0.2f));
     }
+    // matte edge definition: faint lighter lip on top, darker crease at the bottom
+    g.setGradientFill (juce::ColourGradient (juce::Colours::white.withAlpha (0.10f), cap.getCentreX(), cap.getY(),
+                                             juce::Colours::black.withAlpha (0.35f), cap.getCentreX(), cap.getBottom(), false));
+    g.drawEllipse (cap, 1.2f);
 
-    // 6. bevel: bright rim top-left, dark rim bottom-right
-    g.setGradientFill (juce::ColourGradient (juce::Colours::white.withAlpha (0.55f), cap.getTopLeft(),
-                                             juce::Colours::black.withAlpha (0.6f), cap.getBottomRight(), false));
-    g.drawEllipse (cap.reduced (0.75f), 1.5f);
-    g.setColour (juce::Colours::black.withAlpha (0.8f));
-    g.drawEllipse (body, 1.0f);
-
-    // 7. pointer: engraved groove + glowing accent line
-    const auto p1 = centre.getPointOnCircumference (capR * 0.35f, angle);
-    const auto p2 = centre.getPointOnCircumference (capR * 0.90f, angle);
-    g.setColour (juce::Colours::black.withAlpha (0.55f));
-    g.drawLine ({ p1.translated (0.8f, 1.0f), p2.translated (0.8f, 1.0f) }, juce::jmax (2.5f, capR * 0.09f));
-    g.setColour (accent.withAlpha (0.35f));
-    g.drawLine ({ p1, p2 }, juce::jmax (4.0f, capR * 0.14f));
-    g.setColour (accent.brighter (0.5f));
-    g.drawLine ({ p1, p2 }, juce::jmax (1.8f, capR * 0.06f));
+    // 5. indicator: engraved groove filled with light paint
+    const auto capCentre = cap.getCentre();
+    const auto p1 = capCentre.getPointOnCircumference (capR * 0.30f, angle);
+    const auto p2 = capCentre.getPointOnCircumference (capR * 0.92f, angle);
+    const auto width = juce::jmax (2.0f, capR * 0.09f);
+    g.setColour (juce::Colours::black.withAlpha (0.45f));
+    g.drawLine ({ p1.translated (0.0f, -0.8f), p2.translated (0.0f, -0.8f) }, width + 1.0f);
+    g.setColour (green.withAlpha (0.25f));
+    g.drawLine ({ p1, p2 }, width * 2.2f);
+    g.setColour (green);
+    g.drawLine ({ p1, p2 }, width);
 }
 
-void XalzaLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& b, const juce::Colour& base,
+void XalzaLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& b, const juce::Colour&,
                                              bool highlighted, bool down)
 {
-    auto c = base;
-    if (down) c = c.brighter (0.2f);
-    else if (highlighted) c = c.brighter (0.1f);
-    g.setColour (c);
-    g.fillRoundedRectangle (b.getLocalBounds().toFloat().reduced (1.0f), 4.0f);
+    using namespace colours;
+    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
+    const auto pressed = down || b.getToggleState();
+    const auto depth = pressed ? 1.0f : 3.0f;
+
+    // well in the chassis
+    g.setColour (textDark.withAlpha (0.55f));
+    g.fillRoundedRectangle (r.expanded (1.5f), 4.0f);
+
+    // shadow (shorter when pressed)
+    g.setColour (juce::Colours::black.withAlpha (0.35f));
+    g.fillRoundedRectangle (r.translated (0.0f, depth), 3.5f);
+
+    // cap
+    auto cap = r.withTrimmedBottom (depth).translated (0.0f, pressed ? 1.0f : 0.0f);
+    const auto lit = b.getClickingTogglesState() && b.getToggleState();
+    const auto face = lit ? green : button;
+    if (lit)
+    {
+        g.setColour (green.withAlpha (0.22f));
+        g.fillRoundedRectangle (cap.expanded (3.0f), 5.0f);
+    }
+    g.setGradientFill (juce::ColourGradient (face.brighter (highlighted ? 0.18f : 0.08f), cap.getX(), cap.getY(),
+                                             face.darker (0.25f), cap.getX(), cap.getBottom(), false));
+    g.fillRoundedRectangle (cap, 3.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.06f));
+    g.drawLine (cap.getX() + 3.0f, cap.getY() + 0.8f, cap.getRight() - 3.0f, cap.getY() + 0.8f, 1.0f);
+
 }
 
-Knob::Knob (juce::AudioProcessorValueTreeState& state, const juce::String& paramId, const juce::String& name)
-    : attachment (state, paramId, slider)
+void XalzaLookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& b, bool, bool down)
 {
-    slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 80, 20);
-    label.setText (name.toUpperCase(), juce::dontSendNotification);
-    label.setJustificationType (juce::Justification::centred);
-    label.setFont (juce::FontOptions (12.0f, juce::Font::bold));
+    const auto pressed = down || b.getToggleState();
+    auto r = b.getLocalBounds().reduced (2).withTrimmedBottom (pressed ? 1 : 3).translated (0, pressed ? 1 : 0);
+    const auto lit = b.getClickingTogglesState() && b.getToggleState();
+    g.setColour ((lit ? colours::textDark : colours::textLight).withAlpha (b.isEnabled() ? 0.9f : 0.4f));
+    g.setFont (fonts::label (juce::jmin (12.0f, (float) r.getHeight() * 0.5f)));
+    g.drawText (b.getButtonText().toUpperCase(), r, juce::Justification::centred);
+}
+
+void XalzaLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool highlighted, bool down)
+{
+    // Rendered as a physical latching button with LED
+    auto& tb = reinterpret_cast<juce::Button&> (b);
+    juce::ignoreUnused (tb);
+    using namespace colours;
+    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
+    const auto on = b.getToggleState();
+    const auto depth = (down || on) ? 1.0f : 3.0f;
+    g.setColour (textDark.withAlpha (0.55f));
+    g.fillRoundedRectangle (r.expanded (1.5f), 4.0f);
+    g.setColour (juce::Colours::black.withAlpha (0.35f));
+    g.fillRoundedRectangle (r.translated (0.0f, depth), 3.5f);
+    auto cap = r.withTrimmedBottom (depth).translated (0.0f, (down || on) ? 1.0f : 0.0f);
+    g.setGradientFill (juce::ColourGradient (button.brighter (highlighted ? 0.28f : 0.18f), cap.getX(), cap.getY(),
+                                             button.darker (0.25f), cap.getX(), cap.getBottom(), false));
+    g.fillRoundedRectangle (cap, 3.0f);
+
+    const auto led = juce::Rectangle<float> (5.0f, 5.0f).withCentre ({ cap.getX() + 9.0f, cap.getCentreY() });
+    if (on)
+    {
+        g.setColour (green.withAlpha (0.25f));
+        g.fillEllipse (led.expanded (3.0f));
+    }
+    g.setColour (on ? green : juce::Colour (0xff1d2a20));
+    g.fillEllipse (led);
+
+    g.setColour (textLight.withAlpha (0.9f));
+    g.setFont (fonts::label (juce::jmin (12.0f, cap.getHeight() * 0.5f)));
+    g.drawText (b.getButtonText().toUpperCase(), cap.withTrimmedLeft (16.0f), juce::Justification::centred);
+}
+
+void XalzaLookAndFeel::drawComboBox (juce::Graphics& g, int w, int h, bool, int, int, int, int, juce::ComboBox&)
+{
+    // small recessed CRT-style readout
+    auto r = juce::Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
+    g.setColour (colours::textDark.withAlpha (0.6f));
+    g.fillRoundedRectangle (r, 3.0f);
+    g.setColour (colours::crtBlack);
+    g.fillRoundedRectangle (r.reduced (1.5f), 2.5f);
+    juce::Path arrow;
+    const auto ax = (float) w - 14.0f, ay = (float) h * 0.5f;
+    arrow.addTriangle (ax - 4.0f, ay - 2.0f, ax + 4.0f, ay - 2.0f, ax, ay + 3.0f);
+    g.setColour (colours::green);
+    g.fillPath (arrow);
+}
+
+juce::Font XalzaLookAndFeel::getComboBoxFont (juce::ComboBox&)  { return juce::Font (fonts::mono (13.0f)); }
+juce::Font XalzaLookAndFeel::getLabelFont (juce::Label&)        { return juce::Font (fonts::mono (13.0f)); }
+
+juce::Label* XalzaLookAndFeel::createSliderTextBox (juce::Slider& s)
+{
+    auto* l = LookAndFeel_V4::createSliderTextBox (s);
+    l->setFont (juce::Font (fonts::mono (13.0f)));
+    l->setJustificationType (juce::Justification::centred);
+    return l;
+}
+
+// ---- Knob component ----------------------------------------------------------------------------
+Knob::Knob (juce::AudioProcessorValueTreeState& state, const juce::String& paramId, const juce::String& name)
+    : caption (name.toUpperCase()), attachment (state, paramId, slider)
+{
+    slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 76, 20);
     addAndMakeVisible (slider);
-    addAndMakeVisible (label);
+}
+
+void Knob::paint (juce::Graphics& g)
+{
+    drawEngravedText (g, caption, getLocalBounds().removeFromTop (18).toFloat(), juce::Justification::centred, 11.0f);
 }
 
 void Knob::resized()
 {
-    auto r = getLocalBounds();
-    label.setBounds (r.removeFromTop (18));
-    slider.setBounds (r);
+    slider.setBounds (getLocalBounds().withTrimmedTop (18));
+}
+
+// ---- chassis helpers ---------------------------------------------------------------------------
+void drawEngravedText (juce::Graphics& g, const juce::String& text, juce::Rectangle<float> area,
+                       juce::Justification just, float height, bool onDarkSurface)
+{
+    g.setFont (fonts::label (height));
+    // light catch on the lower edge of the groove, then the groove itself
+    g.setColour (juce::Colours::white.withAlpha (onDarkSurface ? 0.10f : 0.22f));
+    g.drawText (text, area.translated (0.0f, 1.0f), just, false);
+    g.setColour (onDarkSurface ? colours::textLight.withAlpha (0.75f) : colours::textDark.withAlpha (0.85f));
+    g.drawText (text, area, just, false);
+}
+
+void drawScrew (juce::Graphics& g, juce::Point<float> c, float r, float angle)
+{
+    const auto head = juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (c);
+    g.setColour (juce::Colours::black.withAlpha (0.35f));                       // countersink
+    g.fillEllipse (head.expanded (1.5f));
+    g.setGradientFill (juce::ColourGradient (juce::Colour (0xff8a8e8b), head.getCentreX(), head.getY(),
+                                             juce::Colour (0xff4d514e), head.getCentreX(), head.getBottom(), false));
+    g.fillEllipse (head);
+    juce::Path slot;                                                            // hex socket
+    for (int i = 0; i < 6; ++i)
+    {
+        const auto p = c.getPointOnCircumference (r * 0.45f, angle + juce::MathConstants<float>::twoPi * (float) i / 6.0f);
+        i == 0 ? slot.startNewSubPath (p) : slot.lineTo (p);
+    }
+    slot.closeSubPath();
+    g.setColour (juce::Colour (0xff1c1f1d));
+    g.fillPath (slot);
+}
+
+void drawInsetPanel (juce::Graphics& g, juce::Rectangle<float> r, float corner)
+{
+    g.setColour (juce::Colours::white.withAlpha (0.18f));                       // lit lower lip
+    g.fillRoundedRectangle (r.translated (0.0f, 1.0f), corner);
+    g.setColour (juce::Colours::black.withAlpha (0.35f));
+    g.fillRoundedRectangle (r, corner);
+    const auto inner = r.reduced (1.0f);
+    g.drawImage (grainTexture (juce::jmax (1, (int) inner.getWidth()), juce::jmax (1, (int) inner.getHeight()),
+                               colours::panel, 0.05f),
+                 inner, juce::RectanglePlacement::stretchToFit);
+    // inner shadow from the top edge
+    g.setGradientFill (juce::ColourGradient (juce::Colours::black.withAlpha (0.35f), inner.getX(), inner.getY(),
+                                             juce::Colours::transparentBlack, inner.getX(), inner.getY() + 10.0f, false));
+    g.fillRect (inner.withHeight (10.0f));
+}
+
+juce::Rectangle<int> drawChassis (juce::Graphics& g, juce::Rectangle<int> bounds,
+                                  const juce::String& product, const juce::String& subtitle)
+{
+    using namespace colours;
+    g.drawImageAt (grainTexture (bounds.getWidth(), bounds.getHeight(), chassis, 0.045f), bounds.getX(), bounds.getY());
+
+    // very soft top-light falloff (matte, no sheen)
+    g.setGradientFill (juce::ColourGradient (juce::Colours::white.withAlpha (0.05f), 0.0f, (float) bounds.getY(),
+                                             juce::Colours::black.withAlpha (0.10f), 0.0f, (float) bounds.getBottom(), false));
+    g.fillRect (bounds);
+
+    // panel edges
+    const auto r = bounds.toFloat();
+    g.setColour (juce::Colours::white.withAlpha (0.20f));
+    g.drawLine (r.getX(), r.getY() + 0.5f, r.getRight(), r.getY() + 0.5f, 1.0f);
+    g.setColour (juce::Colours::black.withAlpha (0.45f));
+    g.drawLine (r.getX(), r.getBottom() - 0.5f, r.getRight(), r.getBottom() - 0.5f, 1.0f);
+
+    // screws
+    const auto inset = 12.0f;
+    drawScrew (g, { r.getX() + inset, r.getY() + inset }, 5.0f, 0.3f);
+    drawScrew (g, { r.getRight() - inset, r.getY() + inset }, 5.0f, 1.1f);
+    drawScrew (g, { r.getX() + inset, r.getBottom() - inset }, 5.0f, 0.8f);
+    drawScrew (g, { r.getRight() - inset, r.getBottom() - inset }, 5.0f, 0.1f);
+
+    // header: engraved brand + product
+    auto area = bounds.reduced (28, 8);
+    auto header = area.removeFromTop (34).toFloat();
+    drawEngravedText (g, "XAZA", header.removeFromLeft (70.0f), juce::Justification::centredLeft, 20.0f);
+    drawEngravedText (g, product.toUpperCase(), header.removeFromLeft (260.0f), juce::Justification::centredLeft, 14.0f);
+    drawEngravedText (g, subtitle.toUpperCase(), header, juce::Justification::centredRight, 10.0f);
+
+    // engraved separator line
+    const auto y = (float) area.getY() + 1.0f;
+    g.setColour (juce::Colours::black.withAlpha (0.35f));
+    g.drawLine ((float) area.getX(), y, (float) area.getRight(), y, 1.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.18f));
+    g.drawLine ((float) area.getX(), y + 1.0f, (float) area.getRight(), y + 1.0f, 1.0f);
+
+    return area.withTrimmedTop (8).withTrimmedBottom (10);
 }
 
 juce::Rectangle<int> drawHeader (juce::Graphics& g, juce::Rectangle<int> bounds, const juce::String& title,
                                  const XalzaLookAndFeel* lnf)
 {
     if (lnf != nullptr && lnf->getPanelBackground().isValid())
-    {
         g.drawImage (lnf->getPanelBackground(), bounds.toFloat(), juce::RectanglePlacement::fillDestination);
-        auto rest = bounds;
-        rest.removeFromTop (40);
-        g.setColour (juce::Colours::white.withAlpha (0.9f));
-        g.setFont (juce::FontOptions (16.0f));
-        g.drawText (title, bounds.removeFromTop (40).reduced (14, 0), juce::Justification::centredRight);
-        return rest;
-    }
-
-    g.setGradientFill (juce::ColourGradient (colours::panel.brighter (0.05f), bounds.getTopLeft().toFloat(),
-                                             colours::background.darker (0.3f), bounds.getBottomLeft().toFloat(), false));
-    g.fillRect (bounds);
-    auto header = bounds.removeFromTop (40);
-    g.setGradientFill (juce::ColourGradient (juce::Colour (0xff262a33), header.getTopLeft().toFloat(),
-                                             colours::panel, header.getBottomLeft().toFloat(), false));
-    g.fillRect (header);
-    g.setColour (colours::accent.withAlpha (0.6f));
-    g.fillRect (header.removeFromBottom (1).toFloat());
-    g.setColour (colours::accent);
-    g.setFont (juce::FontOptions (18.0f, juce::Font::bold));
-    g.drawText ("XALZA", header.reduced (14, 0), juce::Justification::centredLeft);
-    g.setColour (colours::text);
-    g.setFont (juce::FontOptions (16.0f));
-    g.drawText (title, header.reduced (14, 0), juce::Justification::centredRight);
-    return bounds;
+    else
+        return drawChassis (g, bounds, title, "Mastering Engine MX-2026");
+    auto rest = bounds;
+    rest.removeFromTop (40);
+    return rest;
 }
 } // namespace xalza
