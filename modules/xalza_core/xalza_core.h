@@ -1,0 +1,25 @@
+/*
+BEGIN_JUCE_MODULE_DECLARATION
+ ID:               xalza_core
+ vendor:           xalza
+ version:          0.1.0
+ name:             Xalza core
+ description:      Shared DSP and UI for the Xalza mastering collection
+ license:          Proprietary
+ dependencies:     juce_dsp, juce_audio_processors, juce_gui_basics
+END_JUCE_MODULE_DECLARATION
+*/
+#pragma once
+
+#include <juce_dsp/juce_dsp.h>
+#include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_gui_basics/juce_gui_basics.h>
+
+#include "dsp/LoudnessMeter.h"
+#include "dsp/TruePeakMeter.h"
+#include "dsp/LookaheadLimiter.h"
+#include "dsp/SoftClipper.h"
+#include "dsp/MidSide.h"
+#include "dsp/Crossover.h"
+#include "ui/XalzaLookAndFeel.h"
+#include "ui/LevelBar.h"
