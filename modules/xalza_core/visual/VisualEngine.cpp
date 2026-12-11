@@ -1,0 +1,963 @@
+namespace xalza
+{
+namespace
+{
+    constexpr float pi = juce::MathConstants<float>::pi;
+    constexpr float twoPi = juce::MathConstants<float>::twoPi;
+    float smooth (float x) noexcept { x = juce::jlimit (0.0f, 1.0f, x); return x * x * (3.0f - 2.0f * x); }
+    // cheap smooth pseudo-noise from layered sines (deterministic, no tables)
+    float wave3 (float x, float y, float t) noexcept
+    {
+        return std::sin (x * 1.7f + t) * std::cos (y * 1.3f - t * 0.7f)
+             + 0.5f * std::sin ((x + y) * 2.9f + t * 1.3f) * std::cos ((x - y) * 2.1f - t);
+    }
+    constexpr int historySize = 600;
+}
+
+const char* VisualSettings::name (int i) noexcept
+{
+    static const char* names[] = { "Sensitivity", "Energy", "Complexity", "Speed", "Depth", "Fluidity",
+                                   "Symmetry", "Rotation", "Persistence", "Density", "Deformation",
+                                   "Intensity", "Contrast" };
+    return names[juce::jlimit (0, numControls - 1, i)];
+}
+
+const char* VisualSettings::id (int i) noexcept
+{
+    static const char* ids[] = { "sensitivity", "energy", "complexity", "speed", "depth", "fluidity",
+                                 "symmetry", "rotation", "persistence", "density", "deformation",
+                                 "intensity", "contrast" };
+    return ids[juce::jlimit (0, numControls - 1, i)];
+}
+
+const char* VisualEngine::modeName (int m) noexcept
+{
+    static const char* names[] = { "Lissajous", "Psychedelic Flow", "Infinite Tunnel", "Fractal Universe",
+                                   "Wireframe World", "Sacred Geometry", "Toroidal Field", "Particle System",
+                                   "Liquid Wave", "Cosmic", "Morphing", "XAZA Signature",
+                                   "Spectrum", "Oscilloscope", "Vectorscope", "Spectrogram", "Waveform",
+                                   "Loudness", "True Peak", "Gain Reduction", "Correlation", "In / Out" };
+    return names[juce::jlimit (0, (int) numModes - 1, m)];
+}
+
+VisualEngine::VisualEngine()
+{
+    setOpaque (true);
+    particles.resize (4000);
+    particleVel.resize (4000, { 0, 0, 0 });
+    morphA.resize (1600);
+    for (auto& p : particles)
+        p = { rng.nextFloat() * 2 - 1, rng.nextFloat() * 2 - 1, rng.nextFloat() * 2 - 1 };
+    history.assign (historySize, -100.0f);
+    history2.assign (historySize, -100.0f);
+    waveMin.assign (2048, 0.0f);
+    waveMax.assign (2048, 0.0f);
+    newL.assign (AudioTap::capacity / 2, 0.0f);
+    newR.assign (AudioTap::capacity / 2, 0.0f);
+    terrain.assign (40, {});
+
+    vblank = std::make_unique<juce::VBlankAttachment> (this, [this]
+    {
+        const auto now = juce::Time::getMillisecondCounterHiRes() * 0.001;
+        const auto dt = lastTime > 0.0 ? (float) (now - lastTime) : 1.0f / 60.0f;
+        lastTime = now;
+        if (active && isShowing())
+        {
+            tick (dt);
+            repaint();
+        }
+    });
+}
+
+VisualEngine::~VisualEngine()
+{
+    vblank.reset();
+    setActive (false);   // the editor is closing: the audio thread stops copying
+}
+
+void VisualEngine::setSources (VisualSources s)
+{
+    sources = std::move (s);
+    setActive (active);
+}
+
+void VisualEngine::setActive (bool shouldBeActive)
+{
+    active = shouldBeActive;
+    if (sources.input != nullptr)  sources.input->setEnabled (active);
+    if (sources.output != nullptr) sources.output->setEnabled (active);
+    repaint();
+}
+
+void VisualEngine::setMode (int m)
+{
+    m = juce::jlimit (0, (int) numModes - 1, m);
+    if (m == mode) return;
+    previousMode = mode;
+    mode = m;
+    modeFade = 0.0f;
+    // measurement modes start on a clean tube
+    if (! isArtistic (m) || ! isArtistic (previousMode))
+    {
+        screen.clear();
+        previousMode = -1;
+        modeFade = 1.0f;
+    }
+    historyHead = 0;
+    std::fill (history.begin(), history.end(), -100.0f);
+    std::fill (history2.begin(), history2.end(), -100.0f);
+}
+
+void VisualEngine::randomize()
+{
+    for (int i = 1; i < VisualSettings::numControls; ++i)   // keep sensitivity
+        settings[i] = 0.15f + 0.85f * rng.nextFloat();
+    settings.persistence = 0.3f + 0.6f * rng.nextFloat();
+    settings.intensity = 0.4f + 0.5f * rng.nextFloat();
+}
+
+void VisualEngine::resized()
+{
+    ensureScreenSize();
+}
+
+void VisualEngine::ensureScreenSize()
+{
+    const auto scale = (float) juce::Component::getApproximateScaleFactorForComponent (this);
+    const auto w = juce::jmin (1600.0f, (float) getWidth() * scale * renderScale);
+    const auto h = juce::jmin (1000.0f, (float) getHeight() * scale * renderScale);
+    screen.setSize ((int) w, (int) h);
+}
+
+// ---- 3D helpers --------------------------------------------------------------------------------
+VisualEngine::V3 VisualEngine::rotate (V3 p) const noexcept
+{
+    const auto cy = std::cos (camYaw), sy = std::sin (camYaw), cp = std::cos (camPitch), sp = std::sin (camPitch);
+    const V3 a { p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy };
+    return { a.x, a.y * cp - a.z * sp, a.y * sp + a.z * cp };
+}
+
+VisualEngine::Projected VisualEngine::project (V3 p) const noexcept
+{
+    const auto r = rotate (p);
+    const auto camDist = 3.4f - settings.depth * 1.6f;
+    const auto z = r.z + camDist;
+    if (z < 0.15f)
+        return { 0, 0, 0, false };
+    const auto W = (float) screen.getWidth(), H = (float) screen.getHeight();
+    const auto f = juce::jmin (W, H) * 0.62f * camDist;
+    return { W * 0.5f + r.x * f / z, H * 0.5f - r.y * f / z, juce::jlimit (0.15f, 1.6f, camDist / z), true };
+}
+
+void VisualEngine::line3 (V3 a, V3 b, float intensity) noexcept
+{
+    const auto pa = project (a), pb = project (b);
+    if (! pa.visible || ! pb.visible) return;
+    screen.line (pa.x, pa.y, pb.x, pb.y, intensity * 0.5f * (pa.depth + pb.depth));
+}
+
+void VisualEngine::point3 (V3 p, float intensity) noexcept
+{
+    const auto pp = project (p);
+    if (pp.visible) screen.point (pp.x, pp.y, intensity * pp.depth * 2.5f);   // a dot needs more energy than a stroke
+}
+
+// ---- frame -------------------------------------------------------------------------------------
+void VisualEngine::tick (float dt)
+{
+    const auto start = juce::Time::getMillisecondCounterHiRes();
+    dt = juce::jlimit (1.0e-3f, 0.1f, dt);
+    fps += (1.0f / dt - fps) * 0.05f;
+
+    analyzer.sensitivity = juce::Decibels::decibelsToGain (-12.0f + settings.sensitivity * 36.0f);
+    outputAnalyzer.sensitivity = analyzer.sensitivity;
+    auto* primary = sources.output != nullptr ? sources.output : sources.input;
+    if (primary != nullptr)
+        analyzer.update (*primary, dt);
+    if (sources.input != nullptr && sources.output != nullptr && mode == inputOutput)
+        outputAnalyzer.update (*sources.input, dt);   // "outputAnalyzer" holds the input here
+    if (sources.meters)
+        meters = sources.meters();
+
+    const auto& f = analyzer.features();
+    ensureScreenSize();
+
+    // camera: slow drift + rotation control; transients push it
+    const auto speed = 0.15f + settings.speed * 1.6f;
+    boost = juce::jmax (boost * std::exp (-dt / 0.25f), f.transient * settings.energy);
+    phase += dt * speed * (0.6f + f.envelope + boost * 1.5f);
+    yaw += dt * (settings.rotation - 0.15f) * 0.9f * (0.5f + f.bands[AudioFeatures::mid]);
+    pitch = 0.25f + 0.35f * std::sin (phase * 0.11f) * settings.depth;
+
+    // auto morph: change artistic mode every 16 beats (or 12 s without tempo)
+    if (settings.autoMorph && isArtistic (mode))
+    {
+        morphTimer += dt;
+        const auto period = f.bpm > 0.0f ? 16.0f * 60.0f / f.bpm : 12.0f;
+        if (morphTimer > period)
+        {
+            morphTimer = 0.0f;
+            auto next = (mode + 1 + rng.nextInt (firstMeasurementMode - 1)) % firstMeasurementMode;
+            setMode (next);
+        }
+    }
+
+    // persistence: artistic modes use the control; measurements stay exact (history plots are
+    // redrawn every frame, spectrogram/waveform scroll their own pixels)
+    const auto keep = mode == spectrogram || mode == waveform;
+    const auto historyMode = mode == loudness || mode == truePeak || mode == gainReduction || mode == correlation;
+    if (! keep)
+        screen.decay (isArtistic (mode) ? settings.persistence : historyMode ? 0.0f : 0.15f, dt);
+
+    modeFade = juce::jmin (1.0f, modeFade + dt / 2.0f);   // 2 s cross-fade between geometries
+    if (previousMode >= 0 && modeFade < 1.0f)
+        drawMode (previousMode, 1.0f - smooth (modeFade), dt);
+    drawMode (mode, previousMode >= 0 ? smooth (modeFade) : 1.0f, dt);
+    if (modeFade >= 1.0f) previousMode = -1;
+    if (isArtistic (mode))
+        screen.limitExposure (0.25f + 0.5f * settings.contrast);
+
+    look.persistence = settings.persistence;
+    look.contrast = settings.contrast;
+    look.brightness = 0.35f + 0.5f * settings.intensity;
+    look.glow = 0.15f + 0.3f * settings.intensity;
+    look.grid = ! isArtistic (mode) || mode == lissajous;
+    screen.resolve (image, look);
+
+    // auto quality: keep the frame under ~10 ms
+    const auto cost = (float) (juce::Time::getMillisecondCounterHiRes() - start);
+    frameCost += (cost - frameCost) * 0.1f;
+    if (frameCost > 10.0f && renderScale > 0.3f)       renderScale *= 0.92f;
+    else if (frameCost < 5.0f && renderScale < qualityLimit) renderScale = juce::jmin (qualityLimit, renderScale * 1.02f);
+}
+
+void VisualEngine::drawMode (int m, float w, float dt)
+{
+    // planar figures only tilt gently so they are never seen edge-on; the galaxy is seen from above
+    const auto planar = m == lissajous || m == sacredGeometry || m == psychedelicFlow || m == signature || m == fractalUniverse;
+    camYaw = planar ? 0.35f * std::sin (yaw) : yaw;
+    camPitch = planar ? 0.25f * pitch : m == cosmic ? 0.9f + 0.3f * pitch : m == liquidWave ? 0.55f + 0.3f * pitch : pitch;
+    switch (m)
+    {
+        case lissajous:       drawLissajous (w); break;
+        case psychedelicFlow: drawFlow (w); break;
+        case infiniteTunnel:  drawTunnel (w); break;
+        case fractalUniverse: drawFractal (w); break;
+        case wireframeWorld:  drawWorld (w); break;
+        case sacredGeometry:  drawSacred (w); break;
+        case toroidalField:   drawTorus (w); break;
+        case particleSystem:  drawParticles (w, dt); break;
+        case liquidWave:      drawLiquid (w); break;
+        case cosmic:          drawCosmic (w); break;
+        case morphing:        drawMorph (w); break;
+        case signature:       drawSignature (w, dt); break;
+        case spectrum:        drawSpectrum (w); break;
+        case oscilloscope:    drawScope (w); break;
+        case vectorscope:     drawVectorscope (w); break;
+        case spectrogram:     drawSpectrogram (w); break;
+        case waveform:        drawWaveform (w); break;
+        case loudness:
+            history[(size_t) historyHead] = meters.lufsM;
+            history2[(size_t) historyHead] = meters.lufsS;
+            historyHead = (historyHead + 1) % historySize;
+            drawHistory (w, history, -48.0f, 0.0f, -14.0f);
+            break;
+        case truePeak:
+            history[(size_t) historyHead] = meters.truePeakDb;
+            history2[(size_t) historyHead] = -100.0f;
+            historyHead = (historyHead + 1) % historySize;
+            drawHistory (w, history, -24.0f, 3.0f, meters.ceilingDb);
+            break;
+        case gainReduction:
+            history[(size_t) historyHead] = meters.gainReductionDb;
+            history2[(size_t) historyHead] = -100.0f;
+            historyHead = (historyHead + 1) % historySize;
+            drawHistory (w, history, -12.0f, 0.5f, 0.0f);
+            break;
+        case correlation:
+            history[(size_t) historyHead] = analyzer.features().correlation;
+            history2[(size_t) historyHead] = -100.0f;
+            historyHead = (historyHead + 1) % historySize;
+            drawHistory (w, history, -1.0f, 1.0f, 0.0f);
+            break;
+        case inputOutput:     drawInOut (w); break;
+        default: break;
+    }
+}
+
+// ---- artistic modes -----------------------------------------------------------------------------
+// Mapping (brief): sub -> expansion, bass -> structural deformation, low-mid -> density,
+// mid -> organic motion, high-mid -> complexity, high -> particles/detail, transients -> impulses,
+// stereo width -> spatial opening, RMS -> overall intensity, centroid -> evolution of the shapes.
+#define XAZA_FEATURES                                                                       \
+    const auto& f = analyzer.features();                                                     \
+    const auto sub = f.bands[AudioFeatures::sub], bass = f.bands[AudioFeatures::bass];       \
+    const auto lowMid = f.bands[AudioFeatures::lowMid], mid = f.bands[AudioFeatures::mid];   \
+    const auto hiMid = f.bands[AudioFeatures::highMid], high = f.bands[AudioFeatures::high]; \
+    const auto E = 0.3f + settings.energy * 1.4f;                                            \
+    const auto I = (0.012f + 0.045f * settings.intensity) * (0.35f + f.envelope) * w;          \
+    juce::ignoreUnused (sub, bass, lowMid, mid, hiMid, high, E, I);
+
+void VisualEngine::drawLissajous (float w)
+{
+    XAZA_FEATURES
+    const auto& L = analyzer.left();
+    const auto& R = analyzer.right();
+    const auto n = (int) L.size();
+    const auto folds = 1 + (int) std::round (settings.symmetry * 5.0f);
+    const auto expand = 0.9f + sub * 0.5f * E;
+    for (int s = 0; s < folds; ++s)
+    {
+        const auto rot = twoPi * (float) s / (float) folds + yaw * 0.3f;
+        const auto c = std::cos (rot), sn = std::sin (rot);
+        V3 prev {};
+        for (int i = 0; i < n; ++i)
+        {
+            // classic goniometer orientation (mono = vertical), plus a helical z from time
+            const auto m = (L[(size_t) i] + R[(size_t) i]) * 0.707f, sd = (L[(size_t) i] - R[(size_t) i]) * 0.707f;
+            const auto x = sd * expand, y = m * expand;
+            const auto z = settings.depth * ((float) i / (float) n - 0.5f) * (0.5f + f.width);
+            const V3 p { x * c - y * sn, x * sn + y * c, z };
+            if (i > 0) line3 (prev, p, I * 1.6f);
+            prev = p;
+        }
+    }
+}
+
+void VisualEngine::drawFlow (float w)
+{
+    XAZA_FEATURES
+    const auto lines = 40 + (int) (settings.density * 160.0f * (0.6f + lowMid));
+    const auto steps = 20 + (int) (settings.complexity * 50.0f * (0.6f + hiMid));
+    const auto folds = 1 + (int) std::round (settings.symmetry * 5.0f);
+    const auto stepLen = 0.025f * (0.5f + settings.fluidity) * (0.6f + mid * E);
+    const auto warp = 1.0f + settings.deformation * 2.0f * (0.4f + bass * E);
+    for (int k = 0; k < lines; ++k)
+    {
+        const auto a0 = twoPi * (float) k / (float) lines + phase * 0.05f;
+        const auto r0 = 0.15f + 0.85f * std::fmod ((float) k * 0.618f, 1.0f) * (0.8f + sub * 0.4f);
+        for (int s = 0; s < folds; ++s)
+        {
+            const auto rot = twoPi * (float) s / (float) folds;
+            auto x = r0 * std::cos (a0 + rot), y = r0 * std::sin (a0 + rot);
+            V3 prev { x, y, 0 };
+            for (int i = 0; i < steps; ++i)
+            {
+                const auto ang = wave3 (x * warp, y * warp, phase * 0.5f + f.centroid * 2.0f) * pi
+                               + std::atan2 (y, x) + pi * 0.5f * settings.fluidity;
+                x += std::cos (ang) * stepLen;
+                y += std::sin (ang) * stepLen;
+                const V3 p { x, y, settings.depth * 0.6f * std::sin ((float) i * 0.15f + phase) * (0.3f + mid) };
+                line3 (prev, p, I * (1.0f - (float) i / (float) steps) * 1.2f);
+                prev = p;
+                if (x * x + y * y > 2.5f) break;
+            }
+        }
+    }
+}
+
+void VisualEngine::drawTunnel (float w)
+{
+    XAZA_FEATURES
+    const auto rings = 14 + (int) (settings.density * 26.0f);
+    const auto sides = settings.complexity < 0.15f ? 48 : 3 + (int) (settings.complexity * 9.0f + hiMid * 3.0f);
+    const auto travel = std::fmod (phase * 1.2f, 1.0f);
+    const auto spacing = 0.45f;
+    std::vector<V3> prevRing ((size_t) sides + 1), ring ((size_t) sides + 1);
+    for (int r = rings - 1; r >= 0; --r)
+    {
+        const auto zi = ((float) r - travel) * spacing;
+        const auto z = zi - 1.0f;
+        const auto ox = std::sin (zi * 0.35f + phase * 0.7f) * 0.35f * (0.4f + mid) * settings.fluidity;
+        const auto oy = std::cos (zi * 0.27f + phase * 0.5f) * 0.25f * (0.4f + mid) * settings.fluidity;
+        const auto twist = zi * settings.rotation * 0.4f + phase * 0.2f;
+        for (int s = 0; s <= sides; ++s)
+        {
+            const auto a = twoPi * (float) s / (float) sides + twist;
+            const auto rad = (0.75f + sub * 0.35f * E) * (1.0f + settings.deformation * 0.35f * bass * E * std::sin (a * 3.0f + phase * 2.0f + zi));
+            ring[(size_t) s] = { ox + rad * std::cos (a), oy + rad * std::sin (a), z };
+        }
+        const auto fade = I * 1.4f * (1.0f - (float) r / (float) rings) * (1.0f + boost * 2.0f);
+        for (int s = 0; s < sides; ++s)
+        {
+            line3 (ring[(size_t) s], ring[(size_t) s + 1], fade);
+            if (r < rings - 1 && (s % juce::jmax (1, sides / 12) == 0))
+                line3 (ring[(size_t) s], prevRing[(size_t) s], fade * 0.6f);
+        }
+        std::swap (ring, prevRing);
+    }
+    juce::ignoreUnused (rings);
+}
+
+void VisualEngine::drawFractal (float w)
+{
+    XAZA_FEATURES
+    const auto branches = 2 + (int) std::round (settings.complexity * 2.0f);
+    const auto maxDepth = 4 + (int) std::round (settings.complexity * 2.0f + hiMid);
+    const auto spread = 0.45f + 0.5f * settings.deformation * (0.5f + bass) + 0.2f * std::sin (phase * 0.3f + f.centroid * 3.0f);
+    const auto lenScale = 0.62f + 0.08f * lowMid;
+    const auto folds = 3 + (int) std::round (settings.symmetry * 5.0f);
+
+    std::function<void (V3, V3, float, int)> grow = [&] (V3 p, V3 d, float len, int depth)
+    {
+        const V3 q { p.x + d.x * len, p.y + d.y * len, p.z + d.z * len };
+        line3 (p, q, I * (1.3f - 0.12f * (float) depth));
+        if (depth >= maxDepth) { if (high > 0.3f) point3 (q, I * 4.0f * high); return; }
+        for (int b = 0; b < branches; ++b)
+        {
+            const auto a = spread * ((float) b - 0.5f * (float) (branches - 1)) + 0.15f * std::sin (phase + (float) depth);
+            const auto tw = phase * 0.3f + (float) b * 2.1f;
+            // rotate d around a perpendicular axis (cheap: mix with a twisted orthogonal vector)
+            const V3 o { -d.y * std::cos (tw) + d.z * std::sin (tw), d.x * std::cos (tw), -d.x * std::sin (tw) };
+            V3 nd { d.x * std::cos (a) + o.x * std::sin (a), d.y * std::cos (a) + o.y * std::sin (a), d.z * std::cos (a) + o.z * std::sin (a) };
+            const auto nl = std::sqrt (nd.x * nd.x + nd.y * nd.y + nd.z * nd.z) + 1.0e-6f;
+            nd = { nd.x / nl, nd.y / nl, nd.z / nl };
+            grow (q, nd, len * lenScale, depth + 1);
+        }
+    };
+    const auto base = 0.32f * (0.85f + sub * 0.4f * E);
+    for (int s = 0; s < folds; ++s)
+    {
+        const auto a = twoPi * (float) s / (float) folds;
+        grow ({ 0, 0, 0 }, { std::cos (a), std::sin (a), 0.0f }, base, 0);
+    }
+}
+
+void VisualEngine::drawWorld (float w)
+{
+    XAZA_FEATURES
+    // spectrum history scrolls toward the camera as a mountain range
+    const auto& spec = analyzer.spectrumDb();
+    auto& rowNow = terrain[(size_t) terrainHead];
+    const auto bins = (int) spec.size();
+    for (int c = 0; c < 48; ++c)
+    {
+        const auto fr = 30.0f * std::pow (600.0f, (float) c / 47.0f);
+        const auto k = juce::jlimit (1, bins - 1, (int) (fr / ((float) analyzer.sampleRate() / (float) (2 * bins))));
+        rowNow[(size_t) c] = juce::jlimit (0.0f, 1.0f, (spec[(size_t) k] + 80.0f) / 70.0f);
+    }
+    terrainHead = (terrainHead + 1) % (int) terrain.size();
+
+    const auto rows = (int) terrain.size();
+    const auto cols = 16 + (int) (settings.density * 32.0f);
+    const auto amp = 0.25f + settings.deformation * 0.6f * E;
+    auto height = [&] (int r, int c)
+    {
+        const auto& row = terrain[(size_t) ((terrainHead - 1 - r + rows * 2) % rows)];
+        const auto col = std::abs ((float) c / (float) (cols - 1) * 2.0f - 1.0f);   // mirrored valley
+        return row[(size_t) juce::jlimit (0, 47, (int) (col * 47.0f))] * amp * (0.3f + col);
+    };
+    auto pos = [&] (int r, int c) -> V3
+    {
+        return { ((float) c / (float) (cols - 1) * 2.0f - 1.0f) * 2.2f, -0.6f + height (r, c), 1.6f - (float) r * 0.12f };
+    };
+    for (int r = 0; r < rows - 1; ++r)
+        for (int c = 0; c < cols - 1; ++c)
+        {
+            const auto fade = I * (1.0f - (float) r / (float) rows);
+            line3 (pos (r, c), pos (r, c + 1), fade);
+            line3 (pos (r, c), pos (r + 1, c), fade * 0.7f);
+        }
+
+    // floating wireframe sphere, breathing with the sub
+    const auto R = 0.35f * (0.8f + sub * 0.5f * E);
+    const V3 centre { 0.0f, 0.55f + 0.1f * std::sin (phase), -1.2f };
+    const auto lat = 6 + (int) (settings.complexity * 8.0f), lon = 10 + (int) (settings.complexity * 12.0f);
+    for (int i = 1; i < lat; ++i)
+        for (int j = 0; j < lon; ++j)
+        {
+            const auto th = pi * (float) i / (float) lat, ph1 = twoPi * (float) j / (float) lon + phase * 0.3f,
+                       ph2 = twoPi * (float) (j + 1) / (float) lon + phase * 0.3f;
+            const auto d = 1.0f + settings.deformation * 0.25f * bass * std::sin (th * 5.0f + phase * 3.0f);
+            line3 ({ centre.x + R * d * std::sin (th) * std::cos (ph1), centre.y + R * d * std::cos (th), centre.z + R * d * std::sin (th) * std::sin (ph1) },
+                   { centre.x + R * d * std::sin (th) * std::cos (ph2), centre.y + R * d * std::cos (th), centre.z + R * d * std::sin (th) * std::sin (ph2) }, I * 1.2f);
+        }
+}
+
+void VisualEngine::drawSacred (float w)
+{
+    XAZA_FEATURES
+    const auto n = 3 + (int) std::round (settings.symmetry * 9.0f);   // 3..12-fold
+    const auto layers = 2 + (int) std::round (settings.complexity * 4.0f);
+    const auto segs = 96;
+    const auto band = [&] (int i) { return f.bands[(size_t) juce::jlimit (0, 5, i)]; };
+    for (int l = 0; l < layers; ++l)
+    {
+        const auto e = band (l);
+        const auto k = (float) (2 + (l * 2 + (int) (f.centroid * 4.0f)) % 7);          // rose petals
+        const auto R = (0.35f + 0.22f * (float) l) * (0.85f + sub * 0.3f * E) * (1.0f + 0.25f * e * E);
+        const auto rot = phase * 0.15f * (l % 2 == 0 ? 1.0f : -1.0f) * (0.5f + settings.rotation);
+        V3 prev {};
+        for (int i = 0; i <= segs * 2; ++i)
+        {
+            const auto t = twoPi * (float) i / (float) (segs * 2);
+            const auto r = R * (0.6f + 0.4f * std::cos (k * t * (float) n / 4.0f + rot * 2.0f) * (0.5f + settings.deformation));
+            const V3 p { r * std::cos (t + rot), r * std::sin (t + rot), settings.depth * 0.3f * std::sin (k * t + phase) * e };
+            if (i > 0) line3 (prev, p, I * (0.7f + e));
+            prev = p;
+        }
+        // flower of life: ring of n circles on this layer
+        if (l < 3)
+        {
+            const auto cr = R * 0.5f;
+            for (int c = 0; c < n; ++c)
+            {
+                const auto ca = twoPi * (float) c / (float) n + rot;
+                const V3 cc { R * 0.5f * std::cos (ca), R * 0.5f * std::sin (ca), 0 };
+                V3 pv {};
+                for (int i = 0; i <= 48; ++i)
+                {
+                    const auto t = twoPi * (float) i / 48.0f;
+                    const V3 p { cc.x + cr * std::cos (t), cc.y + cr * std::sin (t), 0 };
+                    if (i > 0) line3 (pv, p, I * 0.5f * (0.5f + band (l + 2)));
+                    pv = p;
+                }
+            }
+        }
+    }
+}
+
+void VisualEngine::drawTorus (float w)
+{
+    XAZA_FEATURES
+    const auto U = 16 + (int) (settings.density * 32.0f), V = 10 + (int) (settings.complexity * 16.0f);
+    const auto Rm = 0.75f * (0.85f + sub * 0.35f * E);
+    const auto rm = 0.28f * (1.0f + 0.4f * f.envelope);
+    auto pt = [&] (int i, int j) -> V3
+    {
+        const auto u = twoPi * (float) i / (float) U, v = twoPi * (float) j / (float) V;
+        const auto d = 1.0f + settings.deformation * (0.5f * bass * E * std::sin (3.0f * u + phase * 2.0f)
+                                                       + 0.3f * mid * std::sin (5.0f * v - phase * 3.0f));
+        const auto r = rm * d;
+        return { (Rm + r * std::cos (v)) * std::cos (u), r * std::sin (v) * (1.0f + f.width), (Rm + r * std::cos (v)) * std::sin (u) };
+    };
+    for (int i = 0; i < U; ++i)
+        for (int j = 0; j < V; ++j)
+        {
+            line3 (pt (i, j), pt (i + 1, j), I);
+            line3 (pt (i, j), pt (i, j + 1), I * 0.8f);
+        }
+}
+
+void VisualEngine::drawParticles (float w, float dt)
+{
+    XAZA_FEATURES
+    const auto count = 500 + (int) (settings.density * 3500.0f);
+    const auto shape = (int) (phase * 0.05f) % 3;   // sphere / ring / X, changes slowly
+    if (f.onset)
+        for (int i = 0; i < count; ++i)   // transient: radial explosion
+        {
+            auto& p = particles[(size_t) i];
+            const auto l = std::sqrt (p.x * p.x + p.y * p.y + p.z * p.z) + 0.05f;
+            const auto k = settings.energy * 2.5f * (0.5f + f.transient) / l;
+            particleVel[(size_t) i] = { particleVel[(size_t) i].x + p.x * k, particleVel[(size_t) i].y + p.y * k, particleVel[(size_t) i].z + p.z * k };
+        }
+    const auto pull = 2.0f + settings.fluidity * 4.0f;
+    for (int i = 0; i < count; ++i)
+    {
+        auto& p = particles[(size_t) i];
+        auto& v = particleVel[(size_t) i];
+        const auto t = (float) i / (float) count;
+        V3 target {};
+        const auto rr = 0.8f * (0.8f + sub * 0.4f * E);
+        if (shape == 0)
+        {
+            const auto th = std::acos (1.0f - 2.0f * t), ph = (float) i * 2.39996f;
+            target = { rr * std::sin (th) * std::cos (ph), rr * std::cos (th), rr * std::sin (th) * std::sin (ph) };
+        }
+        else if (shape == 1)
+        {
+            const auto a = twoPi * t * 3.0f;
+            target = { rr * std::cos (a), 0.15f * std::sin (a * 7.0f + phase), rr * std::sin (a) };
+        }
+        else
+        {
+            const auto arm = i % 2 == 0 ? 1.0f : -1.0f, s = t * 2.0f - 1.0f;
+            target = { s * rr, s * rr * arm, 0.1f * std::sin (t * 40.0f + phase) };
+        }
+        const auto swirl = wave3 (p.x * 2.0f, p.y * 2.0f, phase) * mid * settings.deformation;
+        v.x += ((target.x - p.x) * pull - p.z * swirl) * dt;
+        v.y += (target.y - p.y) * pull * dt;
+        v.z += ((target.z - p.z) * pull + p.x * swirl) * dt;
+        const auto damp = std::exp (-dt * (2.0f + 3.0f * (1.0f - settings.fluidity)));
+        v = { v.x * damp, v.y * damp, v.z * damp };
+        const V3 old = p;
+        p = { p.x + v.x * dt, p.y + v.y * dt, p.z + v.z * dt };
+        const auto spd = std::abs (v.x) + std::abs (v.y) + std::abs (v.z);
+        if (spd > 0.4f) line3 (old, p, I * 0.8f);
+        point3 (p, I * (2.0f + 4.0f * high));
+    }
+}
+
+void VisualEngine::drawLiquid (float w)
+{
+    XAZA_FEATURES
+    if (f.onset) { ripples[rippleHead] = f.time; rippleHead = (rippleHead + 1) % 8; }
+    const auto N = 18 + (int) (settings.density * 30.0f);
+    auto h = [&] (float x, float z)
+    {
+        auto y = 0.10f * bass * E * std::sin (x * 2.0f + phase * 1.5f)
+               + 0.06f * mid * std::sin (z * 3.5f - phase * 2.0f + x)
+               + 0.03f * hiMid * std::sin ((x + z) * 7.0f + phase * 3.0f) * settings.complexity * 2.0f;
+        const auto d = std::sqrt (x * x + z * z);
+        for (auto rt : ripples)
+        {
+            const auto age = f.time - rt;
+            if (age > 0.0f && age < 3.0f)
+                y += 0.18f * settings.deformation * std::exp (-age * 1.5f) * std::sin ((d - age * 1.2f * (0.5f + settings.fluidity)) * 12.0f)
+                     * std::exp (-std::abs (d - age * 1.2f * (0.5f + settings.fluidity)) * 3.0f);
+        }
+        return y * (1.0f + sub);
+    };
+    auto pos = [&] (int i, int j) -> V3
+    {
+        const auto x = ((float) i / (float) (N - 1) * 2.0f - 1.0f) * 1.4f, z = ((float) j / (float) (N - 1) * 2.0f - 1.0f) * 1.4f;
+        return { x, -0.2f + h (x, z), z };
+    };
+    for (int i = 0; i < N; ++i)
+        for (int j = 0; j < N; ++j)
+        {
+            if (i < N - 1) line3 (pos (i, j), pos (i + 1, j), I);
+            if (j < N - 1) line3 (pos (i, j), pos (i, j + 1), I * 0.6f);
+        }
+}
+
+void VisualEngine::drawCosmic (float w)
+{
+    XAZA_FEATURES
+    const auto stars = 600 + (int) (settings.density * 2400.0f);
+    const auto arms = 2 + (int) std::round (settings.complexity * 4.0f);
+    juce::Random r (7);   // fixed galaxy, animated by orbit
+    for (int i = 0; i < stars; ++i)
+    {
+        const auto rad = std::pow (r.nextFloat(), 0.7f) * (0.95f + sub * 0.25f * E);
+        const auto arm = (float) (i % arms) / (float) arms * twoPi;
+        const auto spread = (r.nextFloat() - 0.5f) * 0.6f * (1.0f - rad * 0.5f) * (0.5f + settings.deformation);
+        const auto orbit = phase * 0.4f / (0.25f + std::sqrt (rad));            // Keplerian-ish
+        const auto a = arm + rad * 4.0f * (0.5f + settings.fluidity) + spread + orbit;
+        const V3 p { rad * std::cos (a), (r.nextFloat() - 0.5f) * 0.08f * (1.0f + bass), rad * std::sin (a) };
+        const auto twinkle = 1.0f + high * 3.0f * (r.nextFloat() > 0.9f ? 1.0f : 0.0f);
+        point3 (p, I * 2.5f * twinkle * (1.2f - rad * 0.6f));
+    }
+    // core and orbits
+    for (int k = 0; k < 3; ++k)
+    {
+        const auto R = 0.35f + 0.3f * (float) k, e = 0.35f + 0.1f * (float) k;
+        V3 prev {};
+        for (int i = 0; i <= 96; ++i)
+        {
+            const auto t = twoPi * (float) i / 96.0f;
+            const V3 p { R * std::cos (t), R * e * std::sin (t) * std::sin ((float) k), R * std::sin (t) * 0.4f };
+            if (i > 0) line3 (prev, p, I * 0.35f);
+            prev = p;
+        }
+        const auto t = phase * (1.0f + (float) k * 0.5f);
+        point3 ({ R * std::cos (t), R * e * std::sin (t) * std::sin ((float) k), R * std::sin (t) * 0.4f }, I * 12.0f * (0.5f + lowMid));
+    }
+    for (int i = 0; i < 40; ++i)
+        point3 ({ (r.nextFloat() - 0.5f) * 0.1f, (r.nextFloat() - 0.5f) * 0.1f, (r.nextFloat() - 0.5f) * 0.1f }, I * 6.0f * (0.5f + bass * E));
+}
+
+void VisualEngine::drawMorph (float w)
+{
+    XAZA_FEATURES
+    const auto n = 400 + (int) (settings.density * 1200.0f);
+    const auto cycle = phase * 0.12f * (0.5f + settings.fluidity);
+    const auto a = (int) cycle % 6, b = (a + 1) % 6;
+    const auto blend = smooth ((std::fmod (cycle, 1.0f) - 0.3f) / 0.4f);
+    const auto rr = 0.75f * (0.85f + sub * 0.35f * E);
+    auto shape = [&] (int s, float t, int i) -> V3
+    {
+        switch (s)
+        {
+            case 0: { const auto th = std::acos (1.0f - 2.0f * t), ph = (float) i * 2.39996f;
+                      return { rr * std::sin (th) * std::cos (ph), rr * std::cos (th), rr * std::sin (th) * std::sin (ph) }; }
+            case 1: { const auto u = t * twoPi * 12.0f, v = t * twoPi;
+                      return { (rr + 0.25f * std::cos (u)) * std::cos (v), 0.25f * std::sin (u), (rr + 0.25f * std::cos (u)) * std::sin (v) }; }
+            case 2: { const auto e = (int) (t * 12.0f) % 12; const auto s2 = std::fmod (t * 12.0f, 1.0f) * 2.0f - 1.0f;   // cube edges
+                      const float c[12][3] = { {0,1,1},{0,-1,1},{0,1,-1},{0,-1,-1},{1,0,1},{-1,0,1},{1,0,-1},{-1,0,-1},{1,1,0},{-1,1,0},{1,-1,0},{-1,-1,0} };
+                      return { (c[e][0] == 0 ? s2 : c[e][0]) * rr * 0.6f, (c[e][1] == 0 ? s2 : c[e][1]) * rr * 0.6f, (c[e][2] == 0 ? s2 : c[e][2]) * rr * 0.6f }; }
+            case 3: { const auto h = t * 2.0f - 1.0f, an = t * twoPi * 6.0f;                                              // double helix
+                      const auto side = i % 2 == 0 ? 0.0f : pi;
+                      return { 0.45f * rr * std::cos (an + side), h * rr * 1.2f, 0.45f * rr * std::sin (an + side) }; }
+            case 4: { const auto an = t * twoPi, k = 2.0f + std::round (f.centroid * 4.0f);                              // 3D rose
+                      const auto r2 = rr * std::cos (k * an);
+                      return { r2 * std::cos (an), r2 * std::sin (an), 0.3f * rr * std::sin (an * 3.0f) }; }
+            default: { const auto s2 = t * 2.0f - 1.0f; const auto arm = i % 2 == 0 ? 1.0f : -1.0f;                        // X
+                       return { s2 * rr, s2 * rr * arm, 0.08f * std::sin (t * 60.0f) }; }
+        }
+    };
+    V3 prev {};
+    for (int i = 0; i < n; ++i)
+    {
+        const auto t = (float) i / (float) n;
+        const auto pa = shape (a, t, i), pb = shape (b, t, i);
+        auto p = V3 { pa.x + (pb.x - pa.x) * blend, pa.y + (pb.y - pa.y) * blend, pa.z + (pb.z - pa.z) * blend };
+        const auto nz = 1.0f + settings.deformation * 0.25f * bass * E * wave3 (p.x * 3.0f, p.y * 3.0f, phase);
+        p = { p.x * nz, p.y * nz, p.z * nz };
+        point3 (p, I * (2.0f + 3.0f * high));
+        if (i > 0 && settings.complexity > 0.6f && i % 2 == 0) line3 (prev, p, I * 0.3f * (settings.complexity - 0.5f));
+        prev = p;
+    }
+}
+
+void VisualEngine::drawSignature (float w, float dt)
+{
+    XAZA_FEATURES
+    juce::ignoreUnused (dt);
+    // a 3D X built from two square beams; the arms split apart on transients
+    const auto split = 0.15f * boost * settings.deformation * 2.0f;
+    const auto len = 0.95f * (0.85f + sub * 0.35f * E);
+    const auto thick = 0.07f + 0.05f * bass;
+    const auto edges = 4 + (int) (settings.complexity * 4.0f);
+    for (int arm = 0; arm < 2; ++arm)
+    {
+        const auto ang = (arm == 0 ? 1.0f : -1.0f) * pi * 0.25f;
+        const V3 dir { std::sin (ang), std::cos (ang), 0 };
+        const V3 nrm { std::cos (ang), -std::sin (ang), 0 };
+        const auto off = (arm == 0 ? 1.0f : -1.0f) * split;
+        for (int e = 0; e < edges; ++e)
+        {
+            const auto t = twoPi * (float) e / (float) edges + phase * 0.5f;
+            const V3 o { nrm.x * std::cos (t) * thick, nrm.y * std::cos (t) * thick, std::sin (t) * thick + off };
+            line3 ({ -dir.x * len + o.x, -dir.y * len + o.y, o.z }, { dir.x * len + o.x, dir.y * len + o.y, o.z }, I * 1.3f);
+        }
+        // particles streaming outwards along the arm, density = highs
+        const auto count = 60 + (int) (settings.density * 300.0f * (0.4f + high));
+        for (int i = 0; i < count; ++i)
+        {
+            const auto s = std::fmod ((float) i * 0.618f + phase * 0.25f * (1.0f + f.envelope), 1.0f) * 2.0f - 1.0f;
+            const auto j = (float) ((i * 7919) % 100) / 100.0f - 0.5f;
+            point3 ({ dir.x * s * len + nrm.x * j * thick * 3.0f, dir.y * s * len + nrm.y * j * thick * 3.0f, off + j * thick * 2.0f }, I * 3.0f);
+        }
+    }
+    // centre pulse ring
+    V3 prev {};
+    const auto R = 0.15f + 0.25f * f.transient * settings.energy;
+    for (int i = 0; i <= 64; ++i)
+    {
+        const auto t = twoPi * (float) i / 64.0f;
+        const V3 p { R * std::cos (t), R * std::sin (t), 0 };
+        if (i > 0) line3 (prev, p, I * (0.5f + f.transient * 2.0f));
+        prev = p;
+    }
+}
+#undef XAZA_FEATURES
+
+// ---- measurement modes (exact, no artistic mapping) ---------------------------------------------
+void VisualEngine::drawSpectrum (float w)
+{
+    const auto& spec = analyzer.spectrumDb();
+    const auto W = (float) screen.getWidth(), H = (float) screen.getHeight();
+    const auto binHz = (float) analyzer.sampleRate() / (float) SignalAnalyzer::fftSize;
+    float px = -1, py = 0;
+    for (int x = 0; x < (int) W; x += 2)
+    {
+        const auto hz = 20.0f * std::pow (1000.0f, (float) x / W);
+        const auto k = hz / binHz;
+        const auto k0 = juce::jlimit (1, (int) spec.size() - 2, (int) k);
+        const auto db = spec[(size_t) k0] + (spec[(size_t) k0 + 1] - spec[(size_t) k0]) * (k - (float) k0);
+        const auto y = H * (1.0f - juce::jlimit (0.0f, 1.0f, (db + 96.0f) / 96.0f));
+        if (px >= 0) screen.line (px, py, (float) x, y, 0.35f * w);
+        px = (float) x; py = y;
+    }
+}
+
+void VisualEngine::drawScope (float w)
+{
+    const auto& L = analyzer.left();
+    const auto& R = analyzer.right();
+    const auto n = (int) L.size();
+    const auto W = (float) screen.getWidth(), H = (float) screen.getHeight();
+    const auto span = juce::jmin (n / 2, (int) (analyzer.sampleRate() * 0.02));   // 20 ms window
+    int trig = n - span - 1;
+    for (int i = n - span - 1; i > n / 4; --i)                                   // rising zero crossing
+        if (L[(size_t) i - 1] < 0.0f && L[(size_t) i] >= 0.0f) { trig = i; break; }
+    trig = juce::jmin (trig, n - span - 1);
+    for (int ch = 0; ch < 2; ++ch)
+    {
+        const auto& d = ch == 0 ? L : R;
+        const auto cy = H * (ch == 0 ? 0.3f : 0.7f);
+        for (int i = 1; i < span; ++i)
+            screen.line (W * (float) (i - 1) / (float) span, cy - d[(size_t) (trig + i - 1)] * H * 0.2f,
+                         W * (float) i / (float) span, cy - d[(size_t) (trig + i)] * H * 0.2f, 0.5f * w);
+    }
+}
+
+void VisualEngine::drawVectorscope (float w)
+{
+    const auto& L = analyzer.left();
+    const auto& R = analyzer.right();
+    const auto W = (float) screen.getWidth(), H = (float) screen.getHeight();
+    const auto s = juce::jmin (W, H) * 0.45f;
+    for (size_t i = 0; i < L.size(); ++i)
+    {
+        const auto m = (L[i] + R[i]) * 0.707f, sd = (R[i] - L[i]) * 0.707f;   // mono = vertical, L left
+        screen.point (W * 0.5f + sd * s, H * 0.5f - m * s, 0.25f * w);
+    }
+    // correlation bar along the bottom
+    const auto c = analyzer.features().correlation;
+    screen.line (W * 0.5f, H * 0.95f, W * 0.5f + c * W * 0.4f, H * 0.95f, 1.5f * w);
+}
+
+void VisualEngine::drawSpectrogram (float w)
+{
+    juce::ignoreUnused (w);
+    const auto& spec = analyzer.spectrumDb();
+    const auto W = screen.getWidth(), H = screen.getHeight();
+    const auto binHz = (float) analyzer.sampleRate() / (float) SignalAnalyzer::fftSize;
+    screen.scrollLeft (2);
+    for (int y = 0; y < H; ++y)
+    {
+        const auto hz = 20.0f * std::pow (1000.0f, 1.0f - (float) y / (float) H);
+        const auto k = juce::jlimit (1, (int) spec.size() - 1, (int) (hz / binHz));
+        const auto v = juce::jlimit (0.0f, 1.0f, (spec[(size_t) k] + 90.0f) / 80.0f);
+        auto* row = screen.row (y);
+        row[W - 1] = row[W - 2] = v * v * 1.5f;
+    }
+}
+
+void VisualEngine::drawWaveform (float w)
+{
+    juce::ignoreUnused (w);
+    auto* tap = sources.output != nullptr ? sources.output : sources.input;
+    const auto W = (float) screen.getWidth(), H = (float) screen.getHeight();
+    float mn = 0, mx = 0;
+    if (tap != nullptr)
+    {
+        // use the analyzer's latest block (the tap's new-frame cursor belongs to the analyzer)
+        const auto& L = analyzer.left();
+        const auto& R = analyzer.right();
+        const auto recent = juce::jmin ((int) L.size(), (int) (analyzer.sampleRate() / 60.0));
+        for (int i = (int) L.size() - recent; i < (int) L.size(); ++i)
+        {
+            const auto v = 0.5f * (L[(size_t) i] + R[(size_t) i]);
+            mn = juce::jmin (mn, v); mx = juce::jmax (mx, v);
+        }
+    }
+    screen.scrollLeft (2);
+    screen.line (W - 2.0f, H * 0.5f - mx * H * 0.45f, W - 2.0f, H * 0.5f - mn * H * 0.45f, 1.2f);
+    screen.line (W - 1.0f, H * 0.5f - mx * H * 0.45f, W - 1.0f, H * 0.5f - mn * H * 0.45f, 1.2f);
+}
+
+void VisualEngine::drawHistory (float w, const std::vector<float>& hist, float minV, float maxV, float refLine)
+{
+    const auto W = (float) screen.getWidth(), H = (float) screen.getHeight();
+    auto toY = [&] (float v) { return H * (1.0f - juce::jlimit (0.0f, 1.0f, (v - minV) / (maxV - minV))); };
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        const auto& h = pass == 0 ? hist : history2;
+        float px = -1, py = 0;
+        for (int i = 0; i < historySize; ++i)
+        {
+            const auto v = h[(size_t) ((historyHead + i) % historySize)];
+            if (v <= -99.0f) { px = -1; continue; }
+            const auto x = W * (float) i / (float) (historySize - 1), y = toY (v);
+            if (px >= 0) screen.line (px, py, x, y, (pass == 0 ? 0.6f : 0.3f) * w);
+            px = x; py = y;
+        }
+    }
+    for (float x = 0; x < W; x += 6.0f)   // dashed reference (target / ceiling / 0)
+        screen.line (x, toY (refLine), x + 3.0f, toY (refLine), 0.25f * w);
+}
+
+void VisualEngine::drawInOut (float w)
+{
+    // output spectrum bright, input dim: shows exactly what the processing changes
+    const auto W = (float) screen.getWidth(), H = (float) screen.getHeight();
+    const auto binHz = (float) analyzer.sampleRate() / (float) SignalAnalyzer::fftSize;
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        const auto& spec = pass == 0 ? outputAnalyzer.spectrumDb() : analyzer.spectrumDb();
+        float px = -1, py = 0;
+        for (int x = 0; x < (int) W; x += 2)
+        {
+            const auto hz = 20.0f * std::pow (1000.0f, (float) x / W);
+            const auto k = juce::jlimit (1, (int) spec.size() - 1, (int) (hz / binHz));
+            const auto y = H * (1.0f - juce::jlimit (0.0f, 1.0f, (spec[(size_t) k] + 96.0f) / 96.0f));
+            if (px >= 0) screen.line (px, py, (float) x, y, (pass == 0 ? 0.12f : 0.4f) * w);
+            px = (float) x; py = y;
+        }
+    }
+}
+
+// ---- paint -------------------------------------------------------------------------------------
+void VisualEngine::paint (juce::Graphics& g)
+{
+    const auto area = getLocalBounds().toFloat();
+    g.fillAll (colours::crtBlack);
+    if (! active)
+    {
+        g.setColour (colours::crtGrid);
+        g.setFont (fonts::mono (14.0f));
+        g.drawText ("VISUAL ENGINE OFF", area, juce::Justification::centred);
+        return;
+    }
+    if (image.isValid())
+    {
+        g.setImageResamplingQuality (juce::Graphics::mediumResamplingQuality);
+        g.drawImage (image, area, juce::RectanglePlacement::stretchToFit);
+    }
+    drawOverlay (g, area);
+}
+
+void VisualEngine::drawOverlay (juce::Graphics& g, juce::Rectangle<float> area)
+{
+    const auto text = colours::phosphor.withAlpha (0.75f), dim = colours::green.withAlpha (0.45f);
+    g.setFont (fonts::mono (12.0f));
+    auto r = area.reduced (14.0f, 10.0f);
+    auto top = r.removeFromTop (16.0f);
+    g.setColour (text);
+    g.drawText (juce::String (modeName (mode)).toUpperCase() + (isArtistic (mode) ? "   [ART]" : "   [MEASURE]"),
+                top, juce::Justification::centredLeft);
+    const auto& f = analyzer.features();
+    g.setColour (dim);
+    g.drawText (juce::String ((int) std::round (fps)) + " FPS  " + (f.bpm > 0 ? juce::String (f.bpm, 1) + " BPM" : juce::String ("--- BPM")),
+                top, juce::Justification::centredRight);
+
+    // scale labels for the measurement modes
+    g.setFont (fonts::mono (10.0f));
+    g.setColour (dim);
+    if (mode == spectrum || mode == inputOutput || mode == spectrogram)
+    {
+        const float freqs[] = { 50, 100, 200, 500, 1000, 2000, 5000, 10000 };
+        for (auto fr : freqs)
+        {
+            const auto t = std::log10 (fr / 20.0f) / 3.0f;
+            const auto label = fr >= 1000 ? juce::String ((int) fr / 1000) + "k" : juce::String ((int) fr);
+            if (mode == spectrogram)
+                g.drawText (label, juce::Rectangle<float> (area.getX() + 4.0f, area.getY() + area.getHeight() * (1.0f - t) - 6.0f, 40.0f, 12.0f), juce::Justification::centredLeft);
+            else
+                g.drawText (label, juce::Rectangle<float> (area.getX() + area.getWidth() * t - 20.0f, area.getBottom() - 18.0f, 40.0f, 12.0f), juce::Justification::centred);
+        }
+        if (mode == inputOutput)
+            g.drawText ("DIM = INPUT   BRIGHT = OUTPUT", r.removeFromBottom (30.0f).removeFromTop (14.0f), juce::Justification::centredRight);
+    }
+    auto bottom = r.removeFromBottom (14.0f);
+    g.setColour (text);
+    switch (mode)
+    {
+        case vectorscope: case correlation:
+            g.drawText ("CORRELATION " + juce::String (f.correlation, 2) + "   WIDTH " + juce::String ((int) (f.width * 100)) + "%",
+                        bottom, juce::Justification::centredLeft); break;
+        case loudness:
+            g.drawText ("M " + juce::String (meters.lufsM, 1) + "  S " + juce::String (meters.lufsS, 1) + "  I "
+                        + juce::String (meters.lufsI, 1) + " LUFS   LRA " + juce::String (meters.lra, 1) + " LU   (- - - -14 LUFS)",
+                        bottom, juce::Justification::centredLeft); break;
+        case truePeak:
+            g.drawText ("TRUE PEAK " + juce::String (meters.truePeakDb, 1) + " dBTP   MAX " + juce::String (meters.truePeakMaxDb, 1),
+                        bottom, juce::Justification::centredLeft); break;
+        case gainReduction:
+            g.drawText (meters.hasGainReduction ? "GAIN REDUCTION " + juce::String (meters.gainReductionDb, 1) + " dB"
+                                                : juce::String ("NO GAIN REDUCTION IN THIS PLUGIN"),
+                        bottom, juce::Justification::centredLeft); break;
+        case oscilloscope:
+            g.drawText ("CH1 LEFT / CH2 RIGHT   20 ms   TRIG +", bottom, juce::Justification::centredLeft); break;
+        default:
+            if (isArtistic (mode))
+                g.drawText ("RMS " + juce::String (f.rmsDb, 1) + " dB   CENTROID " + juce::String ((int) f.centroidHz) + " Hz   CORR "
+                            + juce::String (f.correlation, 2), bottom, juce::Justification::centredLeft);
+            break;
+    }
+}
+} // namespace xalza

@@ -6,3 +6,5 @@
 #include "dsp/Crossover.cpp"
 #include "ui/XalzaLookAndFeel.cpp"
 #include "visual/SignalAnalyzer.cpp"
+#include "visual/PhosphorScreen.cpp"
+#include "visual/VisualEngine.cpp"

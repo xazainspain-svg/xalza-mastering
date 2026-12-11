@@ -55,6 +55,6 @@ private:
     std::array<float, AudioFeatures::numBands> bandMax {};
     double sr = 48000.0;
     AudioFeatures f;
-    float fluxAvg = 0.0f, fluxMax = 1.0e-6f, sinceOnset = 10.0f, beatInterval = 0.0f, lastOnsetTime = -10.0f;
+    float fluxAvg = 0.0f, fluxMax = 1.0e-6f, lowFluxAvg = 0.0f, lowFluxMax = 1.0e-6f, sinceBeat = 10.0f, sinceOnset = 10.0f, beatInterval = 0.0f, lastOnsetTime = -10.0f;
 };
 } // namespace xalza

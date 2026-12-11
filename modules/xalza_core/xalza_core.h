@@ -25,3 +25,5 @@ END_JUCE_MODULE_DECLARATION
 #include "ui/LevelBar.h"
 #include "visual/AudioTap.h"
 #include "visual/SignalAnalyzer.h"
+#include "visual/PhosphorScreen.h"
+#include "visual/VisualEngine.h"

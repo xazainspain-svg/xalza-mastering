@@ -69,7 +69,7 @@ void SignalAnalyzer::analyse (const float* l, const float* r, int numFrames, int
 
     const auto norm = 4.0f / (float) fftSize;   // hann coherent gain 0.5, one-sided x2
     const auto binHz = (float) sr / (float) fftSize;
-    double flux = 0, weighted = 0, total = 0;
+    double flux = 0, lowFlux = 0, weighted = 0, total = 0;
     std::array<double, AudioFeatures::numBands> bandSum {};
     const float edges[] = { 20.0f, 60.0f, 250.0f, 500.0f, 2000.0f, 6000.0f, 20000.0f };
     const auto specDecay = 1.0f - std::exp (-dt / 0.12f);
@@ -79,10 +79,10 @@ void SignalAnalyzer::analyse (const float* l, const float* r, int numFrames, int
         const auto m = fftData[(size_t) k] * norm;
         mag[(size_t) k] = m;
         const auto diff = m - prevMag[(size_t) k];
-        if (diff > 0.0f) flux += diff;
+        const auto hz = (float) k * binHz;
+        if (diff > 0.0f) { flux += diff; if (hz < 180.0f) lowFlux += diff; }
         prevMag[(size_t) k] = m;
 
-        const auto hz = (float) k * binHz;
         const auto p = (double) m * m;
         weighted += p * hz;
         total += p;
@@ -118,15 +118,28 @@ void SignalAnalyzer::analyse (const float* l, const float* r, int numFrames, int
     if (f.onset)
     {
         f.transient = 1.0f;
-        const auto interval = f.time - lastOnsetTime;
-        if (interval > 0.27f && interval < 1.5f)   // 40..220 BPM
-            beatInterval = beatInterval <= 0.0f ? interval : beatInterval + (interval - beatInterval) * 0.2f;
-        lastOnsetTime = f.time;
         sinceOnset = 0.0f;
     }
     else
     {
         f.transient *= std::exp (-dt / 0.15f);
+    }
+
+    // beats: same detector on the low band only (kick / bass), so hi-hats don't halve the tempo
+    const auto lf = (float) lowFlux;
+    lowFluxMax = juce::jmax (lf, lowFluxMax * std::exp (-dt / 10.0f), 1.0e-6f);
+    sinceBeat += dt;
+    const auto beat = lf > lowFluxAvg * 1.6f + lowFluxMax * 0.15f && sinceBeat > 0.25f && f.rmsDb > -60.0f;
+    lowFluxAvg += (lf - lowFluxAvg) * (1.0f - std::exp (-dt / 0.5f));
+    if (beat)
+    {
+        auto interval = f.time - lastOnsetTime;
+        while (interval > 1.0f && beatInterval > 0.0f && interval > beatInterval * 1.5f)
+            interval *= 0.5f;   // a missed beat counts as two
+        if (interval > 0.27f && interval < 1.5f)   // 40..220 BPM
+            beatInterval = beatInterval <= 0.0f ? interval : beatInterval + (interval - beatInterval) * 0.2f;
+        lastOnsetTime = f.time;
+        sinceBeat = 0.0f;
     }
     if (beatInterval > 0.0f)
     {

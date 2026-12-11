@@ -1,0 +1,150 @@
+#pragma once
+
+namespace xalza
+{
+/** Meter values the host plugin exposes to the screen (read on the UI thread). */
+struct MeterSnapshot
+{
+    float lufsM = -100, lufsS = -100, lufsI = -100, lra = 0;
+    float truePeakDb = -100, truePeakMaxDb = -100;
+    float gainReductionDb = 0;
+    float ceilingDb = 0;
+    bool hasGainReduction = false;
+};
+
+/** Where the screen gets its data. Taps may be null (e.g. a meter has no separate output). */
+struct VisualSources
+{
+    AudioTap* input = nullptr;
+    AudioTap* output = nullptr;
+    std::function<MeterSnapshot()> meters;
+};
+
+/** The 13 visual controls, 0..1. Stored in the plugin state, not automated by the host. */
+struct VisualSettings
+{
+    float sensitivity = 0.5f, energy = 0.5f, complexity = 0.5f, speed = 0.4f, depth = 0.5f,
+          fluidity = 0.5f, symmetry = 0.3f, rotation = 0.3f, persistence = 0.5f, density = 0.5f,
+          deformation = 0.5f, intensity = 0.55f, contrast = 0.5f;
+    bool autoMorph = false;
+
+    static constexpr int numControls = 13;
+    float& operator[] (int i) noexcept   { return (&sensitivity)[i]; }
+    static const char* name (int i) noexcept;
+    static const char* id (int i) noexcept;
+};
+
+/** XAZA VISUAL ENGINE: turns the real plugin signal into vector graphics on a simulated
+    phosphor CRT. Artistic modes are procedural (geometry driven by the analysis); measurement
+    modes are exact (XY, spectrum, scope, loudness...). Everything runs on the UI thread, frame by
+    frame, synchronised to the display; nothing touches the audio thread. */
+class VisualEngine : public juce::Component
+{
+public:
+    enum Mode
+    {
+        // artistic (procedural)
+        lissajous, psychedelicFlow, infiniteTunnel, fractalUniverse, wireframeWorld, sacredGeometry,
+        toroidalField, particleSystem, liquidWave, cosmic, morphing, signature,
+        // measurement (exact)
+        spectrum, oscilloscope, vectorscope, spectrogram, waveform, loudness, truePeak,
+        gainReduction, correlation, inputOutput,
+        numModes
+    };
+    static constexpr int firstMeasurementMode = spectrum;
+    static const char* modeName (int mode) noexcept;
+    static bool isArtistic (int mode) noexcept { return mode < firstMeasurementMode; }
+
+    VisualEngine();
+    ~VisualEngine() override;
+
+    void setSources (VisualSources s);
+    void setMode (int m);
+    int getMode() const noexcept { return mode; }
+
+    VisualSettings settings;
+    /** 0.25..1: upper bound for the internal render resolution. The engine lowers it on its own
+        when frames take too long, and raises it again when there is headroom. */
+    float qualityLimit = 1.0f;
+
+    /** Stops rendering and switches the audio taps off. */
+    void setActive (bool shouldBeActive);
+    bool isActive() const noexcept { return active; }
+
+    /** New random look (keeps the mode and sensitivity). */
+    void randomize();
+
+    /** Advance one frame (normally called from the display's vblank). Public for offline tests. */
+    void tick (float dt);
+
+    float getFps() const noexcept          { return fps; }
+    float getRenderScale() const noexcept  { return renderScale; }
+    const AudioFeatures& features() const noexcept { return analyzer.features(); }
+
+    void paint (juce::Graphics&) override;
+    void resized() override;
+
+private:
+    struct V3 { float x, y, z; };
+    struct Projected { float x, y, depth; bool visible; };
+
+    void ensureScreenSize();
+    void drawMode (int m, float weight, float dt);
+    Projected project (V3 p) const noexcept;
+    void line3 (V3 a, V3 b, float intensity) noexcept;
+    void point3 (V3 p, float intensity) noexcept;
+    V3 rotate (V3 p) const noexcept;
+
+    // artistic
+    void drawLissajous (float w);
+    void drawFlow (float w);
+    void drawTunnel (float w);
+    void drawFractal (float w);
+    void drawWorld (float w);
+    void drawSacred (float w);
+    void drawTorus (float w);
+    void drawParticles (float w, float dt);
+    void drawLiquid (float w);
+    void drawCosmic (float w);
+    void drawMorph (float w);
+    void drawSignature (float w, float dt);
+    // measurement
+    void drawSpectrum (float w);
+    void drawScope (float w);
+    void drawVectorscope (float w);
+    void drawSpectrogram (float w);
+    void drawWaveform (float w);
+    void drawHistory (float w, const std::vector<float>& hist, float minV, float maxV, float refLine);
+    void drawInOut (float w);
+    void drawOverlay (juce::Graphics&, juce::Rectangle<float> area);
+
+    VisualSources sources;
+    SignalAnalyzer analyzer, outputAnalyzer;
+    PhosphorScreen screen;
+    juce::Image image;
+    CrtLook look;
+    std::unique_ptr<juce::VBlankAttachment> vblank;
+    double lastTime = 0.0;
+
+    int mode = psychedelicFlow, previousMode = -1;
+    float modeFade = 1.0f, morphTimer = 0.0f;
+    bool active = true;
+
+    // camera / animation state
+    float phase = 0.0f, spin = 0.0f, yaw = 0.0f, pitch = 0.3f, boost = 0.0f;
+    float camYaw = 0.0f, camPitch = 0.3f;   // effective camera for the mode being drawn
+    // auto quality
+    float renderScale = 0.8f, frameCost = 0.0f, fps = 0.0f;
+    // mode state
+    std::vector<V3> particles, particleVel, morphA;
+    std::vector<float> history, history2, waveMin, waveMax, newL, newR;
+    std::vector<std::array<float, 48>> terrain;
+    int terrainHead = 0, historyHead = 0;
+    float ripples[8] {};
+    int rippleHead = 0;
+    juce::Random rng { 2026 };
+    MeterSnapshot meters;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VisualEngine)
+};
+} // namespace xalza
