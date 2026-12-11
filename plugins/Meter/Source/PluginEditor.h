@@ -1,6 +1,7 @@
 #pragma once
 #include "PluginProcessor.h"
 
+/** XAZA SCOPE: the visual engine as the main instrument, with a loudness column. */
 class MeterEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
@@ -13,14 +14,13 @@ public:
 private:
     void timerCallback() override;
 
-    struct Readout { juce::String name, unit; float value; };
-
     MeterProcessor& processor;
     xalza::XalzaLookAndFeel lnf;
-    xalza::LevelBar momentaryBar { -48.0f, 0.0f }, shortTermBar { -48.0f, 0.0f };
-    juce::TextButton resetButton { "RESET" };
+    xalza::VisualDeck deck;
+    xalza::HardButton resetButton { "Reset" };
     juce::ComboBox targetBox;
-    std::array<Readout, 5> readouts;
+    xalza::LevelBar momentaryBar { -48.0f, 0.0f }, shortTermBar { -48.0f, 0.0f };
+    juce::Rectangle<int> column;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MeterEditor)
 };

@@ -27,3 +27,4 @@ END_JUCE_MODULE_DECLARATION
 #include "visual/SignalAnalyzer.h"
 #include "visual/PhosphorScreen.h"
 #include "visual/VisualEngine.h"
+#include "ui/VisualDeck.h"

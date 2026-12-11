@@ -20,26 +20,31 @@ LimiterProcessor::LimiterProcessor()
 juce::AudioProcessorValueTreeState::ParameterLayout LimiterProcessor::createLayout()
 {
     using namespace juce;
-    auto db = AudioParameterFloatAttributes().withLabel ("dB");
+    auto units = [] (const char* unit, int decimals)
+    {
+        return AudioParameterFloatAttributes().withLabel (unit).withStringFromValueFunction (
+            [unit, decimals] (float v, int) { return String (v, decimals) + " " + unit; });
+    };
+    auto db = units ("dB", 1);
     return {
         std::make_unique<AudioParameterFloat> (ParameterID { "input", 1 }, "Input",
                                                NormalisableRange<float> (0.0f, 24.0f, 0.1f), 0.0f, db),
         std::make_unique<AudioParameterFloat> (ParameterID { "ceiling", 1 }, "Ceiling",
                                                NormalisableRange<float> (-6.0f, 0.0f, 0.1f), -1.0f,
-                                               AudioParameterFloatAttributes().withLabel ("dBTP")),
+                                               units ("dBTP", 1)),
         std::make_unique<AudioParameterFloat> (ParameterID { "release", 1 }, "Release",
                                                NormalisableRange<float> (1.0f, 1000.0f, 0.1f, 0.35f), 100.0f,
-                                               AudioParameterFloatAttributes().withLabel ("ms")),
+                                               units ("ms", 0)),
         // Soft clipper before the limiter: 0 = off, 100 = clipper threshold at the ceiling
         std::make_unique<AudioParameterFloat> (ParameterID { "clip", 1 }, "Clip",
                                                NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f,
-                                               AudioParameterFloatAttributes().withLabel ("%")),
+                                               units ("%", 0)),
         std::make_unique<AudioParameterFloat> (ParameterID { "autoRelease", 1 }, "Auto release",
                                                NormalisableRange<float> (0.0f, 100.0f, 0.1f), 50.0f,
-                                               AudioParameterFloatAttributes().withLabel ("%")),
+                                               units ("%", 0)),
         std::make_unique<AudioParameterFloat> (ParameterID { "link", 1 }, "Stereo link",
                                                NormalisableRange<float> (0.0f, 100.0f, 0.1f), 100.0f,
-                                               AudioParameterFloatAttributes().withLabel ("%")),
+                                               units ("%", 0)),
         std::make_unique<AudioParameterBool> (ParameterID { "delta", 1 }, "Delta", false),
         std::make_unique<AudioParameterBool> (ParameterID { "unity", 1 }, "Unity gain", false),
     };
@@ -65,6 +70,9 @@ void LimiterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     const auto baseLookahead = juce::jmax (1, (int) std::round (lookaheadMs * 0.001 * sampleRate));
     limiter.prepare (sampleRate * factor, numChannels, 1000.0 * baseLookahead / sampleRate);
     outputMeter.prepare (sampleRate, samplesPerBlock, numChannels);
+    outputLoudness.prepare (sampleRate, numChannels);
+    inputTap.setSampleRate (sampleRate);
+    outputTap.setSampleRate (sampleRate);
 
     inputGain.reset (sampleRate, 0.05);
     inputGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (inputParam->load()));
@@ -107,6 +115,8 @@ void LimiterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
         buffer.applyGain (inputGain.getTargetValue());
     }
 
+    inputTap.push (buffer);
+
     const auto numSamples = buffer.getNumSamples();
     const auto delta = deltaParam->load() > 0.5f;
     if (dryBuffer.getNumSamples() < numSamples)   // host exceeded the announced block size
@@ -141,6 +151,8 @@ void LimiterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
         }
 
     outputMeter.process (buffer);
+    outputLoudness.process (buffer);
+    outputTap.push (buffer);
 
     // Unity gain: monitor at the input level to judge tone, not loudness (meters show the real output)
     if (unityParam->load() > 0.5f && ! delta)
@@ -169,3 +181,4 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new LimiterProcessor();
 }
+

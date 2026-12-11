@@ -1,11 +1,22 @@
-# Xalza Mastering
+# XAZA Mastering Engine MX-2026
 
-Colección de plugins de mastering (VST3 / AU / Standalone) en C++ con JUCE 9.
+Colección de plugins de mastering (VST3 / AU / Standalone) en C++ con JUCE 9. Diseño industrial mate,
+pantalla CRT de fósforo verde y XAZA VISUAL ENGINE (visuales generativos reactivos al audio real).
 
 | Plugin | Estado |
 |---|---|
-| Xalza Limiter | true-peak (4x), look-ahead 1.5 ms, clipper suave previo, release automático, enlace estéreo, delta, A/B a igual nivel |
-| Xalza Meter | LUFS M/S/I, LRA, true peak, objetivos de plataforma |
+| XAZA LIMIT | true-peak (4x), look-ahead 1.5 ms, clipper suave, release automático, enlace estéreo, delta, unity gain + motor visual |
+| XAZA SCOPE | LUFS M/S/I, LRA, true peak, objetivos de plataforma + motor visual |
+| EQ, COMP, CLIP, SAT, STEREO, MULTIBAND, MASTER | pendientes (usarán el mismo sistema de diseño) |
+
+## Motor visual
+
+- 12 modos artísticos procedurales y 10 modos de medición exactos (espectro, osciloscopio, vectorscopio,
+  espectrograma, forma de onda, LUFS, true peak, reducción de ganancia, correlación, entrada/salida).
+- 13 controles, RANDOM, AUTO MORPH (cambia de geometría cada 16 tiempos), FULL (pantalla completa, Esc para salir), VISUAL on/off.
+- Audio → UI sin locks: `AudioTap` (buffer circular preasignado) ; el análisis y el render corren en el hilo de la UI,
+  sincronizados con la pantalla. Cero latencia añadida; con el editor cerrado o VISUAL apagado el hilo de audio no copia nada.
+- Render por CPU con calidad adaptativa (~6 ms/frame a 640×360). Backend OpenGL: pendiente.
 
 ## Compilar
 
@@ -14,12 +25,16 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release   # descarga JUCE 9.0.7
 cmake --build build --config Release
 ```
 
-Con JUCE local: `-DXALZA_JUCE_PATH=/ruta/a/JUCE`. El CI (GitHub Actions) compila Windows y macOS (universal) y ejecuta los tests de DSP.
+Herramientas de verificación (en `build/tests`): `XalzaCoreTests` (33 tests de DSP y análisis),
+`XalzaVisualPreview` (todos los modos en una imagen + tiempos), `XazaLimitSnapshot` / `XazaScopeSnapshot`
+(capturas de los editores reales con audio pasando por el procesador), `XalzaUiPreview`.
 
 ## Estructura
 
-- `modules/xalza_core` — DSP y UI compartidos (LoudnessMeter, TruePeakMeter, LookaheadLimiter, SoftClipper, Crossover multibanda LR4, M/S, LookAndFeel)
-- `plugins/*` — un directorio por plugin
-- `tests` — tests de DSP (`XalzaCoreTests`)
+- `modules/xalza_core/dsp` — limitador, clipper, crossover LR4, M/S, LUFS, true peak
+- `modules/xalza_core/visual` — AudioTap, SignalAnalyzer, PhosphorScreen (CRT), VisualEngine
+- `modules/xalza_core/ui` — LookAndFeel industrial, VisualDeck, LevelBar
+- `plugins/*` — un directorio por plugin ; `assets/` — imágenes opcionales (ver assets/README.md)
 
-macOS: las builds no están firmadas todavía; hay que quitar la cuarentena (`xattr -dr com.apple.quarantine`).
+Versión anterior (aluminio/naranja): `git checkout v0.1-aluminium`.
+macOS: las builds no están firmadas todavía (`xattr -dr com.apple.quarantine`).

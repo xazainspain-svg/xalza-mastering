@@ -8,3 +8,4 @@
 #include "visual/SignalAnalyzer.cpp"
 #include "visual/PhosphorScreen.cpp"
 #include "visual/VisualEngine.cpp"
+#include "ui/VisualDeck.cpp"

@@ -19,6 +19,7 @@ void MeterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     loudness.prepare (sampleRate, getTotalNumInputChannels());
     truePeak.prepare (sampleRate, samplesPerBlock, getTotalNumInputChannels());
+    tap.setSampleRate (sampleRate);
 }
 
 void MeterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -31,6 +32,25 @@ void MeterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     }
     loudness.process (buffer);   // audio passes through untouched
     truePeak.process (buffer);
+    tap.push (buffer);
+}
+
+void MeterProcessor::getStateInformation (juce::MemoryBlock& dest)
+{
+    juce::ValueTree root ("XazaScope");
+    root.addChild (visualState.createCopy(), -1, nullptr);
+    if (auto xml = root.createXml())
+        copyXmlToBinary (*xml, dest);
+}
+
+void MeterProcessor::setStateInformation (const void* data, int size)
+{
+    if (auto xml = getXmlFromBinary (data, size))
+    {
+        const auto root = juce::ValueTree::fromXml (*xml);
+        if (auto v = root.getChildWithName ("VISUAL"); v.isValid())
+            visualState.copyPropertiesFrom (v, nullptr);
+    }
 }
 
 juce::AudioProcessorEditor* MeterProcessor::createEditor()
@@ -42,3 +62,4 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new MeterProcessor();
 }
+

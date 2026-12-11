@@ -28,6 +28,9 @@ public:
     juce::AudioProcessorValueTreeState state;
     xalza::LookaheadLimiter limiter;
     xalza::TruePeakMeter outputMeter;
+    xalza::LoudnessMeter outputLoudness;
+    xalza::AudioTap inputTap, outputTap;      // UI visual engine (lock-free, no latency)
+    juce::ValueTree visualState() { return state.state.getOrCreateChildWithName ("VISUAL", nullptr); }
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();

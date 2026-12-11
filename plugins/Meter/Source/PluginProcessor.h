@@ -22,14 +22,16 @@ public:
     void setCurrentProgram (int) override                  {}
     const juce::String getProgramName (int) override       { return {}; }
     void changeProgramName (int, const juce::String&) override {}
-    void getStateInformation (juce::MemoryBlock&) override {}
-    void setStateInformation (const void*, int) override   {}
+    void getStateInformation (juce::MemoryBlock&) override;
+    void setStateInformation (const void*, int) override;
 
     /** Thread-safe: the reset happens at the start of the next audio block. */
     void requestReset() noexcept { resetRequested = true; }
 
     xalza::LoudnessMeter loudness;
     xalza::TruePeakMeter truePeak;
+    xalza::AudioTap tap;
+    juce::ValueTree visualState { "VISUAL" };
 
 private:
     std::atomic<bool> resetRequested { false };
