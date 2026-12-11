@@ -5,3 +5,4 @@
 #include "dsp/LookaheadLimiter.cpp"
 #include "dsp/Crossover.cpp"
 #include "ui/XalzaLookAndFeel.cpp"
+#include "visual/SignalAnalyzer.cpp"

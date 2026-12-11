@@ -23,3 +23,5 @@ END_JUCE_MODULE_DECLARATION
 #include "dsp/Crossover.h"
 #include "ui/XalzaLookAndFeel.h"
 #include "ui/LevelBar.h"
+#include "visual/AudioTap.h"
+#include "visual/SignalAnalyzer.h"

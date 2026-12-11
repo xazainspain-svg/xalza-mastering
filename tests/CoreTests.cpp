@@ -181,6 +181,89 @@ static void testMidSide()
     check (err < 1.0e-6f, "M/S encode + decode is lossless", err);
 }
 
+// Feeds a generator through AudioTap + SignalAnalyzer at 60 frames per second
+template <typename Gen>
+static void runAnalyzer (xalza::SignalAnalyzer& an, xalza::AudioTap& tap, double fs, double seconds, Gen&& gen)
+{
+    const int perFrame = (int) (fs / 60.0);
+    juce::AudioBuffer<float> b (2, perFrame);
+    int64_t n = 0;
+    tap.setSampleRate (fs);
+    for (int frame = 0; frame < (int) (seconds * 60.0); ++frame)
+    {
+        for (int i = 0; i < perFrame; ++i, ++n)
+        {
+            const auto [l, r] = gen (n);
+            b.setSample (0, i, l);
+            b.setSample (1, i, r);
+        }
+        tap.push (b);
+        an.update (tap, 1.0f / 60.0f);
+    }
+}
+
+static void testAnalyzer()
+{
+    const double fs = 48000.0;
+    {
+        xalza::AudioTap tap; xalza::SignalAnalyzer an;
+        runAnalyzer (an, tap, fs, 2.0, [&] (int64_t n) {
+            const auto v = 0.5f * (float) std::sin (juce::MathConstants<double>::twoPi * 1000.0 * n / fs);
+            return std::pair { v, v }; });
+        const auto& f = an.features();
+        check (std::abs (f.centroidHz - 1000.0f) < 60.0f, "analyzer: centroid of 1 kHz sine", f.centroidHz);
+        check (f.bands[xalza::AudioFeatures::mid] > 0.9f && f.bands[xalza::AudioFeatures::sub] < 0.2f,
+               "analyzer: 1 kHz lands in the mid band", f.bands[xalza::AudioFeatures::mid]);
+        check (f.correlation > 0.99f, "analyzer: mono correlation +1", f.correlation);
+        check (std::abs (f.rmsDb + 9.03f) < 0.3f, "analyzer: RMS of 0.5 sine = -9 dBFS", f.rmsDb);
+    }
+    {
+        xalza::AudioTap tap; xalza::SignalAnalyzer an;
+        runAnalyzer (an, tap, fs, 1.0, [&] (int64_t n) {
+            const auto v = 0.5f * (float) std::sin (juce::MathConstants<double>::twoPi * 300.0 * n / fs);
+            return std::pair { v, -v }; });
+        check (an.features().correlation < -0.99f, "analyzer: inverted correlation -1", an.features().correlation);
+        check (an.features().width > 0.99f, "analyzer: inverted = all side", an.features().width);
+    }
+    {
+        // kick-like bursts at 120 BPM (every 0.5 s) over quiet noise
+        xalza::AudioTap tap; xalza::SignalAnalyzer an;
+        std::mt19937 rng (5);
+        std::normal_distribution<float> d (0.0f, 0.003f);
+        int onsets = 0;
+        const int perFrame = (int) (fs / 60.0);
+        juce::AudioBuffer<float> b (2, perFrame);
+        int64_t n = 0;
+        tap.setSampleRate (fs);
+        for (int frame = 0; frame < 8 * 60; ++frame)
+        {
+            for (int i = 0; i < perFrame; ++i, ++n)
+            {
+                const auto t = (double) (n % 24000) / fs;   // time since last kick
+                const auto kick = (float) (0.9 * std::exp (-t * 30.0) * std::sin (juce::MathConstants<double>::twoPi * 60.0 * t));
+                b.setSample (0, i, kick + d (rng));
+                b.setSample (1, i, kick + d (rng));
+            }
+            tap.push (b);
+            an.update (tap, 1.0f / 60.0f);
+            onsets += an.features().onset ? 1 : 0;
+        }
+        check (onsets >= 14 && onsets <= 17, "analyzer: 16 kicks in 8 s -> onsets", (double) onsets);
+        check (std::abs (an.features().bpm - 120.0f) < 3.0f, "analyzer: tempo 120 BPM", an.features().bpm);
+    }
+    {
+        // the tap must not change the audio and must skip work when disabled
+        xalza::AudioTap tap;
+        juce::AudioBuffer<float> b (2, 64);
+        b.setSample (0, 3, 0.25f);
+        tap.setEnabled (false);
+        tap.push (b);
+        float l[64], r[64];
+        const auto got = tap.readNew (l, r, 64);
+        check (got == 0 && b.getSample (0, 3) == 0.25f, "tap: disabled = no copy, audio untouched", (double) got);
+    }
+}
+
 int main()
 {
     juce::ScopedJuceInitialiser_GUI init;
@@ -195,6 +278,7 @@ int main()
     testCrossover (3);
     testCrossover (4);
     testMidSide();
+    testAnalyzer();
     std::printf ("%s (%d failures)\n", failures == 0 ? "ALL PASSED" : "FAILED", failures);
     return failures == 0 ? 0 : 1;
 }
