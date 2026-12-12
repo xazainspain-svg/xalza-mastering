@@ -98,6 +98,11 @@ xaza_add_plugin(Transient XTrn "XAZA TRANSIENT" Dynamics)
 xaza_add_plugin(Master    XMst "XAZA MASTER"    Mastering)
 xaza_add_plugin(Spectra   XSpc "XAZA SPECTRA"   EQ)
 
+# XAZA TUNE (own folder, own CMakeLists: needs MIDI input)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/plugins/Tune/CMakeLists.txt)
+    add_subdirectory(plugins/Tune)
+endif()
+
 if(XALZA_BUILD_TESTS)
     add_subdirectory(tests)
 endif()
