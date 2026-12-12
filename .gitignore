@@ -2,3 +2,6 @@ build/
 dist/
 .DS_Store
 __pycache__/
+
+# private test audio (internal use only, never commit)
+tune-tests/
