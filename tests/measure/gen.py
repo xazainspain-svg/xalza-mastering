@@ -30,4 +30,4 @@ w('sib.wav',(np.stack([pink(N),pink(N)],1)*0.03+ (b/np.std(b)*0.15*env)[:,None])
 t=np.arange(fs*4)/fs
 for f in (50,100): w(f'sine{f}.wav',np.sin(2*np.pi*f*t)[:,None]*np.ones((1,2))*0.5)
 w('ebu1k.wav',np.sin(2*np.pi*1000*t)[:,None]*np.ones((1,2))*10**((-23+3.01-0.691+0.691)/20)*np.sqrt(2)/np.sqrt(2))
-for f in (997,5000,11025,19000): w(f'tp{f}.wav',np.sin(2*np.pi*f*t[:fs*3]+0.3)[:,None]*np.ones((1,2))*0.5)
+for f in (997,1000,5000,11025,12000,19000): w(f'tp{f}.wav',np.sin(2*np.pi*f*t[:fs*3]+0.3)[:,None]*np.ones((1,2))*0.5)

@@ -23,6 +23,6 @@ for pr in ([],['depth=100','sharpness=100']):
     print(pr,'residual vs input',f'{rms(ya-xa)-rms(xa):+.1f} dB')
 print('== METERS (PluginBase output meter, EQ neutral)')
 x,y,lat,m=run('XazaEq','ebu1k.wav'); print('EBU 1k -23 LUFS ->', m)
-for f in (997,5000,11025,19000):
+for f in (997,1000,5000,11025,12000,19000):
     x,y,lat,m=run('XazaEq',f'tp{f}.wav'); print(f'TP {f}Hz true {tp(x[fs:]):+.2f}  meter {m[1]:+.2f}')
 x,y,lat,m=run('XazaEq','isp.wav'); print(f'ISP fs/4 true {tp(x[100:]):+.2f} meter {m[1]:+.2f}')

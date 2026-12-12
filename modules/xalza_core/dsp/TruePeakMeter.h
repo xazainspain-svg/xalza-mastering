@@ -2,7 +2,8 @@
 
 namespace xalza
 {
-/** True-peak meter (ITU-R BS.1770 Annex 2) using 4x oversampling.
+/** True-peak meter (ITU-R BS.1770 Annex 2, 8x): the same 8x sinc interpolation as the limiter's
+    detector (96 taps), so meter and limiter agree and no half-band ripple over-reads.
     Measures only: the input buffer is not modified and no latency is added. */
 class TruePeakMeter
 {
@@ -17,7 +18,8 @@ public:
     float getCurrentDb() const noexcept  { return juce::Decibels::gainToDecibels (blockPeak.load(), -100.0f); }
 
 private:
-    std::unique_ptr<juce::dsp::Oversampling<float>> oversampler;
+    TruePeakDetector detector;
+    int channels = 0;
     std::atomic<float> maxPeak { 0.0f }, blockPeak { 0.0f };
 };
 } // namespace xalza

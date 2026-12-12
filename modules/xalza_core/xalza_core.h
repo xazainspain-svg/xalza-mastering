@@ -16,9 +16,9 @@ END_JUCE_MODULE_DECLARATION
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <complex>
 
+#include "dsp/LinearOversampler.h"
 #include "dsp/LoudnessMeter.h"
 #include "dsp/TruePeakMeter.h"
-#include "dsp/LinearOversampler.h"
 #include "dsp/LookaheadLimiter.h"
 #include "dsp/SoftClipper.h"
 #include "dsp/MidSide.h"

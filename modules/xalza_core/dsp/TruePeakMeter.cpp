@@ -1,37 +1,29 @@
 namespace xalza
 {
-void TruePeakMeter::prepare (double, int maxBlockSize, int numChannels)
+void TruePeakMeter::prepare (double, int, int numChannels)
 {
-    oversampler = std::make_unique<juce::dsp::Oversampling<float>> (
-        (size_t) numChannels, 2, juce::dsp::Oversampling<float>::filterHalfBandFIREquiripple, true);
-    oversampler->initProcessing ((size_t) maxBlockSize);
+    channels = numChannels;
+    detector.prepare (numChannels, 8, 96);
     reset();
 }
 
 void TruePeakMeter::reset()
 {
-    if (oversampler != nullptr)
-        oversampler->reset();
+    detector.reset();
     maxPeak = 0.0f;
     blockPeak = 0.0f;
 }
 
 void TruePeakMeter::process (const juce::AudioBuffer<float>& buffer)
 {
-    if (oversampler == nullptr)
-        return;
-
-    const auto numChannels = juce::jmin ((size_t) buffer.getNumChannels(), oversampler->numChannels);
-    juce::dsp::AudioBlock<const float> in (buffer.getArrayOfReadPointers(), numChannels,
-                                           (size_t) buffer.getNumSamples());
-    auto up = oversampler->processSamplesUp (in);
-
+    const auto numChannels = juce::jmin (buffer.getNumChannels(), channels);
+    const auto n = buffer.getNumSamples();
     float peak = 0.0f;
-    for (size_t ch = 0; ch < up.getNumChannels(); ++ch)
+    for (int ch = 0; ch < numChannels; ++ch)
     {
-        const auto r = juce::FloatVectorOperations::findMinAndMax (up.getChannelPointer (ch),
-                                                                    (int) up.getNumSamples());
-        peak = juce::jmax (peak, std::abs (r.getStart()), std::abs (r.getEnd()));
+        const auto* d = buffer.getReadPointer (ch);
+        for (int i = 0; i < n; ++i)
+            peak = juce::jmax (peak, detector.push (ch, d[i]));
     }
     blockPeak = peak;
     if (peak > maxPeak.load())
