@@ -1,7 +1,7 @@
 #include <JuceHeader.h>
 using namespace xalza;
 
-/** XAZA SAT: oversampled (4x) harmonic saturation. Tape / tube / transistor / fold curves,
+/** XAZA SAT: oversampled (8x at 44.1/48 kHz), ADAA anti-aliased harmonic saturation. Tape / tube / transistor / fold curves,
     pre/de-emphasis tone tilt, auto gain and a latency-aligned parallel mix. */
 class SatPlugin : public PluginBase
 {
@@ -23,7 +23,8 @@ public:
     {
         fs = sr;
         const int factor = sr <= 50000.0 ? 8 : (sr <= 100000.0 ? 4 : 2);
-        os.prepare (ch, factor, 64, block);
+        os.prepare (ch, factor, 64, block, 1.0, 10.0, Adaa1::latency());
+        adaa.prepare (ch);
         dcBlock.prepare (sr * factor, ch);
         dry.setSize (ch, block);
         dryDelay.prepare ({ sr, (juce::uint32) block, (juce::uint32) ch });
@@ -57,7 +58,13 @@ public:
             for (size_t i = 0; i < upN; ++i)
             {
                 const auto drive = driveA + (driveB - driveA) * (float) (i + 1) / (float) upN;
-                const auto y = shaper::apply (type, d[i] * drive);
+                const auto x = d[i] * drive;
+                // ADAA where the curve has a closed-form antiderivative; the transistor curve goes through
+                // the same filter (f(x) itself as "F'" via the midpoint path) so latency and response match
+                const auto y = shaper::hasAntiderivative (type)
+                    ? adaa.process ((int) c, x, [type] (double v) { return (double) shaper::apply (type, (float) v); },
+                                                [type] (double v) { return shaper::antiderivative (type, v); })
+                    : adaa.processPlain ((int) c, shaper::apply (type, x));
                 d[i] = type == shaper::tube ? dcBlock.process ((int) c, y) : y;
             }
         }
@@ -86,6 +93,7 @@ public:
 private:
     double fs = 48000.0;
     LinearOversampler os;
+    Adaa1 adaa;
     DcBlocker dcBlock;   // removes the offset of the asymmetric (tube) curve only
     juce::AudioBuffer<float> dry;
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay { 256 };

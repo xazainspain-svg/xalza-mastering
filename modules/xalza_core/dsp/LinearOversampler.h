@@ -26,7 +26,9 @@ inline double windowedSinc (double t, double fc, double half, double beta) noexc
 class LinearOversampler
 {
 public:
-    void prepare (int numChannels, int newFactor, int tapsPerPhase, int maxBlock, double fc = 1.0, double beta = 10.0)
+    /** downShift: delay (in oversampled samples) that the processing between up and down adds;
+        the decimation kernel is advanced by it so the total latency stays exactly taps - 1. */
+    void prepare (int numChannels, int newFactor, int tapsPerPhase, int maxBlock, double fc = 1.0, double beta = 10.0, double downShift = 0.0)
     {
         channels = numChannels;
         factor = juce::jmax (1, newFactor);
@@ -47,9 +49,9 @@ public:
         downC.assign ((size_t) (hiLen - 1), 0.0f);
         double sum = 0.0;
         for (int q = 0; q < hiLen - 1; ++q)
-            sum += windowedSinc ((double) (hiLen / 2 - 1 - q) / factor, fc, half, beta);
+            sum += windowedSinc ((hiLen / 2 - 1 - q - downShift) / factor, fc, half + downShift / factor, beta);
         for (int q = 0; q < hiLen - 1; ++q)
-            downC[(size_t) q] = (float) (windowedSinc ((double) (hiLen / 2 - 1 - q) / factor, fc, half, beta) / sum);
+            downC[(size_t) q] = (float) (windowedSinc ((hiLen / 2 - 1 - q - downShift) / factor, fc, half + downShift / factor, beta) / sum);
 
         inHist.assign ((size_t) channels, std::vector<float> ((size_t) (2 * taps), 0.0f));
         hiHist.assign ((size_t) channels, std::vector<float> ((size_t) (2 * hiLen), 0.0f));

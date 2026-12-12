@@ -106,11 +106,23 @@ namespace shaper
         switch (t)
         {
             case tape:       return std::tanh (x);
-            case tube:       { const auto b = 0.25f; return std::tanh (x + b) - std::tanh (b); }                // asymmetric -> even harmonics
+            case tube:       { const auto b = 0.25f, tb = std::tanh (b); return (std::tanh (x + b) - tb) / (1.0f - tb * tb); }   // asymmetric -> even harmonics, unity slope at 0
             case transistor: return x / std::pow (1.0f + std::pow (std::abs (x), 2.5f), 0.4f);               // harder knee
-            case fold:       return std::sin (juce::jlimit (-2.5f, 2.5f, x)); // wavefolder-lite
+            case fold:       return std::sin (x);   // smooth wavefolder (no kink, so it can be anti-aliased)
         }
         return x;
+    }
+    /** Antiderivative for ADAA; false for curves without a closed form (transistor). */
+    inline bool hasAntiderivative (Type t) noexcept { return t != transistor; }
+    inline double antiderivative (Type t, double x) noexcept
+    {
+        switch (t)
+        {
+            case tape:  return logCosh (x);
+            case tube:  { const double b = 0.25, tb = std::tanh (b); return (logCosh (x + b) - x * tb) / (1.0 - tb * tb); }
+            case fold:  return 1.0 - std::cos (x);
+            default:    return 0.5 * x * x;
+        }
     }
 }
 /** Compressor with selectable character, detector, topology, direction and release behaviour.
@@ -135,6 +147,7 @@ public:
     int character = clean, detector = peak, topology = feedForward, direction = downward;
     bool autoRelease = false;
     float thresholdDb = -18.0f, ratio = 2.0f, kneeDb = 6.0f, makeupDb = 0.0f, mix = 1.0f;
+    float lastMakeup = -1.0f, lastMix = -1.0f;   // previous block's values for the per-sample ramp
     float attackMs = 10.0f, releaseMs = 120.0f;
 
     void prepare (double newFs, int numChannels)
@@ -222,10 +235,17 @@ public:
     {
         const auto n = (int) block.getNumSamples();
         const auto ch = juce::jmin ((int) block.getNumChannels(), channels);
-        const auto makeup = juce::Decibels::decibelsToGain (makeupDb);
+        // makeup and mix ramp per sample from the previous block's values (no zipper on automation)
+        const auto makeupB = juce::Decibels::decibelsToGain (makeupDb);
+        const auto makeupA = lastMakeup < 0.0f ? makeupB : lastMakeup;
+        const auto mixA = lastMix < 0.0f ? mix : lastMix;
+        lastMakeup = makeupB; lastMix = mix;
         float extreme = 0.0f;
         for (int i = 0; i < n; ++i)
         {
+            const auto t = (float) (i + 1) / (float) n;
+            const auto makeup = makeupA + (makeupB - makeupA) * t;
+            const auto mixNow = mixA + (mix - mixA) * t;
             float pk = 0.0f;
             for (int c = 0; c < ch; ++c)
             {
@@ -242,7 +262,7 @@ public:
                 const auto x = block.getSample (c, i);
                 auto y = x * wet;
                 y = colour (c, y, g);
-                y = mix * y + (1.0f - mix) * x;
+                y = mixNow * y + (1.0f - mixNow) * x;
                 block.setSample (c, i, y);
                 outPk = juce::jmax (outPk, std::abs (y));
             }

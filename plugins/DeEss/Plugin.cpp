@@ -1,14 +1,16 @@
 #include <JuceHeader.h>
 using namespace xalza;
 
-/** XAZA DE-ESS: sibilance control. High-pass detector (linked), wide or split-band reduction,
-    listen mode to audition the detector band. Split mode is a dynamic high shelf built from two
-    first-order stages y = x + (sqrt(g) - 1) * HP1(x): each stage's response stays between sqrt(g) and 1,
-    so the band can only be reduced (never boosted) and it is exactly x when idle. */
+/** XAZA DE-ESS: sibilance control, linked detector, listen mode to audition the detector band.
+    Modes (all only reduce, never boost, and are exactly x when idle):
+      Split  dynamic band cut y = x + (g - 1) * BP(x) around the frequency (|H| stays between g and 1)
+      Wide   broadband gain g, detector high-passed
+      Shelf  dynamic high shelf from two first-order stages y = x + (sqrt(g) - 1) * HP1(x)
+    No auto gain: the reduction is the purpose of the plugin, compensating it would undo it. */
 class DeEssPlugin : public PluginBase
 {
 public:
-    DeEssPlugin() : PluginBase (layout()) {}
+    DeEssPlugin() : PluginBase (layout(), false) {}
 
     static juce::AudioProcessorValueTreeState::ParameterLayout layout()
     {
@@ -16,7 +18,7 @@ public:
         l.add (floatParam ("freq", "Frequency", 2000.0f, 14000.0f, 6500.0f, "Hz", 0, 6000.0f));
         l.add (floatParam ("threshold", "Threshold", -60.0f, 0.0f, -30.0f, "dB", 1));
         l.add (floatParam ("range", "Range", 0.0f, 24.0f, 8.0f, "dB", 1));
-        l.add (choiceParam ("mode", "Mode", { "Split", "Wide" }, 0));
+        l.add (choiceParam ("mode", "Mode", { "Split", "Wide", "Shelf" }, 0));
         l.add (boolParam ("listen", "Listen", false));
         l.add (floatParam ("output", "Output", -12.0f, 12.0f, 0.0f, "dB", 1));
         return l;
@@ -25,7 +27,7 @@ public:
     void prepareDsp (double sr, int, int) override
     {
         fs = sr;
-        detector.reset(); split.reset(); env = 0.0f;
+        detector.reset(); split.reset(); band.reset(); env = 0.0f;
         for (auto& f : shelf) f.reset();
         atk = std::exp (-1.0f / (0.0005f * (float) sr));
         rel = std::exp (-1.0f / (0.06f * (float) sr));
@@ -34,11 +36,13 @@ public:
     void processDsp (juce::AudioBuffer<float>& buffer) override
     {
         const int n = buffer.getNumSamples(), ch = juce::jmin (buffer.getNumChannels(), Biquad::maxChannels);
+        const int mode = choice ("mode");
         const auto hp = BiquadCoeffs::make (BiquadCoeffs::highPass, fs, param ("freq"), 0.707, 0.0);
-        detector.setCoeffs (hp); split.setCoeffs (hp);
+        const auto bp = BiquadCoeffs::make (BiquadCoeffs::bandPass, fs, param ("freq"), 1.0, 0.0);
+        detector.setCoeffs (mode == 0 ? bp : hp); split.setCoeffs (hp); band.setCoeffs (bp);
         for (auto& f : shelf) f.setFrequency (param ("freq"), fs);
         const float thr = param ("threshold"), range = param ("range");
-        const bool wide = choice ("mode") == 1, listen = flag ("listen");
+        const bool listen = flag ("listen");
         float deepest = 0.0f;
 
         for (int i = 0; i < n; ++i)
@@ -54,8 +58,13 @@ public:
             {
                 const float x = buffer.getSample (c, i);
                 float y;
-                if (listen)     y = split.process (c, x) * g;
-                else if (wide)  y = x * g;
+                if (mode == 0)
+                {
+                    const float b = band.process (c, x);
+                    y = listen ? b * g : x + (g - 1.0f) * b;
+                }
+                else if (listen) y = split.process (c, x) * g;
+                else if (mode == 1) y = x * g;
                 else
                 {
                     const float k = std::sqrt (g) - 1.0f;
@@ -79,7 +88,7 @@ public:
 
 private:
     double fs = 48000.0;
-    Biquad detector, split;
+    Biquad detector, split, band;
     struct FirstOrderHp
     {
         float b0 = 1.0f, a1 = 0.0f;

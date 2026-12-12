@@ -404,14 +404,14 @@ static void testBiquadAndDynamics()
         const auto outDb = juce::Decibels::gainToDecibels (b.getMagnitude (0, 40000, 8000));
         check (std::abs (outDb - (-17.0)) < 1.0, "comp: -8 dB peak sine -> about -17 dB", outDb);
     }
-    // saturation curves are bounded and unity-slope at zero
+    // saturation curves are bounded (asymmetric tube peaks at 1.32) and unity-slope at zero
     for (int t = 0; t < 4; ++t)
     {
         const auto type = (shaper::Type) t;
         float mx = 0;
         for (float x = -20.0f; x <= 20.0f; x += 0.01f) mx = std::max (mx, std::abs (shaper::apply (type, x)));
         const auto slope = (shaper::apply (type, 1.0e-3f) - shaper::apply (type, -1.0e-3f)) / 2.0e-3f;
-        check (mx <= 1.25f && std::abs (slope - 1.0f) < 0.1f, ("shaper " + juce::String (t) + ": bounded, unity slope").toRawUTF8(), slope);
+        check (mx <= 1.35f && std::abs (slope - 1.0f) < 0.1f, ("shaper " + juce::String (t) + ": bounded, unity slope").toRawUTF8(), slope);
     }
 }
 

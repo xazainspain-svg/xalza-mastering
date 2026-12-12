@@ -1,7 +1,7 @@
 #include <JuceHeader.h>
 using namespace xalza;
 
-/** XAZA CLIP: 16x linear-phase oversampled soft/hard clipper with drive and parallel mix,
+/** XAZA CLIP: 16x linear-phase oversampled, ADAA anti-aliased soft/hard clipper with drive and parallel mix,
     followed by a base-rate true-peak safety stage so the output never exceeds the ceiling in dBTP. */
 class ClipPlugin : public PluginBase
 {
@@ -22,7 +22,8 @@ public:
 
     void prepareDsp (double sr, int block, int ch) override
     {
-        os.prepare (ch, sr <= 50000.0 ? 16 : (sr <= 100000.0 ? 8 : 4), 64, block);   // hard clipping needs the headroom
+        os.prepare (ch, sr <= 50000.0 ? 16 : (sr <= 100000.0 ? 8 : 4), 64, block, 1.0, 10.0, Adaa1::latency());   // hard clipping needs the headroom
+        adaa.prepare (ch);
         safety.prepare (sr, ch, 1.0, true);
         safety.setReleaseMs (15.0f);
         safety.setAutoRelease (0.0f);
@@ -45,7 +46,14 @@ public:
         clipper.knee = param ("knee") * 0.01f * 0.9f;
         juce::dsp::AudioBlock<float> block (buffer);
         auto up = os.processSamplesUp (block);
-        clipper.process (up);
+        // anti-derivative anti-aliasing on top of the 16x oversampling (harmonics above the oversampled Nyquist)
+        auto f = [this] (double x) { return (double) clipper.processSample ((float) x); };
+        auto F = [this] (double x) { return clipper.antiderivative (x); };
+        for (size_t c = 0; c < up.getNumChannels(); ++c)
+        {
+            auto* d = up.getChannelPointer (c);
+            for (size_t i = 0; i < up.getNumSamples(); ++i) d[i] = adaa.process ((int) c, d[i], f, F);
+        }
         os.processSamplesDown (block);
 
         // latency-aligned dry path for mix and delta
@@ -79,6 +87,7 @@ private:
     LinearOversampler os;
     LookaheadLimiter safety;
     SoftClipper clipper;
+    Adaa1 adaa;
     juce::AudioBuffer<float> dry;
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay { 1024 };
 };

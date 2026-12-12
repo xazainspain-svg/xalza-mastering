@@ -21,6 +21,16 @@ struct SoftClipper
         return std::copysign (y, x);
     }
 
+    /** Antiderivative of processSample (for ADAA). */
+    double antiderivative (double x) const noexcept
+    {
+        const double a = threshold * (1.0 - knee), mag = std::abs (x);
+        if (mag <= a) return 0.5 * x * x;
+        const double range = threshold - a;
+        const double base = 0.5 * a * a + a * (mag - a);
+        return range > 0.0 ? base + range * range * logCosh ((mag - a) / range) : base;
+    }
+
     void process (const juce::dsp::AudioBlock<float>& block) const noexcept
     {
         for (size_t ch = 0; ch < block.getNumChannels(); ++ch)
