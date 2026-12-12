@@ -5,6 +5,8 @@ class LimiterProcessor : public juce::AudioProcessor
 {
 public:
     LimiterProcessor();
+    ~LimiterProcessor() override;
+    void updateTrackProperties (const TrackProperties&) override;
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -53,6 +55,10 @@ private:
     std::atomic<float>* linkParam = nullptr;
     std::atomic<float>* deltaParam = nullptr;
     std::atomic<float>* unityParam = nullptr;
+
+    xalza::AudioTap linkTap;                          // Claude Link analysis (off unless the link listens)
+    std::unique_ptr<xalza::ClaudeBridge> claudeLink;  // last member: stopped first
+    std::atomic<bool> linkMeterReset { false };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LimiterProcessor)
 };

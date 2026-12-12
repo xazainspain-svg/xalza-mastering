@@ -23,6 +23,7 @@ public:
         processing adds or removes (user gains "output"/"makeup" pass through untouched).
         Every plugin except the limiter and the maximizer uses it. */
     explicit PluginBase (juce::AudioProcessorValueTreeState::ParameterLayout layout, bool withAutoGain = true);
+    ~PluginBase() override;
 
     /** processDsp() is called in sub-blocks of at most this many samples; float parameters are
         smoothed (20 ms) between sub-blocks, so coefficient changes are tiny steps and gains can be
@@ -50,6 +51,10 @@ public:
     /** Optional: an extra custom panel (e.g. the reference agent) shown with the parameter panels.
         Set name and weight (width in knob units). */
     virtual std::unique_ptr<juce::Component> createExtraPanel (juce::String& /*name*/, int& /*weight*/) { return {}; }
+    /** Optional: plugin-specific actions Claude can run through the Claude Link (e.g. the reference
+        agent). Called on the message thread; return a result object, or an object with "error". */
+    virtual juce::StringArray linkActions() const { return {}; }
+    virtual juce::var runLinkAction (const juce::String& /*name*/, const juce::var& /*args*/) { return {}; }
     /** Auto gain, deterministic: return true and the compensation in dB when it can be derived from the
         parameters (EQ curves, compressor curves, shaper drive). Program-independent, so measurement
         tools see a constant offset. Otherwise the K-weighted in/out loudness is matched (1.5 s window, 0.3 s glide). */
@@ -94,7 +99,11 @@ public:
     }
     float getAutoGainDb() const noexcept                    { return autoGainDbNow.load(); }
     /** Audio thread: report the gain reduction of this block (dB <= 0). */
-    void reportGainReduction (float db) noexcept            { if (db < grDb.load()) grDb = db; }
+    void reportGainReduction (float db) noexcept
+    {
+        if (db < grDb.load()) grDb = db;
+        if (db < linkGrDb.load()) linkGrDb = db;
+    }
     /** UI: deepest reduction since the last call. */
     float popGainReduction() noexcept                       { return grDb.exchange (0.0f); }
     float getInputPeakDb() const noexcept                   { return juce::Decibels::gainToDecibels (inputPeak.load(), -100.0f); }
@@ -121,6 +130,7 @@ public:
     void changeProgramName (int, const juce::String&) override {}
     void getStateInformation (juce::MemoryBlock&) override;
     void setStateInformation (const void*, int) override;
+    void updateTrackProperties (const TrackProperties&) override;
 
     // parameter helpers for subclasses' layouts -------------------------------------------------
     static std::unique_ptr<juce::AudioParameterFloat> floatParam (const juce::String& id, const juce::String& name,
@@ -144,7 +154,9 @@ private:
     void advanceParams (int numSamples, bool snap) noexcept;
     void runAutoGain (juce::AudioBuffer<float>& in, juce::AudioBuffer<float>& out, bool beforeDsp) noexcept;
 
-    std::atomic<float> grDb { 0.0f }, inputPeak { 0.0f }, autoGainDbNow { 0.0f };
+    std::atomic<float> grDb { 0.0f }, inputPeak { 0.0f }, autoGainDbNow { 0.0f }, linkGrDb { 0.0f };
+    std::atomic<bool> linkMeterReset { false };
+    AudioTap linkTap;                          // Claude Link analysis, filled only while the link listens
     double fs = 48000.0;
     float smoothCoeff = 0.1f;
     bool snapParams = true, hasAutoGain = false;
@@ -155,6 +167,8 @@ private:
     int inHistoryPos = 0, subBlocksSeen = 0, agLearned = 0;
     float agGain = 1.0f, agPrevGain = 1.0f;
     bool agPrimed = false;
+    std::unique_ptr<ClaudeBridge> claudeLink;  // last member: stopped first
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginBase)
 };
 

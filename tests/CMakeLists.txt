@@ -57,3 +57,11 @@ if(XAZA_BUILD_MEASURE)
         endif()
     endforeach()
 endif()
+
+# Claude Link bridge: protocol, security, accuracy and real-time safety
+juce_add_console_app(XazaBridgeTest PRODUCT_NAME "XazaBridgeTest")
+target_sources(XazaBridgeTest PRIVATE BridgeTest.cpp)
+juce_generate_juce_header(XazaBridgeTest)
+target_compile_definitions(XazaBridgeTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+target_link_libraries(XazaBridgeTest PRIVATE xalza_core juce::juce_audio_utils juce::juce_dsp
+    PUBLIC juce::juce_recommended_config_flags)

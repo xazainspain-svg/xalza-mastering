@@ -9,4 +9,5 @@
 #include "visual/PhosphorScreen.cpp"
 #include "visual/VisualEngine.cpp"
 #include "ui/VisualDeck.cpp"
+#include "bridge/ClaudeBridge.cpp"
 #include "plugin/PluginBase.cpp"

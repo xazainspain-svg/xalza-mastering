@@ -83,6 +83,53 @@ public:
         resetLoudness = true;
     }
 
+    // ---- Claude Link: the reference agent, driven by Claude ------------------------------------
+    juce::StringArray linkActions() const override
+    {
+        return { "load_reference", "learn_mix", "match_reference", "reference_status" };
+    }
+
+    juce::var runLinkAction (const juce::String& name, const juce::var& args) override
+    {
+        auto profile = [] (const Profile& p)
+        {
+            auto* o = new juce::DynamicObject();
+            o->setProperty ("valid", p.valid);
+            o->setProperty ("name", p.name);
+            o->setProperty ("lufs", p.lufs);
+            o->setProperty ("peak_db", p.peakDb);
+            o->setProperty ("side_db", p.sideDb);
+            return juce::var (o);
+        };
+        auto* o = new juce::DynamicObject();
+        if (name == "load_reference")
+        {
+            const juce::File f (args["path"].toString());
+            if (! juce::File::isAbsolutePath (args["path"].toString()) || ! f.existsAsFile())
+            {
+                o->setProperty ("error", "path must be an existing audio file (absolute path)");
+                return juce::var (o);
+            }
+            loadReference (f);
+            o->setProperty ("status", "analysing; poll reference_status");
+        }
+        else if (name == "learn_mix")
+        {
+            resetLearning();
+            o->setProperty ("status", "learning: play the mix from the start for at least a few seconds");
+        }
+        else if (name == "match_reference")
+        {
+            juce::Array<juce::var> lines;
+            for (auto& l : applyReference()) lines.add (l);
+            o->setProperty ("report", lines);
+        }
+        o->setProperty ("reference", profile (getReference()));
+        o->setProperty ("mix", profile (getMixProfile()));
+        o->setProperty ("reference_status", getRefStatus());
+        return juce::var (o);
+    }
+
     /** Message thread: compare and move the mix towards the reference. Returns the report. */
     juce::StringArray applyReference()
     {

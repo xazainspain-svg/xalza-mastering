@@ -15,6 +15,31 @@ LimiterProcessor::LimiterProcessor()
     linkParam = state.getRawParameterValue ("link");
     deltaParam = state.getRawParameterValue ("delta");
     unityParam = state.getRawParameterValue ("unity");
+    claudeLink = std::make_unique<xalza::ClaudeBridge> (xalza::ClaudeBridge::Host {
+        this, &linkTap,
+        [this]
+        {
+            auto* o = new juce::DynamicObject();
+            o->setProperty ("lufs_momentary", outputLoudness.getMomentary());
+            o->setProperty ("lufs_short_term", outputLoudness.getShortTerm());
+            o->setProperty ("lufs_integrated", outputLoudness.getIntegrated());
+            o->setProperty ("lra_lu", outputLoudness.getRange());
+            o->setProperty ("true_peak_dbtp", outputMeter.getCurrentDb());
+            o->setProperty ("true_peak_max_dbtp", outputMeter.getMaxDb());
+            return juce::var (o);
+        },
+        [this] { linkMeterReset = true; }, {}, {} });
+}
+
+LimiterProcessor::~LimiterProcessor()
+{
+    claudeLink.reset();
+}
+
+void LimiterProcessor::updateTrackProperties (const TrackProperties& properties)
+{
+    if (claudeLink != nullptr && properties.name.has_value())
+        claudeLink->setTrackName (*properties.name);
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout LimiterProcessor::createLayout()
@@ -78,6 +103,7 @@ void LimiterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     outputLoudness.prepare (sampleRate, numChannels);
     inputTap.setSampleRate (sampleRate);
     outputTap.setSampleRate (sampleRate);
+    linkTap.setSampleRate (sampleRate);
 
     inputGain.reset (sampleRate, 0.05);
     inputGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (inputParam->load()));
@@ -93,6 +119,11 @@ void LimiterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 
 void LimiterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
+    if (linkMeterReset.exchange (false))
+    {
+        outputMeter.reset();
+        outputLoudness.reset();
+    }
     juce::ScopedNoDenormals noDenormals;
     for (auto ch = getTotalNumInputChannels(); ch < getTotalNumOutputChannels(); ++ch)
         buffer.clear (ch, 0, buffer.getNumSamples());
@@ -185,6 +216,7 @@ void LimiterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     outputMeter.process (buffer);
     outputLoudness.process (buffer);
     outputTap.push (buffer);
+    linkTap.push (buffer);   // no-op unless Claude Link is on
 
     // Unity gain: monitor at the input level to judge tone, not loudness (meters show the real output)
     if (unityParam->load() > 0.5f && ! delta)

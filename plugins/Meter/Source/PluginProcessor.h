@@ -5,6 +5,8 @@ class MeterProcessor : public juce::AudioProcessor
 {
 public:
     MeterProcessor();
+    ~MeterProcessor() override;
+    void updateTrackProperties (const TrackProperties&) override;
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -35,6 +37,9 @@ public:
 
 private:
     std::atomic<bool> resetRequested { false };
+
+    xalza::AudioTap linkTap;                          // Claude Link analysis (off unless the link listens)
+    std::unique_ptr<xalza::ClaudeBridge> claudeLink;  // last member: stopped first
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MeterProcessor)
 };

@@ -26,6 +26,36 @@ PluginBase::PluginBase (juce::AudioProcessorValueTreeState::ParameterLayout layo
             params.push_back (std::move (e));
         }
     std::sort (params.begin(), params.end(), [] (const auto& a, const auto& b) { return a->id < b->id; });
+
+    claudeLink = std::make_unique<ClaudeBridge> (ClaudeBridge::Host {
+        this, &linkTap,
+        [this]
+        {
+            auto* o = new juce::DynamicObject();
+            o->setProperty ("lufs_momentary", outputLoudness.getMomentary());
+            o->setProperty ("lufs_short_term", outputLoudness.getShortTerm());
+            o->setProperty ("lufs_integrated", outputLoudness.getIntegrated());
+            o->setProperty ("lra_lu", outputLoudness.getRange());
+            o->setProperty ("true_peak_dbtp", outputMeter.getCurrentDb());
+            o->setProperty ("true_peak_max_dbtp", outputMeter.getMaxDb());
+            o->setProperty ("input_peak_dbfs", getInputPeakDb());
+            o->setProperty ("gain_reduction_max_db", linkGrDb.exchange (0.0f));   // deepest since last read
+            return juce::var (o);
+        },
+        [this] { linkMeterReset = true; },
+        [this] { return linkActions(); },
+        [this] (const juce::String& name, const juce::var& args) { return runLinkAction (name, args); } });
+}
+
+PluginBase::~PluginBase()
+{
+    claudeLink.reset();
+}
+
+void PluginBase::updateTrackProperties (const TrackProperties& properties)
+{
+    if (claudeLink != nullptr && properties.name.has_value())
+        claudeLink->setTrackName (*properties.name);
 }
 
 const PluginBase::ParamEntry* PluginBase::find (const char* id) const noexcept
@@ -118,6 +148,7 @@ void PluginBase::prepareToPlay (double sampleRate, int samplesPerBlock)
     outputLoudness.prepare (sampleRate, ch);
     inputTap.setSampleRate (sampleRate);
     outputTap.setSampleRate (sampleRate);
+    linkTap.setSampleRate (sampleRate);
 }
 
 void PluginBase::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -125,6 +156,11 @@ void PluginBase::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffe
     juce::ScopedNoDenormals noDenormals;
     for (auto ch = getTotalNumInputChannels(); ch < getTotalNumOutputChannels(); ++ch)
         buffer.clear (ch, 0, buffer.getNumSamples());
+    if (linkMeterReset.exchange (false))
+    {
+        outputMeter.reset();
+        outputLoudness.reset();
+    }
 
     const auto pk = buffer.getMagnitude (0, buffer.getNumSamples());
     inputPeak = juce::jmax (pk, inputPeak.load() * 0.8f);
@@ -144,6 +180,7 @@ void PluginBase::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffe
     outputMeter.process (buffer);
     outputLoudness.process (buffer);
     outputTap.push (buffer);
+    linkTap.push (buffer);   // no-op unless Claude Link is on
 }
 
 void PluginBase::runAutoGain (juce::AudioBuffer<float>& in, juce::AudioBuffer<float>& out, bool beforeDsp) noexcept

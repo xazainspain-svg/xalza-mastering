@@ -6,6 +6,31 @@ MeterProcessor::MeterProcessor()
                           .withInput ("Input", juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true))
 {
+    claudeLink = std::make_unique<xalza::ClaudeBridge> (xalza::ClaudeBridge::Host {
+        this, &linkTap,
+        [this]
+        {
+            auto* o = new juce::DynamicObject();
+            o->setProperty ("lufs_momentary", loudness.getMomentary());
+            o->setProperty ("lufs_short_term", loudness.getShortTerm());
+            o->setProperty ("lufs_integrated", loudness.getIntegrated());
+            o->setProperty ("lra_lu", loudness.getRange());
+            o->setProperty ("true_peak_dbtp", truePeak.getCurrentDb());
+            o->setProperty ("true_peak_max_dbtp", truePeak.getMaxDb());
+            return juce::var (o);
+        },
+        [this] { requestReset(); }, {}, {} });
+}
+
+MeterProcessor::~MeterProcessor()
+{
+    claudeLink.reset();
+}
+
+void MeterProcessor::updateTrackProperties (const TrackProperties& properties)
+{
+    if (claudeLink != nullptr && properties.name.has_value())
+        claudeLink->setTrackName (*properties.name);
 }
 
 bool MeterProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -20,6 +45,7 @@ void MeterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     loudness.prepare (sampleRate, getTotalNumInputChannels());
     truePeak.prepare (sampleRate, samplesPerBlock, getTotalNumInputChannels());
     tap.setSampleRate (sampleRate);
+    linkTap.setSampleRate (sampleRate);
 }
 
 void MeterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -33,6 +59,7 @@ void MeterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     loudness.process (buffer);   // audio passes through untouched
     truePeak.process (buffer);
     tap.push (buffer);
+    linkTap.push (buffer);   // no-op unless Claude Link is on
 }
 
 void MeterProcessor::getStateInformation (juce::MemoryBlock& dest)
