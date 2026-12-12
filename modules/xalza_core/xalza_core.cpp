@@ -9,3 +9,4 @@
 #include "visual/PhosphorScreen.cpp"
 #include "visual/VisualEngine.cpp"
 #include "ui/VisualDeck.cpp"
+#include "plugin/PluginBase.cpp"

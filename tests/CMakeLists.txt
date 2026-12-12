@@ -17,11 +17,13 @@ target_link_libraries(XalzaVisualPreview PRIVATE xalza_core juce::juce_dsp
     PUBLIC juce::juce_recommended_config_flags)
 
 # Offline snapshots of the real editors, with audio running through the real processors
-foreach(plugin Limit Scope)
+foreach(plugin Limit Scope Eq Comp Clip Sat Stereo Multiband DynEq DeEss Transient Master)
     if(plugin STREQUAL "Limit")
         set(shared XalzaLimiter)
-    else()
+    elseif(plugin STREQUAL "Scope")
         set(shared XalzaMeter)
+    else()
+        set(shared Xaza${plugin})
     endif()
     string(TOUPPER ${plugin} PLUGIN_UPPER)
     juce_add_console_app(Xaza${plugin}Snapshot PRODUCT_NAME "Xaza${plugin}Snapshot")

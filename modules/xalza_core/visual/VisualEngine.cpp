@@ -35,7 +35,7 @@ const char* VisualEngine::modeName (int m) noexcept
     static const char* names[] = { "Lissajous", "Psychedelic Flow", "Infinite Tunnel", "Fractal Universe",
                                    "Wireframe World", "Sacred Geometry", "Toroidal Field", "Particle System",
                                    "Liquid Wave", "Cosmic", "Morphing", "XAZA Signature",
-                                   "Spectrum", "Oscilloscope", "Vectorscope", "Spectrogram", "Waveform",
+                                   "Equalizer", "Spectrum", "Oscilloscope", "Vectorscope", "Spectrogram", "Waveform",
                                    "Loudness", "True Peak", "Gain Reduction", "Correlation", "In / Out" };
     return names[juce::jlimit (0, (int) numModes - 1, m)];
 }
@@ -251,6 +251,7 @@ void VisualEngine::drawMode (int m, float w, float dt)
         case cosmic:          drawCosmic (w); break;
         case morphing:        drawMorph (w); break;
         case signature:       drawSignature (w, dt); break;
+        case equalizer:       drawEqualizer (w); break;
         case spectrum:        drawSpectrum (w); break;
         case oscilloscope:    drawScope (w); break;
         case vectorscope:     drawVectorscope (w); break;
@@ -881,6 +882,58 @@ void VisualEngine::drawInOut (float w)
     }
 }
 
+// ---- interactive equaliser -----------------------------------------------------------------------
+juce::Point<float> VisualEngine::eqToScreen (float hz, float db) const noexcept
+{
+    const auto area = getLocalBounds().toFloat().reduced (0.0f, 24.0f);
+    const auto x = area.getX() + area.getWidth() * std::log10 (juce::jlimit (20.0f, 20000.0f, hz) / 20.0f) / 3.0f;
+    const auto y = area.getCentreY() - area.getHeight() * 0.5f * juce::jlimit (-1.0f, 1.0f, db / 18.0f);
+    return { x, y };
+}
+
+void VisualEngine::drawEqualizer (float w)
+{
+    // spectrum behind (dim), exact response curve in front (bright)
+    drawSpectrum (w * 0.35f);
+    if (! sources.eqResponseDb) return;
+    const auto W = (float) screen.getWidth(), H = (float) screen.getHeight();
+    const auto sx = W / juce::jmax (1.0f, (float) getWidth()), sy = H / juce::jmax (1.0f, (float) getHeight());
+    float px = -1, py = 0;
+    for (int x = 0; x < (int) W; x += 2)
+    {
+        const auto hz = 20.0f * std::pow (1000.0f, (float) x / W);
+        const auto p = eqToScreen (hz, sources.eqResponseDb (hz));
+        const auto y = p.y * sy;
+        if (px >= 0) screen.line (px, py, (float) x, y, 0.9f * w);
+        px = (float) x; py = y;
+    }
+    juce::ignoreUnused (sx);
+}
+
+void VisualEngine::mouseDown (const juce::MouseEvent& e)
+{
+    draggingNode = -1;
+    if (mode != equalizer || ! sources.eqNodes) return;
+    const auto nodes = sources.eqNodes();
+    float best = 14.0f;
+    for (int i = 0; i < (int) nodes.size(); ++i)
+    {
+        const auto d = eqToScreen (nodes[(size_t) i].hz, nodes[(size_t) i].db).getDistanceFrom (e.position);
+        if (d < best) { best = d; draggingNode = i; }
+    }
+}
+
+void VisualEngine::mouseDrag (const juce::MouseEvent& e)
+{
+    if (draggingNode < 0 || ! sources.setEqNode) return;
+    const auto area = getLocalBounds().toFloat().reduced (0.0f, 24.0f);
+    const auto hz = 20.0f * std::pow (1000.0f, juce::jlimit (0.0f, 1.0f, (e.position.x - area.getX()) / area.getWidth()));
+    const auto db = juce::jlimit (-18.0f, 18.0f, (area.getCentreY() - e.position.y) / (area.getHeight() * 0.5f) * 18.0f);
+    sources.setEqNode (draggingNode, hz, db);
+}
+
+void VisualEngine::mouseUp (const juce::MouseEvent&) { draggingNode = -1; }
+
 // ---- paint -------------------------------------------------------------------------------------
 void VisualEngine::paint (juce::Graphics& g)
 {
@@ -918,7 +971,32 @@ void VisualEngine::drawOverlay (juce::Graphics& g, juce::Rectangle<float> area)
     // scale labels for the measurement modes
     g.setFont (fonts::mono (10.0f));
     g.setColour (dim);
-    if (mode == spectrum || mode == inputOutput || mode == spectrogram)
+    if (mode == equalizer)
+    {
+        if (sources.eqNodes)
+        {
+            const auto nodes = sources.eqNodes();
+            for (int i = 0; i < (int) nodes.size(); ++i)
+            {
+                if (! nodes[(size_t) i].enabled) continue;
+                const auto p = eqToScreen (nodes[(size_t) i].hz, nodes[(size_t) i].db);
+                const auto box = juce::Rectangle<float> (12.0f, 12.0f).withCentre (p);
+                g.setColour (colours::crtBlack);
+                g.fillRect (box);
+                g.setColour (i == draggingNode ? colours::phosphor : colours::green);
+                g.drawRect (box, 1.5f);
+                g.drawText (juce::String (i + 1), box.translated (0, -14), juce::Justification::centred);
+            }
+        }
+        else
+        {
+            g.drawText ("NO EQUALISER IN THIS PLUGIN", area, juce::Justification::centred);
+        }
+        for (auto db : { -12.0f, -6.0f, 0.0f, 6.0f, 12.0f })
+            g.drawText ((db > 0 ? "+" : "") + juce::String ((int) db), juce::Rectangle<float> (area.getX() + 6.0f, eqToScreen (20.0f, db).y - 6.0f, 30.0f, 12.0f),
+                        juce::Justification::centredLeft);
+    }
+    if (mode == spectrum || mode == inputOutput || mode == spectrogram || mode == equalizer)
     {
         const float freqs[] = { 50, 100, 200, 500, 1000, 2000, 5000, 10000 };
         for (auto fr : freqs)

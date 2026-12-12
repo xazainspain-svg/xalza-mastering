@@ -12,12 +12,19 @@ struct MeterSnapshot
     bool hasGainReduction = false;
 };
 
-/** Where the screen gets its data. Taps may be null (e.g. a meter has no separate output). */
+/** A draggable EQ node shown in the Equalizer mode. */
+struct EqNode { float hz = 1000.0f, db = 0.0f; bool enabled = true; };
+
+/** Where the screen gets its data. Taps may be null (e.g. a meter has no separate output).
+    The eq* hooks are optional: plugins with an equaliser provide them for the interactive EQ mode. */
 struct VisualSources
 {
     AudioTap* input = nullptr;
     AudioTap* output = nullptr;
     std::function<MeterSnapshot()> meters;
+    std::function<float (float hz)> eqResponseDb;
+    std::function<std::vector<EqNode>()> eqNodes;
+    std::function<void (int index, float hz, float db)> setEqNode;
 };
 
 /** The 13 visual controls, 0..1. Stored in the plugin state, not automated by the host. */
@@ -47,11 +54,11 @@ public:
         lissajous, psychedelicFlow, infiniteTunnel, fractalUniverse, wireframeWorld, sacredGeometry,
         toroidalField, particleSystem, liquidWave, cosmic, morphing, signature,
         // measurement (exact)
-        spectrum, oscilloscope, vectorscope, spectrogram, waveform, loudness, truePeak,
+        equalizer, spectrum, oscilloscope, vectorscope, spectrogram, waveform, loudness, truePeak,
         gainReduction, correlation, inputOutput,
         numModes
     };
-    static constexpr int firstMeasurementMode = spectrum;
+    static constexpr int firstMeasurementMode = equalizer;
     static const char* modeName (int mode) noexcept;
     static bool isArtistic (int mode) noexcept { return mode < firstMeasurementMode; }
 
@@ -83,8 +90,16 @@ public:
 
     void paint (juce::Graphics&) override;
     void resized() override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseDrag (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
+
+    bool hasEqualizer() const noexcept { return (bool) sources.eqResponseDb; }
 
 private:
+    juce::Point<float> eqToScreen (float hz, float db) const noexcept;
+    int draggingNode = -1;
+    void drawEqualizer (float w);
     struct V3 { float x, y, z; };
     struct Projected { float x, y, depth; bool visible; };
 

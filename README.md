@@ -38,3 +38,23 @@ Herramientas de verificación (en `build/tests`): `XalzaCoreTests` (33 tests de 
 
 Versión anterior (aluminio/naranja): `git checkout v0.1-aluminium`.
 macOS: las builds no están firmadas todavía (`xattr -dr com.apple.quarantine`).
+
+## The 12 plugins
+
+| Plugin | What it does |
+|---|---|
+| XAZA LIMIT | True-peak look-ahead limiter + clipper (4x) |
+| XAZA SCOPE | LUFS / LRA / true-peak metering |
+| XAZA EQ | 5-band EQ, HPF/LPF, Stereo/Mid/Side, interactive curve on the CRT |
+| XAZA COMP | Bus compressor: soft knee, sidechain HPF, parallel mix |
+| XAZA CLIP | 4x oversampled clipper, softness, delta |
+| XAZA SAT | 4x saturation: tape/tube/transistor/fold, tone tilt, auto gain |
+| XAZA STEREO | 3-band M/S width, mono bass, balance |
+| XAZA MULTIBAND | 4-band LR4 compressor, phase-coherent parallel mix |
+| XAZA DYNEQ | 3 dynamic bands (cut or boost), live curve on the CRT |
+| XAZA DE-ESS | Split/wide de-esser with listen |
+| XAZA TRANSIENT | Level-independent attack/sustain designer |
+| XAZA MASTER | EQ → comp → stereo → sat → limiter in one window |
+
+New plugins derive from `xalza::PluginBase` (modules/xalza_core/plugin) and live in `plugins/<Name>/Plugin.cpp`.
+Snapshots: `build/tests/Xaza<Name>Snapshot_artefacts/Release/Xaza<Name>Snapshot out.png` (also prints latency, output peak and a NaN check).

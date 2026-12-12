@@ -14,6 +14,7 @@ END_JUCE_MODULE_DECLARATION
 #include <juce_dsp/juce_dsp.h>
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <complex>
 
 #include "dsp/LoudnessMeter.h"
 #include "dsp/TruePeakMeter.h"
@@ -21,6 +22,8 @@ END_JUCE_MODULE_DECLARATION
 #include "dsp/SoftClipper.h"
 #include "dsp/MidSide.h"
 #include "dsp/Crossover.h"
+#include "dsp/Biquad.h"
+#include "dsp/Dynamics.h"
 #include "ui/XalzaLookAndFeel.h"
 #include "ui/LevelBar.h"
 #include "visual/AudioTap.h"
@@ -28,3 +31,4 @@ END_JUCE_MODULE_DECLARATION
 #include "visual/PhosphorScreen.h"
 #include "visual/VisualEngine.h"
 #include "ui/VisualDeck.h"
+#include "plugin/PluginBase.h"

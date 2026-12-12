@@ -64,6 +64,39 @@ endfunction()
 add_subdirectory(plugins/Limiter)
 add_subdirectory(plugins/Meter)
 
+# Plugins built on xalza::PluginBase: one Plugin.cpp each
+function(xaza_add_plugin folder code product category)
+    set(target Xaza${folder})
+    if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/plugins/${folder}/Plugin.cpp)
+        return()
+    endif()
+    juce_add_plugin(${target}
+        COMPANY_NAME "XAZA"
+        BUNDLE_ID com.xaza.${folder}
+        PLUGIN_MANUFACTURER_CODE Xalz
+        PLUGIN_CODE ${code}
+        FORMATS ${XALZA_FORMATS}
+        PRODUCT_NAME "${product}"
+        IS_SYNTH FALSE
+        NEEDS_MIDI_INPUT FALSE
+        NEEDS_MIDI_OUTPUT FALSE
+        VST3_CATEGORIES Fx ${category} Mastering
+        AU_MAIN_TYPE kAudioUnitType_Effect)
+    target_sources(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/plugins/${folder}/Plugin.cpp)
+    xalza_configure_plugin(${target})
+endfunction()
+
+xaza_add_plugin(Eq        XEqu "XAZA EQ"        EQ)
+xaza_add_plugin(Comp      XCmp "XAZA COMP"      Dynamics)
+xaza_add_plugin(Clip      XClp "XAZA CLIP"      Distortion)
+xaza_add_plugin(Sat       XSat "XAZA SAT"       Distortion)
+xaza_add_plugin(Stereo    XStr "XAZA STEREO"    Spatial)
+xaza_add_plugin(Multiband XMbd "XAZA MULTIBAND" Dynamics)
+xaza_add_plugin(DynEq     XDeq "XAZA DYNEQ"     EQ)
+xaza_add_plugin(DeEss     XDes "XAZA DE-ESS"    Dynamics)
+xaza_add_plugin(Transient XTrn "XAZA TRANSIENT" Dynamics)
+xaza_add_plugin(Master    XMst "XAZA MASTER"    Mastering)
+
 if(XALZA_BUILD_TESTS)
     add_subdirectory(tests)
 endif()

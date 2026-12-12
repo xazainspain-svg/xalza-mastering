@@ -264,6 +264,72 @@ static void testAnalyzer()
     }
 }
 
+static void testBiquadAndDynamics()
+{
+    using namespace xalza;
+    const double fs = 48000.0;
+    // EQ: measured sine gain through a +6 dB peak at 1 kHz must match the analytic response
+    for (double hz : { 100.0, 1000.0, 5000.0 })
+    {
+        Biquad f;
+        const auto k = BiquadCoeffs::make (BiquadCoeffs::peak, fs, 1000.0, 1.0, 6.0);
+        f.setCoeffs (k);
+        double peak = 0;
+        for (int i = 0; i < 48000; ++i)
+        {
+            const auto y = f.process (0, (float) std::sin (juce::MathConstants<double>::twoPi * hz * i / fs));
+            if (i > 24000) peak = std::max (peak, (double) std::abs (y));
+        }
+        const auto measured = juce::Decibels::gainToDecibels (peak), expected = k.magnitudeDb (hz, fs);
+        check (std::abs (measured - expected) < 0.1, ("biquad: measured response matches analytic @ " + juce::String (hz) + " Hz").toRawUTF8(), measured - expected);
+    }
+    // high-pass split used by DE-ESS: (x - HP(x)) + HP(x) reconstructs x exactly
+    {
+        Biquad hp;
+        hp.setCoeffs (BiquadCoeffs::make (BiquadCoeffs::highPass, fs, 6000.0, 0.707, 0.0));
+        juce::Random rnd (9);
+        double err = 0;
+        for (int i = 0; i < 4800; ++i)
+        {
+            const auto x = rnd.nextFloat() * 2.0f - 1.0f, h = hp.process (0, x);
+            err = std::max (err, (double) std::abs ((x - h) + h - x));
+        }
+        check (err < 1.0e-6, "de-ess split: bands sum back to input", err);
+    }
+    // compressor static curve: 4:1 above threshold, unity below, knee continuous
+    {
+        Compressor c;
+        c.thresholdDb = -20.0f; c.ratio = 4.0f; c.kneeDb = 0.0f;
+        check (std::abs (c.computeGainDb (-8.0f) + 9.0f) < 1.0e-4, "comp: 12 dB over at 4:1 -> -9 dB", c.computeGainDb (-8.0f));
+        check (c.computeGainDb (-30.0f) == 0.0f, "comp: below threshold = unity", c.computeGainDb (-30.0f));
+        c.kneeDb = 6.0f;
+        check (std::abs (c.computeGainDb (-17.0f) - (-0.75f * 3.0f)) < 1.0e-4 && c.computeGainDb (-23.0f) == 0.0f,
+               "comp: soft knee meets both lines at its edges", c.computeGainDb (-17.0f));
+    }
+    // compressor dynamic: a steady sine 12 dB over settles near the static value
+    {
+        Compressor c;
+        c.prepare (fs, 2);
+        c.thresholdDb = -20.0f; c.ratio = 4.0f; c.kneeDb = 0.0f;
+        juce::AudioBuffer<float> b (2, 48000);
+        for (int i = 0; i < b.getNumSamples(); ++i)
+            for (int ch = 0; ch < 2; ++ch) b.setSample (ch, i, 0.398f * (float) std::sin (juce::MathConstants<double>::twoPi * 1000.0 * i / fs));
+        juce::dsp::AudioBlock<float> blk (b);
+        c.process (blk);
+        const auto outDb = juce::Decibels::gainToDecibels (b.getMagnitude (0, 40000, 8000));
+        check (std::abs (outDb - (-17.0)) < 1.0, "comp: -8 dB peak sine -> about -17 dB", outDb);
+    }
+    // saturation curves are bounded and unity-slope at zero
+    for (int t = 0; t < 4; ++t)
+    {
+        const auto type = (shaper::Type) t;
+        float mx = 0;
+        for (float x = -20.0f; x <= 20.0f; x += 0.01f) mx = std::max (mx, std::abs (shaper::apply (type, x)));
+        const auto slope = (shaper::apply (type, 1.0e-3f) - shaper::apply (type, -1.0e-3f)) / 2.0e-3f;
+        check (mx <= 1.25f && std::abs (slope - 1.0f) < 0.1f, ("shaper " + juce::String (t) + ": bounded, unity slope").toRawUTF8(), slope);
+    }
+}
+
 int main()
 {
     juce::ScopedJuceInitialiser_GUI init;
@@ -279,6 +345,7 @@ int main()
     testCrossover (4);
     testMidSide();
     testAnalyzer();
+    testBiquadAndDynamics();
     std::printf ("%s (%d failures)\n", failures == 0 ? "ALL PASSED" : "FAILED", failures);
     return failures == 0 ? 0 : 1;
 }

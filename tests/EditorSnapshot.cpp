@@ -3,11 +3,14 @@
 #include <JuceHeader.h>
 #if XAZA_SNAPSHOT_LIMIT
  #include "../plugins/Limiter/Source/PluginEditor.h"
-#else
+#elif XAZA_SNAPSHOT_SCOPE
  #include "../plugins/Meter/Source/PluginEditor.h"
 #endif
 // Built twice: once against each plugin's shared code (XAZA_SNAPSHOT_LIMIT or XAZA_SNAPSHOT_SCOPE)
 juce::AudioProcessor* createPluginFilter();
+
+static float outPeak = 0.0f;
+static bool allFinite = true;
 
 static void feed (juce::AudioProcessor& p, int64_t& n, int blocks)
 {
@@ -28,6 +31,13 @@ static void feed (juce::AudioProcessor& p, int64_t& n, int blocks)
             b.setSample (1, i, (float) (kick + bass - pad * 0.5 + hat));
         }
         p.processBlock (b, midi);
+        for (int c = 0; c < 2; ++c)
+            for (int i = 0; i < b.getNumSamples(); ++i)
+            {
+                const auto v = b.getSample (c, i);
+                allFinite = allFinite && std::isfinite (v);
+                outPeak = std::max (outPeak, std::abs (v));
+            }
         if (auto* ed = p.getActiveEditor())
             for (auto* deck : ed->getChildren())
                 if (auto* d = dynamic_cast<xalza::VisualDeck*> (deck))
@@ -70,6 +80,8 @@ int main (int argc, char** argv)
         feed (*p, n, 200);
         save (*ed, argv[2]);
     }
+    std::printf ("%s: latency %d, output peak %.2f dBFS, finite %s\n", p->getName().toRawUTF8(), p->getLatencySamples(),
+                 juce::Decibels::gainToDecibels (outPeak, -100.0f), allFinite ? "yes" : "NO");
     p->editorBeingDeleted (ed.get());
-    return 0;
+    return allFinite ? 0 : 1;
 }
