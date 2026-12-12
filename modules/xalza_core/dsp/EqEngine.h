@@ -191,9 +191,14 @@ private:
             auto& sections = bank[(size_t) bi];
             std::array<BiquadCoeffs, maxSections> sec;
             const int ns = design (b, rate, sec);
+            // a changed band ramps its coefficients per sample across this sub-block (the stability
+            // region of (a1, a2) is convex, so every interpolated section is stable): no zipper steps
+            std::array<BiquadCoeffs, maxSections> from;
+            const bool ramp = ! (cache[(size_t) bi] == b) && cache[(size_t) bi].on && cache[(size_t) bi].shape == b.shape
+                              && cache[(size_t) bi].slope == b.slope && cache[(size_t) bi].route == b.route;
             if (! (cache[(size_t) bi] == b))
             {
-                for (int s = 0; s < ns; ++s) sections[(size_t) s].setCoeffs (sec[(size_t) s]);
+                for (int s = 0; s < ns; ++s) { from[(size_t) s] = sections[(size_t) s].coeffs(); sections[(size_t) s].setCoeffs (sec[(size_t) s]); }
                 cache[(size_t) bi] = b;
             }
             const bool msRoute = (b.route == mid || b.route == side) && ch > 1;
@@ -208,7 +213,19 @@ private:
                 for (int s = 0; s < ns; ++s)
                 {
                     auto& f = sections[(size_t) s];
-                    for (int i = 0; i < n; ++i) d[i] = f.process (c, d[i]);
+                    if (ramp)
+                    {
+                        const auto a = from[(size_t) s], z = sec[(size_t) s];
+                        for (int i = 0; i < n; ++i)
+                        {
+                            const double t = (double) (i + 1) / n;
+                            f.setCoeffs ({ a.b0 + (z.b0 - a.b0) * t, a.b1 + (z.b1 - a.b1) * t, a.b2 + (z.b2 - a.b2) * t,
+                                           a.a1 + (z.a1 - a.a1) * t, a.a2 + (z.a2 - a.a2) * t });
+                            d[i] = f.process (c, d[i]);
+                        }
+                    }
+                    else
+                        for (int i = 0; i < n; ++i) d[i] = f.process (c, d[i]);
                 }
             }
             if (msRoute) midside::decode (block);
