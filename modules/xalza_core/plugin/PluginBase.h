@@ -27,6 +27,9 @@ public:
     virtual EditorSpec editorSpec() const = 0;
     /** Optional: EQ curve / nodes for the interactive Equalizer mode. */
     virtual void addVisualHooks (VisualSources&) {}
+    /** Optional: an extra custom panel (e.g. the reference agent) shown with the parameter panels.
+        Set name and weight (width in knob units). */
+    virtual std::unique_ptr<juce::Component> createExtraPanel (juce::String& /*name*/, int& /*weight*/) { return {}; }
 
     // shared state ------------------------------------------------------------------------------
     juce::AudioProcessorValueTreeState state;
@@ -92,7 +95,8 @@ public:
 private:
     void timerCallback() override;
 
-    struct Panel { juce::String name; juce::Rectangle<int> bounds; std::vector<juce::Component*> items; };
+    struct Panel { juce::String name; juce::Rectangle<int> bounds; std::vector<juce::Component*> items; int weight = 0; bool custom = false; };
+    std::unique_ptr<juce::Component> extraPanel;
 
     PluginBase& processor;
     EditorSpec spec;

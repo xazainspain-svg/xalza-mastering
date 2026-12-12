@@ -375,6 +375,86 @@ static void testSpectralShaper()
         const auto atRes = sh.reductionAt (3000.0f), away = sh.reductionAt (300.0f);
         check (atRes < -6.0f && away > -1.5f, "spectral: 3 kHz resonance cut, 300 Hz untouched", atRes);
     }
+    // anti-compression: per-frequency expansion makes bursts stand out more than the steady part
+    {
+        SpectralShaper sh;
+        sh.prepare (fs, 1);
+        SpectralShaper::Settings s;
+        s.depth = 0.0f; s.compress = -1.0f; s.attackMs = 1.0f; s.releaseMs = 60.0f;
+        const int len = 96000, lat = sh.getLatencySamples();
+        juce::AudioBuffer<float> in (1, len), b (1, len);
+        for (int i = 0; i < len; ++i)
+        {
+            const bool burst = (i % 24000) < 2400;
+            in.setSample (0, i, (burst ? 0.4f : 0.1f) * (float) std::sin (juce::MathConstants<double>::twoPi * 1000.0 * i / fs));
+        }
+        b.makeCopyOf (in);
+        for (int start = 0; start < len; start += 512)
+        {
+            juce::dsp::AudioBlock<float> blk (b);
+            sh.process (blk.getSubBlock ((size_t) start, (size_t) juce::jmin (512, len - start)), s);
+        }
+        const auto ratioIn = in.getMagnitude (0, 72000, 2400) / in.getMagnitude (0, 84000, 2400);
+        const auto ratioOut = b.getMagnitude (0, 72000 + lat, 2400) / b.getMagnitude (0, 84000 + lat, 2400);
+        const auto gainDb = juce::Decibels::gainToDecibels (ratioOut / ratioIn);
+        check (gainDb > 2.0f && gainDb < 10.0f && sh.popMaxBoost() <= 9.0f, "spectral: anti-compression widens burst/steady contrast", gainDb);
+    }
+    // impact: onsets get louder relative to the steady part; micro < 0 does the opposite
+    for (float amount : { 1.0f, -1.0f })
+    {
+        SpectralShaper sh;
+        sh.prepare (fs, 1);
+        SpectralShaper::Settings s;
+        s.depth = 0.0f; s.attackMs = 1.0f; s.releaseMs = 40.0f;
+        if (amount > 0) s.impact = 1.0f; else s.micro = -1.0f;
+        const int len = 96000, lat = sh.getLatencySamples();
+        juce::AudioBuffer<float> in (1, len), b (1, len);
+        for (int i = 0; i < len; ++i)
+        {
+            const bool burst = (i % 12000) < 1200;
+            in.setSample (0, i, (burst ? 0.4f : 0.1f) * (float) std::sin (juce::MathConstants<double>::twoPi * 200.0 * i / fs));
+        }
+        b.makeCopyOf (in);
+        for (int start = 0; start < len; start += 512)
+        {
+            juce::dsp::AudioBlock<float> blk (b);
+            sh.process (blk.getSubBlock ((size_t) start, (size_t) juce::jmin (512, len - start)), s);
+        }
+        // onset window: first 30 ms of a burst vs the steady part
+        const auto ratioIn = in.getMagnitude (0, 72000, 1400) / in.getMagnitude (0, 78000, 2400);
+        const auto ratioOut = b.getMagnitude (0, 72000 + lat, 1400) / b.getMagnitude (0, 78000 + lat, 2400);
+        const auto db = juce::Decibels::gainToDecibels (ratioOut / ratioIn);
+        if (amount > 0) check (db > 1.5f, "spectral: impact boosts onsets", db);
+        else            check (db < -1.0f, "spectral: micro-dynamics smoothing softens onsets", db);
+    }
+    // stereo corrector: out-of-phase content becomes mono compatible; imbalance is pulled to centre
+    {
+        SpectralShaper sh;
+        sh.prepare (fs, 2);
+        SpectralShaper::Settings s;
+        s.depth = 0.0f; s.stereoFix = 1.0f; s.balanceFix = 1.0f;
+        const int len = 48000, lat = sh.getLatencySamples();
+        juce::AudioBuffer<float> b (2, len);
+        for (int i = 0; i < len; ++i)
+        {
+            const auto v = (float) std::sin (juce::MathConstants<double>::twoPi * 500.0 * i / fs);
+            b.setSample (0, i, 0.4f * v);
+            b.setSample (1, i, -0.2f * v);   // inverted and 6 dB quieter
+        }
+        for (int start = 0; start < len; start += 512)
+        {
+            juce::dsp::AudioBlock<float> blk (b);
+            sh.process (blk.getSubBlock ((size_t) start, (size_t) juce::jmin (512, len - start)), s);
+        }
+        juce::AudioBuffer<float> mono (1, len);
+        mono.copyFrom (0, 0, b, 0, 0, len);
+        mono.addFrom (0, 0, b, 1, 0, len);
+        const auto monoDb = juce::Decibels::gainToDecibels (mono.getMagnitude (0, lat + 24000, 12000) * 0.5f);
+        const auto balDb = juce::Decibels::gainToDecibels (b.getMagnitude (0, lat + 24000, 12000) / b.getMagnitude (1, lat + 24000, 12000));
+        // before: mono sum peak = 0.1 (-20 dB), balance +6 dB
+        check (monoDb > -16.0f, "stereo fix: out-of-phase -> mono compatible (was -20 dB)", monoDb);
+        check (std::abs (balDb) < 1.5f, "stereo fix: L/R imbalance pulled to centre", balDb);
+    }
 }
 
 int main()

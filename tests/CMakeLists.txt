@@ -33,3 +33,11 @@ foreach(plugin Limit Scope Eq Comp Clip Sat Stereo Multiband DynEq DeEss Transie
     target_link_libraries(Xaza${plugin}Snapshot PRIVATE ${shared} xalza_core juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags)
 endforeach()
+
+# End-to-end test of the SPECTRA reference agent (compiles the plugin source directly)
+juce_add_console_app(XazaSpectraAgentTest PRODUCT_NAME "XazaSpectraAgentTest")
+target_sources(XazaSpectraAgentTest PRIVATE SpectraAgentTest.cpp)
+juce_generate_juce_header(XazaSpectraAgentTest)
+target_compile_definitions(XazaSpectraAgentTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 XAZA_NO_PLUGIN_ENTRY=1)
+target_link_libraries(XazaSpectraAgentTest PRIVATE xalza_core juce::juce_audio_utils juce::juce_audio_formats juce::juce_dsp
+    PUBLIC juce::juce_recommended_config_flags)

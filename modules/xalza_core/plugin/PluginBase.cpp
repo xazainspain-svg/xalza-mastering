@@ -150,7 +150,20 @@ GenericEditor::GenericEditor (PluginBase& p)
         }
         panels.push_back (panel);
     }
-    panelRows = totalItems > 11 ? 2 : 1;
+    {
+        juce::String name;
+        int weight = 4;
+        extraPanel = p.createExtraPanel (name, weight);
+        if (extraPanel != nullptr)
+        {
+            addAndMakeVisible (*extraPanel);
+            panels.push_back ({ name, {}, { extraPanel.get() }, weight, true });
+            totalItems += weight;
+        }
+    }
+    for (auto& panel : panels)
+        if (panel.weight == 0) panel.weight = juce::jmax (1, (int) panel.items.size());
+    panelRows = totalItems > 22 ? 3 : totalItems > 11 ? 2 : 1;
 
     addAndMakeVisible (inBar);
     addAndMakeVisible (outBar);
@@ -211,7 +224,7 @@ void GenericEditor::paint (juce::Graphics& g)
         drawEngravedText (g, p.name, p.bounds.toFloat().withHeight (22).translated (12, 3),
                           juce::Justification::centredLeft, 11.0f, true);
         for (auto* c : p.items)
-            if (dynamic_cast<Knob*> (c) == nullptr)   // knobs engrave their own caption
+            if (! p.custom && dynamic_cast<Knob*> (c) == nullptr)   // knobs engrave their own caption
                 drawEngravedText (g, captions[c], c->getBounds().toFloat().withHeight (16).translated (0, -18),
                                   juce::Justification::centred, 10.0f, true);
     }
@@ -246,29 +259,34 @@ void GenericEditor::resized()
     // panels: split into rows with roughly equal item counts, widths proportional to item count
     std::vector<std::vector<Panel*>> rows ((size_t) panelRows);
     int total = 0;
-    for (auto& p : panels) total += (int) p.items.size();
+    for (auto& p : panels) total += p.weight;
     int acc = 0;
     for (auto& p : panels)
     {
         const auto row = juce::jmin (panelRows - 1, acc * panelRows / juce::jmax (1, total));
         rows[(size_t) row].push_back (&p);
-        acc += (int) p.items.size();
+        acc += p.weight;
     }
     for (int r = 0; r < panelRows; ++r)
     {
         auto rowArea = panelArea.removeFromTop (160);
         panelArea.removeFromTop (8);
         int items = 0;
-        for (auto* p : rows[(size_t) r]) items += juce::jmax (1, (int) p->items.size());
+        for (auto* p : rows[(size_t) r]) items += p->weight;
         const auto gap = 8;
         const auto unit = (rowArea.getWidth() - gap * ((int) rows[(size_t) r].size() - 1)) / juce::jmax (1, items);
         for (size_t i = 0; i < rows[(size_t) r].size(); ++i)
         {
             auto* p = rows[(size_t) r][i];
-            const auto wPanel = i + 1 == rows[(size_t) r].size() ? rowArea.getWidth() : unit * juce::jmax (1, (int) p->items.size());
+            const auto wPanel = i + 1 == rows[(size_t) r].size() ? rowArea.getWidth() : unit * p->weight;
             p->bounds = rowArea.removeFromLeft (wPanel);
             rowArea.removeFromLeft (gap);
             auto inner = p->bounds.reduced (8, 8).withTrimmedTop (18);
+            if (p->custom)
+            {
+                p->items[0]->setBounds (inner);
+                continue;
+            }
             const auto iw = inner.getWidth() / juce::jmax (1, (int) p->items.size());
             for (auto* c : p->items)
             {
