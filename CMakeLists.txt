@@ -106,6 +106,7 @@ xaza_add_plugin(Impact    XImp "XAZA IMPACT"    Dynamics)
 xaza_add_plugin(Micro     XMic "XAZA MICRO"     Dynamics)
 xaza_add_plugin(StereoFix XSfx "XAZA STEREOFIX" Spatial)
 xaza_add_plugin(Reference XRef "XAZA REFERENCE" Analyzer)
+xaza_add_plugin(Maximizer XMax "XAZA MAXIMIZER" Dynamics)
 
 # XAZA TUNE (own folder, own CMakeLists: needs MIDI input)
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/plugins/Tune/CMakeLists.txt)
