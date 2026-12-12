@@ -18,7 +18,7 @@ static juce::String midiName (float m)
 class TunePlugin : public PluginBase, private juce::Timer
 {
 public:
-    TunePlugin() : PluginBase (layout())
+    TunePlugin() : PluginBase (layout(), false)   // PSOLA keeps the level; auto gain would follow the vibrato
     {
         for (int i = 0; i < 12; ++i) noteParams[(size_t) i] = state.getRawParameterValue ("n" + juce::String (i));
         startTimerHz (15);
