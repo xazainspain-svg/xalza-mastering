@@ -24,6 +24,7 @@ END_JUCE_MODULE_DECLARATION
 #include "dsp/Crossover.h"
 #include "dsp/Biquad.h"
 #include "dsp/Dynamics.h"
+#include "dsp/SpectralShaper.h"
 #include "ui/XalzaLookAndFeel.h"
 #include "ui/LevelBar.h"
 #include "visual/AudioTap.h"

@@ -96,6 +96,7 @@ xaza_add_plugin(DynEq     XDeq "XAZA DYNEQ"     EQ)
 xaza_add_plugin(DeEss     XDes "XAZA DE-ESS"    Dynamics)
 xaza_add_plugin(Transient XTrn "XAZA TRANSIENT" Dynamics)
 xaza_add_plugin(Master    XMst "XAZA MASTER"    Mastering)
+xaza_add_plugin(Spectra   XSpc "XAZA SPECTRA"   EQ)
 
 if(XALZA_BUILD_TESTS)
     add_subdirectory(tests)

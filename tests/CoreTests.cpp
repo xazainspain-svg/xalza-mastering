@@ -330,6 +330,53 @@ static void testBiquadAndDynamics()
     }
 }
 
+static void testSpectralShaper()
+{
+    using namespace xalza;
+    const double fs = 48000.0;
+    // transparent at zero depth/compress: output = input delayed by the latency
+    {
+        SpectralShaper sh;
+        sh.prepare (fs, 2);
+        SpectralShaper::Settings s;
+        s.depth = 0.0f; s.compress = 0.0f;
+        const int len = 48000, lat = sh.getLatencySamples();
+        juce::AudioBuffer<float> in (2, len), b (2, len);
+        juce::Random rnd (5);
+        for (int c = 0; c < 2; ++c)
+            for (int i = 0; i < len; ++i) in.setSample (c, i, rnd.nextFloat() - 0.5f);
+        b.makeCopyOf (in);
+        for (int start = 0; start < len; start += 480)
+        {
+            juce::dsp::AudioBlock<float> blk (b);
+            sh.process (blk.getSubBlock ((size_t) start, (size_t) juce::jmin (480, len - start)), s);
+        }
+        double err = 0;
+        for (int c = 0; c < 2; ++c)
+            for (int i = lat + 2048; i < len; ++i) err = std::max (err, (double) std::abs (b.getSample (c, i) - in.getSample (c, i - lat)));
+        check (err < 1.0e-4, "spectral: transparent at 0 % (delay = latency)", err);
+    }
+    // a resonance (strong 3 kHz sine over pink-ish noise) is reduced, the noise around it much less
+    {
+        SpectralShaper sh;
+        sh.prepare (fs, 1);
+        SpectralShaper::Settings s;
+        s.depth = 1.0f; s.sharpness = 0.7f; s.selectivity = 0.3f; s.attackMs = 2.0f; s.releaseMs = 50.0f;
+        const int len = 96000;
+        juce::AudioBuffer<float> b (1, len);
+        juce::Random rnd (2);
+        for (int i = 0; i < len; ++i)
+            b.setSample (0, i, 0.05f * (rnd.nextFloat() - 0.5f) + 0.3f * (float) std::sin (juce::MathConstants<double>::twoPi * 3000.0 * i / fs));
+        for (int start = 0; start < len; start += 512)
+        {
+            juce::dsp::AudioBlock<float> blk (b);
+            sh.process (blk.getSubBlock ((size_t) start, (size_t) juce::jmin (512, len - start)), s);
+        }
+        const auto atRes = sh.reductionAt (3000.0f), away = sh.reductionAt (300.0f);
+        check (atRes < -6.0f && away > -1.5f, "spectral: 3 kHz resonance cut, 300 Hz untouched", atRes);
+    }
+}
+
 int main()
 {
     juce::ScopedJuceInitialiser_GUI init;
@@ -346,6 +393,7 @@ int main()
     testMidSide();
     testAnalyzer();
     testBiquadAndDynamics();
+    testSpectralShaper();
     std::printf ("%s (%d failures)\n", failures == 0 ? "ALL PASSED" : "FAILED", failures);
     return failures == 0 ? 0 : 1;
 }

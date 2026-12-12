@@ -39,7 +39,7 @@ Herramientas de verificación (en `build/tests`): `XalzaCoreTests` (33 tests de 
 Versión anterior (aluminio/naranja): `git checkout v0.1-aluminium`.
 macOS: las builds no están firmadas todavía (`xattr -dr com.apple.quarantine`).
 
-## The 12 plugins
+## The plugins
 
 | Plugin | What it does |
 |---|---|
@@ -55,6 +55,7 @@ macOS: las builds no están firmadas todavía (`xattr -dr com.apple.quarantine`)
 | XAZA DE-ESS | Split/wide de-esser with listen |
 | XAZA TRANSIENT | Level-independent attack/sustain designer |
 | XAZA MASTER | EQ → comp → stereo → sat → limiter in one window |
+| XAZA SPECTRA | Dynamic spectral EQ: STFT resonance suppressor + spectrum compressor, live reduction curve |
 
 New plugins derive from `xalza::PluginBase` (modules/xalza_core/plugin) and live in `plugins/<Name>/Plugin.cpp`.
 Snapshots: `build/tests/Xaza<Name>Snapshot_artefacts/Release/Xaza<Name>Snapshot out.png` (also prints latency, output peak and a NaN check).

@@ -17,7 +17,7 @@ target_link_libraries(XalzaVisualPreview PRIVATE xalza_core juce::juce_dsp
     PUBLIC juce::juce_recommended_config_flags)
 
 # Offline snapshots of the real editors, with audio running through the real processors
-foreach(plugin Limit Scope Eq Comp Clip Sat Stereo Multiband DynEq DeEss Transient Master)
+foreach(plugin Limit Scope Eq Comp Clip Sat Stereo Multiband DynEq DeEss Transient Master Spectra)
     if(plugin STREQUAL "Limit")
         set(shared XalzaLimiter)
     elseif(plugin STREQUAL "Scope")
