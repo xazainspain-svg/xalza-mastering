@@ -1,11 +1,64 @@
 namespace xalza
 {
-PluginBase::PluginBase (juce::AudioProcessorValueTreeState::ParameterLayout layout)
+static juce::AudioProcessorValueTreeState::ParameterLayout withAutoGainParam (juce::AudioProcessorValueTreeState::ParameterLayout l, bool add)
+{
+    if (add)
+        l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "autoGain", 1 }, "Auto gain", true));
+    return l;
+}
+
+PluginBase::PluginBase (juce::AudioProcessorValueTreeState::ParameterLayout layout, bool withAutoGain)
     : AudioProcessor (BusesProperties()
                           .withInput ("Input", juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      state (*this, nullptr, "XAZA", std::move (layout))
+      state (*this, nullptr, "XAZA", withAutoGainParam (std::move (layout), withAutoGain)),
+      hasAutoGain (withAutoGain)
 {
+    for (auto* p : getParameters())
+        if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (p))
+        {
+            auto e = std::make_unique<ParamEntry>();
+            e->id = r->paramID.toStdString();
+            e->raw = state.getRawParameterValue (r->paramID);
+            e->smooth = dynamic_cast<juce::AudioParameterFloat*> (r) != nullptr;
+            e->range = r->getNormalisableRange().getRange().getLength();
+            e->cur = e->prev = e->raw->load();
+            params.push_back (std::move (e));
+        }
+    std::sort (params.begin(), params.end(), [] (const auto& a, const auto& b) { return a->id < b->id; });
+}
+
+const PluginBase::ParamEntry* PluginBase::find (const char* id) const noexcept
+{
+    size_t lo = 0, hi = params.size();
+    while (lo < hi)
+    {
+        const auto mid = (lo + hi) / 2;
+        const auto c = std::strcmp (params[mid]->id.c_str(), id);
+        if (c == 0) return params[mid].get();
+        if (c < 0) lo = mid + 1; else hi = mid;
+    }
+    return nullptr;
+}
+
+void PluginBase::advanceParams (int numSamples, bool snap) noexcept
+{
+    const auto a = snap ? 1.0f : 1.0f - std::exp (-(float) numSamples / (0.02f * (float) fs));
+    for (auto& e : params)
+    {
+        const auto target = e->raw->load (std::memory_order_relaxed);
+        const auto c = e->cur.load (std::memory_order_relaxed);
+        e->prev.store (c, std::memory_order_relaxed);
+        if (! e->smooth || snap) { e->cur.store (target, std::memory_order_relaxed); continue; }
+        auto next = c + (target - c) * a;
+        if (std::abs (target - next) < 1.0e-5f * e->range) next = target;
+        e->cur.store (next, std::memory_order_relaxed);
+    }
+}
+
+bool PluginBase::autoGainBypassed() const
+{
+    return (find ("delta") != nullptr && flag ("delta")) || (find ("listen") != nullptr && flag ("listen"));
 }
 
 std::unique_ptr<juce::AudioParameterFloat> PluginBase::floatParam (const juce::String& id, const juce::String& name,
@@ -45,8 +98,22 @@ bool PluginBase::isBusesLayoutSupported (const BusesLayout& layouts) const
 void PluginBase::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     const auto ch = getTotalNumOutputChannels();
+    fs = sampleRate;
+    advanceParams (0, true);
+    advanceParams (0, true);
     setLatencySamples (0);
-    prepareDsp (sampleRate, samplesPerBlock, ch);
+    prepareDsp (sampleRate, juce::jmin (samplesPerBlock, subBlockSize), ch);
+    // K-weighting (BS.1770 shelf + high-pass) for the loudness-matched auto gain
+    for (auto* f : { &kShelfIn, &kShelfOut }) { f->reset(); f->setCoeffs (BiquadCoeffs::make (BiquadCoeffs::highShelf, sampleRate, 1681.97, 0.7072, 4.0)); }
+    for (auto* f : { &kHpIn, &kHpOut })       { f->reset(); f->setCoeffs (BiquadCoeffs::make (BiquadCoeffs::highPass, sampleRate, 38.13, 0.5003, 0.0)); }
+    meanIn = meanOut = 0.0;
+    inHistory.assign (2048, 0.0);
+    inHistoryPos = subBlocksSeen = agLearned = 0;
+    agPrimed = false;
+    agGain = agPrevGain = 1.0f;
+    float db = 0.0f;
+    if (hasAutoGain && flag ("autoGain") && staticAutoGainDb (db))
+        agGain = agPrevGain = juce::Decibels::decibelsToGain (db);
     outputMeter.prepare (sampleRate, samplesPerBlock, ch);
     outputLoudness.prepare (sampleRate, ch);
     inputTap.setSampleRate (sampleRate);
@@ -63,11 +130,93 @@ void PluginBase::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffe
     inputPeak = juce::jmax (pk, inputPeak.load() * 0.8f);
     inputTap.push (buffer);
 
-    processDsp (buffer);
+    const auto n = buffer.getNumSamples(), chs = buffer.getNumChannels();
+    for (int start = 0; start < n; start += subBlockSize)
+    {
+        const auto len = juce::jmin (subBlockSize, n - start);
+        advanceParams (len, false);
+        juce::AudioBuffer<float> sub (buffer.getArrayOfWritePointers(), chs, start, len);
+        if (hasAutoGain) runAutoGain (sub, sub, true);
+        processDsp (sub);
+        if (hasAutoGain) runAutoGain (sub, sub, false);
+    }
 
     outputMeter.process (buffer);
     outputLoudness.process (buffer);
     outputTap.push (buffer);
+}
+
+void PluginBase::runAutoGain (juce::AudioBuffer<float>& in, juce::AudioBuffer<float>& out, bool beforeDsp) noexcept
+{
+    const auto n = in.getNumSamples();
+    const auto chs = juce::jmin (in.getNumChannels(), Biquad::maxChannels);
+    auto kEnergy = [&] (juce::AudioBuffer<float>& b, Biquad& shelf, Biquad& hp)
+    {
+        double e = 0.0;
+        for (int c = 0; c < chs; ++c)
+        {
+            const auto* d = b.getReadPointer (c);
+            for (int i = 0; i < n; ++i) { const auto k = hp.process (c, shelf.process (c, d[i])); e += (double) k * k; }
+        }
+        return e / (double) juce::jmax (1, n);
+    };
+    if (beforeDsp)
+    {
+        inHistory[(size_t) inHistoryPos] = kEnergy (in, kShelfIn, kHpIn);
+        inHistoryPos = (inHistoryPos + 1) % (int) inHistory.size();
+        ++subBlocksSeen;
+        // compare with the input that this output block actually came from
+        const auto lagBlocks = juce::jlimit (0, (int) inHistory.size() - 1, (getLatencySamples() + subBlockSize / 2) / subBlockSize);
+        energyIn = subBlocksSeen > lagBlocks + 1
+                     ? inHistory[(size_t) ((inHistoryPos - 1 - lagBlocks + (int) inHistory.size()) % (int) inHistory.size())]
+                     : 0.0;
+        return;
+    }
+
+    const bool on = flag ("autoGain") && ! autoGainBypassed();
+    float target = 1.0f;
+    float db = 0.0f;
+    if (on && staticAutoGainDb (db))
+    {
+        target = juce::Decibels::decibelsToGain (juce::jlimit (-24.0f, 24.0f, db));
+        kEnergy (out, kShelfOut, kHpOut);   // keep the filter state warm
+    }
+    else
+    {
+        // user gains are not the plugin's process: take them out of the measured output
+        float user = 0.0f;
+        if (find ("output") != nullptr) user += param ("output");
+        if (find ("makeup") != nullptr) user += param ("makeup");
+        const auto userGain = juce::Decibels::decibelsToGain (user);
+        energyOut = kEnergy (out, kShelfOut, kHpOut) / (double) (userGain * userGain);
+        if (on && energyIn > 1.0e-7)   // gate: only learn from material above ~-70 LUFS
+        {
+            // running mean until the 1.5 s window has filled, then an exponential window
+            ++agLearned;
+            const auto b = juce::jmax ((double) n / (1.5 * fs), 1.0 / (double) agLearned);
+            agPrimed = true;
+            meanIn += (energyIn - meanIn) * b;
+            meanOut += (energyOut - meanOut) * b;
+        }
+        if (on && agPrimed && meanOut > 1.0e-12)
+        {
+            const auto want = (float) std::sqrt (meanIn / meanOut);
+            target = juce::jlimit (0.0625f, 16.0f, want);   // +-24 dB
+            // glide slowly so the compensation never pumps with the music
+            const auto a = 1.0f - std::exp (-(float) n / (0.3f * (float) fs));
+            target = agGain * std::pow (target / agGain, a);
+        }
+        else if (on)
+        {
+            target = agGain;
+        }
+    }
+
+    agPrevGain = agGain;
+    agGain = target;
+    autoGainDbNow = juce::Decibels::gainToDecibels (agGain);
+    if (agPrevGain == agGain) { if (agGain != 1.0f) out.applyGain (agGain); }
+    else out.applyGainRamp (0, n, agPrevGain, agGain);
 }
 
 void PluginBase::getStateInformation (juce::MemoryBlock& dest)
@@ -94,7 +243,7 @@ juce::AudioProcessorEditor* PluginBase::createEditor()
 
 // ---- GenericEditor -----------------------------------------------------------------------------
 GenericEditor::GenericEditor (PluginBase& p)
-    : AudioProcessorEditor (p), processor (p), spec (p.editorSpec()), deck (p.visualState())
+    : AudioProcessorEditor (p), processor (p), spec (p.editorSpecWithAutoGain()), deck (p.visualState())
 {
     setLookAndFeel (&lnf);
 

@@ -90,3 +90,26 @@ private:
     std::array<std::array<double, 2>, maxChannels> st {};
 };
 } // namespace xalza
+
+namespace xalza
+{
+/** First-order DC blocker (2 Hz by default): ~1 degree of phase at 100 Hz, far less than a biquad high-pass. */
+struct DcBlocker
+{
+    void prepare (double sampleRate, int channels, double hz = 2.0)
+    {
+        r = (float) (1.0 - juce::MathConstants<double>::twoPi * hz / sampleRate);
+        x1.assign ((size_t) channels, 0.0f);
+        y1.assign ((size_t) channels, 0.0f);
+    }
+    float process (int ch, float x) noexcept
+    {
+        const auto y = x - x1[(size_t) ch] + r * y1[(size_t) ch];
+        x1[(size_t) ch] = x;
+        y1[(size_t) ch] = y;
+        return y;
+    }
+    float r = 0.9999f;
+    std::vector<float> x1, y1;
+};
+} // namespace xalza

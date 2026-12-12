@@ -2,7 +2,9 @@
 using namespace xalza;
 
 /** XAZA DE-ESS: sibilance control. High-pass detector (linked), wide or split-band reduction,
-    listen mode to audition the detector band. Split mode is exact: low = x - HP(x), so it sums back to x. */
+    listen mode to audition the detector band. Split mode is a dynamic high shelf built from two
+    first-order stages y = x + (sqrt(g) - 1) * HP1(x): each stage's response stays between sqrt(g) and 1,
+    so the band can only be reduced (never boosted) and it is exactly x when idle. */
 class DeEssPlugin : public PluginBase
 {
 public:
@@ -24,6 +26,7 @@ public:
     {
         fs = sr;
         detector.reset(); split.reset(); env = 0.0f;
+        for (auto& f : shelf) f.reset();
         atk = std::exp (-1.0f / (0.0005f * (float) sr));
         rel = std::exp (-1.0f / (0.06f * (float) sr));
     }
@@ -33,7 +36,8 @@ public:
         const int n = buffer.getNumSamples(), ch = juce::jmin (buffer.getNumChannels(), Biquad::maxChannels);
         const auto hp = BiquadCoeffs::make (BiquadCoeffs::highPass, fs, param ("freq"), 0.707, 0.0);
         detector.setCoeffs (hp); split.setCoeffs (hp);
-        const float thr = param ("threshold"), range = param ("range"), out = juce::Decibels::decibelsToGain (param ("output"));
+        for (auto& f : shelf) f.setFrequency (param ("freq"), fs);
+        const float thr = param ("threshold"), range = param ("range");
         const bool wide = choice ("mode") == 1, listen = flag ("listen");
         float deepest = 0.0f;
 
@@ -48,15 +52,21 @@ public:
             const float g = juce::Decibels::decibelsToGain (redDb);
             for (int c = 0; c < ch; ++c)
             {
-                const float x = buffer.getSample (c, i), high = split.process (c, x);
+                const float x = buffer.getSample (c, i);
                 float y;
-                if (listen)     y = high * g;
+                if (listen)     y = split.process (c, x) * g;
                 else if (wide)  y = x * g;
-                else            y = (x - high) + high * g;
-                buffer.setSample (c, i, y * out);
+                else
+                {
+                    const float k = std::sqrt (g) - 1.0f;
+                    const float y1 = x + k * shelf[0].process (c, x);
+                    y = y1 + k * shelf[1].process (c, y1);
+                }
+                buffer.setSample (c, i, y);
             }
         }
         reportGainReduction (deepest);
+        applyGainRamp (buffer, "output");
     }
 
     EditorSpec editorSpec() const override
@@ -70,6 +80,25 @@ public:
 private:
     double fs = 48000.0;
     Biquad detector, split;
+    struct FirstOrderHp
+    {
+        float b0 = 1.0f, a1 = 0.0f;
+        std::array<float, Biquad::maxChannels> x1 {}, y1 {};
+        void setFrequency (float hz, double sr)
+        {
+            const auto k = (float) std::tan (juce::MathConstants<double>::pi * juce::jmin ((double) hz, 0.49 * sr) / sr);
+            b0 = 1.0f / (1.0f + k);
+            a1 = (k - 1.0f) / (k + 1.0f);
+        }
+        void reset() { x1.fill (0.0f); y1.fill (0.0f); }
+        float process (int c, float x) noexcept
+        {
+            const auto y = b0 * (x - x1[(size_t) c]) - a1 * y1[(size_t) c];
+            x1[(size_t) c] = x; y1[(size_t) c] = y;
+            return y;
+        }
+    };
+    std::array<FirstOrderHp, 2> shelf;
     float env = 0.0f, atk = 0.0f, rel = 0.0f;
 };
 

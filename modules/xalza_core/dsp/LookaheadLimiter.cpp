@@ -1,12 +1,14 @@
 namespace xalza
 {
-void LookaheadLimiter::prepare (double newSampleRate, int numChannels, double lookaheadMs)
+void LookaheadLimiter::prepare (double newSampleRate, int numChannels, double lookaheadMs, bool truePeak)
 {
+    tp = truePeak;
     jassert (numChannels <= maxChannels);
     sampleRate = newSampleRate;
     numCh = juce::jmin (numChannels, maxChannels);
     lookahead = juce::jmax (1, (int) std::round (lookaheadMs * 0.001 * sampleRate));
-    qCap = lookahead + 2;
+    maxHold = (int) std::ceil (0.02 * sampleRate);   // up to 20 ms hold
+    qCap = lookahead + maxHold + 2;
 
     paths.assign ((size_t) numCh, {});
     for (auto& p : paths)
@@ -15,6 +17,17 @@ void LookaheadLimiter::prepare (double newSampleRate, int numChannels, double lo
         p.qIndex.assign ((size_t) qCap, 0);
         p.boxBuf.assign ((size_t) lookahead, 1.0f);
         p.delay.assign ((size_t) lookahead + 1, 0.0f);
+    }
+    if (tp)
+    {
+        detector.prepare (numCh, 8, 96);
+        preDelay = detector.getDelay() + spread;
+        pre.assign ((size_t) numCh, std::vector<float> ((size_t) preDelay + 1, 0.0f));
+        spreadBuf.assign ((size_t) numCh, std::vector<float> ((size_t) (2 * spread + 1), 0.0f));
+    }
+    else
+    {
+        preDelay = 0;
     }
     reset();
 }
@@ -31,6 +44,10 @@ void LookaheadLimiter::reset()
     }
     boxPos = delayPos = 0;
     sampleIndex = 0;
+    detector.reset();
+    for (auto& v : pre) std::fill (v.begin(), v.end(), 0.0f);
+    for (auto& v : spreadBuf) std::fill (v.begin(), v.end(), 0.0f);
+    prePos = spreadPos = 0;
 }
 
 void LookaheadLimiter::setReleaseMs (float ms) noexcept
@@ -44,11 +61,13 @@ void LookaheadLimiter::process (const juce::dsp::AudioBlock<float>& block) noexc
 {
     const auto channels = juce::jmin ((int) block.getNumChannels(), numCh);
     const auto numSamples = (int) block.getNumSamples();
-    const auto window = (int64_t) lookahead + 1;
+    const auto window = (int64_t) lookahead + 1 + juce::jlimit (0, maxHold, holdSamples);
     const auto invL = 1.0 / (double) lookahead;
     const auto delaySize = lookahead + 1;
     float minGain = 1.0f;
-    std::array<float, maxChannels> required {};
+    std::array<float, maxChannels> required {}, input {};
+    // in true-peak mode a small safety margin covers the gain changing under the interpolation kernel
+    const auto limit = tp ? ceiling * 0.98f : ceiling;   // -0.18 dB safety
 
     for (int i = 0; i < numSamples; ++i)
     {
@@ -56,8 +75,25 @@ void LookaheadLimiter::process (const juce::dsp::AudioBlock<float>& block) noexc
         float linked = 1.0f;
         for (int ch = 0; ch < channels; ++ch)
         {
-            const auto peak = std::abs (block.getSample (ch, i));
-            required[(size_t) ch] = peak > ceiling ? ceiling / peak : 1.0f;
+            auto x = block.getSample (ch, i);
+            float peak;
+            if (tp)
+            {
+                // detector peak of the sample preDelay - spread old, spread over +-spread samples
+                auto& sb = spreadBuf[(size_t) ch];
+                sb[(size_t) spreadPos] = detector.push (ch, x);
+                peak = 0.0f;
+                for (auto v : sb) peak = juce::jmax (peak, v);
+                auto& pd = pre[(size_t) ch];
+                pd[(size_t) prePos] = x;
+                x = pd[(size_t) ((prePos + 1) % (preDelay + 1))];
+            }
+            else
+            {
+                peak = std::abs (x);
+            }
+            input[(size_t) ch] = x;
+            required[(size_t) ch] = peak > limit ? limit / peak : 1.0f;
             linked = juce::jmin (linked, required[(size_t) ch]);
         }
 
@@ -96,8 +132,13 @@ void LookaheadLimiter::process (const juce::dsp::AudioBlock<float>& block) noexc
             minGain = juce::jmin (minGain, gain);
 
             // 5. delay audio by L and apply gain (final clamp guards against rounding)
-            p.delay[(size_t) delayPos] = block.getSample (ch, i);
-            block.setSample (ch, i, juce::jlimit (-ceiling, ceiling, p.delay[(size_t) readPos] * gain));
+            p.delay[(size_t) delayPos] = input[(size_t) ch];
+            block.setSample (ch, i, juce::jlimit (-limit, limit, p.delay[(size_t) readPos] * gain));
+        }
+        if (tp)
+        {
+            prePos = (prePos + 1) % (preDelay + 1);
+            spreadPos = (spreadPos + 1) % (2 * spread + 1);
         }
 
         boxPos = (boxPos + 1) % lookahead;

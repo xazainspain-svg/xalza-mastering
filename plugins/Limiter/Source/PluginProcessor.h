@@ -36,9 +36,11 @@ private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
     static constexpr double lookaheadMs = 1.5;
-    static constexpr int oversamplingOrder = 2;   // 4x -> true-peak ceiling
-
-    std::unique_ptr<juce::dsp::Oversampling<float>> oversampler;
+    // clipper runs 8x oversampled (linear phase, integer latency); the limiter detects true peaks at the base rate
+    xalza::LinearOversampler oversampler;
+    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> clipBypassDelay;
+    juce::AudioBuffer<float> clipBypass;
+    juce::SmoothedValue<float> clipBlend { 0.0f }, clipThreshold { 1.0f };
     xalza::SoftClipper clipper;
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay;
     juce::AudioBuffer<float> dryBuffer;

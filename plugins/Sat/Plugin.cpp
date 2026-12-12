@@ -14,7 +14,6 @@ public:
         l.add (floatParam ("drive", "Drive", 0.0f, 24.0f, 6.0f, "dB", 1));
         l.add (choiceParam ("type", "Type", { "Tape", "Tube", "Transistor", "Fold" }, 0));
         l.add (floatParam ("tone", "Tone", -100.0f, 100.0f, 0.0f, "%", 0));
-        l.add (boolParam ("autoGain", "Auto gain", true));
         l.add (floatParam ("mix", "Mix", 0.0f, 100.0f, 100.0f, "%", 0));
         l.add (floatParam ("output", "Output", -12.0f, 12.0f, 0.0f, "dB", 1));
         return l;
@@ -23,17 +22,15 @@ public:
     void prepareDsp (double sr, int block, int ch) override
     {
         fs = sr;
-        os = std::make_unique<juce::dsp::Oversampling<float>> ((size_t) ch, 2,
-                 juce::dsp::Oversampling<float>::filterHalfBandFIREquiripple, true, true);
-        os->initProcessing ((size_t) block);
-        dcBlock.reset();
-        dcBlock.setCoeffs (BiquadCoeffs::make (BiquadCoeffs::highPass, sr * (double) os->getOversamplingFactor(), 8.0, 0.707, 0.0));
+        const int factor = sr <= 50000.0 ? 8 : (sr <= 100000.0 ? 4 : 2);
+        os.prepare (ch, factor, 64, block);
+        dcBlock.prepare (sr * factor, ch);
         dry.setSize (ch, block);
         dryDelay.prepare ({ sr, (juce::uint32) block, (juce::uint32) ch });
-        dryDelay.setMaximumDelayInSamples ((int) os->getLatencyInSamples() + 1);
-        dryDelay.setDelay (os->getLatencyInSamples());
+        dryDelay.setMaximumDelayInSamples ((int) os.getLatencyInSamples() + 1);
+        dryDelay.setDelay (os.getLatencyInSamples());
         pre.reset(); post.reset();
-        setLatencySamples ((int) os->getLatencyInSamples());
+        setLatencySamples ((int) os.getLatencyInSamples());
     }
 
     void processDsp (juce::AudioBuffer<float>& buffer) override
@@ -49,27 +46,33 @@ public:
 
         juce::dsp::AudioBlock<float> block (buffer);
         pre.process (block);
-        const float drive = juce::Decibels::decibelsToGain (param ("drive"));
+        // drive ramps per (oversampled) sample; level compensation is PluginBase's auto gain
+        const float driveA = juce::Decibels::decibelsToGain (paramStart ("drive")), driveB = juce::Decibels::decibelsToGain (param ("drive"));
         const auto type = (shaper::Type) choice ("type");
-        const float comp = flag ("autoGain") ? 1.0f / std::sqrt (drive) : 1.0f;
-        auto up = os->processSamplesUp (block);
+        auto up = os.processSamplesUp (block);
+        const auto upN = up.getNumSamples();
         for (size_t c = 0; c < up.getNumChannels(); ++c)
         {
             auto* d = up.getChannelPointer (c);
-            for (size_t i = 0; i < up.getNumSamples(); ++i)
-                d[i] = dcBlock.process ((int) c, shaper::apply (type, d[i] * drive) * comp);
+            for (size_t i = 0; i < upN; ++i)
+            {
+                const auto drive = driveA + (driveB - driveA) * (float) (i + 1) / (float) upN;
+                const auto y = shaper::apply (type, d[i] * drive);
+                d[i] = type == shaper::tube ? dcBlock.process ((int) c, y) : y;
+            }
         }
-        os->processSamplesDown (block);
+        os.processSamplesDown (block);
         post.process (block);
 
-        const float mix = param ("mix") * 0.01f, out = juce::Decibels::decibelsToGain (param ("output"));
+        const float mix = param ("mix") * 0.01f;
         for (int c = 0; c < ch; ++c)
             for (int i = 0; i < n; ++i)
             {
                 dryDelay.pushSample (c, dry.getSample (c, i));
                 const auto d = dryDelay.popSample (c);
-                buffer.setSample (c, i, (buffer.getSample (c, i) * mix + d * (1.0f - mix)) * out);
+                buffer.setSample (c, i, buffer.getSample (c, i) * mix + d * (1.0f - mix));
             }
+        applyGainRamp (buffer, "output");
     }
 
     EditorSpec editorSpec() const override
@@ -82,10 +85,10 @@ public:
 
 private:
     double fs = 48000.0;
-    std::unique_ptr<juce::dsp::Oversampling<float>> os;
-    Biquad dcBlock;   // removes the offset of the asymmetric (tube) curve
+    LinearOversampler os;
+    DcBlocker dcBlock;   // removes the offset of the asymmetric (tube) curve only
     juce::AudioBuffer<float> dry;
-    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay { 64 };
+    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay { 256 };
     Biquad pre, post;
 };
 

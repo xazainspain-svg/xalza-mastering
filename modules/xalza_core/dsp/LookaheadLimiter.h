@@ -17,16 +17,21 @@ class LookaheadLimiter
 public:
     static constexpr int maxChannels = 8;
 
-    void prepare (double sampleRate, int numChannels, double lookaheadMs);
+    /** truePeak: detect inter-sample peaks (8x sinc) at the base rate, so the output stays under
+        the ceiling in dBTP without running the limiter oversampled (latency grows by getDetectorDelay()). */
+    void prepare (double sampleRate, int numChannels, double lookaheadMs, bool truePeak = false);
     void reset();
 
     void setCeiling (float linearGain) noexcept   { ceiling = linearGain; }
     float getCeiling() const noexcept             { return ceiling; }
     void setReleaseMs (float ms) noexcept;
+    /** Hold the reduction this long after a peak before releasing (0..20 ms): with a hold longer
+        than half a bass period the gain stops following the waveform, so low-frequency THD drops. */
+    void setHoldMs (float ms) noexcept            { holdSamples = (int) std::round (juce::jlimit (0.0f, 20.0f, ms) * 0.001 * sampleRate); }
     void setAutoRelease (float amount01) noexcept { autoRelease = juce::jlimit (0.0f, 1.0f, amount01); }
     void setStereoLink (float amount01) noexcept  { link = juce::jlimit (0.0f, 1.0f, amount01); }
 
-    int getLatencySamples() const noexcept        { return lookahead; }
+    int getLatencySamples() const noexcept        { return lookahead + preDelay; }
 
     void process (const juce::dsp::AudioBlock<float>& block) noexcept;
 
@@ -46,11 +51,18 @@ private:
     };
 
     double sampleRate = 44100.0;
+    int holdSamples = 0, maxHold = 0;
     int lookahead = 64, qCap = 0, numCh = 0, boxPos = 0, delayPos = 0;
     int64_t sampleIndex = 0;
     float ceiling = 1.0f, releaseCoeff = 0.999f, slowCoeff = 0.9999f;
     float autoRelease = 0.0f, link = 1.0f;
     std::vector<GainPath> paths;
+
+    static constexpr int spread = 4;   // gain held flat +-spread samples around a true peak
+    bool tp = false;
+    int preDelay = 0, prePos = 0, spreadPos = 0;
+    TruePeakDetector detector;
+    std::vector<std::vector<float>> pre, spreadBuf;
 
     std::atomic<float> minGainSinceRead { 1.0f };
 };

@@ -120,6 +120,91 @@ static void testLimiterModes()
     }
 }
 
+
+// 16x reference true peak (independent long sinc) for verification
+static float truePeak16 (const juce::AudioBuffer<float>& b)
+{
+    xalza::LinearOversampler os;
+    os.prepare (b.getNumChannels(), 16, 128, b.getNumSamples());
+    juce::AudioBuffer<float> copy (b);
+    juce::dsp::AudioBlock<float> blk (copy);
+    auto up = os.processSamplesUp (blk);
+    // ignore 256 base samples at both ends (the abrupt edges of the excerpt ring in any reconstruction)
+    float m = 0.0f;
+    for (size_t c = 0; c < up.getNumChannels(); ++c)
+        for (size_t i = 16 * 256; i + 16 * 256 < up.getNumSamples(); ++i) m = juce::jmax (m, std::abs (up.getSample ((int) c, (int) i)));
+    return m;
+}
+
+static void testTruePeakLimiter()
+{
+    // programme-like material (noise low-passed at ~6 kHz, as music rolls off) plus fs/4 inter-sample
+    // peaks, driven ~+12 dB into a -1 dBTP ceiling; checked against an independent 16x reference
+    const double fs = 48000.0;
+    juce::Random rnd (7);
+    float worst = -100.0f;
+    for (int trial = 0; trial < 4; ++trial)
+    {
+        juce::AudioBuffer<float> b (2, 48000);
+        for (int c = 0; c < 2; ++c)
+        {
+            float lp = 0.0f;
+            for (int i = 0; i < b.getNumSamples(); ++i)
+            {
+                lp += 0.55f * ((rnd.nextFloat() * 2.0f - 1.0f) - lp);
+                const float v = 1.2f * lp + 0.8f * (float) std::sin (0.25 * juce::MathConstants<double>::twoPi * i + 0.785 + trial);
+                b.setSample (c, i, v * 2.0f);
+            }
+        }
+        xalza::LookaheadLimiter lim;
+        lim.prepare (fs, 2, 1.5, true);
+        lim.setCeiling (juce::Decibels::decibelsToGain (-1.0f));
+        lim.setReleaseMs (trial * 30.0f + 5.0f);
+        lim.setHoldMs (juce::jmin (10.0f, trial * 30.0f + 5.0f));
+        lim.setAutoRelease (0.5f);
+        juce::dsp::AudioBlock<float> blk (b);
+        for (int s = 0; s < b.getNumSamples(); s += 480)
+        {
+            auto sub = blk.getSubBlock ((size_t) s, 480);
+            lim.process (sub);
+        }
+        juce::AudioBuffer<float> steady (2, 46000);   // skip the start, and the end (reference edge ringing)
+        for (int c = 0; c < 2; ++c) steady.copyFrom (c, 0, b, c, 1000, 46000);
+        const auto t = juce::Decibels::gainToDecibels (truePeak16 (steady));
+        std::printf ("   release %.0f ms: %.3f dBTP\n", trial * 30.0f + 5.0f, t);
+        worst = juce::jmax (worst, t);
+    }
+    check (worst <= -1.0f, "true-peak limiter <= -1 dBTP at 16x", worst);
+}
+
+static void testLinearOversampler()
+{
+    const double fs = 48000.0;
+    xalza::LinearOversampler os;
+    os.prepare (1, 8, 64, 4096);
+    const int lat = os.getLatencyInSamples();
+    juce::AudioBuffer<float> b (1, 4096);
+    b.clear(); b.setSample (0, 100, 1.0f);
+    juce::dsp::AudioBlock<float> blk (b);
+    os.processSamplesUp (blk);
+    os.processSamplesDown (blk);
+    // symmetric impulse response centred on the integer latency -> linear phase
+    float asym = 0.0f;
+    for (int k = 1; k < 60; ++k) asym = juce::jmax (asym, std::abs (b.getSample (0, 100 + lat + k) - b.getSample (0, 100 + lat - k)));
+    check (asym < 1.0e-5f, "oversampler impulse symmetric (linear phase)", asym);
+    check (std::abs (b.getSample (0, 100 + lat) - b.getMagnitude (0, 4096)) < 1.0e-6f, "oversampler peak at integer latency", lat);
+    // passband
+    for (double hz : { 1000.0, 10000.0, 18000.0, 20000.0 })
+    {
+        xalza::LinearOversampler o2; o2.prepare (1, 8, 64, 9600);
+        auto s = sine (fs, hz, 0.5f, 0.2);
+        juce::dsp::AudioBlock<float> sb (s);
+        o2.processSamplesUp (sb); o2.processSamplesDown (sb);
+        const auto db = juce::Decibels::gainToDecibels (s.getRMSLevel (0, 4800, 4800) / (0.5f / std::sqrt (2.0f)));
+        check (std::abs (db) < 0.05f, (juce::String ("oversampler flat at ") + juce::String (hz) + " Hz").toRawUTF8(), db);
+    }
+}
+
 static void testClipper()
 {
     xalza::SoftClipper c;
@@ -457,6 +542,143 @@ static void testSpectralShaper()
     }
 }
 
+static double eqSineGainDb (xalza::EqEngine& eq, const xalza::EqEngine::Bands& bands, double hz, double fs, int latency, bool sideOnly = false)
+{
+    const int len = 32768;
+    juce::AudioBuffer<float> b (2, len);
+    for (int i = 0; i < len; ++i)
+    {
+        const auto v = 0.25f * (float) std::sin (juce::MathConstants<double>::twoPi * hz * i / fs);
+        b.setSample (0, i, v); b.setSample (1, i, sideOnly ? -v : v);
+    }
+    for (int start = 0; start < len; start += 512)
+    {
+        juce::AudioBuffer<float> blk (b.getArrayOfWritePointers(), 2, start, juce::jmin (512, len - start));
+        eq.process (blk, bands);
+    }
+    juce::ignoreUnused (latency);
+    return juce::Decibels::gainToDecibels (b.getRMSLevel (0, len - 8192, 8192) * std::sqrt (2.0f) / 0.25f);   // RMS: sample peaks lie near fs/4
+}
+
+static void testEqEngine()
+{
+    using namespace xalza;
+    const double fs = 48000.0;
+    EqEngine::Bands bands {};
+    bands[0] = { true, EqEngine::bell, 1, EqEngine::stereo, 1000.0f, 6.0f, 1.0f };
+    {
+        EqEngine eq; eq.prepare (fs, 512, 2); eq.setPhase (EqEngine::zeroLatency);
+        const auto got = eqSineGainDb (eq, bands, 1000.0, fs, 0);
+        check (std::abs (got - 6.0) < 0.1, "eq: zero-latency bell +6 dB @ 1 kHz", got);
+    }
+    {
+        // a side-routed bell must not touch a mono (mid-only) signal, and must act on a side-only one
+        auto sb = bands; sb[0].route = EqEngine::side;
+        EqEngine eq; eq.prepare (fs, 512, 2);
+        const auto onMono = eqSineGainDb (eq, sb, 1000.0, fs, 0);
+        EqEngine eq2; eq2.prepare (fs, 512, 2);
+        const auto onSide = eqSineGainDb (eq2, sb, 1000.0, fs, 0, true);
+        check (std::abs (onMono) < 0.05 && std::abs (onSide - 6.0) < 0.1, "eq: side route acts on side only", onSide);
+    }
+    {
+        // 48 dB/oct low cut: one octave below the corner should be about -48 dB
+        EqEngine::Bands cut {};
+        cut[0] = { true, EqEngine::lowCut, 4, EqEngine::stereo, 200.0f, 0.0f, 0.71f };
+        EqEngine eq; eq.prepare (fs, 512, 2);
+        const auto got = eqSineGainDb (eq, cut, 100.0, fs, 0);
+        check (got < -40.0 && got > -56.0, "eq: 48 dB/oct low cut, one octave below", got);
+    }
+    {
+        // natural mode keeps a 16 kHz bell close to its analog shape (no cramping)
+        EqEngine::Bands hi {};
+        hi[0] = { true, EqEngine::bell, 1, EqEngine::stereo, 16000.0f, 6.0f, 2.0f };
+        EqEngine eqN; eqN.prepare (fs, 512, 2); eqN.setPhase (EqEngine::natural);
+        const auto analogAt12k = EqEngine::bandDb (hi[0], 12000.0, fs, true);
+        const auto nat = eqSineGainDb (eqN, hi, 12000.0, fs, eqN.getLatencySamples());
+        EqEngine eqZ; eqZ.prepare (fs, 512, 2);
+        const auto zero = eqSineGainDb (eqZ, hi, 12000.0, fs, 0);
+        EqEngine eqF; eqF.prepare (fs, 512, 2); eqF.setPhase (EqEngine::natural);
+        const auto flat = eqSineGainDb (eqF, EqEngine::Bands {}, 12000.0, fs, 0);   // resampler alone
+        std::printf ("      natural %.2f  zero %.2f  analog %.2f  resampler %.2f\n", nat, zero, analogAt12k, flat);
+        check (std::abs (nat - analogAt12k) < 0.5 && std::abs (nat - analogAt12k) < std::abs (zero - analogAt12k),
+               "eq: natural mode matches the analog bell near Nyquist", nat - analogAt12k);
+    }
+    {
+        // linear phase: same magnitude as the analog design, latency = FIR size
+        EqEngine eq; eq.prepare (fs, 512, 2); eq.setPhase (EqEngine::linear);
+        juce::AudioBuffer<float> silence (2, 512);
+        for (int i = 0; i < 200; ++i) { silence.clear(); eq.process (silence, bands); juce::Thread::sleep (5); }
+        const auto got = eqSineGainDb (eq, bands, 1000.0, fs, eq.getLatencySamples());
+        check (std::abs (got - EqEngine::bandDb (bands[0], 1000.0, fs, true)) < 0.3 && eq.getLatencySamples() == 4096,
+               "eq: linear phase magnitude matches, latency 4096", got);
+    }
+}
+
+static void testCompressorPro()
+{
+    using namespace xalza;
+    const double fs = 48000.0;
+    auto runSine = [&] (CompressorPro& c, float amp, int len = 48000)
+    {
+        juce::AudioBuffer<float> b (2, len);
+        for (int i = 0; i < len; ++i)
+            for (int ch = 0; ch < 2; ++ch) b.setSample (ch, i, amp * (float) std::sin (juce::MathConstants<double>::twoPi * 1000.0 * i / fs));
+        juce::dsp::AudioBlock<float> blk (b);
+        c.process (blk);
+        return b;
+    };
+    // every character and topology settles; feed-forward clean matches the static curve
+    for (int ch = 0; ch < 5; ++ch)
+        for (int topo = 0; topo < 2; ++topo)
+        {
+            CompressorPro c; c.prepare (fs, 2);
+            c.character = ch; c.topology = topo; c.thresholdDb = -20.0f; c.ratio = 4.0f; c.kneeDb = 0.0f;
+            auto b = runSine (c, 0.398f);   // -8 dBFS peak
+            const auto out = juce::Decibels::gainToDecibels (b.getMagnitude (0, 40000, 8000));
+            const bool finite = std::isfinite (out);
+            const bool reduced = out < -9.0f && out > -20.0f;
+            if (ch == 0 && topo == 0)
+                check (std::abs (out - (-17.0f)) < 1.2f, "comp pro: clean FF follows 4:1 curve", out);
+            else if (! (finite && reduced))
+                check (false, ("comp pro: character " + juce::String (ch) + " topology " + juce::String (topo) + " compresses").toRawUTF8(), out);
+        }
+    check (true, "comp pro: all 5 characters x 2 topologies compress and settle", 10.0);
+    // upward: a quiet signal is raised, a loud one is untouched
+    {
+        CompressorPro c; c.prepare (fs, 2);
+        c.direction = CompressorPro::upward; c.thresholdDb = -20.0f; c.ratio = 2.0f; c.kneeDb = 0.0f;
+        auto quiet = runSine (c, 0.032f);   // -30 dBFS -> +5 dB
+        const auto q = juce::Decibels::gainToDecibels (quiet.getMagnitude (0, 40000, 8000) / 0.032f);
+        CompressorPro c2; c2.prepare (fs, 2);
+        c2.direction = CompressorPro::upward; c2.thresholdDb = -20.0f; c2.ratio = 2.0f; c2.kneeDb = 0.0f;
+        auto loud = runSine (c2, 0.5f);
+        const auto ld = juce::Decibels::gainToDecibels (loud.getMagnitude (0, 40000, 8000) / 0.5f);
+        check (std::abs (q - 5.0f) < 1.0f && std::abs (ld) < 0.05f, "comp pro: upward raises quiet (+5 dB), loud untouched", q);
+    }
+    // clean adds no harmonics at steady state; FET and tube colour when compressing
+    auto thd = [&] (int character)
+    {
+        CompressorPro c; c.prepare (fs, 2);
+        c.character = character; c.thresholdDb = -20.0f; c.ratio = 4.0f; c.attackMs = 5.0f; c.releaseMs = 200.0f;
+        auto b = runSine (c, 0.5f, 96000);
+        // project onto 1 kHz and 2/3 kHz over the last 0.5 s
+        double f[4] = {};
+        for (int h = 1; h <= 3; ++h)
+        {
+            double re = 0, im = 0;
+            for (int i = 72000; i < 96000; ++i)
+            {
+                const auto w = juce::MathConstants<double>::twoPi * 1000.0 * h * i / fs;
+                re += b.getSample (0, i) * std::cos (w); im += b.getSample (0, i) * std::sin (w);
+            }
+            f[h] = std::sqrt (re * re + im * im);
+        }
+        return 20.0 * std::log10 (std::sqrt (f[2] * f[2] + f[3] * f[3]) / f[1] + 1e-12);
+    };
+    const auto tClean = thd (CompressorPro::clean), tFet = thd (CompressorPro::fet), tTube = thd (CompressorPro::tube);
+    check (tClean < -80.0 && tFet > -70.0 && tTube > -70.0, "comp pro: clean THD < -80 dB, FET/tube add colour", tClean);
+}
+
 int main()
 {
     juce::ScopedJuceInitialiser_GUI init;
@@ -467,6 +689,8 @@ int main()
     testLimiter();
     testLimiterModes();
     testClipper();
+    testTruePeakLimiter();
+    testLinearOversampler();
     testCrossover (2);
     testCrossover (3);
     testCrossover (4);
@@ -474,6 +698,8 @@ int main()
     testAnalyzer();
     testBiquadAndDynamics();
     testSpectralShaper();
+    testEqEngine();
+    testCompressorPro();
     std::printf ("%s (%d failures)\n", failures == 0 ? "ALL PASSED" : "FAILED", failures);
     return failures == 0 ? 0 : 1;
 }

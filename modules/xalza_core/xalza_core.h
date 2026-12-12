@@ -18,6 +18,7 @@ END_JUCE_MODULE_DECLARATION
 
 #include "dsp/LoudnessMeter.h"
 #include "dsp/TruePeakMeter.h"
+#include "dsp/LinearOversampler.h"
 #include "dsp/LookaheadLimiter.h"
 #include "dsp/SoftClipper.h"
 #include "dsp/MidSide.h"
@@ -25,6 +26,7 @@ END_JUCE_MODULE_DECLARATION
 #include "dsp/Biquad.h"
 #include "dsp/Dynamics.h"
 #include "dsp/SpectralShaper.h"
+#include "dsp/EqEngine.h"
 #include "ui/XalzaLookAndFeel.h"
 #include "ui/LevelBar.h"
 #include "visual/AudioTap.h"
@@ -33,3 +35,5 @@ END_JUCE_MODULE_DECLARATION
 #include "visual/VisualEngine.h"
 #include "ui/VisualDeck.h"
 #include "plugin/PluginBase.h"
+#include "plugin/BandPanel.h"
+#include "plugin/SpectralPluginBase.h"

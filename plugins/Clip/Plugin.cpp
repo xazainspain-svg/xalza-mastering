@@ -1,11 +1,12 @@
 #include <JuceHeader.h>
 using namespace xalza;
 
-/** XAZA CLIP: oversampled (4x) soft/hard clipper with ceiling, drive and parallel mix. */
+/** XAZA CLIP: 16x linear-phase oversampled soft/hard clipper with drive and parallel mix,
+    followed by a base-rate true-peak safety stage so the output never exceeds the ceiling in dBTP. */
 class ClipPlugin : public PluginBase
 {
 public:
-    ClipPlugin() : PluginBase (layout()) {}
+    ClipPlugin() : PluginBase (layout(), false) {}   // peak tool: the ceiling sets the level (like a limiter)
 
     static juce::AudioProcessorValueTreeState::ParameterLayout layout()
     {
@@ -21,29 +22,31 @@ public:
 
     void prepareDsp (double sr, int block, int ch) override
     {
-        os = std::make_unique<juce::dsp::Oversampling<float>> ((size_t) ch, 2,
-                 juce::dsp::Oversampling<float>::filterHalfBandFIREquiripple, true, true);
-        os->initProcessing ((size_t) block);
+        os.prepare (ch, sr <= 50000.0 ? 16 : (sr <= 100000.0 ? 8 : 4), 64, block);   // hard clipping needs the headroom
+        safety.prepare (sr, ch, 1.0, true);
+        safety.setReleaseMs (15.0f);
+        safety.setAutoRelease (0.0f);
+        const auto latency = os.getLatencyInSamples() + safety.getLatencySamples();
         dry.setSize (ch, block);
         dryDelay.prepare ({ sr, (juce::uint32) block, (juce::uint32) ch });
-        dryDelay.setMaximumDelayInSamples ((int) os->getLatencyInSamples() + 1);
-        dryDelay.setDelay (os->getLatencyInSamples());
-        setLatencySamples ((int) os->getLatencyInSamples());
+        dryDelay.setMaximumDelayInSamples (os.getLatencyInSamples() + 1);
+        dryDelay.setDelay ((float) os.getLatencyInSamples());
+        setLatencySamples (latency);
     }
 
     void processDsp (juce::AudioBuffer<float>& buffer) override
     {
         const auto n = buffer.getNumSamples(), ch = buffer.getNumChannels();
         if (dry.getNumSamples() < n) dry.setSize (ch, n, false, false, true);
-        buffer.applyGain (juce::Decibels::decibelsToGain (param ("drive")));
+        applyGainRamp (buffer, "drive");
         for (int c = 0; c < ch; ++c) dry.copyFrom (c, 0, buffer, c, 0, n);
 
         clipper.threshold = juce::Decibels::decibelsToGain (param ("ceiling"));
         clipper.knee = param ("knee") * 0.01f * 0.9f;
         juce::dsp::AudioBlock<float> block (buffer);
-        auto up = os->processSamplesUp (block);
+        auto up = os.processSamplesUp (block);
         clipper.process (up);
-        os->processSamplesDown (block);
+        os.processSamplesDown (block);
 
         // latency-aligned dry path for mix and delta
         float deepest = 0.0f;
@@ -59,7 +62,10 @@ public:
                 buffer.setSample (c, i, delta ? d - wet : wet * mix + d * (1.0f - mix));
             }
         reportGainReduction (juce::jmax (-24.0f, deepest));
-        buffer.applyGain (juce::Decibels::decibelsToGain (param ("output")));
+        applyGainRamp (buffer, "output");
+        // true-peak safety (passes the delta signal through with the same latency)
+        safety.setCeiling (delta ? 64.0f : clipper.threshold);
+        safety.process (block);
     }
 
     EditorSpec editorSpec() const override
@@ -70,7 +76,8 @@ public:
     }
 
 private:
-    std::unique_ptr<juce::dsp::Oversampling<float>> os;
+    LinearOversampler os;
+    LookaheadLimiter safety;
     SoftClipper clipper;
     juce::AudioBuffer<float> dry;
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay { 1024 };

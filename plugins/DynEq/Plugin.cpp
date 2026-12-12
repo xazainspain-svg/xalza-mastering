@@ -20,6 +20,8 @@ public:
             l.add (floatParam ("q" + n, "Q " + n, 0.3f, 8.0f, 1.5f, "", 2, 1.5f));
             l.add (floatParam ("thr" + n, "Threshold " + n, -60.0f, 0.0f, -30.0f, "dB", 1));
             l.add (floatParam ("range" + n, "Range " + n, -18.0f, 18.0f, -6.0f, "dB", 1));
+            l.add (choiceParam ("shape" + n, "Shape " + n, { "Bell", "Low shelf", "High shelf" }, 0));
+            l.add (choiceParam ("route" + n, "Route " + n, EqEngine::routeNames(), 0));
         }
         l.add (floatParam ("attack", "Attack", 0.5f, 100.0f, 5.0f, "ms", 1, 10.0f));
         l.add (floatParam ("release", "Release", 10.0f, 1000.0f, 120.0f, "ms", 0, 150.0f));
@@ -43,9 +45,19 @@ public:
         for (int b = 0; b < numBands; ++b)
         {
             auto& band = bands[(size_t) b];
-            const auto id = juce::String (b + 1);
-            const float hz = param ("f" + id), q = param ("q" + id), thr = param ("thr" + id), range = param ("range" + id);
+            const float hz = param ("f", b + 1), q = param ("q", b + 1), thr = param ("thr", b + 1), range = param ("range", b + 1);
             band.detector.setCoeffs (BiquadCoeffs::make (BiquadCoeffs::bandPass, fs, hz, q, 0.0));
+            const int route = choice ("route", b + 1), shape = choice ("shape", b + 1);
+            const auto type = shape == 1 ? BiquadCoeffs::lowShelf : shape == 2 ? BiquadCoeffs::highShelf : BiquadCoeffs::peak;
+            const bool ms = (route == EqEngine::mid || route == EqEngine::side) && ch > 1;
+            auto uses = [&] (int c)
+            {
+                if (ch == 1 || route == EqEngine::stereo) return true;
+                if (route == EqEngine::mid || route == EqEngine::left) return c == 0;
+                return c == 1;
+            };
+            juce::dsp::AudioBlock<float> block (buffer);
+            if (ms) midside::encode (block);
 
             for (int start = 0; start < n; start += coeffInterval)
             {
@@ -53,25 +65,27 @@ public:
                 // detector runs ahead over this slice, then the filter uses the resulting gain
                 for (int i = start; i < end; ++i)
                 {
-                    float x = 0.0f;
-                    for (int c = 0; c < ch; ++c) x += buffer.getSample (c, i);
-                    const float lvl = std::abs (band.detector.process (0, x / (float) ch));
+                    float x = 0.0f; int used = 0;
+                    for (int c = 0; c < ch; ++c) if (uses (c)) { x += buffer.getSample (c, i); ++used; }
+                    const float lvl = std::abs (band.detector.process (0, x / (float) juce::jmax (1, used)));
                     band.env = lvl > band.env ? atk * band.env + (1.0f - atk) * lvl : rel * band.env + (1.0f - rel) * lvl;
                 }
                 const float over = juce::Decibels::gainToDecibels (band.env, -120.0f) - thr;
                 band.gainDb = range * juce::jlimit (0.0f, 1.0f, over / 12.0f);
-                band.filter.setCoeffs (BiquadCoeffs::make (BiquadCoeffs::peak, fs, hz, q, band.gainDb));
+                band.filter.setCoeffs (BiquadCoeffs::make (type, fs, hz, q, band.gainDb));
                 for (int c = 0; c < ch; ++c)
                 {
+                    if (! uses (c)) continue;
                     auto* d = buffer.getWritePointer (c);
                     for (int i = start; i < end; ++i) d[i] = band.filter.process (c, d[i]);
                 }
             }
+            if (ms) midside::decode (block);
             liveGain[(size_t) b] = band.gainDb;
             deepest = juce::jmin (deepest, band.gainDb);
         }
         reportGainReduction (deepest);
-        buffer.applyGain (juce::Decibels::decibelsToGain (param ("output")));
+        applyGainRamp (buffer, "output");
     }
 
     void addVisualHooks (VisualSources& s) override
@@ -82,9 +96,9 @@ public:
             double db = 0;
             for (int b = 0; b < numBands; ++b)
             {
-                const auto id = juce::String (b + 1);
-                db += BiquadCoeffs::make (BiquadCoeffs::peak, sr, param ("f" + id), param ("q" + id),
-                                          liveGain[(size_t) b].load()).magnitudeDb (hz, sr);
+                const int shape = choice ("shape", b + 1);
+                const auto type = shape == 1 ? BiquadCoeffs::lowShelf : shape == 2 ? BiquadCoeffs::highShelf : BiquadCoeffs::peak;
+                db += BiquadCoeffs::make (type, sr, param ("f", b + 1), param ("q", b + 1), liveGain[(size_t) b].load()).magnitudeDb (hz, sr);
             }
             return (float) db;
         };
@@ -92,7 +106,7 @@ public:
         {
             std::vector<EqNode> nodes;
             for (int b = 0; b < numBands; ++b)
-                nodes.push_back ({ param ("f" + juce::String (b + 1)), param ("range" + juce::String (b + 1)), true });
+                nodes.push_back ({ param ("f", b + 1), param ("range", b + 1), true });
             return nodes;
         };
         s.setEqNode = [this] (int i, float hz, float db)
@@ -109,7 +123,7 @@ public:
         for (int b = 0; b < numBands; ++b)
         {
             const auto n = juce::String (b + 1);
-            s.groups.push_back ({ "Band " + n, { "f" + n, "q" + n, "thr" + n, "range" + n } });
+            s.groups.push_back ({ "Band " + n, { "shape" + n, "route" + n, "f" + n, "q" + n, "thr" + n, "range" + n } });
         }
         s.groups.push_back ({ "Global", { "attack", "release", "output" } });
         return s;

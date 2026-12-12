@@ -1,7 +1,7 @@
 // End-to-end check of the SPECTRA reference agent: writes a bright reference file, plays a dull mix,
 // runs the agent and verifies the match curve moves the mix towards the reference.
 #include <JuceHeader.h>
-#include "../plugins/Spectra/Plugin.cpp"
+#include "../plugins/Reference/Plugin.cpp"
 
 static float tone (double t, float hiGain)
 {
@@ -30,7 +30,7 @@ int main()
         w->writeFromAudioSampleBuffer (b, 0, b.getNumSamples());
     }
 
-    SpectraPlugin p;
+    ReferencePlugin p;
     p.setPlayConfigDetails (2, 2, fs, 512);
     p.prepareToPlay (fs, 512);
     p.loadReference (file);

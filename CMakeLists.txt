@@ -42,6 +42,8 @@ if(XALZA_ASSET_FILES)
 endif()
 
 # Common settings for every plugin in the collection
+option(XAZA_LTO "Link-time optimisation (release builds)" ON)
+
 function(xalza_configure_plugin target)
     juce_generate_juce_header(${target})
     target_compile_definitions(${target} PUBLIC
@@ -57,8 +59,10 @@ function(xalza_configure_plugin target)
     target_link_libraries(${target}
         PRIVATE xalza_core juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags
-               juce::juce_recommended_lto_flags
                juce::juce_recommended_warning_flags)
+    if(XAZA_LTO)
+        target_link_libraries(${target} PUBLIC juce::juce_recommended_lto_flags)
+    endif()
 endfunction()
 
 add_subdirectory(plugins/Limiter)
@@ -97,6 +101,11 @@ xaza_add_plugin(DeEss     XDes "XAZA DE-ESS"    Dynamics)
 xaza_add_plugin(Transient XTrn "XAZA TRANSIENT" Dynamics)
 xaza_add_plugin(Master    XMst "XAZA MASTER"    Mastering)
 xaza_add_plugin(Spectra   XSpc "XAZA SPECTRA"   EQ)
+xaza_add_plugin(Expand    XExp "XAZA EXPAND"    Dynamics)
+xaza_add_plugin(Impact    XImp "XAZA IMPACT"    Dynamics)
+xaza_add_plugin(Micro     XMic "XAZA MICRO"     Dynamics)
+xaza_add_plugin(StereoFix XSfx "XAZA STEREOFIX" Spatial)
+xaza_add_plugin(Reference XRef "XAZA REFERENCE" Analyzer)
 
 # XAZA TUNE (own folder, own CMakeLists: needs MIDI input)
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/plugins/Tune/CMakeLists.txt)

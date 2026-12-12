@@ -60,15 +60,20 @@ bool LimiterProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 void LimiterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     const auto numChannels = getTotalNumOutputChannels();
-    oversampler = std::make_unique<juce::dsp::Oversampling<float>> (
-        (size_t) numChannels, oversamplingOrder,
-        juce::dsp::Oversampling<float>::filterHalfBandFIREquiripple, true, true);
-    oversampler->initProcessing ((size_t) samplesPerBlock);
+    const int factor = sampleRate <= 50000.0 ? 8 : (sampleRate <= 100000.0 ? 4 : 2);
+    oversampler.prepare (numChannels, factor, 64, samplesPerBlock);
+    const auto osLatency = oversampler.getLatencyInSamples();
 
-    const auto factor = (int) oversampler->getOversamplingFactor();
-    // Look-ahead in base-rate samples, kept a multiple of the factor so latency is an integer
-    const auto baseLookahead = juce::jmax (1, (int) std::round (lookaheadMs * 0.001 * sampleRate));
-    limiter.prepare (sampleRate * factor, numChannels, 1000.0 * baseLookahead / sampleRate);
+    clipBypassDelay.prepare ({ sampleRate, (juce::uint32) samplesPerBlock, (juce::uint32) numChannels });
+    clipBypassDelay.setMaximumDelayInSamples (osLatency + 1);
+    clipBypassDelay.setDelay ((float) osLatency);
+    clipBypass.setSize (numChannels, samplesPerBlock);
+    clipBlend.reset (sampleRate, 0.02);
+    clipBlend.setCurrentAndTargetValue (clipParam->load() > 0.0f ? 1.0f : 0.0f);
+    clipThreshold.reset (sampleRate * factor, 0.02);
+    clipThreshold.setCurrentAndTargetValue (1.0f);
+
+    limiter.prepare (sampleRate, numChannels, lookaheadMs, true);
     outputMeter.prepare (sampleRate, samplesPerBlock, numChannels);
     outputLoudness.prepare (sampleRate, numChannels);
     inputTap.setSampleRate (sampleRate);
@@ -77,7 +82,7 @@ void LimiterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     inputGain.reset (sampleRate, 0.05);
     inputGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (inputParam->load()));
 
-    const auto latency = (int) oversampler->getLatencyInSamples() + baseLookahead;
+    const auto latency = osLatency + limiter.getLatencySamples();
     setLatencySamples (latency);
 
     dryDelay.prepare ({ sampleRate, (juce::uint32) samplesPerBlock, (juce::uint32) numChannels });
@@ -95,11 +100,13 @@ void LimiterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     inputGain.setTargetValue (juce::Decibels::decibelsToGain (inputParam->load()));
     limiter.setCeiling (juce::Decibels::decibelsToGain (ceilingParam->load()));
     limiter.setReleaseMs (releaseParam->load());
+    limiter.setHoldMs (juce::jmin (10.0f, releaseParam->load()));
     limiter.setAutoRelease (autoReleaseParam->load() * 0.01f);
     limiter.setStereoLink (linkParam->load() * 0.01f);
 
     const auto clipAmount = clipParam->load() * 0.01f;
-    clipper.threshold = limiter.getCeiling() * juce::Decibels::decibelsToGain (6.0f * (1.0f - clipAmount));
+    clipThreshold.setTargetValue (limiter.getCeiling() * juce::Decibels::decibelsToGain (6.0f * (1.0f - clipAmount)));
+    clipBlend.setTargetValue (clipAmount > 0.0f ? 1.0f : 0.0f);
 
     if (inputGain.isSmoothing())
     {
@@ -126,11 +133,36 @@ void LimiterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
             dryBuffer.copyFrom (ch, 0, buffer, ch, 0, numSamples);
 
     juce::dsp::AudioBlock<float> block (buffer);
-    auto up = oversampler->processSamplesUp (block);
-    if (clipAmount > 0.0f)
-        clipper.process (up);
-    limiter.process (up);
-    oversampler->processSamplesDown (block);
+    if (clipBypass.getNumSamples() < numSamples)
+        clipBypass.setSize (buffer.getNumChannels(), numSamples, false, false, true);
+    for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+    {
+        auto* src = buffer.getReadPointer (ch);
+        auto* dst = clipBypass.getWritePointer (ch);
+        for (int i = 0; i < numSamples; ++i)
+        {
+            clipBypassDelay.pushSample (ch, src[i]);
+            dst[i] = clipBypassDelay.popSample (ch);
+        }
+    }
+    {
+        auto up = oversampler.processSamplesUp (block);
+        const auto upN = (int) up.getNumSamples();
+        for (int i = 0; i < upN; ++i)
+        {
+            clipper.threshold = clipThreshold.getNextValue();
+            for (size_t ch = 0; ch < up.getNumChannels(); ++ch)
+                up.setSample ((int) ch, i, clipper.processSample (up.getSample ((int) ch, i)));
+        }
+        oversampler.processSamplesDown (block);
+    }
+    for (int i = 0; i < numSamples; ++i)   // crossfade clipper in/out (both paths share the latency)
+    {
+        const auto b = clipBlend.getNextValue();
+        for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+            buffer.setSample (ch, i, clipBypass.getSample (ch, i) + (buffer.getSample (ch, i) - clipBypass.getSample (ch, i)) * b);
+    }
+    limiter.process (block);
 
     // Dry path stays latency-aligned even when delta is off, so toggling is click-free in timing
     juce::dsp::AudioBlock<float> dryBlock (dryBuffer.getArrayOfWritePointers(),

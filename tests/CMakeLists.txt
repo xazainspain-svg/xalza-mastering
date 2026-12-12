@@ -17,7 +17,7 @@ target_link_libraries(XalzaVisualPreview PRIVATE xalza_core juce::juce_dsp
     PUBLIC juce::juce_recommended_config_flags)
 
 # Offline snapshots of the real editors, with audio running through the real processors
-foreach(plugin Limit Scope Eq Comp Clip Sat Stereo Multiband DynEq DeEss Transient Master Spectra)
+foreach(plugin Limit Scope Eq Comp Clip Sat Stereo Multiband DynEq DeEss Transient Master Spectra Expand Impact Micro StereoFix Reference)
     if(plugin STREQUAL "Limit")
         set(shared XalzaLimiter)
     elseif(plugin STREQUAL "Scope")
@@ -41,3 +41,19 @@ juce_generate_juce_header(XazaSpectraAgentTest)
 target_compile_definitions(XazaSpectraAgentTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 XAZA_NO_PLUGIN_ENTRY=1)
 target_link_libraries(XazaSpectraAgentTest PRIVATE xalza_core juce::juce_audio_utils juce::juce_audio_formats juce::juce_dsp
     PUBLIC juce::juce_recommended_config_flags)
+
+# Offline measurement host (audit bench): tests/measure/*.py drive these to check phase, latency,
+# true peak, aliasing, gain, clicks and THD against the QA criteria.
+option(XAZA_BUILD_MEASURE "Build the offline measurement hosts" ON)
+if(XAZA_BUILD_MEASURE)
+    foreach(t XazaEq XazaComp XazaClip XazaSat XazaStereo XazaMultiband XazaDynEq XazaDeEss XazaTransient XazaMaster XazaSpectra XalzaLimiter XazaExpand XazaImpact XazaMicro XazaStereoFix XazaReference)
+        if(TARGET ${t})
+            add_executable(M_${t} ${CMAKE_CURRENT_SOURCE_DIR}/measure/Measure.cpp)
+            target_include_directories(M_${t} PRIVATE $<TARGET_PROPERTY:${t},INCLUDE_DIRECTORIES>)
+            target_compile_definitions(M_${t} PRIVATE $<TARGET_PROPERTY:${t},COMPILE_DEFINITIONS>)
+            target_compile_features(M_${t} PRIVATE cxx_std_20)
+            target_link_libraries(M_${t} PRIVATE ${t})
+            set_target_properties(M_${t} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests)
+        endif()
+    endforeach()
+endif()
