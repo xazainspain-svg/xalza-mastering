@@ -66,7 +66,7 @@ jobs:
             unzip -q pv.zip; PV=pluginval.app/Contents/MacOS/pluginval
           else
             curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
-            unzip -q pv.zip; PV=./pluginval.exe
+            7z x -y pv.zip > /dev/null; PV=./pluginval.exe
           fi
           for p in dist/*.vst3; do "$PV" --strictness-level 8 --skip-gui-tests --validate "$p"; done
 
