@@ -8,6 +8,10 @@ on:
         description: build run whose xalza-macos artifact to package
         required: true
 
+permissions:
+  actions: read
+  contents: read
+
 jobs:
   pkg:
     runs-on: macos-latest
