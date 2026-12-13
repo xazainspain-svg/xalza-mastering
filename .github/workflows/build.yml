@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     strategy:
@@ -17,6 +21,7 @@ jobs:
           - os: macos-latest
             name: macos
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
 
@@ -27,10 +32,10 @@ jobs:
           if [ "${{ matrix.name }}" = "macos" ]; then
             EXTRA='-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0'
           fi
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release $EXTRA
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DXAZA_LTO=OFF $EXTRA
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --config Release --parallel 3
 
       - name: Test DSP
         shell: bash
