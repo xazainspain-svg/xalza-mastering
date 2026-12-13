@@ -116,3 +116,20 @@ endif()
 if(XALZA_BUILD_TESTS)
     add_subdirectory(tests)
 endif()
+
+# CI aggregate: only the shipped plugin formats (no Standalone) and the conformance tests
+add_custom_target(xaza_ci)
+foreach(t XazaEq XazaComp XazaClip XazaSat XazaStereo XazaMultiband XazaDynEq XazaDeEss XazaTransient
+          XazaMaster XazaSpectra XazaExpand XazaImpact XazaMicro XazaStereoFix XazaReference XazaMaximizer
+          XalzaLimiter XalzaMeter XazaTune)
+    foreach(f VST3 AU)
+        if(TARGET ${t}_${f})
+            add_dependencies(xaza_ci ${t}_${f})
+        endif()
+    endforeach()
+endforeach()
+foreach(t XalzaCoreTests XalzaMeterConformance)
+    if(TARGET ${t})
+        add_dependencies(xaza_ci ${t})
+    endif()
+endforeach()

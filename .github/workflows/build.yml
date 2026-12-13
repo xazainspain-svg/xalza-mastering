@@ -3,7 +3,9 @@ name: build
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '**.md']
   pull_request:
+    paths-ignore: ['docs/**', '**.md']
   workflow_dispatch:
 
 concurrency:
@@ -21,7 +23,7 @@ jobs:
           - os: macos-latest
             name: macos
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 150
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
 
@@ -32,10 +34,10 @@ jobs:
           if [ "${{ matrix.name }}" = "macos" ]; then
             EXTRA='-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0'
           fi
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DXAZA_LTO=OFF $EXTRA
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DXAZA_LTO=OFF -DXAZA_BUILD_MEASURE=OFF $EXTRA
 
       - name: Build
-        run: cmake --build build --config Release --parallel 3
+        run: cmake --build build --config Release --target xaza_ci --parallel 4
 
       - name: Test DSP
         shell: bash
