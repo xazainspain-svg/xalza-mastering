@@ -216,6 +216,17 @@ public:
         applyGainRamp (buffer, "output");
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Master Gentle 4-Band", { { "thr1", -20.0f }, { "ratio1", 1.6f }, { "thr2", -18.0f }, { "ratio2", 1.4f }, { "thr3", -18.0f }, { "ratio3", 1.4f }, { "thr4", -20.0f }, { "ratio4", 1.6f }, { "autoRelease", 1.0f } } },
+            { "Low-End Control", { { "thr1", -24.0f }, { "ratio1", 3.0f }, { "attack", 20.0f }, { "release", 180.0f }, { "ratio2", 1.0f }, { "ratio3", 1.0f }, { "ratio4", 1.0f } } },
+            { "De-Harsh Highs", { { "thr3", -24.0f }, { "ratio3", 2.5f }, { "thr4", -24.0f }, { "ratio4", 2.0f }, { "ratio1", 1.0f }, { "ratio2", 1.0f }, { "attack", 5.0f } } },
+            { "Loud & Dense", { { "thr1", -22.0f }, { "ratio1", 2.5f }, { "thr2", -22.0f }, { "ratio2", 2.5f }, { "thr3", -22.0f }, { "ratio3", 2.5f }, { "thr4", -22.0f }, { "ratio4", 2.5f }, { "character", 1.0f }, { "output", 1.0f } } },
+            { "Upward Rescue", { { "direction", 1.0f }, { "thr1", -36.0f }, { "thr2", -36.0f }, { "thr3", -36.0f }, { "thr4", -36.0f }, { "ratio1", 1.5f }, { "ratio2", 1.5f }, { "ratio3", 1.5f }, { "ratio4", 1.5f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         EditorSpec s { "Multiband", "4-band mastering compressor", { { "Crossover", { "phase", "x1", "x2", "x3" } } },

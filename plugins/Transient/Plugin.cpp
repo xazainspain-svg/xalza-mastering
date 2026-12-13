@@ -183,6 +183,18 @@ public:
         }
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Drum Punch", { { "attack", 40.0f }, { "sustain", -10.0f } } },
+            { "Tighten Room", { { "sustain", -40.0f }, { "speed", 15.0f } } },
+            { "Master Snap", { { "attack", 15.0f }, { "split", 1.0f }, { "attackLow", 10.0f }, { "attackHigh", 20.0f } } },
+            { "Soften Attack", { { "attack", -35.0f } } },
+            { "Lookahead Precision", { { "algorithm", 1.0f }, { "attack", 30.0f } } },
+            { "Clip Transients", { { "algorithm", 2.0f }, { "attack", -20.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "Transient", "Transient designer",

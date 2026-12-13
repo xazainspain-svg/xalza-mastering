@@ -36,6 +36,7 @@ public:
         l.add (floatParam ("gain", "Gain", 0.0f, 24.0f, 0.0f, "dB", 1));
         l.add (floatParam ("ceiling", "Ceiling", -12.0f, 0.0f, -1.0f, "dB", 1));
         l.add (floatParam ("release", "Release", 1.0f, 1000.0f, 60.0f, "ms", 0, 60.0f));
+        l.add (choiceParam ("latency", "Latency", { "Standard", "Low" }, 0));
         return l;
     }
 
@@ -54,14 +55,28 @@ public:
         comp.kneeDb = 6.0f;
         for (auto& f : sideHp) f.reset();
         const int factor = sr <= 50000.0 ? 8 : (sr <= 100000.0 ? 4 : 2);
-        os.prepare (ch, factor, 64, block);
+        // Standard: 64-tap oversampler + 1.5 ms look-ahead, 96-tap detector (187 samples at 48 kHz)
+        // Low: 32-tap oversampler (flat to 20 kHz) + 0.5 ms look-ahead, 32-tap detector (75 samples)
+        oss[0].prepare (ch, factor, 64, block);
+        oss[1].prepare (ch, factor, 32, block, 1.0, 7.0);
         dcBlock.prepare (sr * factor, ch);
-        limiter.prepare (sr, ch, lookaheadMs, true);
-        setLatencySamples (os.getLatencyInSamples() + limiter.getLatencySamples());
+        lims[0].prepare (sr, ch, lookaheadMs, true);
+        lims[1].prepare (sr, ch, 0.5, true, 32);
+        const auto* lowParam = state.getRawParameterValue ("latency");
+        low = lowParam != nullptr && lowParam->load() > 0.5f;
+        setLatencySamples (oss[low].getLatencyInSamples() + lims[low].getLatencySamples());
     }
 
     void processDsp (juce::AudioBuffer<float>& buffer) override
     {
+        if ((choice ("latency") == 1) != low)
+        {
+            low = choice ("latency") == 1;
+            oss[low].reset(); lims[low].reset();
+            setLatencySamples (oss[low].getLatencyInSamples() + lims[low].getLatencySamples());
+        }
+        auto& os = oss[low];
+        auto& limiter = lims[low];
         const int n = buffer.getNumSamples(), ch = buffer.getNumChannels();
         juce::dsp::AudioBlock<float> block (buffer);
 
@@ -154,6 +169,17 @@ public:
         };
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Streaming Polish", { { "lowGain", 1.0f }, { "highGain", 1.5f }, { "compThr", -16.0f }, { "compRatio", 1.5f }, { "monoBass", 100.0f }, { "gain", 4.0f } } },
+            { "Warm Analog", { { "lowGain", 1.5f }, { "highGain", -0.5f }, { "satOn", 1.0f }, { "satDrive", 3.0f }, { "satType", 1.0f }, { "gain", 4.0f } } },
+            { "Loud Modern", { { "highGain", 2.0f }, { "compThr", -18.0f }, { "compRatio", 2.0f }, { "satOn", 1.0f }, { "satDrive", 4.0f }, { "gain", 8.0f }, { "width", 110.0f }, { "monoBass", 120.0f } } },
+            { "Gentle Glue", { { "compThr", -14.0f }, { "compRatio", 1.3f }, { "gain", 2.0f } } },
+            { "Wide & Bright", { { "highGain", 2.5f }, { "width", 125.0f }, { "monoBass", 110.0f }, { "gain", 3.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "Master", "Complete mastering chain",
@@ -161,7 +187,7 @@ public:
                    { "Compressor", { "compOn", "compThr", "compRatio", "compAttack", "compRelease" } },
                    { "Stereo", { "widthOn", "width", "monoBass" } },
                    { "Saturation", { "satOn", "satDrive", "satType" } },
-                   { "Limiter", { "gain", "ceiling", "release" } } },
+                   { "Limiter", { "gain", "ceiling", "release", "latency" } } },
                  true, VisualEngine::loudness };
     }
 
@@ -170,9 +196,10 @@ private:
     std::array<Biquad, 3> eq;
     CompressorPro comp;
     std::array<Biquad, 2> sideHp;   // LR4 high-pass on the side only (mono bass)
-    LinearOversampler os;
+    LinearOversampler oss[2];
+    bool low = false;
     DcBlocker dcBlock;   // removes the offset of the asymmetric (tube) curve only
-    LookaheadLimiter limiter;
+    LookaheadLimiter lims[2];
 };
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new MasterPlugin(); }

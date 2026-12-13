@@ -117,6 +117,17 @@ public:
         };
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Harsh Tamer 2-5k", { { "f2", 3500.0f }, { "q2", 1.8f }, { "thr2", -28.0f }, { "range2", -5.0f } } },
+            { "Boom Control", { { "f1", 110.0f }, { "q1", 1.2f }, { "thr1", -24.0f }, { "range1", -4.0f }, { "shape1", 0.0f } } },
+            { "Sibilant Shelf", { { "f3", 7000.0f }, { "shape3", 2.0f }, { "thr3", -32.0f }, { "range3", -6.0f } } },
+            { "Dynamic Air Lift", { { "f3", 12000.0f }, { "shape3", 2.0f }, { "thr3", -40.0f }, { "range3", 3.0f } } },
+            { "Mid-only Body", { { "f1", 250.0f }, { "route1", 1.0f }, { "thr1", -26.0f }, { "range1", -3.0f }, { "q1", 1.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         EditorSpec s { "DynEQ", "Dynamic equaliser", {}, true, VisualEngine::equalizer };

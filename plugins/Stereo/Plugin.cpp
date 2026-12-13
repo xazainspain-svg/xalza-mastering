@@ -133,6 +133,18 @@ public:
         applyGainRamp (buffer, "output");
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Master Wide Highs", { { "wHigh", 125.0f }, { "wMid", 105.0f } } },
+            { "Mono Bass 120 Hz", { { "monoBelow", 120.0f } } },
+            { "Tighten Center", { { "wLow", 70.0f }, { "wMid", 90.0f } } },
+            { "Haas Air", { { "imager", 1.0f }, { "imagerAmount", 25.0f }, { "imagerFreq", 2000.0f } } },
+            { "Decorrelated Width", { { "imager", 2.0f }, { "imagerAmount", 30.0f }, { "imagerFreq", 800.0f }, { "safety", 50.0f } } },
+            { "Mono Safe Wide", { { "wMid", 120.0f }, { "wHigh", 130.0f }, { "monoBelow", 100.0f }, { "safety", 70.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "Stereo", "Stereo imager",

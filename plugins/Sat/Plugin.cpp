@@ -82,6 +82,18 @@ public:
         applyGainRamp (buffer, "output");
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Tape Glue", { { "drive", 4.0f }, { "type", 0.0f } } },
+            { "Tube Warmth", { { "drive", 6.0f }, { "type", 1.0f }, { "tone", -20.0f } } },
+            { "Transistor Edge", { { "drive", 8.0f }, { "type", 2.0f }, { "tone", 20.0f } } },
+            { "Subtle Master", { { "drive", 2.0f }, { "type", 0.0f }, { "mix", 60.0f } } },
+            { "Fold FX", { { "drive", 10.0f }, { "type", 3.0f }, { "mix", 40.0f } } },
+            { "Bright Harmonics", { { "drive", 6.0f }, { "type", 0.0f }, { "tone", 60.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "Sat", "Harmonic saturation",

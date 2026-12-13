@@ -36,47 +36,38 @@ public:
         bool active[maxChannels] { true, true };
     };
 
-    void prepare (double sampleRate, int numChannels)
+    /** Allocates for the standard FFT size (2048 at 44.1/48 kHz, scaled with the rate) and its
+        half-size low-latency variant; setLowLatency() switches between them without allocating. */
+    void prepare (double sampleRate, int numChannels, bool lowLatency = false)
     {
         fs = sampleRate;
         channels = juce::jlimit (1, maxChannels, numChannels);
-        const int order = sampleRate <= 50000.0 ? 11 : sampleRate <= 100000.0 ? 12 : 13;
-        fft = std::make_unique<juce::dsp::FFT> (order);
-        size = 1 << order;
-        hop = size / 4;
-        bins = size / 2 + 1;
-        window.resize ((size_t) size);
-        for (int i = 0; i < size; ++i)
-            window[(size_t) i] = 0.5f - 0.5f * std::cos (juce::MathConstants<float>::twoPi * (float) i / (float) size);
+        baseOrder = sampleRate <= 50000.0 ? 11 : sampleRate <= 100000.0 ? 12 : 13;
+        ffts[0] = std::make_unique<juce::dsp::FFT> (baseOrder);
+        ffts[1] = std::make_unique<juce::dsp::FFT> (baseOrder - 1);
+        const int maxSize = 1 << baseOrder, maxBins = maxSize / 2 + 1;
+        window.assign ((size_t) maxSize, 0.0f);
         for (int c = 0; c < maxChannels; ++c)
         {
-            inFifo[c].assign ((size_t) size, 0.0f);
-            outFifo[c].assign ((size_t) size, 0.0f);
-            spectrum[c].assign ((size_t) size * 2, 0.0f);
+            inFifo[c].assign ((size_t) maxSize, 0.0f);
+            outFifo[c].assign ((size_t) maxSize, 0.0f);
+            spectrum[c].assign ((size_t) maxSize * 2, 0.0f);
         }
-        levelDb.assign ((size_t) bins, -120.0f);
-        prefix.assign ((size_t) bins + 1, 0.0);
-        slowDb.assign ((size_t) bins, -120.0f);
-        targetDb.assign ((size_t) bins, 0.0f);
-        gainDb.assign ((size_t) bins, 0.0f);
-        smoothDb.assign ((size_t) bins, 0.0f);
-        medDb.assign ((size_t) bins, -120.0f);
-        balDb.assign ((size_t) bins, 0.0f);
-        rotDir.assign ((size_t) bins, 0);
-        binToDisplay.resize ((size_t) bins);
-        for (int k = 0; k < bins; ++k)
-        {
-            const auto hz = juce::jmax (20.0f, (float) k * (float) sampleRate / (float) size);
-            binToDisplay[(size_t) k] = juce::jlimit (0.0f, (float) displayPoints - 1.001f,
-                                                     std::log2 (hz / 20.0f) / std::log2 (1000.0f) * (displayPoints - 1));
-        }
+        for (auto* v : { &levelDb, &slowDb, &targetDb, &gainDb, &smoothDb, &medDb, &balDb, &binToDisplay })
+            v->assign ((size_t) maxBins, 0.0f);
+        prefix.assign ((size_t) maxBins + 1, 0.0);
+        rotDir.assign ((size_t) maxBins, 0);
         resetLearning();
-        fill = 0;
-        primed = false;
-        for (auto& d : display) d = 0.0f;
+        configure (lowLatency);
     }
 
+    /** Standard (FFT = 2048 at 48 kHz, latency 42.7 ms) or low latency (1024, 21.3 ms; coarser
+        bass resolution). Real-time safe: no allocation; the processing state restarts. */
+    void setLowLatency (bool low) noexcept { if (low != lowLatencyMode) configure (low); }
+    bool isLowLatency() const noexcept { return lowLatencyMode; }
+
     int getLatencySamples() const noexcept { return size; }
+    int getMaxLatencySamples() const noexcept { return 1 << baseOrder; }
 
     /** Gain change (dB; negative = cut, positive = expansion boost) at a frequency, for the screen. Lock-free. */
     float reductionAt (float hz) const noexcept
@@ -345,19 +336,53 @@ private:
             fft->performRealOnlyInverseTransform (sp.data());
 
             auto& out = outFifo[c];
-            std::copy (out.begin() + hop, out.end(), out.begin());
-            std::fill (out.end() - hop, out.end(), 0.0f);
+            std::copy (out.begin() + hop, out.begin() + size, out.begin());
+            std::fill (out.begin() + (size - hop), out.begin() + size, 0.0f);
             for (int i = 0; i < size; ++i) out[(size_t) i] += sp[(size_t) i] * window[(size_t) i] * (1.0f / 1.5f);
 
             auto& in = inFifo[c];
-            std::copy (in.begin() + hop, in.end(), in.begin());
+            std::copy (in.begin() + hop, in.begin() + size, in.begin());
         }
     }
 
     double fs = 48000.0;
     bool primed = false;
-    int channels = 2, size = 2048, hop = 512, bins = 1025, fill = 0;
-    std::unique_ptr<juce::dsp::FFT> fft;
+    void configure (bool low) noexcept
+    {
+        lowLatencyMode = low;
+        size = 1 << (baseOrder - (low ? 1 : 0));
+        hop = size / 4;
+        bins = size / 2 + 1;
+        fft = ffts[low ? 1 : 0].get();
+        for (int i = 0; i < size; ++i)
+            window[(size_t) i] = 0.5f - 0.5f * std::cos (juce::MathConstants<float>::twoPi * (float) i / (float) size);
+        for (int c = 0; c < maxChannels; ++c)
+        {
+            std::fill (inFifo[c].begin(), inFifo[c].end(), 0.0f);
+            std::fill (outFifo[c].begin(), outFifo[c].end(), 0.0f);
+            std::fill (spectrum[c].begin(), spectrum[c].end(), 0.0f);
+        }
+        std::fill (levelDb.begin(), levelDb.end(), -120.0f);
+        std::fill (slowDb.begin(), slowDb.end(), -120.0f);
+        std::fill (medDb.begin(), medDb.end(), -120.0f);
+        for (auto* v : { &targetDb, &gainDb, &smoothDb, &balDb }) std::fill (v->begin(), v->end(), 0.0f);
+        std::fill (prefix.begin(), prefix.end(), 0.0);
+        std::fill (rotDir.begin(), rotDir.end(), (signed char) 0);
+        for (int k = 0; k < bins; ++k)
+        {
+            const auto hz = juce::jmax (20.0f, (float) k * (float) fs / (float) size);
+            binToDisplay[(size_t) k] = juce::jlimit (0.0f, (float) displayPoints - 1.001f,
+                                                     std::log2 (hz / 20.0f) / std::log2 (1000.0f) * (displayPoints - 1));
+        }
+        fill = 0;
+        primed = false;
+        for (auto& d : display) d = 0.0f;
+    }
+
+    int channels = 2, size = 2048, hop = 512, bins = 1025, fill = 0, baseOrder = 11;
+    bool lowLatencyMode = false;
+    std::array<std::unique_ptr<juce::dsp::FFT>, 2> ffts;
+    juce::dsp::FFT* fft = nullptr;
     std::vector<float> window;
     std::array<std::vector<float>, maxChannels> inFifo, outFifo, spectrum;
     std::vector<float> levelDb, slowDb, targetDb, gainDb, smoothDb;

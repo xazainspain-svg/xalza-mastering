@@ -186,9 +186,18 @@ public:
 
     std::unique_ptr<juce::Component> createExtraPanel (juce::String& name, int& weight) override;
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Light Match 30%", { { "match", 30.0f } } },
+            { "Medium Match 60%", { { "match", 60.0f } } },
+            { "Full Match", { { "match", 100.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
-        return { "Reference", "Reference matching agent", { { "Output", { "match", "delta", "mix", "output" } } },
+        return { "Reference", "Reference matching agent", { { "Output", { "match", "delta", "mix", "output", "latency" } } },
                  false, VisualEngine::equalizer };
     }
 

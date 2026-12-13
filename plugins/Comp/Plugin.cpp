@@ -50,6 +50,19 @@ public:
         if (g < 0.0f) reportGainReduction (g);
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Master Glue 1.5:1", { { "character", 1.0f }, { "ratio", 1.5f }, { "threshold", -18.0f }, { "attack", 30.0f }, { "release", 200.0f }, { "autoRelease", 1.0f }, { "knee", 8.0f }, { "scHpf", 90.0f } } },
+            { "Bus Punch", { { "character", 1.0f }, { "ratio", 4.0f }, { "threshold", -20.0f }, { "attack", 10.0f }, { "release", 100.0f }, { "makeup", 2.0f } } },
+            { "Opto Smooth", { { "character", 2.0f }, { "ratio", 3.0f }, { "threshold", -22.0f }, { "attack", 15.0f }, { "release", 400.0f }, { "detector", 1.0f } } },
+            { "FET Aggressive", { { "character", 3.0f }, { "ratio", 6.0f }, { "threshold", -24.0f }, { "attack", 1.0f }, { "release", 80.0f }, { "mix", 50.0f } } },
+            { "Tube Warmth", { { "character", 4.0f }, { "ratio", 2.0f }, { "threshold", -18.0f }, { "attack", 20.0f }, { "release", 250.0f }, { "topology", 1.0f } } },
+            { "Parallel NY", { { "character", 1.0f }, { "ratio", 8.0f }, { "threshold", -30.0f }, { "attack", 3.0f }, { "release", 120.0f }, { "mix", 35.0f }, { "makeup", 6.0f } } },
+            { "Upward Detail", { { "direction", 1.0f }, { "ratio", 1.6f }, { "threshold", -36.0f }, { "attack", 20.0f }, { "release", 200.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "Comp", "Mastering compressor",

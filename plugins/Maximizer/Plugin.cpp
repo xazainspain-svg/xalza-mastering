@@ -118,6 +118,18 @@ public:
         meter.process (buffer);
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Spotify -14", { { "platform", 1.0f } } },
+            { "Apple Music -16", { { "platform", 2.0f } } },
+            { "YouTube -14", { { "platform", 3.0f } } },
+            { "Club -9 Aggressive", { { "platform", 7.0f }, { "range", 18.0f }, { "character", 2.0f } } },
+            { "Ride -14 Transparent", { { "platform", 1.0f }, { "loudness", 2.0f }, { "range", 18.0f }, { "character", 0.0f } } },
+            { "Manual Brickwall", { { "platform", 0.0f }, { "loudness", 0.0f }, { "drive", 4.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "Maximizer", "Loudness maximizer",

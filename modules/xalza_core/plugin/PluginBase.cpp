@@ -256,9 +256,26 @@ void PluginBase::runAutoGain (juce::AudioBuffer<float>& in, juce::AudioBuffer<fl
     else out.applyGainRamp (0, n, agPrevGain, agGain);
 }
 
+void PluginBase::loadFactoryPreset (int index)
+{
+    const auto& list = presetCache();
+    if (index < 0 || index > (int) list.size()) return;
+    currentPreset = index;
+    for (auto* p : getParameters())
+        if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p))
+            if (rp->getParameterID() != "autoGain" && rp->getParameterID() != "latency")
+                rp->setValueNotifyingHost (rp->getDefaultValue());
+    if (index == 0) return;
+    for (auto& [id, value] : list[(size_t) index - 1].values)
+        if (auto* rp = state.getParameter (id))
+            rp->setValueNotifyingHost (rp->convertTo0to1 (value));
+}
+
 void PluginBase::getStateInformation (juce::MemoryBlock& dest)
 {
-    if (auto xml = state.copyState().createXml())
+    auto copy = state.copyState();
+    copy.setProperty ("xazaPreset", currentPreset, nullptr);   // so a host restoring its program parameter does not re-apply it
+    if (auto xml = copy.createXml())
         copyXmlToBinary (*xml, dest);
 }
 
@@ -266,7 +283,16 @@ void PluginBase::setStateInformation (const void* data, int size)
 {
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (state.state.getType()))
-            state.replaceState (juce::ValueTree::fromXml (*xml));
+        {
+            auto tree = juce::ValueTree::fromXml (*xml);
+            currentPreset = tree.getProperty ("xazaPreset", 0);
+            tree.removeProperty ("xazaPreset", nullptr);
+            state.replaceState (tree);
+            // re-announce every value: a parameter whose stored value equals its current one sends no
+            // change, and the host's copy (e.g. an unsnapped bool) would otherwise stay stale
+            for (auto* prm : getParameters())
+                prm->sendValueChangedMessageToListeners (prm->getValue());
+        }
 }
 
 juce::AudioProcessorEditor* PluginBase::createEditor()
@@ -301,6 +327,14 @@ GenericEditor::GenericEditor (PluginBase& p)
     deck.engine.setSources (src);
     deck.onFullScreenChanged = [this] (bool) { resized(); repaint(); };
     addAndMakeVisible (deck);
+
+    // factory presets
+    presetBox.setTextWhenNothingSelected ("Presets");
+    for (int i = 0; i < p.getNumFactoryPresets(); ++i) presetBox.addItem (p.getFactoryPresetName (i), i + 1);
+    presetBox.setSelectedId (p.getCurrentFactoryPreset() + 1, juce::dontSendNotification);
+    presetBox.onChange = [this] { processor.loadFactoryPreset (presetBox.getSelectedId() - 1); };
+    presetBox.setTooltip ("Factory presets");
+    addAndMakeVisible (presetBox);
 
     int totalItems = 0;
     for (auto& g : spec.groups)
@@ -431,6 +465,7 @@ void GenericEditor::resized()
     for (auto* c : getChildren())
         c->setVisible (c != &grBar || spec.showGainReduction);
 
+    presetBox.setBounds (28 + 70 + 100, 12, 240, 24);
     auto area = getLocalBounds().reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
     auto panelArea = area.removeFromBottom (panelRows * 160 + (panelRows - 1) * 8);
     area.removeFromBottom (8);

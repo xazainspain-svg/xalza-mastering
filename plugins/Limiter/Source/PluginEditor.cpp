@@ -10,7 +10,8 @@ LimiterEditor::LimiterEditor (LimiterProcessor& p)
       autoRelease (p.state, "autoRelease", "Auto release"),
       link (p.state, "link", "Stereo link"),
       deltaAttachment (p.state, "delta", deltaButton),
-      unityAttachment (p.state, "unity", unityButton)
+      unityAttachment (p.state, "unity", unityButton),
+      latencyAttachment (p.state, "latency", latencyButton)
 {
     setLookAndFeel (&lnf);
     deck.engine.setSources ({ &p.inputTap, &p.outputTap, [this]
@@ -30,7 +31,7 @@ LimiterEditor::LimiterEditor (LimiterProcessor& p)
     deck.onFullScreenChanged = [this] (bool) { resized(); repaint(); };
 
     for (auto* c : std::initializer_list<juce::Component*> { &deck, &input, &ceiling, &release, &clip, &autoRelease,
-                                                              &link, &deltaButton, &unityButton, &inBar, &outBar, &grBar })
+                                                              &link, &deltaButton, &unityButton, &latencyButton, &inBar, &outBar, &grBar })
         addAndMakeVisible (c);
     setSize (1280, 840);
     startTimerHz (30);
@@ -112,8 +113,10 @@ void LimiterEditor::resized()
 
     auto lp = limiterPanel.reduced (14, 10).withTrimmedTop (18);
     auto buttons = lp.removeFromRight (170);
-    deltaButton.setBounds (buttons.removeFromTop (buttons.getHeight() / 2).reduced (8, 18));
-    unityButton.setBounds (buttons.reduced (8, 18));
+    const auto bh = buttons.getHeight() / 3;
+    deltaButton.setBounds (buttons.removeFromTop (bh).reduced (8, 10));
+    unityButton.setBounds (buttons.removeFromTop (bh).reduced (8, 10));
+    latencyButton.setBounds (buttons.reduced (8, 10));
     const auto kw = lp.getWidth() / 6;
     for (auto* k : { &input, &ceiling, &release, &clip, &autoRelease, &link })
         k->setBounds (lp.removeFromLeft (kw).reduced (6, 0));
@@ -121,7 +124,7 @@ void LimiterEditor::resized()
 
 void LimiterEditor::timerCallback()
 {
-    const auto gr = juce::Decibels::gainToDecibels (processor.limiter.popMinGain(), -60.0f);
+    const auto gr = juce::Decibels::gainToDecibels (processor.activeLimiter().popMinGain(), -60.0f);
     grHold = juce::jmin (gr, grHold * 0.85f);
     grBar.setValue (grHold);
     outBar.setValue (processor.outputMeter.getCurrentDb());

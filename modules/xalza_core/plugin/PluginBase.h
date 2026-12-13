@@ -53,6 +53,12 @@ public:
     virtual std::unique_ptr<juce::Component> createExtraPanel (juce::String& /*name*/, int& /*weight*/) { return {}; }
     /** Optional: plugin-specific actions Claude can run through the Claude Link (e.g. the reference
         agent). Called on the message thread; return a result object, or an object with "error". */
+    /** Factory preset: name and plain parameter values; parameters not listed go to their defaults. */
+    struct Preset { juce::String name; std::vector<std::pair<juce::String, float>> values; };
+    virtual std::vector<Preset> factoryPresets() const { return {}; }
+    /** Applies a factory preset (0 = default settings). Message thread. */
+    void loadFactoryPreset (int index);
+
     virtual juce::StringArray linkActions() const { return {}; }
     virtual juce::var runLinkAction (const juce::String& /*name*/, const juce::var& /*args*/) { return {}; }
     /** Auto gain, deterministic: return true and the compensation in dB when it can be derived from the
@@ -123,10 +129,19 @@ public:
     bool acceptsMidi() const override                      { return false; }
     bool producesMidi() const override                     { return false; }
     double getTailLengthSeconds() const override           { return 0.0; }
+    // factory presets live in the plugin's own selector (not host programs: a VST3 program
+    // parameter restored by the host would re-apply a preset over the saved state)
     int getNumPrograms() override                          { return 1; }
     int getCurrentProgram() override                       { return 0; }
     void setCurrentProgram (int) override                  {}
     const juce::String getProgramName (int) override       { return {}; }
+    int getNumFactoryPresets() const                       { return 1 + (int) presetCache().size(); }
+    int getCurrentFactoryPreset() const noexcept           { return currentPreset; }
+    juce::String getFactoryPresetName (int index) const
+    {
+        const auto& p = presetCache();
+        return index == 0 ? juce::String ("Default") : (index > 0 && index <= (int) p.size() ? p[(size_t) index - 1].name : juce::String());
+    }
     void changeProgramName (int, const juce::String&) override {}
     void getStateInformation (juce::MemoryBlock&) override;
     void setStateInformation (const void*, int) override;
@@ -150,6 +165,14 @@ private:
         std::atomic<float> cur { 0.0f }, prev { 0.0f };
     };
     std::vector<std::unique_ptr<ParamEntry>> params;   // sorted by id
+    const std::vector<Preset>& presetCache() const
+    {
+        if (! presetsBuilt) { presets = factoryPresets(); presetsBuilt = true; }
+        return presets;
+    }
+    mutable std::vector<Preset> presets;
+    mutable bool presetsBuilt = false;
+    int currentPreset = 0;
     const ParamEntry* find (const char* id) const noexcept;
     void advanceParams (int numSamples, bool snap) noexcept;
     void runAutoGain (juce::AudioBuffer<float>& in, juce::AudioBuffer<float>& out, bool beforeDsp) noexcept;
@@ -193,6 +216,7 @@ private:
     VisualDeck deck;
     juce::OwnedArray<Knob> knobs;
     juce::OwnedArray<juce::ComboBox> combos;
+    juce::ComboBox presetBox;   // factory presets (also exposed to the host as programs)
     juce::OwnedArray<HardButton> buttons;
     juce::OwnedArray<juce::AudioProcessorValueTreeState::ComboBoxAttachment> comboAttachments;
     juce::OwnedArray<juce::AudioProcessorValueTreeState::ButtonAttachment> buttonAttachments;

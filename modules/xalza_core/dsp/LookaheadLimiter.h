@@ -19,7 +19,9 @@ public:
 
     /** truePeak: detect inter-sample peaks (8x sinc) at the base rate, so the output stays under
         the ceiling in dBTP without running the limiter oversampled (latency grows by getDetectorDelay()). */
-    void prepare (double sampleRate, int numChannels, double lookaheadMs, bool truePeak = false);
+    /** detectorTaps: 96 (standard) or fewer for a low-latency mode; shorter kernels get a larger
+        safety margin (0.98 -> 0.95) so the output stays under the ceiling in dBTP. */
+    void prepare (double sampleRate, int numChannels, double lookaheadMs, bool truePeak = false, int detectorTaps = 96);
     void reset();
 
     void setCeiling (float linearGain) noexcept   { ceiling = linearGain; }
@@ -60,6 +62,7 @@ private:
 
     static constexpr int spread = 4;   // gain held flat +-spread samples around a true peak
     bool tp = false;
+    float tpMargin = 0.98f;
     int preDelay = 0, prePos = 0, spreadPos = 0;
     TruePeakDetector detector;
     std::vector<std::vector<float>> pre, spreadBuf;

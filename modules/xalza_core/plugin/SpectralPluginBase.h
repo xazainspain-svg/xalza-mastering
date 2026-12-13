@@ -6,7 +6,7 @@ namespace xalza
     stereo corrector, reference match). Owns the STFT shaper, the latency-aligned dry path,
     delta / mix / output (smoothed) and the optional Linked / Mid / Side mode.
     Subclasses fill the shaper settings in configure(). Required params: delta, mix, output.
-    Optional: mode (Linked / Mid / Side). Latency = FFT size. */
+    Optional: mode (Linked / Mid / Side), latency (Standard / Low). Latency = FFT size. */
 class SpectralPluginBase : public PluginBase
 {
 public:
@@ -18,11 +18,12 @@ public:
 
     void prepareDsp (double sr, int block, int ch) override
     {
-        shaper.prepare (sr, ch);
+        const auto* lowParam = state.getRawParameterValue ("latency");
+        shaper.prepare (sr, ch, lowParam != nullptr && lowParam->load() > 0.5f);
         const int lat = shaper.getLatencySamples();
         dry.setSize (ch, block);
         dryDelay.prepare ({ sr, (juce::uint32) block, (juce::uint32) ch });
-        dryDelay.setMaximumDelayInSamples (lat + 1);
+        dryDelay.setMaximumDelayInSamples (shaper.getMaxLatencySamples() + 1);
         dryDelay.setDelay ((float) lat);
         dryDelay.reset();
         mixGain.reset (sr, 0.05);
@@ -36,6 +37,13 @@ public:
     {
         const int n = buffer.getNumSamples(), ch = buffer.getNumChannels();
         if (dry.getNumSamples() < n) dry.setSize (ch, n, false, false, true);
+        if (hasParam ("latency") && (choice ("latency") == 1) != shaper.isLowLatency())
+        {   // Standard <-> Low latency: no allocation; the host is told the new latency
+            shaper.setLowLatency (choice ("latency") == 1);
+            dryDelay.reset();
+            dryDelay.setDelay ((float) shaper.getLatencySamples());
+            setLatencySamples (shaper.getLatencySamples());
+        }
         for (int c = 0; c < ch; ++c) dry.copyFrom (c, 0, buffer, c, 0, n);
         analyseInput (buffer);
 
@@ -97,6 +105,7 @@ public:
         l.add (boolParam ("delta", "Delta", false));
         l.add (floatParam ("mix", "Mix", 0.0f, 100.0f, 100.0f, "%", 0));
         l.add (floatParam ("output", "Output", -12.0f, 12.0f, 0.0f, "dB", 1));
+        l.add (choiceParam ("latency", "Latency", { "Standard", "Low" }, 0));
     }
     void readFocus (SpectralShaper::Settings& s) const
     {

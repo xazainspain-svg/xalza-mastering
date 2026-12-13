@@ -136,7 +136,7 @@ static float truePeak16 (const juce::AudioBuffer<float>& b)
     return m;
 }
 
-static void testTruePeakLimiter()
+static void testTruePeakLimiter (double lookMs = 1.5, int taps = 96)
 {
     // programme-like material (noise low-passed at ~6 kHz, as music rolls off) plus fs/4 inter-sample
     // peaks, driven ~+12 dB into a -1 dBTP ceiling; checked against an independent 16x reference
@@ -157,7 +157,7 @@ static void testTruePeakLimiter()
             }
         }
         xalza::LookaheadLimiter lim;
-        lim.prepare (fs, 2, 1.5, true);
+        lim.prepare (fs, 2, lookMs, true, taps);
         lim.setCeiling (juce::Decibels::decibelsToGain (-1.0f));
         lim.setReleaseMs (trial * 30.0f + 5.0f);
         lim.setHoldMs (juce::jmin (10.0f, trial * 30.0f + 5.0f));
@@ -174,7 +174,7 @@ static void testTruePeakLimiter()
         std::printf ("   release %.0f ms: %.3f dBTP\n", trial * 30.0f + 5.0f, t);
         worst = juce::jmax (worst, t);
     }
-    check (worst <= -1.0f, "true-peak limiter <= -1 dBTP at 16x", worst);
+    check (worst <= -1.0f, taps >= 96 ? "true-peak limiter <= -1 dBTP at 16x" : "true-peak limiter (low latency) <= -1 dBTP", worst);
 }
 
 static void testLinearOversampler()
@@ -690,6 +690,7 @@ int main()
     testLimiterModes();
     testClipper();
     testTruePeakLimiter();
+    testTruePeakLimiter (0.5, 32);
     testLinearOversampler();
     testCrossover (2);
     testCrossover (3);

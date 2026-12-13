@@ -19,8 +19,8 @@ private:
     xalza::XalzaLookAndFeel lnf;
     xalza::VisualDeck deck;
     xalza::Knob input, ceiling, release, clip, autoRelease, link;
-    xalza::HardButton deltaButton { "Delta", true }, unityButton { "Unity gain", true };
-    juce::AudioProcessorValueTreeState::ButtonAttachment deltaAttachment, unityAttachment;
+    xalza::HardButton deltaButton { "Delta", true }, unityButton { "Unity gain", true }, latencyButton { "Low latency", true };
+    juce::AudioProcessorValueTreeState::ButtonAttachment deltaAttachment, unityAttachment, latencyAttachment;
     xalza::LevelBar inBar { -60.0f, 0.0f }, outBar { -60.0f, 0.0f }, grBar { -24.0f, 0.0f, true };
     float grHold = 0.0f, inPeak = -100.0f;
     juce::Rectangle<int> meterColumn, limiterPanel;

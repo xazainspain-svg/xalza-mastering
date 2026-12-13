@@ -28,12 +28,21 @@ public:
         readFocus (s);
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Restore Dynamics", { { "restore", 50.0f } } },
+            { "Gentle Uncompress", { { "restore", 25.0f } } },
+            { "Open Highs", { { "restore", 45.0f }, { "tilt", 40.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "Expand", "Anti-compression / spectral expander",
                  { { "Expansion", { "restore", "attack", "release" } },
                    { "Focus", { "lowHz", "highHz", "tilt", "mode" } },
-                   { "Output", { "delta", "mix", "output" } } },
+                   { "Output", { "delta", "mix", "output", "latency" } } },
                  false, VisualEngine::equalizer };
     }
 };

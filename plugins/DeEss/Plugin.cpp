@@ -78,6 +78,17 @@ public:
         applyGainRamp (buffer, "output");
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Vocal Classic 6.5k", { { "freq", 6500.0f }, { "threshold", -30.0f }, { "range", 6.0f }, { "mode", 0.0f } } },
+            { "Bright Female 8k", { { "freq", 8000.0f }, { "threshold", -32.0f }, { "range", 8.0f }, { "mode", 0.0f } } },
+            { "Mix Bus Gentle", { { "freq", 7000.0f }, { "threshold", -26.0f }, { "range", 4.0f }, { "mode", 2.0f } } },
+            { "Hard Sibilance", { { "freq", 6000.0f }, { "threshold", -38.0f }, { "range", 12.0f }, { "mode", 0.0f } } },
+            { "Broadband Duck", { { "freq", 5500.0f }, { "threshold", -30.0f }, { "range", 5.0f }, { "mode", 1.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "De-Ess", "Sibilance processor",

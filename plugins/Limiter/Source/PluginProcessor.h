@@ -28,7 +28,8 @@ public:
     void setStateInformation (const void*, int) override;
 
     juce::AudioProcessorValueTreeState state;
-    xalza::LookaheadLimiter limiter;
+    xalza::LookaheadLimiter limiters[2];   // [0] standard, [1] low latency
+    xalza::LookaheadLimiter& activeLimiter() noexcept { return limiters[low ? 1 : 0]; }
     xalza::TruePeakMeter outputMeter;
     xalza::LoudnessMeter outputLoudness;
     xalza::AudioTap inputTap, outputTap;      // UI visual engine (lock-free, no latency)
@@ -39,7 +40,9 @@ private:
 
     static constexpr double lookaheadMs = 1.5;
     // clipper runs 8x oversampled (linear phase, integer latency); the limiter detects true peaks at the base rate
-    xalza::LinearOversampler oversampler;
+    xalza::LinearOversampler oversamplers[2];
+    bool low = false;
+    void applyLatencyMode (bool newLow);
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> clipBypassDelay;
     juce::AudioBuffer<float> clipBypass;
     juce::SmoothedValue<float> clipBlend { 0.0f }, clipThreshold { 1.0f };
@@ -55,6 +58,7 @@ private:
     std::atomic<float>* linkParam = nullptr;
     std::atomic<float>* deltaParam = nullptr;
     std::atomic<float>* unityParam = nullptr;
+    std::atomic<float>* latencyParam = nullptr;
 
     xalza::AudioTap linkTap;                          // Claude Link analysis (off unless the link listens)
     std::unique_ptr<xalza::ClaudeBridge> claudeLink;  // last member: stopped first

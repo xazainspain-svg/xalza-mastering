@@ -17,26 +17,42 @@ public:
         l.add (floatParam ("mix", "Mix", 0.0f, 100.0f, 100.0f, "%", 0));
         l.add (floatParam ("output", "Output", -12.0f, 6.0f, 0.0f, "dB", 1));
         l.add (boolParam ("delta", "Delta", false));
+        l.add (choiceParam ("latency", "Latency", { "Standard", "Low" }, 0));
         return l;
     }
 
     void prepareDsp (double sr, int block, int ch) override
     {
-        os.prepare (ch, sr <= 50000.0 ? 16 : (sr <= 100000.0 ? 8 : 4), 64, block, 1.0, 10.0, Adaa1::latency());   // hard clipping needs the headroom
+        // Standard: 64-tap oversampler + 1 ms safety look-ahead, 96-tap detector (163 samples at 48 kHz)
+        // Low: 32-tap oversampler (flat to 20 kHz) + 0.5 ms look-ahead, 32-tap detector (75 samples)
+        const int factor = sr <= 50000.0 ? 16 : (sr <= 100000.0 ? 8 : 4);   // hard clipping needs the headroom
+        oss[0].prepare (ch, factor, 64, block, 1.0, 10.0, Adaa1::latency());
+        oss[1].prepare (ch, factor, 32, block, 1.0, 7.0, Adaa1::latency());
         adaa.prepare (ch);
-        safety.prepare (sr, ch, 1.0, true);
-        safety.setReleaseMs (15.0f);
-        safety.setAutoRelease (0.0f);
-        const auto latency = os.getLatencyInSamples() + safety.getLatencySamples();
+        safeties[0].prepare (sr, ch, 1.0, true);
+        safeties[1].prepare (sr, ch, 0.5, true, 32);
+        for (auto& s : safeties) { s.setReleaseMs (15.0f); s.setAutoRelease (0.0f); }
         dry.setSize (ch, block);
         dryDelay.prepare ({ sr, (juce::uint32) block, (juce::uint32) ch });
-        dryDelay.setMaximumDelayInSamples (os.getLatencyInSamples() + 1);
-        dryDelay.setDelay ((float) os.getLatencyInSamples());
-        setLatencySamples (latency);
+        dryDelay.setMaximumDelayInSamples (oss[0].getLatencyInSamples() + 1);
+        const auto* lowParam = state.getRawParameterValue ("latency");
+        applyLatencyMode (lowParam != nullptr && lowParam->load() > 0.5f);
+    }
+
+    void applyLatencyMode (bool newLow)
+    {
+        low = newLow;
+        oss[low].reset(); safeties[low].reset(); adaa.reset();
+        dryDelay.reset();
+        dryDelay.setDelay ((float) oss[low].getLatencyInSamples());
+        setLatencySamples (oss[low].getLatencyInSamples() + safeties[low].getLatencySamples());
     }
 
     void processDsp (juce::AudioBuffer<float>& buffer) override
     {
+        if ((choice ("latency") == 1) != low) applyLatencyMode (choice ("latency") == 1);
+        auto& os = oss[low];
+        auto& safety = safeties[low];
         const auto n = buffer.getNumSamples(), ch = buffer.getNumChannels();
         if (dry.getNumSamples() < n) dry.setSize (ch, n, false, false, true);
         applyGainRamp (buffer, "drive");
@@ -76,16 +92,28 @@ public:
         safety.process (block);
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Transparent Peaks", { { "drive", 2.0f }, { "ceiling", -1.0f }, { "knee", 40.0f } } },
+            { "Loud Master", { { "drive", 6.0f }, { "ceiling", -1.0f }, { "knee", 30.0f } } },
+            { "Hard Clip Drums", { { "drive", 8.0f }, { "ceiling", -0.5f }, { "knee", 0.0f } } },
+            { "Soft Saturated", { { "drive", 5.0f }, { "ceiling", -1.0f }, { "knee", 90.0f } } },
+            { "Parallel Crunch", { { "drive", 12.0f }, { "ceiling", -3.0f }, { "knee", 20.0f }, { "mix", 30.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "Clip", "Oversampled clipper",
-                 { { "Clipper", { "drive", "ceiling", "knee" } }, { "Output", { "mix", "output", "delta" } } },
+                 { { "Clipper", { "drive", "ceiling", "knee" } }, { "Output", { "mix", "output", "delta", "latency" } } },
                  true, VisualEngine::oscilloscope };
     }
 
 private:
-    LinearOversampler os;
-    LookaheadLimiter safety;
+    LinearOversampler oss[2];
+    LookaheadLimiter safeties[2];
+    bool low = false;
     SoftClipper clipper;
     Adaa1 adaa;
     juce::AudioBuffer<float> dry;

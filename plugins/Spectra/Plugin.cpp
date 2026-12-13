@@ -35,13 +35,24 @@ public:
         readFocus (s);
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Resonance Tamer", { { "depth", 40.0f }, { "sharpness", 60.0f }, { "selectivity", 60.0f } } },
+            { "Harshness Control", { { "depth", 50.0f }, { "sharpness", 40.0f }, { "tilt", 40.0f } } },
+            { "Low-Mid Clean", { { "depth", 45.0f }, { "tilt", -50.0f } } },
+            { "Spectral Compress", { { "depth", 30.0f }, { "compress", 50.0f } } },
+            { "Gentle Master", { { "depth", 20.0f }, { "sharpness", 50.0f }, { "selectivity", 40.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "Spectra", "Resonance suppressor",
                  { { "Resonances", { "depth", "sharpness", "selectivity", "compress" } },
                    { "Timing", { "attack", "release" } },
                    { "Focus", { "lowHz", "highHz", "tilt", "mode" } },
-                   { "Output", { "delta", "mix", "output" } } },
+                   { "Output", { "delta", "mix", "output", "latency" } } },
                  true, VisualEngine::equalizer };
     }
 };

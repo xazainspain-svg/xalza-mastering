@@ -26,11 +26,20 @@ public:
         s.balanceFix = param ("balanceFix") * 0.01f;
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Phase Rescue", { { "stereoFix", 70.0f } } },
+            { "Mono Low + Fix", { { "stereoFix", 50.0f }, { "monoBelow", 110.0f } } },
+            { "Center Balance", { { "stereoFix", 30.0f }, { "balanceFix", 60.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "StereoFix", "Stereo corrector",
                  { { "Correction", { "stereoFix", "monoBelow", "balanceFix" } },
-                   { "Output", { "delta", "mix", "output" } } },
+                   { "Output", { "delta", "mix", "output", "latency" } } },
                  false, VisualEngine::vectorscope };
     }
 };

@@ -26,12 +26,21 @@ public:
         readFocus (s);
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Enhance Detail", { { "micro", 40.0f } } },
+            { "Smooth Edges", { { "micro", -35.0f } } },
+            { "Grain Polish", { { "micro", 15.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "Micro", "Micro-dynamics",
                  { { "Detail", { "micro", "attack", "release" } },
                    { "Focus", { "lowHz", "highHz", "mode" } },
-                   { "Output", { "delta", "mix", "output" } } },
+                   { "Output", { "delta", "mix", "output", "latency" } } },
                  false, VisualEngine::spectrogram };
     }
 };

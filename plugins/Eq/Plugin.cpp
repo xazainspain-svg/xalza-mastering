@@ -122,6 +122,19 @@ public:
             [] (int b) { return id ("on", b); });
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Master - Gentle Air", { { "on1", 1.0f }, { "f1", 25.0f }, { "g2", 0.0f }, { "g7", 1.5f }, { "f7", 12000.0f }, { "q7", 0.6f } } },
+            { "Master - Low-End Tighten", { { "on1", 1.0f }, { "f1", 30.0f }, { "g2", -1.5f }, { "f2", 60.0f }, { "g3", -1.0f }, { "f3", 220.0f }, { "q3", 1.2f } } },
+            { "Mud Cleanup", { { "g3", -2.5f }, { "f3", 300.0f }, { "q3", 1.4f }, { "g4", -1.0f }, { "f4", 550.0f }, { "q4", 2.0f } } },
+            { "Vocal Presence", { { "g5", 2.0f }, { "f5", 3000.0f }, { "q5", 1.0f }, { "g7", 1.0f }, { "f7", 10000.0f } } },
+            { "Side Air / Mid Focus", { { "g7", 2.0f }, { "f7", 9000.0f }, { "route7", 2.0f }, { "g2", 1.0f }, { "f2", 90.0f }, { "route2", 1.0f } } },
+            { "Linear Phase Polish", { { "phase", 2.0f }, { "on1", 1.0f }, { "f1", 20.0f }, { "g2", 0.8f }, { "g7", 1.2f }, { "f7", 14000.0f } } },
+            { "Analog Smile", { { "phase", 1.0f }, { "g2", 2.0f }, { "f2", 70.0f }, { "g4", -1.0f }, { "f4", 800.0f }, { "q4", 0.7f }, { "g7", 2.0f }, { "f7", 11000.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "EQ", "8-band mastering equaliser", { { "Global", { "phase", "output" } } }, false, VisualEngine::equalizer };

@@ -1,6 +1,6 @@
 namespace xalza
 {
-void LookaheadLimiter::prepare (double newSampleRate, int numChannels, double lookaheadMs, bool truePeak)
+void LookaheadLimiter::prepare (double newSampleRate, int numChannels, double lookaheadMs, bool truePeak, int detectorTaps)
 {
     tp = truePeak;
     jassert (numChannels <= maxChannels);
@@ -20,7 +20,8 @@ void LookaheadLimiter::prepare (double newSampleRate, int numChannels, double lo
     }
     if (tp)
     {
-        detector.prepare (numCh, 8, 96);
+        detector.prepare (numCh, 8, detectorTaps);
+        tpMargin = detectorTaps >= 96 ? 0.98f : 0.95f;
         preDelay = detector.getDelay() + spread;
         pre.assign ((size_t) numCh, std::vector<float> ((size_t) preDelay + 1, 0.0f));
         spreadBuf.assign ((size_t) numCh, std::vector<float> ((size_t) (2 * spread + 1), 0.0f));
@@ -67,7 +68,7 @@ void LookaheadLimiter::process (const juce::dsp::AudioBlock<float>& block) noexc
     float minGain = 1.0f;
     std::array<float, maxChannels> required {}, input {};
     // in true-peak mode a small safety margin covers the gain changing under the interpolation kernel
-    const auto limit = tp ? ceiling * 0.98f : ceiling;   // -0.18 dB safety
+    const auto limit = tp ? ceiling * tpMargin : ceiling;   // -0.18 dB safety (-0.45 dB with a short detector)
 
     for (int i = 0; i < numSamples; ++i)
     {

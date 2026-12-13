@@ -15,6 +15,7 @@ LimiterProcessor::LimiterProcessor()
     linkParam = state.getRawParameterValue ("link");
     deltaParam = state.getRawParameterValue ("delta");
     unityParam = state.getRawParameterValue ("unity");
+    latencyParam = state.getRawParameterValue ("latency");
     claudeLink = std::make_unique<xalza::ClaudeBridge> (xalza::ClaudeBridge::Host {
         this, &linkTap,
         [this]
@@ -72,6 +73,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout LimiterProcessor::createLayo
                                                units ("%", 0)),
         std::make_unique<AudioParameterBool> (ParameterID { "delta", 1 }, "Delta", false),
         std::make_unique<AudioParameterBool> (ParameterID { "unity", 1 }, "Unity gain", false),
+        std::make_unique<AudioParameterChoice> (ParameterID { "latency", 1 }, "Latency", juce::StringArray { "Standard", "Low" }, 0),
     };
 }
 
@@ -86,8 +88,11 @@ void LimiterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     const auto numChannels = getTotalNumOutputChannels();
     const int factor = sampleRate <= 50000.0 ? 8 : (sampleRate <= 100000.0 ? 4 : 2);
-    oversampler.prepare (numChannels, factor, 64, samplesPerBlock);
-    const auto osLatency = oversampler.getLatencyInSamples();
+    // Standard: 64-tap oversampler + 1.5 ms look-ahead, 96-tap detector (187 samples at 48 kHz)
+    // Low: 32-tap oversampler (flat to 20 kHz) + 0.5 ms look-ahead, 32-tap detector (75 samples)
+    oversamplers[0].prepare (numChannels, factor, 64, samplesPerBlock);
+    oversamplers[1].prepare (numChannels, factor, 32, samplesPerBlock, 1.0, 7.0);
+    const auto osLatency = oversamplers[0].getLatencyInSamples();
 
     clipBypassDelay.prepare ({ sampleRate, (juce::uint32) samplesPerBlock, (juce::uint32) numChannels });
     clipBypassDelay.setMaximumDelayInSamples (osLatency + 1);
@@ -98,7 +103,8 @@ void LimiterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     clipThreshold.reset (sampleRate * factor, 0.02);
     clipThreshold.setCurrentAndTargetValue (1.0f);
 
-    limiter.prepare (sampleRate, numChannels, lookaheadMs, true);
+    limiters[0].prepare (sampleRate, numChannels, lookaheadMs, true);
+    limiters[1].prepare (sampleRate, numChannels, 0.5, true, 32);
     outputMeter.prepare (sampleRate, samplesPerBlock, numChannels);
     outputLoudness.prepare (sampleRate, numChannels);
     inputTap.setSampleRate (sampleRate);
@@ -108,13 +114,23 @@ void LimiterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     inputGain.reset (sampleRate, 0.05);
     inputGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (inputParam->load()));
 
-    const auto latency = osLatency + limiter.getLatencySamples();
-    setLatencySamples (latency);
-
+    const auto maxLatency = osLatency + limiters[0].getLatencySamples();
     dryDelay.prepare ({ sampleRate, (juce::uint32) samplesPerBlock, (juce::uint32) numChannels });
-    dryDelay.setMaximumDelayInSamples (latency + 1);
-    dryDelay.setDelay ((float) latency);
+    dryDelay.setMaximumDelayInSamples (maxLatency + 1);
     dryBuffer.setSize (numChannels, samplesPerBlock);
+    applyLatencyMode (latencyParam->load() > 0.5f);
+}
+
+void LimiterProcessor::applyLatencyMode (bool newLow)
+{
+    low = newLow;
+    auto& os = oversamplers[low ? 1 : 0];
+    os.reset(); activeLimiter().reset();
+    clipBypassDelay.reset(); dryDelay.reset();
+    clipBypassDelay.setDelay ((float) os.getLatencyInSamples());
+    const auto latency = os.getLatencyInSamples() + activeLimiter().getLatencySamples();
+    dryDelay.setDelay ((float) latency);
+    setLatencySamples (latency);
 }
 
 void LimiterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -125,6 +141,9 @@ void LimiterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
         outputLoudness.reset();
     }
     juce::ScopedNoDenormals noDenormals;
+    if ((latencyParam->load() > 0.5f) != low) applyLatencyMode (latencyParam->load() > 0.5f);
+    auto& oversampler = oversamplers[low ? 1 : 0];
+    auto& limiter = activeLimiter();
     for (auto ch = getTotalNumInputChannels(); ch < getTotalNumOutputChannels(); ++ch)
         buffer.clear (ch, 0, buffer.getNumSamples());
 

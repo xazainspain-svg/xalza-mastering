@@ -28,12 +28,21 @@ public:
         readFocus (s);
     }
 
+    std::vector<Preset> factoryPresets() const override
+    {
+        return {
+            { "Subtle Punch", { { "impact", 25.0f } } },
+            { "Big Kick & Snare", { { "impact", 70.0f }, { "impactTone", -20.0f } } },
+            { "Bright Snap", { { "impact", 50.0f }, { "impactTone", 40.0f } } },
+        };
+    }
+
     EditorSpec editorSpec() const override
     {
         return { "Impact", "Spectral punch",
                  { { "Impact", { "impact", "impactTone", "attack", "release" } },
                    { "Focus", { "lowHz", "highHz", "mode" } },
-                   { "Output", { "delta", "mix", "output" } } },
+                   { "Output", { "delta", "mix", "output", "latency" } } },
                  false, VisualEngine::waveform };
     }
 };
