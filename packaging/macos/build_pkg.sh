@@ -49,5 +49,5 @@ mkdir -p "$WORK/res"; cp "$HERE/../EULA.txt" "$WORK/res/EULA.txt"
 PKG="$OUT/XAZA-Mastering-Collection-$VERSION-macOS.pkg"
 SIGN=()
 [ -n "${MAC_INSTALLER_IDENTITY:-}" ] && SIGN=(--sign "$MAC_INSTALLER_IDENTITY" --timestamp)
-productbuild --distribution "$DIST" --resources "$WORK/res" --package-path "$WORK" "${SIGN[@]}" "$PKG"
+productbuild --distribution "$DIST" --resources "$WORK/res" --package-path "$WORK" ${SIGN[@]+"${SIGN[@]}"} "$PKG"
 echo "$PKG"

@@ -1,0 +1,34 @@
+name: package-macos
+
+# Builds the macOS beta installer from the plug-in bundles of an earlier build run
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: build run whose xalza-macos artifact to package
+        required: true
+
+jobs:
+  pkg:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: xalza-macos
+          path: dist
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Build installer
+        run: |
+          VERSION="0.1.0-beta.${{ inputs.run_id }}"
+          mkdir -p stage/VST3 stage/AU installer
+          cp -R dist/*.vst3 stage/VST3/
+          cp -R dist/*.component stage/AU/
+          for b in stage/VST3/*.vst3 stage/AU/*.component; do codesign --force --deep -s - "$b"; done
+          packaging/macos/build_pkg.sh stage "$VERSION" installer
+          ls -la installer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XAZA-installer-macos
+          path: installer
