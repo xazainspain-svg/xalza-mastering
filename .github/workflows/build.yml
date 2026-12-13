@@ -38,6 +38,12 @@ jobs:
           exe=$(find build -type f \( -name XalzaCoreTests -o -name XalzaCoreTests.exe \) | head -1)
           "$exe"
 
+      - name: Meter conformance (EBU Tech 3341 / 3342)
+        shell: bash
+        run: |
+          exe=$(find build -type f \( -name XalzaMeterConformance -o -name XalzaMeterConformance.exe \) | head -1)
+          "$exe"
+
       - name: Collect plugins
         shell: bash
         run: |

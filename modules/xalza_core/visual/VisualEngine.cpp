@@ -276,7 +276,7 @@ void VisualEngine::drawMode (int m, float w, float dt)
             drawHistory (w, history, -12.0f, 0.5f, 0.0f);
             break;
         case correlation:
-            history[(size_t) historyHead] = analyzer.features().correlation;
+            history[(size_t) historyHead] = analyzer.features().correlationMeter;
             history2[(size_t) historyHead] = -100.0f;
             historyHead = (historyHead + 1) % historySize;
             drawHistory (w, history, -1.0f, 1.0f, 0.0f);
@@ -797,7 +797,7 @@ void VisualEngine::drawVectorscope (float w)
         screen.point (W * 0.5f + sd * s, H * 0.5f - m * s, 0.25f * w);
     }
     // correlation bar along the bottom
-    const auto c = analyzer.features().correlation;
+    const auto c = analyzer.features().correlationMeter;
     screen.line (W * 0.5f, H * 0.95f, W * 0.5f + c * W * 0.4f, H * 0.95f, 1.5f * w);
 }
 
@@ -1016,7 +1016,7 @@ void VisualEngine::drawOverlay (juce::Graphics& g, juce::Rectangle<float> area)
     switch (mode)
     {
         case vectorscope: case correlation:
-            g.drawText ("CORRELATION " + juce::String (f.correlation, 2) + "   WIDTH " + juce::String ((int) (f.width * 100)) + "%",
+            g.drawText ("CORRELATION " + juce::String (f.correlationMeter, 2) + "   WIDTH " + juce::String ((int) (f.width * 100)) + "%",
                         bottom, juce::Justification::centredLeft); break;
         case loudness:
             g.drawText ("M " + juce::String (meters.lufsM, 1) + "  S " + juce::String (meters.lufsS, 1) + "  I "
@@ -1033,8 +1033,8 @@ void VisualEngine::drawOverlay (juce::Graphics& g, juce::Rectangle<float> area)
             g.drawText ("CH1 LEFT / CH2 RIGHT   20 ms   TRIG +", bottom, juce::Justification::centredLeft); break;
         default:
             if (isArtistic (mode))
-                g.drawText ("RMS " + juce::String (f.rmsDb, 1) + " dB   CENTROID " + juce::String ((int) f.centroidHz) + " Hz   CORR "
-                            + juce::String (f.correlation, 2), bottom, juce::Justification::centredLeft);
+                g.drawText ("RMS " + juce::String (f.rmsMeterDb, 1) + " dB   CENTROID " + juce::String ((int) f.centroidHz) + " Hz   CORR "
+                            + juce::String (f.correlationMeter, 2), bottom, juce::Justification::centredLeft);
             break;
     }
 }

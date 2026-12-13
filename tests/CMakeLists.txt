@@ -65,3 +65,9 @@ juce_generate_juce_header(XazaBridgeTest)
 target_compile_definitions(XazaBridgeTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
 target_link_libraries(XazaBridgeTest PRIVATE xalza_core juce::juce_audio_utils juce::juce_dsp
     PUBLIC juce::juce_recommended_config_flags)
+
+juce_add_console_app(XalzaMeterConformance PRODUCT_NAME "XalzaMeterConformance")
+target_sources(XalzaMeterConformance PRIVATE MeterConformance.cpp)
+target_compile_definitions(XalzaMeterConformance PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+target_link_libraries(XalzaMeterConformance PRIVATE xalza_core juce::juce_dsp
+    PUBLIC juce::juce_recommended_config_flags)

@@ -57,6 +57,18 @@ void SignalAnalyzer::analyse (const float* l, const float* r, int numFrames, int
     const auto denom = std::sqrt (sumL * sumR);
     const auto corr = denom > 1.0e-12 ? (float) (sumLR / denom) : 1.0f;
     f.correlation += (corr - f.correlation) * 0.3f;
+    {   // meters: integrate every new sample (the newest numNewFrames of the buffer)
+        const auto nNew = juce::jlimit (0, fftSize, numNewFrames);
+        const auto k = 1.0 - std::exp (-1.0 / (0.3 * sr));
+        for (int i = fftSize - nNew; i < fftSize; ++i)
+        {
+            const double a = bufL[(size_t) i], b = bufR[(size_t) i];
+            msL += (a * a - msL) * k; msR += (b * b - msR) * k; msLR += (a * b - msLR) * k;
+        }
+        f.rmsMeterDb = juce::Decibels::gainToDecibels ((float) std::sqrt (0.5 * (msL + msR)), -100.0f);
+        const auto d = std::sqrt (msL * msR);
+        f.correlationMeter = d > 1.0e-10 ? (float) juce::jlimit (-1.0, 1.0, msLR / d) : 1.0f;
+    }
     f.width = (sumM + sumS) > 1.0e-12 ? (float) (sumS / (sumM + sumS)) : 0.0f;
     f.balance = (sumL + sumR) > 1.0e-12 ? (float) ((sumR - sumL) / (sumL + sumR)) : 0.0f;
 
@@ -67,7 +79,7 @@ void SignalAnalyzer::analyse (const float* l, const float* r, int numFrames, int
     window.multiplyWithWindowingTable (fftData.data(), (size_t) fftSize);
     fft.performFrequencyOnlyForwardTransform (fftData.data());
 
-    const auto norm = 4.0f / (float) fftSize;   // hann coherent gain 0.5, one-sided x2
+    const auto norm = 2.0f / (float) fftSize;   // JUCE normalises the Hann window to unit coherent gain; one-sided x2
     const auto binHz = (float) sr / (float) fftSize;
     double flux = 0, lowFlux = 0, weighted = 0, total = 0;
     std::array<double, AudioFeatures::numBands> bandSum {};
@@ -89,7 +101,16 @@ void SignalAnalyzer::analyse (const float* l, const float* r, int numFrames, int
         for (int b = 0; b < AudioFeatures::numBands; ++b)
             if (hz >= edges[b] && hz < edges[b + 1]) { bandSum[(size_t) b] += p; break; }
 
-        const auto db = juce::Decibels::gainToDecibels (m, -120.0f);
+        auto& s = specDb[(size_t) k];
+        (void) s;
+    }
+    // sine-calibrated display: power of the Hann main lobe around each bin (k-2..k+2),
+    // divided by its bin-centred value (1 + 2 * 0.25) -> no scalloping loss between bins
+    for (int k = 1; k < numBins; ++k)
+    {
+        double p = 0.0;
+        for (int j = juce::jmax (1, k - 2); j <= juce::jmin (numBins - 1, k + 2); ++j) p += (double) mag[(size_t) j] * mag[(size_t) j];
+        const auto db = juce::Decibels::gainToDecibels ((float) std::sqrt (p / 1.5), -120.0f);
         auto& s = specDb[(size_t) k];
         s = db > s ? db : s + (db - s) * specDecay;   // fast attack, smooth fall
     }
