@@ -679,6 +679,37 @@ static void testCompressorPro()
     check (tClean < -80.0 && tFet > -70.0 && tTube > -70.0, "comp pro: clean THD < -80 dB, FET/tube add colour", tClean);
 }
 
+static void testLicensing()
+{
+    using namespace xalza;
+    auto hex = [] (const char* h, std::vector<uint8_t>& out) { out.clear(); for (size_t i = 0; h[i] && h[i + 1]; i += 2) out.push_back ((uint8_t) juce::String (h + i, 2).getHexValue32()); };
+    std::vector<uint8_t> pk, sig, msg;
+    // RFC 8032 section 7.1, tests 1 and 2
+    hex ("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a", pk);
+    hex ("e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b", sig);
+    check (licensing::ed25519Verify (sig.data(), pk.data(), nullptr, 0), "Ed25519 RFC 8032 test 1", 1);
+    sig[10] ^= 1;
+    check (! licensing::ed25519Verify (sig.data(), pk.data(), nullptr, 0), "Ed25519 rejects tampered signature", 1);
+    hex ("3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c", pk);
+    hex ("92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00", sig);
+    msg = { 0x72 };
+    check (licensing::ed25519Verify (sig.data(), pk.data(), msg.data(), msg.size()), "Ed25519 RFC 8032 test 2", 1);
+
+    // key issued by tools/license/xaza_license.py with the development key
+    const juce::String devPub = "6865d9522972ef0670e171c0b65dbc4e67844db16a100a9495e7aa9c2d41bf24";
+    const juce::String key = "XAZA1-eyJ2IjoxLCJwcmQiOiJYQVpBLU1YIiwibmFtZSI6IlRlc3Qgw5FhbmTDuiIsImVtYWlsIjoidEBleGFtcGxlLmNvbSIsIm9yZGVyIjoidHhuX3Rlc3QiLCJpYXQiOjE3NjU1ODQwMDB9"
+                             ".O-FZSbbgp4c2mehM2pcoF9KpiTJk5Dkb9RENi4qKIO4QDZ5HfjtZYCAQwWsiqF-VykEu_4CBZDerJn8hQlolBQ";
+    auto ok = License::verifyKey (key, devPub);
+    check (ok.valid && ok.name == juce::String (juce::CharPointer_UTF8 ("Test \xc3\x91" "and\xc3\xba")) && ok.order == "txn_test",
+           "Licence key verifies (UTF-8 name, order)", ok.valid ? 1 : 0);
+    check (License::verifyKey ("  " + key.substring (0, 40) + "\n" + key.substring (40) + " ", devPub).valid,
+           "Licence key tolerates pasted whitespace", 1);
+    check (! License::verifyKey (key.replaceSection (20, 1, key[20] == 'A' ? "B" : "A"), devPub).valid, "Licence rejects edited payload", 1);
+    check (! License::verifyKey (key, "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c").valid,
+           "Licence rejects key from another signer", 1);
+    check (! License::verifyKey ("XAZA1-garbage", devPub).valid, "Licence rejects garbage", 1);
+}
+
 int main()
 {
     juce::ScopedJuceInitialiser_GUI init;
@@ -700,6 +731,7 @@ int main()
     testSpectralShaper();
     testEqEngine();
     testCompressorPro();
+    testLicensing();
     std::printf ("%s (%d failures)\n", failures == 0 ? "ALL PASSED" : "FAILED", failures);
     return failures == 0 ? 0 : 1;
 }

@@ -167,6 +167,7 @@ private:
     int inHistoryPos = 0, subBlocksSeen = 0, agLearned = 0;
     float agGain = 1.0f, agPrevGain = 1.0f;
     bool agPrimed = false;
+    DemoGate demoGate;                         // licensing: silent gaps only after the trial
     std::unique_ptr<ClaudeBridge> claudeLink;  // last member: stopped first
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginBase)
@@ -202,6 +203,7 @@ private:
     juce::Rectangle<int> meterColumn;
     float grHold = 0.0f;
     int panelRows = 1;
+    LicenseBanner licenseBanner;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GenericEditor)
 };

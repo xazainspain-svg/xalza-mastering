@@ -46,6 +46,7 @@ void MeterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     truePeak.prepare (sampleRate, samplesPerBlock, getTotalNumInputChannels());
     tap.setSampleRate (sampleRate);
     linkTap.setSampleRate (sampleRate);
+    demoGate.prepare (sampleRate);
 }
 
 void MeterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -60,6 +61,7 @@ void MeterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     truePeak.process (buffer);
     tap.push (buffer);
     linkTap.push (buffer);   // no-op unless Claude Link is on
+    demoGate.process (buffer);
 }
 
 void MeterProcessor::getStateInformation (juce::MemoryBlock& dest)

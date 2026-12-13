@@ -57,6 +57,7 @@ private:
     std::atomic<float>* unityParam = nullptr;
 
     xalza::AudioTap linkTap;                          // Claude Link analysis (off unless the link listens)
+    xalza::DemoGate demoGate;                         // licensing: silent gaps only after the trial
     std::unique_ptr<xalza::ClaudeBridge> claudeLink;  // last member: stopped first
     std::atomic<bool> linkMeterReset { false };
 

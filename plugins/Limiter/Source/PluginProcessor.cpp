@@ -100,6 +100,7 @@ void LimiterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 
     limiter.prepare (sampleRate, numChannels, lookaheadMs, true);
     outputMeter.prepare (sampleRate, samplesPerBlock, numChannels);
+    demoGate.prepare (sampleRate);
     outputLoudness.prepare (sampleRate, numChannels);
     inputTap.setSampleRate (sampleRate);
     outputTap.setSampleRate (sampleRate);
@@ -213,6 +214,7 @@ void LimiterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
             buffer.addFrom (ch, 0, dryBuffer, ch, 0, numSamples);
         }
 
+    demoGate.process (buffer);
     outputMeter.process (buffer);
     outputLoudness.process (buffer);
     outputTap.push (buffer);

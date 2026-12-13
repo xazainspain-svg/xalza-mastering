@@ -13,6 +13,7 @@ public:
 
 private:
     void timerCallback() override;
+    xalza::LicenseBanner licenseBanner;
 
     MeterProcessor& processor;
     xalza::XalzaLookAndFeel lnf;

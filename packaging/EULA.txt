@@ -1,0 +1,17 @@
+XAZA MASTERING COLLECTION - END USER LICENCE AGREEMENT (DRAFT - TO BE REVIEWED BY A LAWYER)
+
+1. Licence. XAZA grants you a personal, non-exclusive, non-transferable licence to install and use
+   the XAZA Mastering Collection ("the Software") on computers you own or control, for any number of
+   personal or commercial productions, subject to these terms. One licence = one person.
+2. Activation. The Software is activated with a licence key issued to you. The key identifies you;
+   do not share or publish it. Unactivated copies run as a time-limited trial.
+3. Restrictions. You may not resell, rent, sublicense, reverse engineer (except where the law allows),
+   or distribute the Software or your licence key.
+4. Ownership. The Software is licensed, not sold. Audio you create with it belongs to you.
+5. Warranty. The Software is provided "as is" to the extent permitted by law. Nothing in this
+   agreement limits your statutory rights as a consumer.
+6. Refunds and withdrawal. Purchases are handled by our reseller Paddle.com, which is the merchant of
+   record; their buyer terms and refund policy apply.
+7. Third-party components. The Software includes JUCE (licensed by Raw Material Software Limited) and
+   Monocypher (CC0 / BSD-2-Clause).
+8. Law. This agreement is governed by the laws of Spain.

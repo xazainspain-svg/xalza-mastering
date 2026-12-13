@@ -1,0 +1,249 @@
+name: release
+
+# Tag vX.Y.Z (or run by hand) -> signed installers for Windows and macOS, attached to a draft release.
+# Signing steps run only when their secrets exist, so the workflow also works before the
+# certificates arrive (it then builds unsigned installers, clearly named "-UNSIGNED").
+#
+# Repository variable (Settings > Secrets and variables > Actions > Variables):
+#   XAZA_LICENSE_PUBKEY        production Ed25519 public key, 64 hex chars (required)
+# macOS secrets:
+#   MAC_CERTS_P12_BASE64       Developer ID Application + Developer ID Installer exported as one .p12, base64
+#   MAC_CERTS_PASSWORD         password of that .p12
+#   MAC_APP_IDENTITY           "Developer ID Application: Name (TEAMID)"
+#   MAC_INSTALLER_IDENTITY     "Developer ID Installer: Name (TEAMID)"
+#   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD   notarization (app-specific password)
+# Windows secrets, one of:
+#   Azure Artifact Signing:    AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET,
+#                              AZURE_SIGNING_ENDPOINT, AZURE_SIGNING_ACCOUNT, AZURE_CERT_PROFILE
+#   SSL.com eSigner:           ES_USERNAME, ES_PASSWORD, ES_CREDENTIAL_ID, ES_TOTP_SECRET
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version (e.g. 1.0.0)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+          - os: macos-latest
+            name: macos
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ inputs.version || github.ref_name }}
+      PUBKEY: ${{ vars.XAZA_LICENSE_PUBKEY }}
+      MAC_IMPORT: ${{ secrets.MAC_CERTS_P12_BASE64 != '' }}
+      MAC_SIGN: ${{ secrets.MAC_APP_IDENTITY != '' }}
+      MAC_NOTARIZE: ${{ secrets.APPLE_ID != '' && secrets.MAC_INSTALLER_IDENTITY != '' }}
+      WIN_AZURE: ${{ secrets.AZURE_CLIENT_ID != '' }}
+      WIN_SSLCOM: ${{ secrets.AZURE_CLIENT_ID == '' && secrets.ES_USERNAME != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        shell: bash
+        run: echo "VERSION=${VERSION#v}" >> "$GITHUB_ENV"
+
+      - name: Require production licence key
+        shell: bash
+        run: |
+          if [ ${#PUBKEY} -ne 64 ]; then
+            echo "::error::Set the repository variable XAZA_LICENSE_PUBKEY (64 hex chars) before releasing"; exit 1
+          fi
+
+      - name: Configure
+        shell: bash
+        run: |
+          EXTRA=""
+          if [ "${{ matrix.name }}" = "macos" ]; then
+            EXTRA='-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0'
+          fi
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DXALZA_BUILD_TESTS=ON \
+                "-DXAZA_LICENSE_PUBKEY=$PUBKEY" $EXTRA
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test DSP and licensing
+        shell: bash
+        run: |
+          exe=$(find build -type f \( -name XalzaCoreTests -o -name XalzaCoreTests.exe \) | head -1)
+          "$exe"
+
+      - name: Stage
+        shell: bash
+        run: |
+          S=stage/${{ matrix.name }}
+          mkdir -p $S/VST3 $S/Standalone $S/Docs
+          find build -path '*Release*' -type d -name '*.vst3' -prune -exec cp -R {} $S/VST3/ \;
+          if [ "${{ matrix.name }}" = "macos" ]; then
+            mkdir -p $S/AU
+            find build -path '*Release*' -type d -name '*.component' -prune -exec cp -R {} $S/AU/ \;
+            find build -path '*Standalone*' -type d -name '*.app' -prune -exec cp -R {} $S/Standalone/ \;
+          else
+            find build -path '*Standalone*' -type f -name '*.exe' -exec cp {} $S/Standalone/ \;
+          fi
+          [ -d docs/manual ] && cp -R docs/manual/. $S/Docs/ || true
+          find $S -maxdepth 2 | sort
+
+      # ---------------- macOS ----------------
+      - name: Import Apple certificates
+        if: matrix.name == 'macos' && env.MAC_IMPORT == 'true'
+        env:
+          P12: ${{ secrets.MAC_CERTS_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
+        run: |
+          KC=$RUNNER_TEMP/signing.keychain-db; KCPW=$(uuidgen)
+          echo "$P12" | base64 --decode > $RUNNER_TEMP/certs.p12
+          security create-keychain -p "$KCPW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPW" "$KC"
+          security import $RUNNER_TEMP/certs.p12 -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KCPW" "$KC"
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm $RUNNER_TEMP/certs.p12
+
+      - name: Sign bundles (macOS)
+        if: matrix.name == 'macos' && env.MAC_SIGN == 'true'
+        env:
+          MAC_APP_IDENTITY: ${{ secrets.MAC_APP_IDENTITY }}
+        run: packaging/macos/sign_and_notarize.sh sign stage/macos
+
+      - name: Validate with pluginval (macOS)
+        if: matrix.name == 'macos'
+        run: |
+          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pv.zip
+          for p in stage/macos/VST3/*.vst3; do pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --skip-gui-tests --validate "$p"; done
+
+      - name: Build pkg (macOS)
+        if: matrix.name == 'macos'
+        env:
+          MAC_INSTALLER_IDENTITY: ${{ secrets.MAC_INSTALLER_IDENTITY }}
+        run: packaging/macos/build_pkg.sh stage/macos "$VERSION" dist
+
+      - name: Notarize (macOS)
+        if: matrix.name == 'macos' && env.MAC_NOTARIZE == 'true'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: packaging/macos/sign_and_notarize.sh notarize dist/*.pkg
+
+      - name: Mark unsigned (macOS)
+        if: matrix.name == 'macos' && env.MAC_NOTARIZE != 'true'
+        run: for f in dist/*.pkg; do mv "$f" "${f%.pkg}-UNSIGNED.pkg"; done
+
+      # ---------------- Windows ----------------
+      - name: Sign binaries (Windows, Azure Artifact Signing)
+        if: matrix.name == 'windows' && env.WIN_AZURE == 'true'
+        uses: azure/trusted-signing-action@v0
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          trusted-signing-account-name: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ secrets.AZURE_CERT_PROFILE }}
+          files-folder: ${{ github.workspace }}\stage\windows
+          files-folder-filter: vst3,exe
+          files-folder-recurse: true
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Sign binaries (Windows, SSL.com eSigner)
+        if: matrix.name == 'windows' && env.WIN_SSLCOM == 'true'
+        uses: sslcom/esigner-codesign@develop
+        with:
+          command: batch_sign
+          username: ${{ secrets.ES_USERNAME }}
+          password: ${{ secrets.ES_PASSWORD }}
+          credential_id: ${{ secrets.ES_CREDENTIAL_ID }}
+          totp_secret: ${{ secrets.ES_TOTP_SECRET }}
+          dir_path: ${{ github.workspace }}\stage\windows
+          output_path: ${{ github.workspace }}\stage\windows
+          malware_block: false
+          environment_name: PROD
+
+      - name: Validate with pluginval (Windows)
+        if: matrix.name == 'windows'
+        shell: bash
+        run: |
+          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          unzip -q pv.zip
+          for p in stage/windows/VST3/*.vst3; do ./pluginval.exe --strictness-level 8 --skip-gui-tests --validate "$p"; done
+
+      - name: Build installer (Windows)
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=$env:VERSION `
+            "/DStage=$env:GITHUB_WORKSPACE\stage\windows" "/DOutDir=$env:GITHUB_WORKSPACE\dist" packaging\windows\xaza.iss
+
+      - name: Sign installer (Windows, Azure Artifact Signing)
+        if: matrix.name == 'windows' && env.WIN_AZURE == 'true'
+        uses: azure/trusted-signing-action@v0
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          trusted-signing-account-name: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ secrets.AZURE_CERT_PROFILE }}
+          files-folder: ${{ github.workspace }}\dist
+          files-folder-filter: exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Sign installer (Windows, SSL.com eSigner)
+        if: matrix.name == 'windows' && env.WIN_SSLCOM == 'true'
+        uses: sslcom/esigner-codesign@develop
+        with:
+          command: batch_sign
+          username: ${{ secrets.ES_USERNAME }}
+          password: ${{ secrets.ES_PASSWORD }}
+          credential_id: ${{ secrets.ES_CREDENTIAL_ID }}
+          totp_secret: ${{ secrets.ES_TOTP_SECRET }}
+          dir_path: ${{ github.workspace }}\dist
+          output_path: ${{ github.workspace }}\dist
+          environment_name: PROD
+
+      - name: Mark unsigned (Windows)
+        if: matrix.name == 'windows' && env.WIN_AZURE != 'true' && env.WIN_SSLCOM != 'true'
+        shell: bash
+        run: for f in dist/*.exe; do mv "$f" "${f%.exe}-UNSIGNED.exe"; done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xaza-installer-${{ matrix.name }}
+          path: dist
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* --repo "$GITHUB_REPOSITORY" --draft \
+             --title "XAZA Mastering Collection ${GITHUB_REF_NAME}" --notes "Signed installers for Windows and macOS."

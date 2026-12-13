@@ -43,6 +43,8 @@ MeterEditor::MeterEditor (MeterProcessor& p)
 
     for (auto* c : std::initializer_list<juce::Component*> { &deck, &resetButton, &targetBox, &momentaryBar, &shortTermBar })
         addAndMakeVisible (c);
+    addAndMakeVisible (licenseBanner);
+    licenseBanner.onLayoutChange = [this] { resized(); };
     setSize (1240, 720);
     startTimerHz (15);
 }
@@ -115,6 +117,8 @@ void MeterEditor::resized()
     }
     for (auto* ch : getChildren())
         ch->setVisible (true);
+    licenseBanner.setVisible (licenseBanner.preferredHeight() > 0);
+    licenseBanner.setBounds ((getWidth() - 340) / 2, 13, 340, 22);   // header centre, clear of title and subtitle
 
     auto area = getLocalBounds().reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
     column = area.removeFromRight (250);

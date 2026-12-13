@@ -14,6 +14,7 @@ public:
 
 private:
     void timerCallback() override;
+    xalza::LicenseBanner licenseBanner;
 
     LimiterProcessor& processor;
     xalza::XalzaLookAndFeel lnf;

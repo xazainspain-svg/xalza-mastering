@@ -149,6 +149,7 @@ void PluginBase::prepareToPlay (double sampleRate, int samplesPerBlock)
     inputTap.setSampleRate (sampleRate);
     outputTap.setSampleRate (sampleRate);
     linkTap.setSampleRate (sampleRate);
+    demoGate.prepare (sampleRate);
 }
 
 void PluginBase::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -177,6 +178,7 @@ void PluginBase::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffe
         if (hasAutoGain) runAutoGain (sub, sub, false);
     }
 
+    demoGate.process (buffer);
     outputMeter.process (buffer);
     outputLoudness.process (buffer);
     outputTap.push (buffer);
@@ -356,6 +358,9 @@ GenericEditor::GenericEditor (PluginBase& p)
     if (spec.showGainReduction)
         addAndMakeVisible (grBar);
 
+    addAndMakeVisible (licenseBanner);
+    licenseBanner.onLayoutChange = [this] { resized(); };
+
     setSize (1280, 680 + panelRows * 160);
     startTimerHz (30);
 }
@@ -427,6 +432,9 @@ void GenericEditor::resized()
     }
     for (auto* c : getChildren())
         c->setVisible (c != &grBar || spec.showGainReduction);
+    // licence strip in the header; hidden once licensed
+    licenseBanner.setVisible (licenseBanner.preferredHeight() > 0);
+    licenseBanner.setBounds ((getWidth() - 340) / 2, 13, 340, 22);   // header centre, clear of title and subtitle
 
     auto area = getLocalBounds().reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
     auto panelArea = area.removeFromBottom (panelRows * 160 + (panelRows - 1) * 8);

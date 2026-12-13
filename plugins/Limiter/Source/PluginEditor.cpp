@@ -32,6 +32,8 @@ LimiterEditor::LimiterEditor (LimiterProcessor& p)
     for (auto* c : std::initializer_list<juce::Component*> { &deck, &input, &ceiling, &release, &clip, &autoRelease,
                                                               &link, &deltaButton, &unityButton, &inBar, &outBar, &grBar })
         addAndMakeVisible (c);
+    addAndMakeVisible (licenseBanner);
+    licenseBanner.onLayoutChange = [this] { resized(); };
     setSize (1280, 840);
     startTimerHz (30);
 }
@@ -96,6 +98,8 @@ void LimiterEditor::resized()
     }
     for (auto* c : getChildren())
         c->setVisible (true);
+    licenseBanner.setVisible (licenseBanner.preferredHeight() > 0);
+    licenseBanner.setBounds ((getWidth() - 340) / 2, 13, 340, 22);   // header centre, clear of title and subtitle
 
     auto area = getLocalBounds().reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
     limiterPanel = area.removeFromBottom (170);

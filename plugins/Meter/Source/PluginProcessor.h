@@ -39,6 +39,7 @@ private:
     std::atomic<bool> resetRequested { false };
 
     xalza::AudioTap linkTap;                          // Claude Link analysis (off unless the link listens)
+    xalza::DemoGate demoGate;                         // licensing: silent gaps only after the trial
     std::unique_ptr<xalza::ClaudeBridge> claudeLink;  // last member: stopped first
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MeterProcessor)

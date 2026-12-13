@@ -36,6 +36,7 @@ END_JUCE_MODULE_DECLARATION
 #include "visual/VisualEngine.h"
 #include "ui/VisualDeck.h"
 #include "bridge/ClaudeBridge.h"
+#include "licensing/License.h"
 #include "plugin/PluginBase.h"
 #include "plugin/BandPanel.h"
 #include "plugin/SpectralPluginBase.h"

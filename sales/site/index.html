@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAZA Mastering Collection: 20 mastering processors, measured to the decimal</title>
+<meta name="description" content="XAZA Mastering Collection: limiter, EQ, dynamics, clipping, saturation, stereo, loudness and vocal tuning. VST3, AU and standalone for Windows and macOS.">
+<style>
+  :root { --bg:#0d0f12; --panel:#15191e; --line:#252b33; --text:#e8ebef; --dim:#98a2ae; --accent:#7dffb2; --warm:#ffb454; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; }
+  a { color:var(--accent); }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  header { padding:22px 0; border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; justify-content:space-between; align-items:center; }
+  .logo { font-weight:800; letter-spacing:.32em; }
+  nav a { color:var(--dim); text-decoration:none; margin-left:22px; font-size:14px; }
+  .hero { padding:72px 0 40px; display:grid; grid-template-columns:1.05fr 1fr; gap:48px; align-items:center; }
+  h1 { font-size:44px; line-height:1.1; margin:0 0 18px; letter-spacing:-.01em; }
+  .lead { color:var(--dim); font-size:18px; margin:0 0 28px; }
+  .price { font-size:34px; font-weight:700; }
+  .price small { font-size:14px; color:var(--dim); font-weight:400; margin-left:8px; }
+  .btn { display:inline-block; background:var(--accent); color:#06120b; border:0; border-radius:8px; padding:14px 26px; font-weight:700; font-size:16px; cursor:pointer; text-decoration:none; }
+  .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--line); margin-left:10px; }
+  .hero img { width:100%; border-radius:10px; border:1px solid var(--line); box-shadow:0 30px 80px rgba(0,0,0,.5); }
+  section { padding:56px 0; border-top:1px solid var(--line); }
+  h2 { font-size:28px; margin:0 0 8px; }
+  .sub { color:var(--dim); margin:0 0 30px; }
+  .grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .card b { display:block; font-size:15px; }
+  .card span { color:var(--dim); font-size:13.5px; }
+  .specs { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .spec .n { font-size:26px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .shots { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .shots img { width:100%; border-radius:8px; border:1px solid var(--line); }
+  .buy { text-align:center; }
+  .buy ul { list-style:none; padding:0; color:var(--dim); margin:18px 0 28px; }
+  #license-box { display:none; max-width:720px; margin:24px auto 0; text-align:left; }
+  #license-box textarea { width:100%; height:96px; background:#000; color:var(--accent); border:1px solid var(--line); border-radius:8px; padding:12px; font:13px ui-monospace, Menlo, monospace; }
+  footer { padding:36px 0; color:var(--dim); font-size:13px; border-top:1px solid var(--line); }
+  @media (max-width:860px) { .hero { grid-template-columns:1fr; } .grid { grid-template-columns:repeat(2, 1fr); } .specs, .shots { grid-template-columns:1fr; } h1 { font-size:34px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo">XAZA</div>
+  <nav><a href="#plugins">Plug-ins</a><a href="#measured">Measured</a><a href="#buy">Buy</a><a href="/download">Download</a><a href="mailto:support@xaza.audio">Support</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>The mastering chain,<br>measured to the decimal.</h1>
+      <p class="lead">Twenty processors for finishing records: true-peak limiting, linear and minimum-phase EQ, dynamics, clipping, saturation, stereo, loudness targeting and vocal tuning. Every curve on screen is the curve you hear.</p>
+      <div class="price">1.000 € <small>one licence, every plug-in, all future 1.x updates</small></div>
+      <p style="margin-top:22px"><button class="btn" data-buy>Buy the collection</button><a class="btn ghost" href="/download">Free 14-day trial</a></p>
+    </div>
+    <img src="img/xaza_coleccion.png" alt="The XAZA collection">
+  </div>
+
+  <section id="plugins">
+    <h2>Twenty tools, one licence</h2>
+    <p class="sub">Each processor is its own plug-in: load only what the master needs.</p>
+    <div class="grid">
+      <div class="card"><b>LIMIT</b><span>True-peak limiter, 8x detection</span></div>
+      <div class="card"><b>MAXIMIZER</b><span>Hits LUFS targets per platform</span></div>
+      <div class="card"><b>EQ</b><span>Zero-latency and linear-phase bands</span></div>
+      <div class="card"><b>DYNEQ</b><span>Dynamic EQ</span></div>
+      <div class="card"><b>SPECTRA</b><span>Spectral resonance shaping</span></div>
+      <div class="card"><b>COMP</b><span>Mastering compressor</span></div>
+      <div class="card"><b>MULTIBAND</b><span>Linear-phase multiband dynamics</span></div>
+      <div class="card"><b>DE-ESS</b><span>Band, wide and shelf modes</span></div>
+      <div class="card"><b>TRANSIENT</b><span>Attack and sustain shaping</span></div>
+      <div class="card"><b>IMPACT</b><span>Punch and density</span></div>
+      <div class="card"><b>MICRO</b><span>Micro-dynamics</span></div>
+      <div class="card"><b>EXPAND</b><span>Upward and downward expansion</span></div>
+      <div class="card"><b>CLIP</b><span>16x oversampled clipper, ADAA</span></div>
+      <div class="card"><b>SAT</b><span>Tape and tube harmonics</span></div>
+      <div class="card"><b>STEREO</b><span>Mid/side width</span></div>
+      <div class="card"><b>STEREOFIX</b><span>Mono-bass and phase repair</span></div>
+      <div class="card"><b>REFERENCE</b><span>Level-matched A/B</span></div>
+      <div class="card"><b>SCOPE</b><span>Loudness, true peak, phase, spectrum</span></div>
+      <div class="card"><b>MASTER</b><span>Optional all-in-one chain</span></div>
+      <div class="card"><b>TUNE</b><span>Real-time vocal pitch correction</span></div>
+    </div>
+  </section>
+
+  <section id="measured">
+    <h2>Measured, not marketed</h2>
+    <p class="sub">Numbers from our test bench on every release build.</p>
+    <div class="specs">
+      <div class="card spec"><div class="n">≤ −1.02 dBTP</div><span>true-peak output at a −1 dBTP ceiling</span></div>
+      <div class="card spec"><div class="n">−110 dB</div><span>limiter THD</span></div>
+      <div class="card spec"><div class="n">−124 dB</div><span>clipper aliasing at 15 kHz</span></div>
+      <div class="card spec"><div class="n">±0.000 dB</div><span>null at neutral settings</span></div>
+      <div class="card spec"><div class="n">BS.1770 / R128</div><span>loudness metering</span></div>
+      <div class="card spec"><div class="n">VST3 · AU · App</div><span>Windows 10+ and macOS 11+, Apple silicon native</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Built for long sessions</h2>
+    <p class="sub">One visual language across the collection.</p>
+    <div class="shots">
+      <img src="img/xaza_limit.png" alt="LIMIT"><img src="img/xaza_eq.png" alt="EQ"><img src="img/xaza_maximizer.png" alt="MAXIMIZER">
+      <img src="img/xaza_multiband.png" alt="MULTIBAND"><img src="img/xaza_clip.png" alt="CLIP"><img src="img/xaza_scope.png" alt="SCOPE">
+    </div>
+  </section>
+
+  <section id="buy" class="buy">
+    <h2>XAZA Mastering Collection</h2>
+    <div class="price" style="margin-top:14px">1.000 €</div>
+    <ul>
+      <li>All 20 plug-ins, VST3 / AU / standalone</li>
+      <li>Activate offline on your own computers, no dongle</li>
+      <li>Licence key by email right after checkout</li>
+      <li>VAT and invoices handled by Paddle, our reseller</li>
+    </ul>
+    <button class="btn" data-buy>Buy now</button>
+    <div id="license-box" class="card">
+      <b id="license-title">Preparing your licence…</b>
+      <p class="sub" style="margin:6px 0 12px">Copy the key, open any XAZA plug-in and click the banner at the top to activate. We have also emailed it to you.</p>
+      <textarea id="license-key" readonly></textarea>
+      <p><a class="btn" href="/download">Download the installers</a></p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  © XAZA. Orders are processed by Paddle.com, our online reseller and Merchant of Record, who handles order enquiries and returns.
+  · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refunds">Refunds</a>
+</div></footer>
+
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+  // Fill these from the Paddle dashboard (Developer tools > Authentication / Catalog).
+  const CONFIG = {
+    environment: "sandbox",            // "production" for live sales
+    clientToken: "test_REPLACE_ME",
+    priceId: "pri_REPLACE_ME",
+    licenceApi: "https://licences.xaza.audio/api/license",
+  };
+
+  let buyer = null;
+  Paddle.Environment.set(CONFIG.environment);
+  Paddle.Initialize({
+    token: CONFIG.clientToken,
+    eventCallback(ev) {
+      if (ev.name === "checkout.customer.created" || ev.name === "checkout.customer.updated")
+        buyer = ev.data.customer?.email || buyer;
+      if (ev.name === "checkout.completed") {
+        buyer = ev.data.customer?.email || buyer;
+        showLicence(ev.data.transaction_id, buyer);
+      }
+    },
+  });
+
+  document.querySelectorAll("[data-buy]").forEach((b) =>
+    b.addEventListener("click", () => Paddle.Checkout.open({ items: [{ priceId: CONFIG.priceId, quantity: 1 }] })));
+
+  async function showLicence(txn, email) {
+    const box = document.getElementById("license-box");
+    box.style.display = "block";
+    box.scrollIntoView({ behavior: "smooth" });
+    // the webhook issues the key a few seconds after payment: poll for up to two minutes
+    for (let i = 0; i < 40; i++) {
+      try {
+        const r = await fetch(`${CONFIG.licenceApi}?txn=${encodeURIComponent(txn)}&email=${encodeURIComponent(email || "")}`);
+        if (r.ok) {
+          const d = await r.json();
+          document.getElementById("license-title").textContent = `Licensed to ${d.name}`;
+          document.getElementById("license-key").value = d.key;
+          return;
+        }
+      } catch (e) { /* retry */ }
+      await new Promise((res) => setTimeout(res, 3000));
+    }
+    document.getElementById("license-title").textContent = "Your key is on its way by email.";
+  }
+</script>
+</body>
+</html>

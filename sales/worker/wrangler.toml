@@ -1,0 +1,15 @@
+name = "xaza-licences"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+PADDLE_API = "https://sandbox-api.paddle.com"   # switch to https://api.paddle.com for live sales
+PADDLE_PRICE_IDS = ""                           # e.g. "pri_01..." of the 1000 EUR collection price
+MAIL_FROM = "XAZA <licences@xaza.audio>"
+SITE_ORIGIN = "https://xaza.audio"
+
+[[kv_namespaces]]
+binding = "LICENSES"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Secrets (wrangler secret put NAME): PADDLE_WEBHOOK_SECRET, PADDLE_API_KEY, LICENSE_PRIVATE_KEY, RESEND_API_KEY

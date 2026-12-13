@@ -11,3 +11,8 @@
 #include "ui/VisualDeck.cpp"
 #include "bridge/ClaudeBridge.cpp"
 #include "plugin/PluginBase.cpp"
+#include "licensing/License.cpp"
+
+// last: Monocypher (CC0/BSD) defines short helper macros
+#include "licensing/Ed25519.cpp"
+#include "licensing/monocypher.c"

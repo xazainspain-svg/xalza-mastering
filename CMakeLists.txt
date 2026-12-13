@@ -21,6 +21,26 @@ endif()
 
 juce_add_module(${CMAKE_CURRENT_SOURCE_DIR}/modules/xalza_core)
 
+# Licensing (modules/xalza_core/licensing). Release builds must pass the production public key.
+set(XAZA_LICENSE_PUBKEY "" CACHE STRING "Ed25519 public key (64 hex chars) for licence keys; empty = development key")
+option(XAZA_LICENSE_GATE "After the trial, mute short gaps until a licence is activated" ON)
+set(XAZA_STORE_URL "https://xaza.audio" CACHE STRING "Shop page opened by the Buy button")
+target_compile_definitions(xalza_core INTERFACE
+    XAZA_LICENSE_GATE=$<BOOL:${XAZA_LICENSE_GATE}>
+    XAZA_STORE_URL="${XAZA_STORE_URL}")
+if(XAZA_LICENSE_PUBKEY)
+    if(NOT XAZA_LICENSE_PUBKEY MATCHES "^[0-9a-fA-F]+$")
+        message(FATAL_ERROR "XAZA_LICENSE_PUBKEY must be 64 hex characters")
+    endif()
+    string(LENGTH "${XAZA_LICENSE_PUBKEY}" _pklen)
+    if(NOT _pklen EQUAL 64)
+        message(FATAL_ERROR "XAZA_LICENSE_PUBKEY must be 64 hex characters")
+    endif()
+    target_compile_definitions(xalza_core INTERFACE XAZA_LICENSE_PUBKEY_HEX="${XAZA_LICENSE_PUBKEY}")
+else()
+    message(STATUS "XAZA: using the DEVELOPMENT licence key (not for release)")
+endif()
+
 set(XALZA_FORMATS VST3 Standalone)
 if(APPLE)
     list(APPEND XALZA_FORMATS AU)
