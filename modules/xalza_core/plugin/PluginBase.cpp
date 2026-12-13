@@ -372,7 +372,10 @@ void GenericEditor::paint (juce::Graphics& g)
         g.fillAll (colours::crtBlack);
         return;
     }
-    drawChassis (g, getLocalBounds(), spec.product, spec.subtitle + "  /  Mastering Engine MX-2026");
+    // technical model name (EQ8, C1, ...) from the product name, the descriptive name as subtitle
+    auto model = getAudioProcessor()->getName().fromFirstOccurrenceOf ("XAZA ", false, false);
+    if (model.isEmpty()) model = spec.product;
+    drawChassis (g, getLocalBounds(), model, spec.subtitle + "  /  Mastering Engine MX-2026");
 
     drawInsetPanel (g, meterColumn.toFloat());
     auto col = meterColumn.reduced (10);

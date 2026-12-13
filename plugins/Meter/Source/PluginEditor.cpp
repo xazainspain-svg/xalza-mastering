@@ -59,7 +59,7 @@ void MeterEditor::paint (juce::Graphics& g)
         g.fillAll (xalza::colours::crtBlack);
         return;
     }
-    xalza::drawChassis (g, getLocalBounds(), "Scope", "Loudness & visual analyser  /  Mastering Engine MX-2026");
+    xalza::drawChassis (g, getLocalBounds(), "MT1", "Loudness & visual analyser  /  Mastering Engine MX-2026");
     xalza::drawInsetPanel (g, column.toFloat());
 
     const auto& t = targets[(size_t) juce::jmax (0, targetBox.getSelectedId() - 1)];

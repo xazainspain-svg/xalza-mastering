@@ -265,10 +265,10 @@ TOOLS = [
          {"instance": INSTANCE, "name": {"type": "string"}, "overwrite": {"type": "boolean"}}, ["name"], read_only=False),
     tool("xaza_load_preset", "Load a preset saved with xaza_save_preset into an instance of the same plugin.",
          {"instance": INSTANCE, "name": {"type": "string"}}, ["name"], read_only=False),
-    tool("xaza_run_action", "Run a plugin-specific action listed by xaza_get_info (e.g. REFERENCE: load_reference "
+    tool("xaza_run_action", "Run a plugin-specific action listed by xaza_get_info (e.g. RM1 (REFERENCE): load_reference "
          "{path}, learn_mix, match_reference, reference_status).",
          {"instance": INSTANCE, "action": {"type": "string"}, "args": {"type": "object"}}, ["action"], read_only=False),
-    tool("xaza_match_reference", "Reference matcher (XAZA REFERENCE): analyse a "
+    tool("xaza_match_reference", "Reference matcher (XAZA RM1, reference matcher): analyse a "
          "reference audio file and move the learnt mix towards it (tone, loudness, dynamics, width).",
          {"instance": INSTANCE, "reference_path": {"type": "string", "description": "Absolute path of the audio file."}},
          ["reference_path"], read_only=False),

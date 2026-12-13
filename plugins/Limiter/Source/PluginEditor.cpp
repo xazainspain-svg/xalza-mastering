@@ -48,7 +48,7 @@ void LimiterEditor::paint (juce::Graphics& g)
         g.fillAll (xalza::colours::crtBlack);
         return;
     }
-    xalza::drawChassis (g, getLocalBounds(), "Limit", "True-peak limiter  /  Mastering Engine MX-2026");
+    xalza::drawChassis (g, getLocalBounds(), "TL1", "True-peak limiter  /  Mastering Engine MX-2026");
 
     // level column
     xalza::drawInsetPanel (g, meterColumn.toFloat());
