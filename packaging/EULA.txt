@@ -1,0 +1,7 @@
+XAZA MASTERING COLLECTION - BETA TEST BUILD
+
+This is a pre-release build for internal testing only. It is not for sale or distribution.
+Please do not share the installer or the plug-ins.
+
+The Software is provided "as is", without warranty of any kind. Audio you create with it belongs to you.
+The Software includes JUCE (licensed by Raw Material Software Limited).

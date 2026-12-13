@@ -58,6 +58,27 @@ jobs:
           find build -path '*Release*' -type d \( -name '*.vst3' -o -name '*.component' \) -prune -exec cp -R {} dist/ \;
           ls dist
 
+      - name: Build installer
+        shell: bash
+        run: |
+          VERSION="0.1.0-beta.${{ github.run_number }}"
+          mkdir -p stage/VST3 installer
+          cp -R dist/*.vst3 stage/VST3/
+          if [ "${{ matrix.name }}" = "macos" ]; then
+            mkdir -p stage/AU && cp -R dist/*.component stage/AU/
+            for b in stage/VST3/*.vst3 stage/AU/*.component; do codesign --force --deep -s - "$b"; done
+            packaging/macos/build_pkg.sh stage "$VERSION" installer
+          else
+            choco install innosetup --no-progress -y > /dev/null
+            "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" -DAppVersion="$VERSION" -DStage="$(pwd -W)/stage" -DOutDir="$(pwd -W)/installer" packaging/windows/xaza.iss
+          fi
+          ls -la installer
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XAZA-installer-${{ matrix.name }}
+          path: installer
+
       - name: Validate with pluginval (strictness 8)
         shell: bash
         run: |
