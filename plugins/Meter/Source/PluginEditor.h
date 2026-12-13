@@ -22,5 +22,7 @@ private:
     xalza::LevelBar momentaryBar { -48.0f, 0.0f }, shortTermBar { -48.0f, 0.0f };
     juce::Rectangle<int> column;
 
+    xalza::GpuRenderer gpu;   // last: detached first
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MeterEditor)
 };

@@ -216,7 +216,8 @@ private:
     VisualDeck deck;
     juce::OwnedArray<Knob> knobs;
     juce::OwnedArray<juce::ComboBox> combos;
-    juce::ComboBox presetBox;   // factory presets (also exposed to the host as programs)
+    juce::ComboBox presetBox;   // factory presets (own selector, not host programs)
+    HardButton gpuButton { "GPU", true };
     juce::OwnedArray<HardButton> buttons;
     juce::OwnedArray<juce::AudioProcessorValueTreeState::ComboBoxAttachment> comboAttachments;
     juce::OwnedArray<juce::AudioProcessorValueTreeState::ButtonAttachment> buttonAttachments;
@@ -226,6 +227,7 @@ private:
     juce::Rectangle<int> meterColumn;
     float grHold = 0.0f;
     int panelRows = 1;
+    GpuRenderer gpu;   // last: detached first
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GenericEditor)
 };

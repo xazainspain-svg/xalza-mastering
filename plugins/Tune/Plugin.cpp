@@ -647,10 +647,11 @@ public:
         addAndMakeVisible (inBar);
         addAndMakeVisible (outBar);
         setSize (1320, 920);
+        gpu.attachIfEnabled (*this);
         updateView();
         startTimerHz (30);
     }
-    ~TuneEditor() override { setLookAndFeel (nullptr); }
+    ~TuneEditor() override { gpu.detach(); setLookAndFeel (nullptr); }
 
     /** 0 = live, 1 = graph, 2 = visual (snapshot tool / tests). */
     void showView (int v)
@@ -868,6 +869,7 @@ private:
     tn::DisplayFrame lastFrame;
     int voicedAge = 1000;
     bool userClicked = false;
+    xalza::GpuRenderer gpu;   // last: detached first
 };
 
 juce::AudioProcessorEditor* TunePlugin::createEditor()

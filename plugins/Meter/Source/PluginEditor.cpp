@@ -44,11 +44,13 @@ MeterEditor::MeterEditor (MeterProcessor& p)
     for (auto* c : std::initializer_list<juce::Component*> { &deck, &resetButton, &targetBox, &momentaryBar, &shortTermBar })
         addAndMakeVisible (c);
     setSize (1240, 720);
+    gpu.attachIfEnabled (*this);
     startTimerHz (15);
 }
 
 MeterEditor::~MeterEditor()
 {
+    gpu.detach();
     setLookAndFeel (nullptr);
 }
 

@@ -57,7 +57,7 @@ function(xalza_configure_plugin target)
                                                      XALZA_KNOB_FRAMES=${XALZA_KNOB_FRAMES})
     endif()
     target_link_libraries(${target}
-        PRIVATE xalza_core juce::juce_audio_utils juce::juce_dsp
+        PRIVATE xalza_core juce::juce_opengl juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags
                juce::juce_recommended_warning_flags)
     if(XAZA_LTO)

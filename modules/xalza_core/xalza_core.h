@@ -6,7 +6,7 @@ BEGIN_JUCE_MODULE_DECLARATION
  name:             Xalza core
  description:      Shared DSP and UI for the Xalza mastering collection
  license:          Proprietary
- dependencies:     juce_dsp, juce_audio_processors, juce_gui_basics
+ dependencies:     juce_dsp, juce_audio_processors, juce_gui_basics, juce_opengl
 END_JUCE_MODULE_DECLARATION
 */
 #pragma once
@@ -14,6 +14,7 @@ END_JUCE_MODULE_DECLARATION
 #include <juce_dsp/juce_dsp.h>
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <juce_opengl/juce_opengl.h>
 #include <complex>
 
 #include "dsp/LinearOversampler.h"
@@ -30,6 +31,7 @@ END_JUCE_MODULE_DECLARATION
 #include "dsp/EqEngine.h"
 #include "ui/XalzaLookAndFeel.h"
 #include "ui/LevelBar.h"
+#include "ui/GpuRenderer.h"
 #include "visual/AudioTap.h"
 #include "visual/SignalAnalyzer.h"
 #include "visual/PhosphorScreen.h"

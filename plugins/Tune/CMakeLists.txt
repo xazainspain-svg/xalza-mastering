@@ -19,7 +19,7 @@ if(XALZA_BUILD_TESTS)
     target_sources(XazaTuneTests PRIVATE tests/TuneTests.cpp)
     juce_generate_juce_header(XazaTuneTests)
     target_compile_definitions(XazaTuneTests PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
-    target_link_libraries(XazaTuneTests PRIVATE XazaTune xalza_core juce::juce_audio_utils juce::juce_dsp
+    target_link_libraries(XazaTuneTests PRIVATE XazaTune xalza_core juce::juce_opengl juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags)
 endif()
 
@@ -29,6 +29,6 @@ if(XALZA_BUILD_TESTS)
     target_sources(XazaTuneSnapshot PRIVATE tests/TuneSnapshot.cpp)
     juce_generate_juce_header(XazaTuneSnapshot)
     target_compile_definitions(XazaTuneSnapshot PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
-    target_link_libraries(XazaTuneSnapshot PRIVATE xalza_core juce::juce_audio_utils juce::juce_dsp
+    target_link_libraries(XazaTuneSnapshot PRIVATE xalza_core juce::juce_opengl juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags)
 endif()

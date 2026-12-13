@@ -335,6 +335,15 @@ GenericEditor::GenericEditor (PluginBase& p)
     presetBox.onChange = [this] { processor.loadFactoryPreset (presetBox.getSelectedId() - 1); };
     presetBox.setTooltip ("Factory presets");
     addAndMakeVisible (presetBox);
+    gpuButton.setToggleState (GpuRenderer::isEnabled(), juce::dontSendNotification);
+    gpuButton.setTooltip ("GPU rendering (OpenGL). Shared by all XAZA plugins.");
+    gpuButton.onClick = [this]
+    {
+        const bool on = gpuButton.getToggleState();
+        GpuRenderer::setEnabled (on);
+        if (on) gpu.attach (*this); else gpu.detach();
+    };
+    addAndMakeVisible (gpuButton);
 
     int totalItems = 0;
     for (auto& g : spec.groups)
@@ -391,11 +400,13 @@ GenericEditor::GenericEditor (PluginBase& p)
         addAndMakeVisible (grBar);
 
     setSize (1280, 680 + panelRows * 160);
+    gpu.attachIfEnabled (*this);
     startTimerHz (30);
 }
 
 GenericEditor::~GenericEditor()
 {
+    gpu.detach();
     setLookAndFeel (nullptr);
 }
 
@@ -466,6 +477,7 @@ void GenericEditor::resized()
         c->setVisible (c != &grBar || spec.showGainReduction);
 
     presetBox.setBounds (28 + 70 + 100, 12, 240, 24);
+    gpuButton.setBounds (presetBox.getRight() + 8, 12, 48, 24);
     auto area = getLocalBounds().reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
     auto panelArea = area.removeFromBottom (panelRows * 160 + (panelRows - 1) * 8);
     area.removeFromBottom (8);

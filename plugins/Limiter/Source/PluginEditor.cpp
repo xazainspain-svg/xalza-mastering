@@ -34,11 +34,13 @@ LimiterEditor::LimiterEditor (LimiterProcessor& p)
                                                               &link, &deltaButton, &unityButton, &latencyButton, &inBar, &outBar, &grBar })
         addAndMakeVisible (c);
     setSize (1280, 840);
+    gpu.attachIfEnabled (*this);
     startTimerHz (30);
 }
 
 LimiterEditor::~LimiterEditor()
 {
+    gpu.detach();
     setLookAndFeel (nullptr);
 }
 
