@@ -128,6 +128,7 @@ public:
 
     void prepare (double sampleRate, int maxBlock, int numChannels)
     {
+        irThread.stopThread (2000);   // no kernel build in flight while the sizes change
         fs = sampleRate;
         channels = juce::jlimit (1, 2, numChannels);
         for (auto& band : filters) for (auto& f : band) f.reset();
@@ -143,7 +144,8 @@ public:
         designed = {};
         lastDesigned = {};
         haveIr = false;
-        if (! irThread.isThreadRunning()) irThread.startThread();
+        irReady = false;
+        irThread.startThread();
         requestIr (current);
     }
 
@@ -164,6 +166,13 @@ public:
         if (phase == linear)
         {
             if (! (bands == current)) { current = bands; requestIr (bands); }
+            if (irReady.load (std::memory_order_acquire))   // new kernels from the worker (moved, no allocation)
+            {
+                using C = juce::dsp::Convolution;
+                convLR.loadImpulseResponse (std::move (readyLR), fs, C::Stereo::yes, C::Trim::no, C::Normalise::no);
+                convMS.loadImpulseResponse (std::move (readyMS), fs, C::Stereo::yes, C::Trim::no, C::Normalise::no);
+                irReady.store (false, std::memory_order_release);
+            }
             processLinear (buffer, ch);
             return;
         }
@@ -297,9 +306,13 @@ private:
             lr.setSample (0, i, kl[(size_t) i]); lr.setSample (1, i, kr[(size_t) i]);
             ms.setSample (0, i, m[(size_t) i]);  ms.setSample (1, i, s[(size_t) i]);
         }
-        using C = juce::dsp::Convolution;
-        convLR.loadImpulseResponse (std::move (lr), fs, C::Stereo::yes, C::Trim::no, C::Normalise::no);
-        convMS.loadImpulseResponse (std::move (ms), fs, C::Stereo::yes, C::Trim::no, C::Normalise::no);
+        // handed to the audio thread: juce::dsp::Convolution's command queue accepts pushes from one
+        // thread only, and process() pushes too, so loading from here would race with it
+        while (irReady.load (std::memory_order_acquire) && ! irThread.threadShouldExit())
+            juce::Thread::sleep (5);   // previous kernels not taken yet (audio stopped / not linear)
+        readyLR = std::move (lr);
+        readyMS = std::move (ms);
+        irReady.store (true, std::memory_order_release);
         lastDesigned = bands;
         haveIr = true;
     }
@@ -326,7 +339,8 @@ private:
     juce::dsp::Convolution convLR, convMS;
     juce::AudioBuffer<float> stereoScratch;
     Bands current {}, pending {}, lastDesigned {};
-    std::atomic<bool> haveIr { false };
+    std::atomic<bool> haveIr { false }, irReady { false };
+    juce::AudioBuffer<float> readyLR, readyMS;   // built by the worker, taken by process()
     juce::SpinLock pendingLock;
     IrThread irThread;
 };

@@ -30,6 +30,7 @@ public:
     void pushInput (const juce::AudioBuffer<float>& in) noexcept
     {
         const auto n = in.getNumSamples(), size = ring.getNumSamples();
+        if (in.getNumChannels() == 0 || n > size) return;   // nothing to keep (or a block larger than 0.5 s)
         for (int c = 0; c < ring.getNumChannels(); ++c)
         {
             const auto* src = in.getReadPointer (juce::jmin (c, in.getNumChannels() - 1));
@@ -45,7 +46,7 @@ public:
     /** Call with the processed block: blends in the delayed input while bypassed or fading. */
     void apply (juce::AudioBuffer<float>& out, int latencySamples) noexcept
     {
-        if (! isActive()) return;
+        if (! isActive() || out.getNumSamples() > ring.getNumSamples()) return;
         const auto n = out.getNumSamples(), chs = juce::jmin (out.getNumChannels(), ring.getNumChannels());
         const auto lat = juce::jlimit (0, mask - n, latencySamples);
         float m = mix;

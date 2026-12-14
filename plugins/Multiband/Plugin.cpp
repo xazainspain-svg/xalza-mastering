@@ -3,7 +3,9 @@ using namespace xalza;
 
 /** Linear-phase 4-band split: three windowed-sinc low-passes (FFT convolution) and a delayed dry;
     bands are differences, so they sum back to a pure delay (0 degrees, flat). IRs are rebuilt on a
-    worker thread when the split frequencies move. */
+    worker thread when the split frequencies move and handed to the convolutions by the audio thread:
+    juce::dsp::Convolution's command queue takes pushes from one thread only (process() also pushes),
+    so loading from the worker raced with the audio thread (empty command -> bad_function_call). */
 class LinearSplit : private juce::Thread
 {
 public:
@@ -33,6 +35,7 @@ public:
         delay.reset();
         for (auto& b : bands) b.setSize (channels, maxBlock, false, true, true);
         for (auto& b : lpOut) b.setSize (channels, maxBlock, false, true, true);
+        for (auto& r : readyFlag) r = false;
         startThread();
     }
 
@@ -50,6 +53,13 @@ public:
     void process (const juce::AudioBuffer<float>& in)
     {
         const int n = in.getNumSamples();
+        for (int k = 0; k < 3; ++k)   // IRs the worker finished: moved in, no allocation here
+            if (readyFlag[(size_t) k].load (std::memory_order_acquire))
+            {
+                lp[(size_t) k].loadImpulseResponse (std::move (ready[(size_t) k]), fs, juce::dsp::Convolution::Stereo::no,
+                                                    juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
+                readyFlag[(size_t) k].store (false, std::memory_order_release);
+            }
         for (int k = 0; k < 3; ++k)
         {
             for (int c = 0; c < numCh; ++c) lpOut[(size_t) k].copyFrom (c, 0, in, c, 0, n);
@@ -103,15 +113,16 @@ private:
     {
         while (! threadShouldExit())
         {
-            wait (-1);
+            wait (50);   // also re-checks while the audio thread has not taken the last IR yet
             if (threadShouldExit()) return;
             for (int k = 0; k < 3; ++k)
             {
+                if (readyFlag[(size_t) k].load (std::memory_order_acquire)) continue;   // not consumed yet
                 const float hz = wanted[(size_t) k];
                 if (std::abs (hz - built[(size_t) k]) <= 0.002f * built[(size_t) k]) continue;
                 built[(size_t) k] = hz;
-                lp[(size_t) k].loadImpulseResponse (makeIr (hz), fs, juce::dsp::Convolution::Stereo::no,
-                                                    juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
+                ready[(size_t) k] = makeIr (hz);
+                readyFlag[(size_t) k].store (true, std::memory_order_release);
             }
         }
     }
@@ -120,6 +131,8 @@ private:
     int numCh = 2;
     std::array<std::atomic<float>, 3> wanted {}, built {};
     std::array<juce::dsp::Convolution, 3> lp;
+    std::array<juce::AudioBuffer<float>, 3> ready;     // built by the worker, taken by process()
+    std::array<std::atomic<bool>, 3> readyFlag {};
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> delay { 4096 };
     std::array<juce::AudioBuffer<float>, 4> bands, lpOut;
 };

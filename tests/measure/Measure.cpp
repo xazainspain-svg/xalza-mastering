@@ -44,6 +44,8 @@ int main (int argc, char** argv)
         const auto t0 = juce::Time::getHighResolutionTicks();
         p->processBlock (view, midi);
         cpuSeconds += juce::Time::highResolutionTicksToSeconds (juce::Time::getHighResolutionTicks() - t0);
+        if (std::getenv ("XAZA_RT") != nullptr)   // pace like a live host (background IR loads get their time)
+            juce::Thread::sleep ((int) (1000.0 * n / sr));
         if (std::getenv ("XAZA_AG_DEBUG") != nullptr && (pos / block) % (int) (sr / block) == 0)
             if (auto* pb = dynamic_cast<xalza::PluginBase*> (p.get()))
                 std::printf ("t %.1f s autoGain %.2f dB\n", pos / sr, pb->getAutoGainDb());
