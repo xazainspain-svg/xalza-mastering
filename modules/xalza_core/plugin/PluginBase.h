@@ -119,6 +119,8 @@ public:
     void releaseResources() override {}
     bool isBusesLayoutSupported (const BusesLayout&) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    void processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    juce::AudioProcessorParameter* getBypassParameter() const override { return state.getParameter ("bypass"); }
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override                        { return true; }
    #ifdef JucePlugin_Name
@@ -179,6 +181,8 @@ private:
 
     std::atomic<float> grDb { 0.0f }, inputPeak { 0.0f }, autoGainDbNow { 0.0f }, linkGrDb { 0.0f };
     std::atomic<bool> linkMeterReset { false };
+    HostBypass hostBypass;
+    bool forceBypass = false;
     AudioTap linkTap;                          // Claude Link analysis, filled only while the link listens
     double fs = 48000.0;
     float smoothCoeff = 0.1f;
@@ -187,7 +191,8 @@ private:
     Biquad kShelfIn, kHpIn, kShelfOut, kHpOut;
     double energyIn = 0.0, energyOut = 0.0, meanIn = 0.0, meanOut = 0.0;
     std::vector<double> inHistory;   // input energy per sub-block, read back latency-aligned
-    int inHistoryPos = 0, subBlocksSeen = 0, agLearned = 0;
+    int inHistoryPos = 0, subBlocksSeen = 0, agLearned = 0, gridPhase = 0;   // gridPhase: position in the 32-sample grid
+    double cellEnergyIn = 0.0, cellEnergyOut = 0.0;
     float agGain = 1.0f, agPrevGain = 1.0f;
     bool agPrimed = false;
     std::unique_ptr<ClaudeBridge> claudeLink;  // last member: stopped first
@@ -227,6 +232,7 @@ private:
     juce::Rectangle<int> meterColumn;
     float grHold = 0.0f;
     int panelRows = 1;
+    EditorScaler scaler;
     GpuRenderer gpu;   // last: detached first
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GenericEditor)

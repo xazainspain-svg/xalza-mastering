@@ -80,6 +80,10 @@ VisualEngine::VisualEngine()
         lastTime = now;
         if (active && isShowing())
         {
+            // the editor scales its children with a transform (window resize), which does not call
+            // resized(): follow the real pixel size so the screen stays sharp at any window size
+            const auto pixelScale = (float) juce::Component::getApproximateScaleFactorForComponent (this);
+            if (std::abs (pixelScale - lastPixelScale) > 0.01f) { lastPixelScale = pixelScale; ensureScreenSize(); }
             tick (dt);
             repaint();
         }
@@ -392,7 +396,10 @@ void VisualEngine::drawTunnel (float w)
     const auto sides = settings.complexity < 0.15f ? 48 : 3 + (int) (settings.complexity * 9.0f + hiMid * 3.0f);
     const auto travel = std::fmod (phase * 1.2f, 1.0f);
     const auto spacing = 0.45f;
-    std::vector<V3> prevRing ((size_t) sides + 1), ring ((size_t) sides + 1);
+    auto& ring = tunnelRing;
+    auto& prevRing = tunnelPrev;
+    ring.resize ((size_t) sides + 1);       // capacity is kept: allocates only the first time
+    prevRing.resize ((size_t) sides + 1);
     for (int r = rings - 1; r >= 0; --r)
     {
         const auto zi = ((float) r - travel) * spacing;

@@ -65,6 +65,20 @@ int main (int argc, char** argv)
     if (auto* in = p->getParameters()[0]) in->setValueNotifyingHost (0.4f);   // drive into the limiter
    #endif
     std::unique_ptr<juce::AudioProcessorEditor> ed (p->createEditorIfNeeded());
+    if (const auto* sc = std::getenv ("XAZA_SNAPSHOT_SCALE"))   // window resized by the user
+    {
+        const auto s = juce::String (sc).getFloatValue();
+        const auto w0 = ed->getWidth(), h0 = ed->getHeight();
+        if (auto* c = ed->getConstrainer()) c->setBoundsForComponent (ed.get(), { 0, 0, juce::roundToInt (w0 * s), juce::roundToInt (h0 * s) }, false, false, true, true);
+        else ed->setSize (juce::roundToInt (w0 * s), juce::roundToInt (h0 * s));
+        // the size must come back with the plugin state
+        juce::MemoryBlock mb; p->getStateInformation (mb);
+        std::unique_ptr<juce::AudioProcessor> q (createPluginFilter());
+        q->setStateInformation (mb.getData(), (int) mb.getSize());
+        std::unique_ptr<juce::AudioProcessorEditor> e2 (q->createEditorIfNeeded());
+        std::printf ("resized %dx%d -> %dx%d, reopened at %dx%d\n", w0, h0, ed->getWidth(), ed->getHeight(), e2->getWidth(), e2->getHeight());
+        q->editorBeingDeleted (e2.get());
+    }
     xalza::VisualDeck* deck = nullptr;
     for (auto* c : ed->getChildren())
         if (auto* d = dynamic_cast<xalza::VisualDeck*> (c)) deck = d;

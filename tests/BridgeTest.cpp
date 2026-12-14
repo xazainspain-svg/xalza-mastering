@@ -198,7 +198,7 @@ static void runTests (TestPlugin& plugin)
     check (r["result"]["actions"][0].toString() == "ping", "info lists plugin actions");
 
     r = c.call (token, "list_params");
-    check (r["result"].isArray() && r["result"].getArray()->size() == 3, "list_params returns every parameter");
+    check (r["result"].isArray() && r["result"].getArray()->size() == 4, "list_params returns every parameter (3 + host bypass)");
     check (r["result"][1]["choices"][2].toString() == "Hot", "choices are listed");
 
     probeAudioThread = true;   // from here on, the audio thread must not allocate

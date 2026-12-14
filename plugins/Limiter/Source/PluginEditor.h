@@ -25,6 +25,7 @@ private:
     float grHold = 0.0f, inPeak = -100.0f;
     juce::Rectangle<int> meterColumn, limiterPanel;
 
+    xalza::EditorScaler scaler;
     xalza::GpuRenderer gpu;   // last: detached first
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LimiterEditor)
