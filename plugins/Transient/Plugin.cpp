@@ -202,7 +202,7 @@ public:
                    { "Shape", { "attack", "sustain", "speed", "scHpf" } },
                    { "Bands", { "attackLow", "attackHigh", "x1", "x2" } },
                    { "Output", { "mix", "output" } } },
-                 true, VisualEngine::waveform };
+                 true, VisualEngine::process };
     }
 
 private:

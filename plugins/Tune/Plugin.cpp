@@ -614,6 +614,7 @@ public:
             m.truePeakMaxDb = proc.outputMeter.getMaxDb();
             return m;
         } };
+        src.latencySamples = [&p] { return p.getLatencySamples(); };
         deck.engine.setSources (src);
         deck.onFullScreenChanged = [this] (bool) { resized(); repaint(); };
         addChildComponent (deck);

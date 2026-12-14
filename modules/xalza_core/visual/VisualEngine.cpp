@@ -36,7 +36,7 @@ const char* VisualEngine::modeName (int m) noexcept
                                    "Wireframe World", "Sacred Geometry", "Toroidal Field", "Particle System",
                                    "Liquid Wave", "Cosmic", "Morphing", "XAZA Signature",
                                    "Equalizer", "Spectrum", "Oscilloscope", "Vectorscope", "Spectrogram", "Waveform",
-                                   "Loudness", "True Peak", "Gain Reduction", "Correlation", "In / Out" };
+                                   "Loudness", "True Peak", "Gain Reduction", "Correlation", "In / Out", "3D Spectrum", "Process" };
     return names[juce::jlimit (0, (int) numModes - 1, m)];
 }
 
@@ -55,6 +55,23 @@ VisualEngine::VisualEngine()
     newL.assign (AudioTap::capacity / 2, 0.0f);
     newR.assign (AudioTap::capacity / 2, 0.0f);
     terrain.assign (40, {});
+    waterfall.assign ((size_t) (wfRows * wfCols), 0.0f);
+    horizon.assign (1600, 0.0f);
+    wfPts.resize ((size_t) wfCols);
+    {
+        constexpr auto n = SignalAnalyzer::fftSize;
+        procWin.resize ((size_t) n);
+        juce::dsp::WindowingFunction<float>::fillWindowingTables (procWin.data(), (size_t) n, juce::dsp::WindowingFunction<float>::hann, false);
+        procBufL.assign ((size_t) n, 0.0f);
+        procBufR.assign ((size_t) n, 0.0f);
+        procIn.assign ((size_t) n * 2, 0.0f);
+        procOut.assign ((size_t) n * 2, 0.0f);
+        for (auto* v : { &procPin, &procPout, &procDelta, &procHold })
+            v->assign ((size_t) wfCols, 0.0f);
+        procActive.assign ((size_t) wfCols, 0);
+        procBroad.assign (historySize, 0.0f);
+        procCut.assign (historySize, 0.0f);
+    }
 
     vblank = std::make_unique<juce::VBlankAttachment> (this, [this]
     {
@@ -106,6 +123,14 @@ void VisualEngine::setMode (int m)
     historyHead = 0;
     std::fill (history.begin(), history.end(), -100.0f);
     std::fill (history2.begin(), history2.end(), -100.0f);
+    if (m == spectrum3D)
+        std::fill (waterfall.begin(), waterfall.end(), 0.0f);
+    if (m == process)
+    {
+        for (auto* v : { &procPin, &procPout, &procDelta, &procHold, &procBroad, &procCut })
+            std::fill (v->begin(), v->end(), 0.0f);
+        procBbIn = procBbOut = 0.0f;
+    }
 }
 
 void VisualEngine::randomize()
@@ -205,7 +230,8 @@ void VisualEngine::tick (float dt)
     // persistence: artistic modes use the control; measurements stay exact (history plots are
     // redrawn every frame, spectrogram/waveform scroll their own pixels)
     const auto keep = mode == spectrogram || mode == waveform;
-    const auto historyMode = mode == loudness || mode == truePeak || mode == gainReduction || mode == correlation;
+    const auto historyMode = mode == loudness || mode == truePeak || mode == gainReduction || mode == correlation
+                           || mode == spectrum3D || mode == process;
     if (! keep)
         screen.decay (isArtistic (mode) ? settings.persistence : historyMode ? 0.0f : 0.15f, dt);
 
@@ -221,7 +247,7 @@ void VisualEngine::tick (float dt)
     look.contrast = settings.contrast;
     look.brightness = 0.35f + 0.5f * settings.intensity;
     look.glow = 0.15f + 0.3f * settings.intensity;
-    look.grid = ! isArtistic (mode) || mode == lissajous;
+    look.grid = (! isArtistic (mode) && mode != spectrum3D && mode != process) || mode == lissajous;
     screen.resolve (image, look);
 
     // auto quality: keep the frame under ~10 ms
@@ -282,6 +308,8 @@ void VisualEngine::drawMode (int m, float w, float dt)
             drawHistory (w, history, -1.0f, 1.0f, 0.0f);
             break;
         case inputOutput:     drawInOut (w); break;
+        case spectrum3D:      drawSpectrum3D (w, dt); break;
+        case process:         drawProcess (w, dt); break;
         default: break;
     }
 }
@@ -891,6 +919,239 @@ juce::Point<float> VisualEngine::eqToScreen (float hz, float db) const noexcept
     return { x, y };
 }
 
+// ---- 3D spectrum ----------------------------------------------------------------------------------
+// A waterfall of the real spectrum: frequency runs left to right (log 20 Hz..20 kHz), level rises
+// (-90..0 dB, same sine calibration as the Spectrum mode) and time recedes from the front (newest)
+// to the back (~4 s). Rows are drawn front to back with a floating-horizon test, so ridges hide what
+// is behind them like a solid surface. No allocation: every buffer is sized in the constructor.
+namespace
+{
+    constexpr float wfX = 1.3f, wfY = 0.9f, wfFront = 0.9f, wfBack = -1.25f, wfRate = 24.0f, wfFloorDb = -90.0f;
+    float wfColToHz (float c) noexcept { return 20.0f * std::pow (1000.0f, c / (float) (160 - 1)); }
+    float wfHzToX (float hz) noexcept  { return (std::log10 (hz / 20.0f) / 3.0f * 2.0f - 1.0f) * wfX; }
+}
+
+juce::Point<float> VisualEngine::wfProject (float x, float y, float z) const noexcept
+{
+    const auto cy = std::cos (orbitYaw), sy = std::sin (orbitYaw), cp = std::cos (orbitPitch), sp = std::sin (orbitPitch);
+    const auto x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+    const auto y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+    constexpr float camDist = 3.6f;
+    const auto W = (float) screen.getWidth(), H = (float) screen.getHeight();
+    const auto f = juce::jmin (W * 1.0f, H * 1.4f);
+    const auto depth = juce::jmax (0.5f, camDist - z2);
+    return { W * 0.5f + x1 * f / depth, H * 0.5f - (y2 - 0.25f) * f / depth };
+}
+
+void VisualEngine::wfStroke (juce::Point<float> a, juce::Point<float> b, float intensity) noexcept
+{
+    // draw only the parts above the horizon, then raise the horizon (hidden-line removal)
+    if (b.x < a.x) std::swap (a, b);
+    const auto W = juce::jmin (screen.getWidth(), (int) horizon.size());
+    const auto x0 = juce::jmax (0, (int) std::ceil (a.x)), x1 = juce::jmin (W - 1, (int) std::floor (b.x));
+    if (x1 < x0) return;
+    const auto slope = b.x - a.x > 1.0e-4f ? (b.y - a.y) / (b.x - a.x) : 0.0f;
+    int runStart = -1;
+    float runY = 0.0f, lastY = 0.0f;
+    for (int px = x0; px <= x1; ++px)
+    {
+        const auto y = a.y + slope * ((float) px - a.x);
+        auto& hz = horizon[(size_t) px];
+        const auto visible = y < hz - 0.5f;
+        if (visible)
+        {
+            if (runStart < 0) { runStart = px; runY = y; }
+            lastY = y;
+            hz = y;
+        }
+        if ((! visible || px == x1) && runStart >= 0)
+        {
+            const auto end = visible ? px : px - 1;
+            screen.line ((float) runStart, runY, (float) end, lastY, intensity);
+            if (end == runStart) screen.point ((float) runStart, runY, intensity);
+            runStart = -1;
+        }
+    }
+}
+
+void VisualEngine::drawSpectrum3D (float w, float dt)
+{
+    // new rows at a fixed rate, whatever the frame rate
+    waterfallClock += dt;
+    const auto& spec = analyzer.spectrumDb();
+    const auto bins = (int) spec.size();
+    const auto binHz = (float) analyzer.sampleRate() / (float) SignalAnalyzer::fftSize;
+    for (int pushed = 0; waterfallClock >= 1.0f / wfRate && pushed < 3; ++pushed)
+    {
+        waterfallClock -= 1.0f / wfRate;
+        waterfallHead = (waterfallHead + 1) % wfRows;
+        auto* row = waterfall.data() + (size_t) waterfallHead * (size_t) wfCols;
+        for (int c = 0; c < wfCols; ++c)
+        {
+            // peak of the bins this column covers (interpolated where a column is narrower than a bin)
+            const auto lo = wfColToHz ((float) c - 0.5f) / binHz, hi = wfColToHz ((float) c + 0.5f) / binHz;
+            float db;
+            if (hi - lo < 1.0f)
+            {
+                const auto k = wfColToHz ((float) c) / binHz;
+                const auto k0 = juce::jlimit (1, bins - 2, (int) k);
+                db = spec[(size_t) k0] + (spec[(size_t) k0 + 1] - spec[(size_t) k0]) * juce::jlimit (0.0f, 1.0f, k - (float) k0);
+            }
+            else
+            {
+                db = -200.0f;
+                for (int k = juce::jlimit (1, bins - 1, (int) lo); k <= juce::jlimit (1, bins - 1, (int) hi); ++k)
+                    db = juce::jmax (db, spec[(size_t) k]);
+            }
+            row[c] = juce::jlimit (0.0f, 1.0f, (db - wfFloorDb) / -wfFloorDb);
+        }
+    }
+    if (waterfallClock > 1.0f) waterfallClock = 0.0f;
+
+    const auto W = screen.getWidth();
+    const auto H = (float) screen.getHeight();
+    std::fill (horizon.begin(), horizon.begin() + juce::jmin (W, (int) horizon.size()), H + 1.0f);
+
+    auto colX = [] (int c) { return ((float) c / (float) (wfCols - 1) * 2.0f - 1.0f) * wfX; };
+    auto rowZ = [] (int r) { return wfFront + (wfBack - wfFront) * (float) r / (float) (wfRows - 1); };
+
+    // front edge of the floor (always in front of the surface)
+    screen.line (wfProject (-wfX, 0.0f, wfFront).x, wfProject (-wfX, 0.0f, wfFront).y,
+                 wfProject (wfX, 0.0f, wfFront).x, wfProject (wfX, 0.0f, wfFront).y, 0.25f * w);
+
+    // rows, newest (front) to oldest (back)
+    for (int r = 0; r < wfRows; ++r)
+    {
+        const auto* row = waterfall.data() + (size_t) (((waterfallHead - r) % wfRows + wfRows) % wfRows) * (size_t) wfCols;
+        const auto z = rowZ (r);
+        const auto age = 1.0f - 0.7f * (float) r / (float) (wfRows - 1);
+        for (int c = 0; c < wfCols; ++c)
+            wfPts[(size_t) c] = wfProject (colX (c), row[c] * wfY, z);
+        const auto base = (r == 0 ? 0.6f : 0.3f) * age * w;
+        for (int c = 0; c < wfCols - 1; ++c)
+            wfStroke (wfPts[(size_t) c], wfPts[(size_t) c + 1], base * (0.35f + 0.65f * juce::jmax (row[c], row[c + 1])));
+    }
+
+    // back wall graticule (visible only above the surface): frequency lines and -30/-60 dB lines
+    const auto grid = 0.12f * w;
+    for (auto hz : { 50.0f, 100.0f, 200.0f, 500.0f, 1000.0f, 2000.0f, 5000.0f, 10000.0f })
+        wfStroke (wfProject (wfHzToX (hz), 0.0f, wfBack), wfProject (wfHzToX (hz), wfY, wfBack), grid);
+    for (auto db : { 0.0f, -30.0f, -60.0f })
+    {
+        const auto y = (db - wfFloorDb) / -wfFloorDb * wfY;
+        wfStroke (wfProject (-wfX, y, wfBack), wfProject (wfX, y, wfBack), grid);
+    }
+    // side edges of the floor
+    for (auto x : { -wfX, wfX })
+        wfStroke (wfProject (x, 0.0f, wfFront), wfProject (x, 0.0f, wfBack), grid);
+}
+
+// ---- Process view ---------------------------------------------------------------------------------
+// What the plugin really does to the audio: the output spectrum divided by the input spectrum,
+// both read from the plugin's own taps at the same position, the input delayed by the plugin
+// latency so the two windows hold the same music. Top: gain change per frequency (live curve and a
+// 1.2 s hold). Bottom: broadband change and the deepest cut over the last ~10 s. A de-esser shows its
+// dip only in the sibilance band and only while an "s" is sung; a compressor shows a broadband drop.
+namespace
+{
+    constexpr float procTop = 0.10f, procMid = 0.58f, procHistTop = 0.68f, procHistBot = 0.93f, procRange = 18.0f,
+                    procHistMax = 6.0f, procHistMin = -24.0f, procGate = 1.0e-9f;   // -90 dB per column
+}
+
+void VisualEngine::drawProcess (float w, float dt)
+{
+    constexpr auto n = SignalAnalyzer::fftSize;
+    procHasTaps = sources.input != nullptr && sources.output != nullptr;
+    if (! procHasTaps) return;
+
+    procLatency = juce::jlimit (0, AudioTap::capacity / 2 - n, sources.latencySamples ? sources.latencySamples() : 0);
+    const auto end = sources.output->position();
+    const auto smoothA = 1.0f - std::exp (-dt / 0.05f);
+    const auto binHz = (float) analyzer.sampleRate() / (float) n;
+
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        auto& data = pass == 0 ? procIn : procOut;
+        auto* tap = pass == 0 ? sources.input : sources.output;
+        tap->readEndingAt (procBufL.data(), procBufR.data(), n, end - (uint64_t) (pass == 0 ? procLatency : 0));
+        double energy = 0.0;
+        for (int i = 0; i < n; ++i)
+        {
+            const auto l = procBufL[(size_t) i], r = procBufR[(size_t) i];
+            energy += (double) (l * l + r * r);
+            data[(size_t) i] = 0.5f * (l + r) * procWin[(size_t) i];
+        }
+        std::fill (data.begin() + n, data.end(), 0.0f);
+        procFft.performFrequencyOnlyForwardTransform (data.data(), true);
+        auto& bb = pass == 0 ? procBbIn : procBbOut;
+        bb += ((float) (energy / (double) n) - bb) * smoothA;
+
+        // power per display column (log 20 Hz..20 kHz), sine at 0 dBFS -> 1.0 in its column
+        auto& pw = pass == 0 ? procPin : procPout;
+        const auto norm = 4.0f / (float) n;
+        for (int c = 0; c < wfCols; ++c)
+        {
+            const auto lo = wfColToHz ((float) c - 0.5f) / binHz, hi = wfColToHz ((float) c + 0.5f) / binHz;
+            float p = 0.0f;
+            const auto k0 = juce::jlimit (1, n / 2 - 1, (int) std::floor (lo)), k1 = juce::jlimit (k0, n / 2 - 1, (int) std::floor (hi));
+            for (int k = k0; k <= k1; ++k)
+            {
+                const auto m = data[(size_t) k] * norm;
+                p += m * m;
+            }
+            pw[(size_t) c] += (p - pw[(size_t) c]) * smoothA;
+        }
+    }
+
+    // gain change per column
+    const auto holdK = std::exp (-dt / 1.2f);
+    procCutNow = 0.0f;
+    procCutHz = 0.0f;
+    for (int c = 0; c < wfCols; ++c)
+    {
+        const auto pin = procPin[(size_t) c], pout = procPout[(size_t) c];
+        const auto active = pin > procGate || pout > procGate;
+        procActive[(size_t) c] = active ? 1 : 0;
+        const auto d = active ? juce::jlimit (-60.0f, 60.0f, 10.0f * std::log10 ((pout + procGate * 0.01f) / (pin + procGate * 0.01f))) : 0.0f;
+        procDelta[(size_t) c] = d;
+        auto& h = procHold[(size_t) c];
+        h *= holdK;
+        if (std::abs (d) > std::abs (h)) h = d;
+        if (d < procCutNow) { procCutNow = d; procCutHz = wfColToHz ((float) c); }
+    }
+    procBroadNow = (procBbIn > 1.0e-10f || procBbOut > 1.0e-10f)
+                     ? juce::jlimit (-60.0f, 60.0f, 10.0f * std::log10 ((procBbOut + 1.0e-12f) / (procBbIn + 1.0e-12f))) : 0.0f;
+    procBroad[(size_t) procHead] = procBroadNow;
+    procCut[(size_t) procHead] = procCutNow;
+    procHead = (procHead + 1) % historySize;
+
+    // ---- draw
+    const auto W = (float) screen.getWidth(), H = (float) screen.getHeight();
+    const auto top = H * procTop, bot = H * procMid, zero = 0.5f * (top + bot), half = 0.5f * (bot - top);
+    auto yOf = [&] (float db) { return zero - juce::jlimit (-procRange, procRange, db) / procRange * half; };
+    auto xOf = [&] (int c) { return W * (float) c / (float) (wfCols - 1); };
+    screen.line (0.0f, zero, W, zero, 0.2f * w);
+    for (int c = 0; c < wfCols; ++c)
+        if (procActive[(size_t) c] && std::abs (procDelta[(size_t) c]) > 0.1f)
+            screen.line (xOf (c), zero, xOf (c), yOf (procDelta[(size_t) c]), 0.06f * w);   // filled area
+    for (int c = 0; c < wfCols - 1; ++c)
+    {
+        screen.line (xOf (c), yOf (procHold[(size_t) c]), xOf (c + 1), yOf (procHold[(size_t) c + 1]), 0.15f * w);
+        screen.line (xOf (c), yOf (procDelta[(size_t) c]), xOf (c + 1), yOf (procDelta[(size_t) c + 1]), 0.55f * w);
+    }
+
+    const auto hTop = H * procHistTop, hBot = H * procHistBot;
+    auto yHist = [&] (float db) { return hTop + (procHistMax - juce::jlimit (procHistMin, procHistMax, db)) / (procHistMax - procHistMin) * (hBot - hTop); };
+    screen.line (0.0f, yHist (0.0f), W, yHist (0.0f), 0.2f * w);
+    for (int i = 1; i < historySize; ++i)
+    {
+        const auto a = (size_t) ((procHead + i - 1) % historySize), b = (size_t) ((procHead + i) % historySize);
+        const auto x0 = W * (float) (i - 1) / (float) (historySize - 1), x1 = W * (float) i / (float) (historySize - 1);
+        screen.line (x0, yHist (procCut[a]), x1, yHist (procCut[b]), 0.18f * w);
+        screen.line (x0, yHist (procBroad[a]), x1, yHist (procBroad[b]), 0.5f * w);
+    }
+}
+
 void VisualEngine::drawEqualizer (float w)
 {
     // spectrum behind (dim), exact response curve in front (bright)
@@ -913,6 +1174,9 @@ void VisualEngine::drawEqualizer (float w)
 void VisualEngine::mouseDown (const juce::MouseEvent& e)
 {
     draggingNode = -1;
+    orbiting = mode == spectrum3D;
+    orbitYaw0 = orbitYaw;
+    orbitPitch0 = orbitPitch;
     if (mode != equalizer || ! sources.eqNodes) return;
     const auto nodes = sources.eqNodes();
     float best = 14.0f;
@@ -925,6 +1189,13 @@ void VisualEngine::mouseDown (const juce::MouseEvent& e)
 
 void VisualEngine::mouseDrag (const juce::MouseEvent& e)
 {
+    if (orbiting)
+    {
+        const auto d = e.getOffsetFromDragStart().toFloat();
+        orbitYaw = juce::jlimit (-0.6f, 0.6f, orbitYaw0 + d.x * 0.006f);
+        orbitPitch = juce::jlimit (0.12f, 0.95f, orbitPitch0 + d.y * 0.005f);
+        return;
+    }
     if (draggingNode < 0 || ! sources.setEqNode) return;
     const auto area = getLocalBounds().toFloat().reduced (0.0f, 24.0f);
     const auto hz = 20.0f * std::pow (1000.0f, juce::jlimit (0.0f, 1.0f, (e.position.x - area.getX()) / area.getWidth()));
@@ -932,7 +1203,12 @@ void VisualEngine::mouseDrag (const juce::MouseEvent& e)
     sources.setEqNode (draggingNode, hz, db);
 }
 
-void VisualEngine::mouseUp (const juce::MouseEvent&) { draggingNode = -1; }
+void VisualEngine::mouseUp (const juce::MouseEvent&) { draggingNode = -1; orbiting = false; }
+
+void VisualEngine::mouseDoubleClick (const juce::MouseEvent&)
+{
+    if (mode == spectrum3D) { orbitYaw = -0.12f; orbitPitch = 0.5f; }   // default view
+}
 
 // ---- paint -------------------------------------------------------------------------------------
 void VisualEngine::paint (juce::Graphics& g)
@@ -1011,6 +1287,44 @@ void VisualEngine::drawOverlay (juce::Graphics& g, juce::Rectangle<float> area)
         if (mode == inputOutput)
             g.drawText ("DIM = INPUT   BRIGHT = OUTPUT", r.removeFromBottom (30.0f).removeFromTop (14.0f), juce::Justification::centredRight);
     }
+    if (mode == spectrum3D && screen.getWidth() > 0)
+    {
+        const auto sx = area.getWidth() / (float) screen.getWidth(), sy = area.getHeight() / (float) screen.getHeight();
+        auto toArea = [&] (juce::Point<float> p) { return juce::Point<float> (area.getX() + p.x * sx, area.getY() + p.y * sy); };
+        for (auto fr : { 50.0f, 100.0f, 200.0f, 500.0f, 1000.0f, 2000.0f, 5000.0f, 10000.0f })
+        {
+            const auto p = toArea (wfProject (wfHzToX (fr), 0.0f, wfFront));
+            const auto label = fr >= 1000 ? juce::String ((int) fr / 1000) + "k" : juce::String ((int) fr);
+            g.drawText (label, juce::Rectangle<float> (40.0f, 12.0f).withCentre (p.translated (0.0f, 10.0f)), juce::Justification::centred);
+        }
+        for (auto db : { 0.0f, -30.0f, -60.0f })
+        {
+            const auto p = toArea (wfProject (-wfX, (db - wfFloorDb) / -wfFloorDb * wfY, wfBack));
+            g.drawText (juce::String ((int) db) + " dB", juce::Rectangle<float> (p.x - 50.0f, p.y - 6.0f, 46.0f, 12.0f), juce::Justification::centredRight);
+        }
+    }
+    if (mode == process)
+    {
+        auto yA = [&] (float frac) { return area.getY() + area.getHeight() * frac; };
+        if (! procHasTaps)
+            g.drawText ("THIS PLUGIN HAS NO SEPARATE INPUT / OUTPUT", area, juce::Justification::centred);
+        const auto zero = 0.5f * (procTop + procMid), half = 0.5f * (procMid - procTop);
+        for (auto db : { 12.0f, 6.0f, 0.0f, -6.0f, -12.0f })
+            g.drawText ((db > 0 ? "+" : "") + juce::String ((int) db), juce::Rectangle<float> (area.getX() + 6.0f, yA (zero - db / procRange * half) - 6.0f, 30.0f, 12.0f),
+                        juce::Justification::centredLeft);
+        for (auto db : { 0.0f, -12.0f, -24.0f })
+            g.drawText (juce::String ((int) db), juce::Rectangle<float> (area.getX() + 6.0f,
+                        yA (procHistTop + (procHistMax - db) / (procHistMax - procHistMin) * (procHistBot - procHistTop)) - 6.0f, 30.0f, 12.0f),
+                        juce::Justification::centredLeft);
+        for (auto fr : { 50.0f, 100.0f, 200.0f, 500.0f, 1000.0f, 2000.0f, 5000.0f, 10000.0f })
+        {
+            const auto t = std::log10 (fr / 20.0f) / 3.0f;
+            const auto label = fr >= 1000 ? juce::String ((int) fr / 1000) + "k" : juce::String ((int) fr);
+            g.drawText (label, juce::Rectangle<float> (area.getX() + area.getWidth() * t - 20.0f, yA (procMid) + 2.0f, 40.0f, 12.0f), juce::Justification::centred);
+        }
+        g.drawText ("GAIN CHANGE BY FREQUENCY  (OUTPUT / INPUT)", juce::Rectangle<float> (r.getX(), yA (procTop) - 2.0f, r.getWidth(), 12.0f), juce::Justification::centredRight);
+        g.drawText ("LAST 10 s:  BRIGHT = BROADBAND   DIM = DEEPEST CUT", juce::Rectangle<float> (r.getX(), yA (procHistTop) - 14.0f, r.getWidth(), 12.0f), juce::Justification::centredRight);
+    }
     auto bottom = r.removeFromBottom (14.0f);
     g.setColour (text);
     switch (mode)
@@ -1029,6 +1343,13 @@ void VisualEngine::drawOverlay (juce::Graphics& g, juce::Rectangle<float> area)
             g.drawText (meters.hasGainReduction ? "GAIN REDUCTION " + juce::String (meters.gainReductionDb, 1) + " dB"
                                                 : juce::String ("NO GAIN REDUCTION IN THIS PLUGIN"),
                         bottom, juce::Justification::centredLeft); break;
+        case process:
+            g.drawText ("DEEPEST CUT " + juce::String (procCutNow, 1) + " dB"
+                        + (procCutNow < -0.05f ? " @ " + (procCutHz >= 1000.0f ? juce::String (procCutHz / 1000.0f, 1) + " kHz" : juce::String ((int) procCutHz) + " Hz") : juce::String())
+                        + "   BROADBAND " + juce::String (procBroadNow, 1) + " dB   ALIGNED " + juce::String (procLatency) + " SMP",
+                        bottom, juce::Justification::centredLeft); break;
+        case spectrum3D:
+            g.drawText ("3D SPECTRUM   4 s   -90..0 dB   DRAG = ORBIT   DOUBLE-CLICK = RESET", bottom, juce::Justification::centredLeft); break;
         case oscilloscope:
             g.drawText ("CH1 LEFT / CH2 RIGHT   20 ms   TRIG +", bottom, juce::Justification::centredLeft); break;
         default:

@@ -323,6 +323,7 @@ GenericEditor::GenericEditor (PluginBase& p)
         m.hasGainReduction = spec.showGainReduction;
         return m;
     } };
+    src.latencySamples = [&p] { return p.getLatencySamples(); };
     p.addVisualHooks (src);
     deck.engine.setSources (src);
     deck.onFullScreenChanged = [this] (bool) { resized(); repaint(); };

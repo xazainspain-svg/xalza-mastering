@@ -230,7 +230,7 @@ public:
     EditorSpec editorSpec() const override
     {
         EditorSpec s { "Multiband", "4-band mastering compressor", { { "Crossover", { "phase", "x1", "x2", "x3" } } },
-                       true, VisualEngine::spectrum };
+                       true, VisualEngine::process };
         const char* names[] = { "Low", "Low mid", "High mid", "High" };
         for (int b = 0; b < numBands; ++b)
         {

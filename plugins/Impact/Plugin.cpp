@@ -43,7 +43,7 @@ public:
                  { { "Impact", { "impact", "impactTone", "attack", "release" } },
                    { "Focus", { "lowHz", "highHz", "mode" } },
                    { "Output", { "delta", "mix", "output", "latency" } } },
-                 false, VisualEngine::waveform };
+                 false, VisualEngine::process };
     }
 };
 
