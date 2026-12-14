@@ -94,7 +94,7 @@ public:
         return { "De-Ess", "Sibilance processor",
                  { { "Detector", { "freq", "threshold", "range" } },
                    { "Mode", { "mode", "listen", "output" } } },
-                 true, VisualEngine::spectrum };
+                 true, VisualEngine::process };
     }
 
 private:

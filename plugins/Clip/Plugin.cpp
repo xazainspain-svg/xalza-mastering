@@ -107,7 +107,7 @@ public:
     {
         return { "Clip", "Oversampled clipper",
                  { { "Clipper", { "drive", "ceiling", "knee" } }, { "Output", { "mix", "output", "delta", "latency" } } },
-                 true, VisualEngine::oscilloscope };
+                 true, VisualEngine::process };
     }
 
 private:

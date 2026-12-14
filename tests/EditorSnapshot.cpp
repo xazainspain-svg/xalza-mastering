@@ -79,6 +79,21 @@ int main (int argc, char** argv)
         deck->setFullScreen (true);
         feed (*p, n, 200);
         save (*ed, argv[2]);
+        deck->setFullScreen (false);
+    }
+    if (argc > 3)   // 3D spectrum with the controls drawer open
+    {
+        deck->setMenuOpen (true);
+        deck->engine.setMode (xalza::VisualEngine::spectrum3D);
+        feed (*p, n, 300);
+        save (*ed, argv[3]);
+    }
+    if (argc > 4)   // Process view (what the plugin does to the audio)
+    {
+        deck->setMenuOpen (false);
+        deck->engine.setMode (xalza::VisualEngine::process);
+        feed (*p, n, 300);
+        save (*ed, argv[4]);
     }
     std::printf ("%s: latency %d, output peak %.2f dBFS, finite %s\n", p->getName().toRawUTF8(), p->getLatencySamples(),
                  juce::Decibels::gainToDecibels (outPeak, -100.0f), allFinite ? "yes" : "NO");

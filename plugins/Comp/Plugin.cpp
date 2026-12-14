@@ -69,7 +69,7 @@ public:
                  { { "Model", { "character", "detector", "topology", "direction" } },
                    { "Compressor", { "threshold", "ratio", "knee", "attack", "release", "autoRelease" } },
                    { "Sidechain / output", { "scHpf", "makeup", "mix" } } },
-                 true, VisualEngine::gainReduction };
+                 true, VisualEngine::process };
     }
 
 private:

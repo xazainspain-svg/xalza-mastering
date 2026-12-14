@@ -14,7 +14,7 @@ LimiterEditor::LimiterEditor (LimiterProcessor& p)
       latencyAttachment (p.state, "latency", latencyButton)
 {
     setLookAndFeel (&lnf);
-    deck.engine.setSources ({ &p.inputTap, &p.outputTap, [this]
+    xalza::VisualSources src { &p.inputTap, &p.outputTap, [this]
     {
         xalza::MeterSnapshot m;
         m.lufsM = processor.outputLoudness.getMomentary();
@@ -27,7 +27,9 @@ LimiterEditor::LimiterEditor (LimiterProcessor& p)
         m.gainReductionDb = grHold;
         m.hasGainReduction = true;
         return m;
-    } });
+    } };
+    src.latencySamples = [&p] { return p.getLatencySamples(); };
+    deck.engine.setSources (src);
     deck.onFullScreenChanged = [this] (bool) { resized(); repaint(); };
 
     for (auto* c : std::initializer_list<juce::Component*> { &deck, &input, &ceiling, &release, &clip, &autoRelease,

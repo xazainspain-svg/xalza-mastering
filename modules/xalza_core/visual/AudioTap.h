@@ -50,6 +50,21 @@ public:
         }
     }
 
+    /** UI thread: total frames written so far (a position to read both taps of a plugin in step). */
+    uint64_t position() const noexcept { return writeCount.load (std::memory_order_acquire); }
+
+    /** UI thread: copies numFrames ending at an absolute position (oldest first). */
+    void readEndingAt (float* l, float* r, int numFrames, uint64_t end) const noexcept
+    {
+        jassert (numFrames <= capacity / 2);
+        for (int i = 0; i < numFrames; ++i)
+        {
+            const auto idx = (size_t) ((end - (uint64_t) numFrames + (uint64_t) i) & (capacity - 1));
+            l[i] = left[idx];
+            r[i] = right[idx];
+        }
+    }
+
     /** UI thread: copies frames written since the previous call (up to maxFrames, newest kept).
         Returns how many frames were copied. */
     int readNew (float* l, float* r, int maxFrames) noexcept

@@ -65,6 +65,8 @@ VisualDeck::VisualDeck (juce::ValueTree visualState) : tree (visualState)
     };
     for (auto* b : { &randomButton, &morphButton, &fullButton, &powerButton })
         addAndMakeVisible (b);
+    menuButton.onClick = [this] { setMenuOpen (menuButton.getToggleState()); };
+    addAndMakeVisible (menuButton);
 
     loadFromState();
     startTimerHz (10);
@@ -92,6 +94,55 @@ void VisualDeck::loadFromState()
     const auto mode = (int) tree.getProperty ("mode", (int) VisualEngine::psychedelicFlow);
     selectMode (mode);
     showPage (VisualEngine::isArtistic (mode));
+    setMenuOpen ((bool) tree.getProperty ("menuOpen", false));
+}
+
+void VisualDeck::setMenuOpen (bool shouldBeOpen)
+{
+    menuOpen = shouldBeOpen;
+    menuButton.setToggleState (menuOpen, juce::dontSendNotification);
+    tree.setProperty ("menuOpen", menuOpen, nullptr);
+    updateVisibility();
+    resized();
+    repaint();
+}
+
+void VisualDeck::updateVisibility()
+{
+    for (auto* k : knobs)
+        k->setVisible (! full && menuOpen);
+    for (auto* b : { &randomButton, &morphButton, &powerButton })
+        b->setVisible (! full && menuOpen);
+    fullButton.setVisible (full || menuOpen);
+    menuButton.setVisible (! full);
+    artTab.setVisible (! full);
+    measureTab.setVisible (! full);
+    for (int m = 0; m < VisualEngine::numModes; ++m)
+        modeButtons[m]->setVisible (! full && VisualEngine::isArtistic (m) == showingArt);
+}
+
+void VisualDeck::MenuButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
+{
+    auto r = getLocalBounds().toFloat().reduced (1.0f);
+    const auto on = getToggleState();
+    g.setGradientFill (juce::ColourGradient (colours::chassis.brighter (down ? 0.0f : 0.15f), r.getX(), r.getY(),
+                                             colours::chassis.darker (0.3f), r.getX(), r.getBottom(), false));
+    g.fillRoundedRectangle (r, 4.0f);
+    g.setColour (juce::Colours::black.withAlpha (0.55f));
+    g.drawRoundedRectangle (r, 4.0f, 1.0f);
+    const auto bar = on ? colours::phosphor : highlighted ? colours::green : colours::green.withAlpha (0.6f);
+    const auto icon = r.removeFromLeft (r.getHeight() + 6.0f);
+    const auto w = icon.getHeight() * 0.55f, x = icon.getCentreX() - w * 0.5f;
+    for (int i = -1; i <= 1; ++i)
+    {
+        const auto y = icon.getCentreY() + (float) i * icon.getHeight() * 0.22f;
+        if (on) { g.setColour (bar.withAlpha (0.25f)); g.fillRoundedRectangle (x - 1.0f, y - 2.5f, w + 2.0f, 5.0f, 2.5f); }
+        g.setColour (bar);
+        g.fillRoundedRectangle (x, y - 1.25f, w, 2.5f, 1.25f);
+    }
+    g.setColour (bar);
+    g.setFont (fonts::mono (11.0f));
+    g.drawText (on ? "HIDE CONTROLS" : "VISUAL CONTROLS", r, juce::Justification::centredLeft);
 }
 
 void VisualDeck::selectMode (int m)
@@ -105,8 +156,7 @@ void VisualDeck::showPage (bool artistic)
 {
     showingArt = artistic;
     (artistic ? artTab : measureTab).setToggleState (true, juce::dontSendNotification);
-    for (int m = 0; m < VisualEngine::numModes; ++m)
-        modeButtons[m]->setVisible (! full && VisualEngine::isArtistic (m) == artistic);
+    updateVisibility();
     resized();
 }
 
@@ -114,11 +164,7 @@ void VisualDeck::setFullScreen (bool shouldBeFull)
 {
     full = shouldBeFull;
     fullButton.setToggleState (full, juce::dontSendNotification);
-    for (auto* c : getChildren())
-        if (c != &engine && c != &fullButton)
-            c->setVisible (! full);
-    if (! full)
-        showPage (showingArt);
+    updateVisibility();
     if (onFullScreenChanged)
         onFullScreenChanged (full);
     resized();
@@ -154,13 +200,15 @@ void VisualDeck::resized()
         return;
     }
 
-    knobArea = r.removeFromBottom (112);
-    listArea = r.removeFromLeft (150);
+    knobArea = menuOpen ? r.removeFromBottom (112) : juce::Rectangle<int>();
+    listArea = r.removeFromLeft (168);
     bezel = r.reduced (8, 2);
     engine.setBounds (bezel.reduced (22, 20));
 
     // mode list
     auto list = listArea.reduced (6, 4);
+    menuButton.setBounds (list.removeFromTop (26).reduced (2, 0));
+    list.removeFromTop (6);
     auto tabs = list.removeFromTop (28);
     artTab.setBounds (tabs.removeFromLeft (tabs.getWidth() / 2).reduced (2, 0));
     measureTab.setBounds (tabs.reduced (2, 0));
@@ -171,7 +219,10 @@ void VisualDeck::resized()
         if (VisualEngine::isArtistic (m) == showingArt)
             modeButtons[m]->setBounds (list.removeFromTop (rowH).reduced (0, 2));
 
-    // knobs in three engraved groups + buttons on the right
+    if (! menuOpen)
+        return;
+
+    // drawer: knobs in three engraved groups + buttons on the right
     auto k = knobArea.reduced (6, 4);
     auto buttons = k.removeFromRight (190);
     auto bRow1 = buttons.removeFromTop (buttons.getHeight() / 2).reduced (2, 8);
@@ -220,6 +271,8 @@ void VisualDeck::paint (juce::Graphics& g)
         drawScrew (g, p, 4.5f);
 
     drawInsetPanel (g, listArea.reduced (2).toFloat());
+    if (! menuOpen)
+        return;
     drawInsetPanel (g, knobArea.reduced (2).toFloat());
     for (int i = 0; i < 3; ++i)
         drawEngravedText (g, groupNames[i], groups[(size_t) i].withHeight (20).toFloat().translated (0, 4),

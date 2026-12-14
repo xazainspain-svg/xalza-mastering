@@ -25,6 +25,8 @@ struct VisualSources
     std::function<float (float hz)> eqResponseDb;
     std::function<std::vector<EqNode>()> eqNodes;
     std::function<void (int index, float hz, float db)> setEqNode;
+    /** Plugin latency in samples: the Process view lines the input up with the output. */
+    std::function<int()> latencySamples;
 };
 
 /** The 13 visual controls, 0..1. Stored in the plugin state, not automated by the host. */
@@ -55,7 +57,7 @@ public:
         toroidalField, particleSystem, liquidWave, cosmic, morphing, signature,
         // measurement (exact)
         equalizer, spectrum, oscilloscope, vectorscope, spectrogram, waveform, loudness, truePeak,
-        gainReduction, correlation, inputOutput,
+        gainReduction, correlation, inputOutput, spectrum3D, process,
         numModes
     };
     static constexpr int firstMeasurementMode = equalizer;
@@ -93,6 +95,7 @@ public:
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
+    void mouseDoubleClick (const juce::MouseEvent&) override;
 
     bool hasEqualizer() const noexcept { return (bool) sources.eqResponseDb; }
 
@@ -131,6 +134,11 @@ private:
     void drawWaveform (float w);
     void drawHistory (float w, const std::vector<float>& hist, float minV, float maxV, float refLine);
     void drawInOut (float w);
+    void drawSpectrum3D (float w, float dt);
+    void drawProcess (float w, float dt);
+    /** 3D spectrum: world (x = log frequency, y = level, z = time) -> render pixels. */
+    juce::Point<float> wfProject (float x, float y, float z) const noexcept;
+    void wfStroke (juce::Point<float> a, juce::Point<float> b, float intensity) noexcept;
     void drawOverlay (juce::Graphics&, juce::Rectangle<float> area);
 
     VisualSources sources;
@@ -159,6 +167,20 @@ private:
     int rippleHead = 0;
     juce::Random rng { 2026 };
     MeterSnapshot meters;
+    // 3D spectrum: ring of level rows (0..1), occlusion horizon per pixel column, orbit camera
+    static constexpr int wfRows = 96, wfCols = 160;
+    std::vector<float> waterfall, horizon;
+    std::vector<juce::Point<float>> wfPts;
+    int waterfallHead = 0;
+    float waterfallClock = 0.0f, orbitYaw = -0.12f, orbitPitch = 0.5f, orbitYaw0 = 0.0f, orbitPitch0 = 0.0f;
+    bool orbiting = false;
+    // Process view: input (latency-aligned) vs output, per frequency column and broadband
+    juce::dsp::FFT procFft { SignalAnalyzer::fftOrder };
+    std::vector<float> procWin, procBufL, procBufR, procIn, procOut, procPin, procPout, procDelta, procHold, procBroad, procCut;
+    std::vector<uint8_t> procActive;
+    float procBbIn = 0.0f, procBbOut = 0.0f, procBroadNow = 0.0f, procCutNow = 0.0f, procCutHz = 0.0f;
+    int procHead = 0, procLatency = 0;
+    bool procHasTaps = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VisualEngine)
 };

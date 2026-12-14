@@ -99,7 +99,7 @@ public:
         return { "Sat", "Harmonic saturation",
                  { { "Saturation", { "drive", "type", "tone" } },
                    { "Output", { "autoGain", "mix", "output" } } },
-                 false, VisualEngine::spectrum };
+                 false, VisualEngine::process };
     }
 
 private:

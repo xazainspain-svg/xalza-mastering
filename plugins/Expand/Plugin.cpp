@@ -43,7 +43,7 @@ public:
                  { { "Expansion", { "restore", "attack", "release" } },
                    { "Focus", { "lowHz", "highHz", "tilt", "mode" } },
                    { "Output", { "delta", "mix", "output", "latency" } } },
-                 false, VisualEngine::equalizer };
+                 false, VisualEngine::process };
     }
 };
 
