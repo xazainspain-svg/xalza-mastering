@@ -35,7 +35,7 @@ LimiterEditor::LimiterEditor (LimiterProcessor& p)
     for (auto* c : std::initializer_list<juce::Component*> { &deck, &input, &ceiling, &release, &clip, &autoRelease,
                                                               &link, &deltaButton, &unityButton, &latencyButton, &inBar, &outBar, &grBar })
         addAndMakeVisible (c);
-    setSize (1280, 840);
+    scaler.init (*this, 1280, 840, p.visualState());
     gpu.attachIfEnabled (*this);
     startTimerHz (30);
 }
@@ -53,7 +53,8 @@ void LimiterEditor::paint (juce::Graphics& g)
         g.fillAll (xalza::colours::crtBlack);
         return;
     }
-    xalza::drawChassis (g, getLocalBounds(), "TL1", "True-peak limiter  /  Mastering Engine MX-2026");
+    scaler.apply (g);   // drawn at design size, scaled with the window
+    xalza::drawChassis (g, scaler.bounds(), "TL1", "True-peak limiter  /  Mastering Engine MX-2026");
 
     // level column
     xalza::drawInsetPanel (g, meterColumn.toFloat());
@@ -92,17 +93,19 @@ void LimiterEditor::paint (juce::Graphics& g)
 
 void LimiterEditor::resized()
 {
+    const auto full = scaler.begin (*this);
     if (deck.isFullScreen())
     {
         for (auto* c : getChildren())
-            c->setVisible (c == &deck);
-        deck.setBounds (getLocalBounds());
+            c->setVisible (c == &deck || xalza::EditorScaler::isResizer (c));
+        deck.setBounds (full);
+        scaler.end (*this);
         return;
     }
     for (auto* c : getChildren())
         c->setVisible (true);
 
-    auto area = getLocalBounds().reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
+    auto area = full.reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
     limiterPanel = area.removeFromBottom (170);
     area.removeFromBottom (8);
     meterColumn = area.removeFromRight (230);
@@ -124,6 +127,7 @@ void LimiterEditor::resized()
     const auto kw = lp.getWidth() / 6;
     for (auto* k : { &input, &ceiling, &release, &clip, &autoRelease, &link })
         k->setBounds (lp.removeFromLeft (kw).reduced (6, 0));
+    scaler.end (*this);
 }
 
 void LimiterEditor::timerCallback()
@@ -134,5 +138,5 @@ void LimiterEditor::timerCallback()
     outBar.setValue (processor.outputMeter.getCurrentDb());
     inBar.setValue (deck.engine.isActive() ? processor.outputMeter.getCurrentDb() - grHold : -100.0f);
     if (! deck.isFullScreen())
-        repaint (meterColumn);
+        repaint (scaler.toWindow (meterColumn));
 }

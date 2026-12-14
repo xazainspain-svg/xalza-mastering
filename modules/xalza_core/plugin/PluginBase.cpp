@@ -433,7 +433,7 @@ GenericEditor::GenericEditor (PluginBase& p)
     if (spec.showGainReduction)
         addAndMakeVisible (grBar);
 
-    setSize (1280, 680 + panelRows * 160);
+    scaler.init (*this, 1280, 680 + panelRows * 160, p.visualState());
     gpu.attachIfEnabled (*this);
     startTimerHz (30);
 }
@@ -451,10 +451,11 @@ void GenericEditor::paint (juce::Graphics& g)
         g.fillAll (colours::crtBlack);
         return;
     }
+    scaler.apply (g);   // drawn at design size, scaled with the window
     // technical model name (EQ8, C1, ...) from the product name, the descriptive name as subtitle
     auto model = getAudioProcessor()->getName().fromFirstOccurrenceOf ("XAZA ", false, false);
     if (model.isEmpty()) model = spec.product;
-    drawChassis (g, getLocalBounds(), model, spec.subtitle + "  /  Mastering Engine MX-2026");
+    drawChassis (g, scaler.bounds(), model, spec.subtitle + "  /  Mastering Engine MX-2026");
 
     drawInsetPanel (g, meterColumn.toFloat());
     auto col = meterColumn.reduced (10);
@@ -500,11 +501,13 @@ void GenericEditor::paint (juce::Graphics& g)
 
 void GenericEditor::resized()
 {
+    const auto full = scaler.begin (*this);
     if (deck.isFullScreen())
     {
         for (auto* c : getChildren())
-            c->setVisible (c == &deck);
-        deck.setBounds (getLocalBounds());
+            c->setVisible (c == &deck || EditorScaler::isResizer (c));
+        deck.setBounds (full);
+        scaler.end (*this);
         return;
     }
     for (auto* c : getChildren())
@@ -512,7 +515,7 @@ void GenericEditor::resized()
 
     presetBox.setBounds (28 + 70 + 100, 12, 240, 24);
     gpuButton.setBounds (presetBox.getRight() + 8, 12, 48, 24);
-    auto area = getLocalBounds().reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
+    auto area = full.reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
     auto panelArea = area.removeFromBottom (panelRows * 160 + (panelRows - 1) * 8);
     area.removeFromBottom (8);
     meterColumn = area.removeFromRight (230);
@@ -568,6 +571,7 @@ void GenericEditor::resized()
             }
         }
     }
+    scaler.end (*this);
 }
 
 void GenericEditor::timerCallback()
@@ -577,6 +581,6 @@ void GenericEditor::timerCallback()
     inBar.setValue (processor.getInputPeakDb());
     outBar.setValue (processor.outputMeter.getCurrentDb());
     if (! deck.isFullScreen())
-        repaint (meterColumn);
+        repaint (scaler.toWindow (meterColumn));
 }
 } // namespace xalza

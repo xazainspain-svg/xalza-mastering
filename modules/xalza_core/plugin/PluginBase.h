@@ -232,6 +232,7 @@ private:
     juce::Rectangle<int> meterColumn;
     float grHold = 0.0f;
     int panelRows = 1;
+    EditorScaler scaler;
     GpuRenderer gpu;   // last: detached first
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GenericEditor)

@@ -80,6 +80,10 @@ VisualEngine::VisualEngine()
         lastTime = now;
         if (active && isShowing())
         {
+            // the editor scales its children with a transform (window resize), which does not call
+            // resized(): follow the real pixel size so the screen stays sharp at any window size
+            const auto pixelScale = (float) juce::Component::getApproximateScaleFactorForComponent (this);
+            if (std::abs (pixelScale - lastPixelScale) > 0.01f) { lastPixelScale = pixelScale; ensureScreenSize(); }
             tick (dt);
             repaint();
         }

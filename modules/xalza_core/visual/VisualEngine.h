@@ -157,7 +157,7 @@ private:
     float phase = 0.0f, spin = 0.0f, yaw = 0.0f, pitch = 0.3f, boost = 0.0f;
     float camYaw = 0.0f, camPitch = 0.3f;   // effective camera for the mode being drawn
     // auto quality
-    float renderScale = 0.8f, frameCost = 0.0f, fps = 0.0f;
+    float renderScale = 0.8f, frameCost = 0.0f, fps = 0.0f, lastPixelScale = 0.0f;
     // mode state
     std::vector<V3> particles, particleVel, morphA;
     std::vector<V3> tunnelRing, tunnelPrev;   // drawTunnel scratch (no allocation per frame)

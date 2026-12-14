@@ -33,6 +33,7 @@ END_JUCE_MODULE_DECLARATION
 #include "ui/XalzaLookAndFeel.h"
 #include "ui/LevelBar.h"
 #include "ui/GpuRenderer.h"
+#include "ui/EditorScaler.h"
 #include "visual/AudioTap.h"
 #include "visual/SignalAnalyzer.h"
 #include "visual/PhosphorScreen.h"

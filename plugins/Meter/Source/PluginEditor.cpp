@@ -43,7 +43,7 @@ MeterEditor::MeterEditor (MeterProcessor& p)
 
     for (auto* c : std::initializer_list<juce::Component*> { &deck, &resetButton, &targetBox, &momentaryBar, &shortTermBar })
         addAndMakeVisible (c);
-    setSize (1240, 720);
+    scaler.init (*this, 1240, 720, p.visualState);
     gpu.attachIfEnabled (*this);
     startTimerHz (15);
 }
@@ -61,7 +61,8 @@ void MeterEditor::paint (juce::Graphics& g)
         g.fillAll (xalza::colours::crtBlack);
         return;
     }
-    xalza::drawChassis (g, getLocalBounds(), "MT1", "Loudness & visual analyser  /  Mastering Engine MX-2026");
+    scaler.apply (g);   // drawn at design size, scaled with the window
+    xalza::drawChassis (g, scaler.bounds(), "MT1", "Loudness & visual analyser  /  Mastering Engine MX-2026");
     xalza::drawInsetPanel (g, column.toFloat());
 
     const auto& t = targets[(size_t) juce::jmax (0, targetBox.getSelectedId() - 1)];
@@ -108,17 +109,19 @@ void MeterEditor::paint (juce::Graphics& g)
 
 void MeterEditor::resized()
 {
+    const auto full = scaler.begin (*this);
     if (deck.isFullScreen())
     {
         for (auto* ch : getChildren())
-            ch->setVisible (ch == &deck);
-        deck.setBounds (getLocalBounds());
+            ch->setVisible (ch == &deck || xalza::EditorScaler::isResizer (ch));
+        deck.setBounds (full);
+        scaler.end (*this);
         return;
     }
     for (auto* ch : getChildren())
         ch->setVisible (true);
 
-    auto area = getLocalBounds().reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
+    auto area = full.reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
     column = area.removeFromRight (250);
     area.removeFromRight (8);
     deck.setBounds (area);
@@ -131,6 +134,7 @@ void MeterEditor::resized()
     targetBox.setBounds (c.removeFromTop (28));
     c.removeFromTop (10);
     resetButton.setBounds (c.removeFromTop (32));
+    scaler.end (*this);
 }
 
 void MeterEditor::timerCallback()
@@ -138,5 +142,5 @@ void MeterEditor::timerCallback()
     momentaryBar.setValue (processor.loudness.getMomentary());
     shortTermBar.setValue (processor.loudness.getShortTerm());
     if (! deck.isFullScreen())
-        repaint (column);
+        repaint (scaler.toWindow (column));
 }

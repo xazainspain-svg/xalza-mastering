@@ -270,8 +270,11 @@ public:
 
     void resized() override
     {
+        // phosphor buffer at the real pixel size (window scale x display scale, capped) so it stays sharp
+        pixelScale = juce::jlimit (1.0f, 2.0f, (float) juce::Component::getApproximateScaleFactorForComponent (this));
         auto inner = getLocalBounds().reduced (10);
-        screen.setSize (juce::jmax (64, inner.getWidth()), juce::jmax (64, inner.getHeight()));
+        screen.setSize (juce::jmax (64, juce::roundToInt ((float) inner.getWidth() * pixelScale)),
+                        juce::jmax (64, juce::roundToInt ((float) inner.getHeight() * pixelScale)));
         image = juce::Image (juce::Image::ARGB, screen.getWidth(), screen.getHeight(), true);
     }
 
@@ -353,6 +356,7 @@ private:
     struct Blob { int start, end; float centre, shift; };
 
     float pxPerSec() const noexcept  { return (float) ((double) (getWidth() - 20) / viewLength); }
+    float pixelScale = 1.0f;
     float pxPerSemi() const noexcept { return (float) (getHeight() - 20) / semisVisible; }
     float yOf (float midi, float h) const noexcept { return h * 0.5f - (midi - viewCentre) * (h / semisVisible); }
 
@@ -436,6 +440,8 @@ private:
         fifo.finishedRead (n1 + n2);
 
         if (! isVisible() || screen.getWidth() <= 0) return;
+        if (std::abs (juce::jlimit (1.0f, 2.0f, (float) juce::Component::getApproximateScaleFactorForComponent (this)) - pixelScale) > 0.01f)
+            resized();   // the window was rescaled (transform): follow the new pixel size
         const auto dt = 1.0f / 60.0f;
         const auto w = (float) screen.getWidth(), h = (float) screen.getHeight();
         screen.decay (graphView ? 0.08f : 0.03f, dt);
@@ -647,7 +653,7 @@ public:
 
         addAndMakeVisible (inBar);
         addAndMakeVisible (outBar);
-        setSize (1320, 920);
+        scaler.init (*this, 1320, 920, p.visualState());
         gpu.attachIfEnabled (*this);
         updateView();
         startTimerHz (30);
@@ -666,7 +672,8 @@ public:
     void paint (juce::Graphics& g) override
     {
         if (deck.isFullScreen()) { g.fillAll (colours::crtBlack); return; }
-        drawChassis (g, getLocalBounds(), "Tune", "Vocal pitch correction  /  Mastering Engine MX-2026");
+        scaler.apply (g);   // drawn at design size, scaled with the window
+        drawChassis (g, scaler.bounds(), "Tune", "Vocal pitch correction  /  Mastering Engine MX-2026");
         drawInsetPanel (g, meterColumn.toFloat());
         auto col = meterColumn.reduced (10);
         drawEngravedText (g, "Levels", col.removeFromTop (20).toFloat(), juce::Justification::centred, 12.0f, true);
@@ -723,17 +730,19 @@ public:
 
     void resized() override
     {
+        const auto full = scaler.begin (*this);
         if (deck.isFullScreen())
         {
-            for (auto* c : getChildren()) c->setVisible (c == &deck);
-            deck.setBounds (getLocalBounds());
+            for (auto* c : getChildren()) c->setVisible (c == &deck || EditorScaler::isResizer (c));
+            deck.setBounds (full);
+            scaler.end (*this);
             return;
         }
         for (auto* c : getChildren())
             if (c != &deck && c != &screen && c != &keys && ! isGraphTool (c)) c->setVisible (true);
         updateView();
 
-        auto area = getLocalBounds().reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
+        auto area = full.reduced (28, 8).withTrimmedTop (48).withTrimmedBottom (14);
         auto panelArea = area.removeFromBottom (160 * 2 + 8);
         area.removeFromBottom (8);
         meterColumn = area.removeFromRight (230);
@@ -783,6 +792,7 @@ public:
                 }
             }
         }
+        scaler.end (*this);
     }
 
 private:
@@ -848,7 +858,7 @@ private:
             userClicked = false;
             (graphMode ? graphTab : liveTab).setToggleState (true, juce::sendNotificationSync);
         }
-        if (! deck.isFullScreen()) repaint (meterColumn);
+        if (! deck.isFullScreen()) repaint (scaler.toWindow (meterColumn));
     }
 
     TunePlugin& proc;
@@ -870,6 +880,7 @@ private:
     tn::DisplayFrame lastFrame;
     int voicedAge = 1000;
     bool userClicked = false;
+    EditorScaler scaler;
     xalza::GpuRenderer gpu;   // last: detached first
 };
 
