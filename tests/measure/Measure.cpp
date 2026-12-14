@@ -21,6 +21,8 @@ int main (int argc, char** argv)
         juce::RangedAudioParameter* prm = nullptr;
         for (auto* q : p->getParameters()) if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (q)) if (r->paramID == id) prm = r;
         if (! prm) { std::printf ("unknown param %s\n", id.toRawUTF8()); for (auto* q : p->getParameters()) if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (q)) std::printf ("  %s\n", r->paramID.toRawUTF8()); return 1; }
+        if (v == "__min") v = juce::String (prm->getNormalisableRange().start);   // extreme-value sweep
+        if (v == "__max") v = juce::String (prm->getNormalisableRange().end);
         int kind = v.contains (":") ? 1 : v.contains ("~") ? 2 : 0;
         float x = v.upToFirstOccurrenceOf (kind == 2 ? "~" : ":", false, false).getFloatValue();
         float y = kind ? v.fromFirstOccurrenceOf (kind == 2 ? "~" : ":", false, false).getFloatValue() : x;
@@ -29,7 +31,7 @@ int main (int argc, char** argv)
     }
     p->prepareToPlay (sr, block);
     juce::MidiBuffer midi;
-    juce::AudioBuffer<float> buf (ch, block);
+    double cpuSeconds = 0.0;
     for (int pos = 0; pos < N; pos += block)
     {
         const int n = juce::jmin (block, N - pos);
@@ -39,12 +41,15 @@ int main (int argc, char** argv)
             if (a.kind == 2) a.prm->setValueNotifyingHost (a.prm->convertTo0to1 (a.a + (a.b - a.a) * (float) pos / (float) N));
         }
         juce::AudioBuffer<float> view (io.getArrayOfWritePointers(), ch, pos, n);
+        const auto t0 = juce::Time::getHighResolutionTicks();
         p->processBlock (view, midi);
+        cpuSeconds += juce::Time::highResolutionTicksToSeconds (juce::Time::getHighResolutionTicks() - t0);
         if (std::getenv ("XAZA_AG_DEBUG") != nullptr && (pos / block) % (int) (sr / block) == 0)
             if (auto* pb = dynamic_cast<xalza::PluginBase*> (p.get()))
                 std::printf ("t %.1f s autoGain %.2f dB\n", pos / sr, pb->getAutoGainDb());
     }
     std::printf ("latency %d\n", p->getLatencySamples());
+    std::printf ("cpu %.3f %% of realtime\n", 100.0 * cpuSeconds / (N / sr));
     if (auto* pb = dynamic_cast<xalza::PluginBase*> (p.get()))
         std::printf ("meter lufsI %.3f tpmax %.3f\n", pb->outputLoudness.getIntegrated(), pb->outputMeter.getMaxDb());
     juce::File out (argv[2]); out.deleteFile();

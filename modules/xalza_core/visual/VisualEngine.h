@@ -160,6 +160,7 @@ private:
     float renderScale = 0.8f, frameCost = 0.0f, fps = 0.0f;
     // mode state
     std::vector<V3> particles, particleVel, morphA;
+    std::vector<V3> tunnelRing, tunnelPrev;   // drawTunnel scratch (no allocation per frame)
     std::vector<float> history, history2, waveMin, waveMax, newL, newR;
     std::vector<std::array<float, 48>> terrain;
     int terrainHead = 0, historyHead = 0;

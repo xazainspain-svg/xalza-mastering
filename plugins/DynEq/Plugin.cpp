@@ -7,6 +7,7 @@ class DynEqPlugin : public PluginBase
 {
 public:
     static constexpr int numBands = 3, coeffInterval = 16;
+    int slicePhase = 0;
     DynEqPlugin() : PluginBase (layout()) {}
 
     static juce::AudioProcessorValueTreeState::ParameterLayout layout()
@@ -33,6 +34,7 @@ public:
     {
         fs = sr;
         for (auto& b : bands) { b.detector.reset(); b.filter.reset(); b.env = 0.0f; b.gainDb = 0.0f; }
+        slicePhase = 0;
     }
 
     void processDsp (juce::AudioBuffer<float>& buffer) override
@@ -59,10 +61,12 @@ public:
             juce::dsp::AudioBlock<float> block (buffer);
             if (ms) midside::encode (block);
 
-            for (int start = 0; start < n; start += coeffInterval)
+            // slices on a fixed 16-sample grid (slicePhase carries across calls): the detector runs over
+            // the slice and the gain it reaches sets the filter for the next slice, so the result does
+            // not depend on how the host splits its blocks
+            for (int start = 0, phase = slicePhase; start < n;)
             {
-                const int end = juce::jmin (n, start + coeffInterval);
-                // detector runs ahead over this slice, then the filter uses the resulting gain
+                const int end = juce::jmin (n, start + coeffInterval - phase);
                 for (int i = start; i < end; ++i)
                 {
                     float x = 0.0f; int used = 0;
@@ -70,20 +74,27 @@ public:
                     const float lvl = std::abs (band.detector.process (0, x / (float) juce::jmax (1, used)));
                     band.env = lvl > band.env ? atk * band.env + (1.0f - atk) * lvl : rel * band.env + (1.0f - rel) * lvl;
                 }
-                const float over = juce::Decibels::gainToDecibels (band.env, -120.0f) - thr;
-                band.gainDb = range * juce::jlimit (0.0f, 1.0f, over / 12.0f);
-                band.filter.setCoeffs (BiquadCoeffs::make (type, fs, hz, q, band.gainDb));
                 for (int c = 0; c < ch; ++c)
                 {
                     if (! uses (c)) continue;
                     auto* d = buffer.getWritePointer (c);
                     for (int i = start; i < end; ++i) d[i] = band.filter.process (c, d[i]);
                 }
+                phase += end - start;
+                start = end;
+                if (phase == coeffInterval)
+                {
+                    phase = 0;
+                    const float over = juce::Decibels::gainToDecibels (band.env, -120.0f) - thr;
+                    band.gainDb = range * juce::jlimit (0.0f, 1.0f, over / 12.0f);
+                    band.filter.setCoeffs (BiquadCoeffs::make (type, fs, hz, q, band.gainDb));
+                }
             }
             if (ms) midside::decode (block);
             liveGain[(size_t) b] = band.gainDb;
             deepest = juce::jmin (deepest, band.gainDb);
         }
+        slicePhase = (slicePhase + n) % coeffInterval;
         reportGainReduction (deepest);
         applyGainRamp (buffer, "output");
     }

@@ -16,6 +16,7 @@ LimiterProcessor::LimiterProcessor()
     deltaParam = state.getRawParameterValue ("delta");
     unityParam = state.getRawParameterValue ("unity");
     latencyParam = state.getRawParameterValue ("latency");
+    bypassParam = state.getRawParameterValue ("bypass");
     claudeLink = std::make_unique<xalza::ClaudeBridge> (xalza::ClaudeBridge::Host {
         this, &linkTap,
         [this]
@@ -74,6 +75,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout LimiterProcessor::createLayo
         std::make_unique<AudioParameterBool> (ParameterID { "delta", 1 }, "Delta", false),
         std::make_unique<AudioParameterBool> (ParameterID { "unity", 1 }, "Unity gain", false),
         std::make_unique<AudioParameterChoice> (ParameterID { "latency", 1 }, "Latency", juce::StringArray { "Standard", "Low" }, 0),
+        std::make_unique<AudioParameterBool> (ParameterID { "bypass", 1 }, "Bypass", false),
     };
 }
 
@@ -107,6 +109,8 @@ void LimiterProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     limiters[1].prepare (sampleRate, numChannels, 0.5, true, 32);
     outputMeter.prepare (sampleRate, samplesPerBlock, numChannels);
     outputLoudness.prepare (sampleRate, numChannels);
+    hostBypass.setBypassed (bypassParam->load() > 0.5f);
+    hostBypass.prepare (sampleRate, samplesPerBlock, numChannels);
     inputTap.setSampleRate (sampleRate);
     outputTap.setSampleRate (sampleRate);
     linkTap.setSampleRate (sampleRate);
@@ -146,6 +150,8 @@ void LimiterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     auto& limiter = activeLimiter();
     for (auto ch = getTotalNumInputChannels(); ch < getTotalNumOutputChannels(); ++ch)
         buffer.clear (ch, 0, buffer.getNumSamples());
+    hostBypass.setBypassed (forceBypass || bypassParam->load() > 0.5f);
+    hostBypass.pushInput (buffer);
 
     inputGain.setTargetValue (juce::Decibels::decibelsToGain (inputParam->load()));
     limiter.setCeiling (juce::Decibels::decibelsToGain (ceilingParam->load()));
@@ -240,6 +246,16 @@ void LimiterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     // Unity gain: monitor at the input level to judge tone, not loudness (meters show the real output)
     if (unityParam->load() > 0.5f && ! delta)
         buffer.applyGain (1.0f / inputGain.getCurrentValue());
+
+    // host bypass: the input delayed by the latency, crossfaded (meters above keep showing the limiter)
+    hostBypass.apply (buffer, getLatencySamples());
+}
+
+void LimiterProcessor::processBlockBypassed (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
+{
+    forceBypass = true;   // hosts that ignore getBypassParameter(): same delay-compensated path
+    processBlock (buffer, midi);
+    forceBypass = false;
 }
 
 juce::AudioProcessorEditor* LimiterProcessor::createEditor()

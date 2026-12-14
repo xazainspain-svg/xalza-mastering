@@ -268,7 +268,8 @@ void XalzaLookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& b, b
     const auto lit = b.getClickingTogglesState() && b.getToggleState();
     g.setColour ((lit ? colours::textDark : colours::textLight).withAlpha (b.isEnabled() ? 0.9f : 0.4f));
     g.setFont (fonts::label (juce::jmin (12.0f, (float) r.getHeight() * 0.5f)));
-    g.drawText (b.getButtonText().toUpperCase(), r, juce::Justification::centred);
+    // narrow buttons squeeze the label slightly instead of cutting it to "MEASU..."
+    g.drawFittedText (b.getButtonText().toUpperCase(), r.reduced (3, 0), juce::Justification::centred, 1, 0.7f);
 }
 
 void XalzaLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool highlighted, bool down)

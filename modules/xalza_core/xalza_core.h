@@ -18,6 +18,7 @@ END_JUCE_MODULE_DECLARATION
 #include <complex>
 
 #include "dsp/LinearOversampler.h"
+#include "dsp/HostBypass.h"
 #include "dsp/Adaa.h"
 #include "dsp/LoudnessMeter.h"
 #include "dsp/TruePeakMeter.h"

@@ -12,6 +12,8 @@ public:
     void releaseResources() override {}
     bool isBusesLayoutSupported (const BusesLayout&) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    void processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    juce::AudioProcessorParameter* getBypassParameter() const override { return state.getParameter ("bypass"); }
 
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override                        { return true; }
@@ -59,6 +61,9 @@ private:
     std::atomic<float>* deltaParam = nullptr;
     std::atomic<float>* unityParam = nullptr;
     std::atomic<float>* latencyParam = nullptr;
+    std::atomic<float>* bypassParam = nullptr;
+    xalza::HostBypass hostBypass;
+    bool forceBypass = false;
 
     xalza::AudioTap linkTap;                          // Claude Link analysis (off unless the link listens)
     std::unique_ptr<xalza::ClaudeBridge> claudeLink;  // last member: stopped first

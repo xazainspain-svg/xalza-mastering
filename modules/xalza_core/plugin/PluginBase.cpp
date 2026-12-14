@@ -4,6 +4,8 @@ static juce::AudioProcessorValueTreeState::ParameterLayout withAutoGainParam (ju
 {
     if (add)
         l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "autoGain", 1 }, "Auto gain", true));
+    // host bypass: delay-compensated and crossfaded in processBlock (see HostBypass)
+    l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "bypass", 1 }, "Bypass", false));
     return l;
 }
 
@@ -102,6 +104,10 @@ std::unique_ptr<juce::AudioParameterFloat> PluginBase::floatParam (const juce::S
         [unit, decimals] (float v, int)
         {
             if (unit == "Hz" && v >= 1000.0f) return juce::String (v / 1000.0f, 2) + " kHz";
+            // values that round to zero read "0.0", never "-0.0"
+            const auto scale = std::pow (10.0f, (float) decimals);
+            if (std::abs (v) * scale < 0.5f) v = 0.0f;
+            if (unit.startsWith (":")) return juce::String (v, decimals) + unit;   // ratios: "2.0:1"
             return juce::String (v, decimals) + (unit.isEmpty() ? "" : " " + unit);
         });
     return std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { id, 1 }, name, range, def, attrs);
@@ -138,7 +144,8 @@ void PluginBase::prepareToPlay (double sampleRate, int samplesPerBlock)
     for (auto* f : { &kHpIn, &kHpOut })       { f->reset(); f->setCoeffs (BiquadCoeffs::make (BiquadCoeffs::highPass, sampleRate, 38.13, 0.5003, 0.0)); }
     meanIn = meanOut = 0.0;
     inHistory.assign (2048, 0.0);
-    inHistoryPos = subBlocksSeen = agLearned = 0;
+    inHistoryPos = subBlocksSeen = agLearned = gridPhase = 0;
+    cellEnergyIn = cellEnergyOut = 0.0;
     agPrimed = false;
     agGain = agPrevGain = 1.0f;
     float db = 0.0f;
@@ -146,6 +153,8 @@ void PluginBase::prepareToPlay (double sampleRate, int samplesPerBlock)
         agGain = agPrevGain = juce::Decibels::decibelsToGain (db);
     outputMeter.prepare (sampleRate, samplesPerBlock, ch);
     outputLoudness.prepare (sampleRate, ch);
+    hostBypass.setBypassed (flag ("bypass"));
+    hostBypass.prepare (sampleRate, samplesPerBlock, ch);
     inputTap.setSampleRate (sampleRate);
     outputTap.setSampleRate (sampleRate);
     linkTap.setSampleRate (sampleRate);
@@ -165,17 +174,24 @@ void PluginBase::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffe
     const auto pk = buffer.getMagnitude (0, buffer.getNumSamples());
     inputPeak = juce::jmax (pk, inputPeak.load() * 0.8f);
     inputTap.push (buffer);
+    hostBypass.setBypassed (forceBypass || flag ("bypass"));
+    hostBypass.pushInput (buffer);
 
+    // sub-blocks on a fixed 32-sample grid in absolute time: control-rate work (parameter smoothing,
+    // coefficient updates, auto gain) happens at the same samples whatever the host block size
     const auto n = buffer.getNumSamples(), chs = buffer.getNumChannels();
-    for (int start = 0; start < n; start += subBlockSize)
+    for (int start = 0; start < n;)
     {
-        const auto len = juce::jmin (subBlockSize, n - start);
+        const auto len = juce::jmin (subBlockSize - gridPhase, n - start);
         advanceParams (len, false);
         juce::AudioBuffer<float> sub (buffer.getArrayOfWritePointers(), chs, start, len);
         if (hasAutoGain) runAutoGain (sub, sub, true);
         processDsp (sub);
         if (hasAutoGain) runAutoGain (sub, sub, false);
+        start += len;
+        gridPhase = (gridPhase + len) % subBlockSize;
     }
+    hostBypass.apply (buffer, getLatencySamples());
 
     outputMeter.process (buffer);
     outputLoudness.process (buffer);
@@ -183,8 +199,19 @@ void PluginBase::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffe
     linkTap.push (buffer);   // no-op unless Claude Link is on
 }
 
+void PluginBase::processBlockBypassed (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
+{
+    // only reached in hosts that ignore getBypassParameter(): same delay-compensated path
+    forceBypass = true;
+    processBlock (buffer, midi);
+    forceBypass = false;
+}
+
 void PluginBase::runAutoGain (juce::AudioBuffer<float>& in, juce::AudioBuffer<float>& out, bool beforeDsp) noexcept
 {
+    // Works per 32-sample grid cell (see processBlock): energies of the pieces of a cell are summed,
+    // the gain target is updated once per cell and ramped across it, so the result does not depend
+    // on how the host splits its blocks.
     const auto n = in.getNumSamples();
     const auto chs = juce::jmin (in.getNumChannels(), Biquad::maxChannels);
     auto kEnergy = [&] (juce::AudioBuffer<float>& b, Biquad& shelf, Biquad& hp)
@@ -195,65 +222,71 @@ void PluginBase::runAutoGain (juce::AudioBuffer<float>& in, juce::AudioBuffer<fl
             const auto* d = b.getReadPointer (c);
             for (int i = 0; i < n; ++i) { const auto k = hp.process (c, shelf.process (c, d[i])); e += (double) k * k; }
         }
-        return e / (double) juce::jmax (1, n);
+        return e;
     };
     if (beforeDsp)
     {
-        inHistory[(size_t) inHistoryPos] = kEnergy (in, kShelfIn, kHpIn);
-        inHistoryPos = (inHistoryPos + 1) % (int) inHistory.size();
-        ++subBlocksSeen;
-        // compare with the input that this output block actually came from
-        const auto lagBlocks = juce::jlimit (0, (int) inHistory.size() - 1, (getLatencySamples() + subBlockSize / 2) / subBlockSize);
-        energyIn = subBlocksSeen > lagBlocks + 1
-                     ? inHistory[(size_t) ((inHistoryPos - 1 - lagBlocks + (int) inHistory.size()) % (int) inHistory.size())]
-                     : 0.0;
+        cellEnergyIn += kEnergy (in, kShelfIn, kHpIn);
         return;
     }
 
     const bool on = flag ("autoGain") && ! autoGainBypassed();
-    float target = 1.0f;
-    float db = 0.0f;
-    if (on && staticAutoGainDb (db))
+    const auto cellStart = gridPhase, cellEnd = gridPhase + n;   // this piece inside the cell
+    if (cellStart == 0)
     {
-        target = juce::Decibels::decibelsToGain (juce::jlimit (-24.0f, 24.0f, db));
-        kEnergy (out, kShelfOut, kHpOut);   // keep the filter state warm
+        // new cell: target from everything measured up to the previous cell
+        float target = 1.0f, db = 0.0f;
+        if (on && staticAutoGainDb (db))
+            target = juce::Decibels::decibelsToGain (juce::jlimit (-24.0f, 24.0f, db));
+        else if (on && agPrimed && meanOut > 1.0e-12)
+        {
+            const auto want = juce::jlimit (0.0625f, 16.0f, (float) std::sqrt (meanIn / meanOut));   // +-24 dB
+            // glide slowly so the compensation never pumps with the music
+            const auto a = 1.0f - std::exp (-(float) subBlockSize / (0.3f * (float) fs));
+            target = agGain * std::pow (want / agGain, a);
+        }
+        else if (on)
+            target = agGain;
+        agPrevGain = agGain;
+        agGain = target;
+        autoGainDbNow = juce::Decibels::gainToDecibels (agGain);
     }
-    else
-    {
-        // user gains are not the plugin's process: take them out of the measured output
+
+    {   // output energy of the processed (pre auto gain) signal, user gains taken out
         float user = 0.0f;
         if (find ("output") != nullptr) user += param ("output");
         if (find ("makeup") != nullptr) user += param ("makeup");
         const auto userGain = juce::Decibels::decibelsToGain (user);
-        energyOut = kEnergy (out, kShelfOut, kHpOut) / (double) (userGain * userGain);
-        if (on && energyIn > 1.0e-7)   // gate: only learn from material above ~-70 LUFS
-        {
-            // running mean until the 1.5 s window has filled, then an exponential window
-            ++agLearned;
-            const auto b = juce::jmax ((double) n / (1.5 * fs), 1.0 / (double) agLearned);
-            agPrimed = true;
-            meanIn += (energyIn - meanIn) * b;
-            meanOut += (energyOut - meanOut) * b;
-        }
-        if (on && agPrimed && meanOut > 1.0e-12)
-        {
-            const auto want = (float) std::sqrt (meanIn / meanOut);
-            target = juce::jlimit (0.0625f, 16.0f, want);   // +-24 dB
-            // glide slowly so the compensation never pumps with the music
-            const auto a = 1.0f - std::exp (-(float) n / (0.3f * (float) fs));
-            target = agGain * std::pow (target / agGain, a);
-        }
-        else if (on)
-        {
-            target = agGain;
-        }
+        cellEnergyOut += kEnergy (out, kShelfOut, kHpOut) / (double) (userGain * userGain);
     }
 
-    agPrevGain = agGain;
-    agGain = target;
-    autoGainDbNow = juce::Decibels::gainToDecibels (agGain);
-    if (agPrevGain == agGain) { if (agGain != 1.0f) out.applyGain (agGain); }
-    else out.applyGainRamp (0, n, agPrevGain, agGain);
+    // ramp prevGain -> gain across the cell; this piece takes its share
+    const auto g0 = agPrevGain + (agGain - agPrevGain) * (float) cellStart / (float) subBlockSize;
+    const auto g1 = agPrevGain + (agGain - agPrevGain) * (float) cellEnd / (float) subBlockSize;
+    if (g0 == g1) { if (g0 != 1.0f) out.applyGain (g0); }
+    else out.applyGainRamp (0, n, g0, g1);
+
+    if (cellEnd < subBlockSize) return;
+
+    // cell complete: per-sample mean energies, input read back latency-aligned
+    inHistory[(size_t) inHistoryPos] = cellEnergyIn / (double) subBlockSize;
+    inHistoryPos = (inHistoryPos + 1) % (int) inHistory.size();
+    ++subBlocksSeen;
+    const auto lagBlocks = juce::jlimit (0, (int) inHistory.size() - 1, (getLatencySamples() + subBlockSize / 2) / subBlockSize);
+    energyIn = subBlocksSeen > lagBlocks + 1
+                 ? inHistory[(size_t) ((inHistoryPos - 1 - lagBlocks + (int) inHistory.size()) % (int) inHistory.size())]
+                 : 0.0;
+    energyOut = cellEnergyOut / (double) subBlockSize;
+    cellEnergyIn = cellEnergyOut = 0.0;
+    if (on && energyIn > 1.0e-7)   // gate: only learn from material above ~-70 LUFS
+    {
+        // running mean until the 1.5 s window has filled, then an exponential window
+        ++agLearned;
+        const auto b = juce::jmax ((double) subBlockSize / (1.5 * fs), 1.0 / (double) agLearned);
+        agPrimed = true;
+        meanIn += (energyIn - meanIn) * b;
+        meanOut += (energyOut - meanOut) * b;
+    }
 }
 
 void PluginBase::loadFactoryPreset (int index)
@@ -263,7 +296,7 @@ void PluginBase::loadFactoryPreset (int index)
     currentPreset = index;
     for (auto* p : getParameters())
         if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p))
-            if (rp->getParameterID() != "autoGain" && rp->getParameterID() != "latency")
+            if (rp->getParameterID() != "autoGain" && rp->getParameterID() != "latency" && rp->getParameterID() != "bypass")
                 rp->setValueNotifyingHost (rp->getDefaultValue());
     if (index == 0) return;
     for (auto& [id, value] : list[(size_t) index - 1].values)
