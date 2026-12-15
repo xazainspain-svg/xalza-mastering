@@ -3,9 +3,17 @@
 Conecta los plugins XAZA abiertos en tu DAW con Claude (Claude Desktop o Claude Code).
 Claude puede leer medidores y espectro, leer y cambiar parámetros, guardar/cargar presets y usar el agente de referencia (plugin REFERENCE).
 
-## Instalación (una vez)
+## Instalación en 1 clic (Claude Desktop)
 
-Requisito: Python 3.9+ (sin paquetes extra).
+```bash
+python3 build_mcpb.py               # crea dist/xaza-claude-link.mcpb
+```
+
+Haz doble clic en `xaza-claude-link.mcpb` (o arrástralo a Claude Desktop > Ajustes > Extensiones) e instala.
+Instalar la extensión activa el enlace; en sus ajustes puedes marcar **Read-only** para que Claude solo mida.
+Requisito: Python 3.9+ instalado (sin paquetes extra).
+
+## Instalación manual (Claude Code u otros clientes MCP)
 
 ```bash
 python3 xaza_mcp.py --enable        # activa el enlace en todos los plugins XAZA (Windows: py xaza_mcp.py --enable)
@@ -27,9 +35,15 @@ Opciones: `--enable --read-only` (Claude solo mide, no toca nada), `--disable` (
 | `xaza_set_parameters` | Cambia parámetros (validados; el DAW lo registra como edición: deshacer/automatización) |
 | `xaza_get_meters` / `xaza_reset_meters` | LUFS M/S/I, LRA, true peak, pico de entrada, reducción de ganancia |
 | `xaza_get_spectrum` | Espectro 1/3 de octava 20 Hz–20 kHz con mid/side, crest, correlación |
-| `xaza_analyze` | Medidores + espectro promediado + balance tonal + avisos |
+| `xaza_analyze` | Medidores + espectro promediado + balance tonal + avisos (`reset` para medir solo esa ventana, `platform` para comprobar entrega) |
+| `xaza_session_overview` | Todas las instancias con pista, latencia y medidores en una llamada |
+| `xaza_check_delivery` | Comprueba LUFS integrado y true peak contra Spotify, Apple Music, YouTube, Tidal, Amazon, Deezer, EBU R128, ATSC A/85, podcast; dice cuánto subirá/bajará la plataforma |
+| `xaza_try_settings` | Prueba A/B: mide, aplica, vuelve a medir, informa la diferencia y deshace salvo `keep=true` |
+| `xaza_history` / `xaza_undo` | Cada cambio de Claude se guarda antes de aplicarse (últimos 50 por instancia) y se puede deshacer |
 | `xaza_save_preset` / `xaza_load_preset` / `xaza_list_presets` | Presets en `~/.xaza/presets/<plugin>/` |
 | `xaza_run_action` / `xaza_match_reference` | Acciones propias del plugin (REFERENCE: cargar referencia, aprender mezcla, igualar) |
+
+También incluye 3 prompts de flujo de trabajo (en Claude aparecen en el menú «+»): **Master for a platform**, **Mix health check** y **Match a reference**.
 
 Ejemplo: *"Analiza el master 10 s, déjalo a −14 LUFS con techo −1 dBTP y guárdalo como preset 'Spotify'."*
 

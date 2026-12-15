@@ -24,7 +24,7 @@ def main(test_binary):
     env = dict(os.environ, HOME=home, USERPROFILE=home)
     server = [sys.executable, str(HERE / "xaza_mcp.py")]
     subprocess.run(server + ["--enable"], env=env, check=True, capture_output=True)
-    plugin = subprocess.Popen([test_binary, "--serve", "40"], env=env)
+    plugin = subprocess.Popen([test_binary, "--serve", "90"], env=env)
     mcp = subprocess.Popen(server, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     next_id = [0]
 
@@ -45,11 +45,11 @@ def main(test_binary):
         check(init["result"]["serverInfo"]["name"] == "xaza", "MCP initialize")
         mcp.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
         tools = [t["name"] for t in rpc("tools/list")["result"]["tools"]]
-        check(len(tools) == 14 and "xaza_analyze" in tools, f"tools/list ({len(tools)} tools)")
+        check(len(tools) == 19 and "xaza_undo" in tools, f"tools/list ({len(tools)} tools)")
 
         for _ in range(40):
             res, err = call("xaza_list_instances")
-            if res["instances"]:
+            if res["instances"] and res["instances"][0]["track"]:
                 break
             time.sleep(0.25)
         check(len(res["instances"]) == 1 and res["instances"][0]["track"] == "Test Bus", "instance discovered with track name")
@@ -72,6 +72,8 @@ def main(test_binary):
         call("xaza_set_parameters", values={"gain": 0})
         call("xaza_reset_meters")
         res, err = call("xaza_analyze", seconds=3, instance="test bus")
+        if err:
+            print(res)
         band = [b for b in res["spectrum"]["bands"] if b["hz"] == 1000.0][0]
         check(not err and abs(band["db"] + 6.0) < 0.2, f"analyze: 1 kHz at {band['db']} dB")
         check(res["tonal_balance"]["mid (800-2.5k Hz)"]["relative_db"] == 0.0, "analyze: tonal balance")
@@ -81,6 +83,40 @@ def main(test_binary):
         check(not err and res["pong"] == 5, "plugin action")
         res, err = call("xaza_get_info", instance="nothing-like-this")
         check(err and "No instance matches" in res, "unknown instance reported")
+        # ---- 1.1: overview, delivery, A/B, history/undo, prompts, structured output -------------
+        res, err = call("xaza_session_overview")
+        inst = res["instances"][0] if not err else {}
+        check(not err and inst.get("latency_samples") == 0 and inst.get("lufs_short_term") is not None, "session overview")
+        res, err = call("xaza_check_delivery", platform="spotify", seconds=3)
+        check(not err and res["ok"] and abs(res["platform_will_apply_db"] + 7.98) < 0.3,
+              f"delivery check spotify (platform gain {res.get('platform_will_apply_db') if not err else res})")
+        res, err = call("xaza_check_delivery", platform="nowhere")
+        check(err and "unknown platform" in res, "unknown platform refused")
+
+        res, err = call("xaza_try_settings", values={"gain": -6}, seconds=2)
+        ok = not err and abs(res["change"]["lufs_integrated"] + 6.0) < 0.3 and not res["kept"]
+        check(ok, "A/B: -6 dB measured as " + (str(res["change"].get("lufs_integrated")) if not err else res))
+        params, _ = call("xaza_get_parameters", ids=["gain"])
+        check(abs(params["gain"]["value"]) < 0.01, "A/B without keep restores the original")
+
+        call("xaza_set_parameters", values={"mode": "Clean"})
+        call("xaza_set_parameters", values={"gain": 4.5})
+        res, err = call("xaza_history")
+        check(not err and len(res["changes"]) >= 2 and "gain" in res["changes"][0]["before"], "history lists changes")
+        res, err = call("xaza_undo")
+        check(not err and abs(res["parameters"]["gain"]["value"]) < 0.01, "undo restores the previous value")
+        res, err = call("xaza_undo")
+        check(not err and res["parameters"]["mode"]["text"] == "Hot", "second undo goes one step further back")
+
+        prompts = rpc("prompts/list")["result"]["prompts"]
+        check({p["name"] for p in prompts} == {"master_for_platform", "mix_health_check", "match_reference"}, "prompts/list")
+        g = rpc("prompts/get", {"name": "master_for_platform", "arguments": {"platform": "apple_music"}})
+        check("apple_music" in g["result"]["messages"][0]["content"]["text"], "prompts/get fills arguments")
+        g = rpc("prompts/get", {"name": "master_for_platform", "arguments": {}})
+        check("error" in g, "prompts/get requires its arguments")
+        r = rpc("tools/call", {"name": "xaza_get_meters", "arguments": {}})["result"]
+        check("lufs_momentary" in r.get("structuredContent", {}), "structured tool output")
+
         r = rpc("bogus/method")
         check(r["error"]["code"] == -32601, "unknown MCP method")
 
