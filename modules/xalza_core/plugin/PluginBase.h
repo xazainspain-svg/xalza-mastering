@@ -11,6 +11,7 @@ struct EditorSpec
     std::vector<Group> groups;
     bool showGainReduction = false;
     int defaultVisualMode = VisualEngine::psychedelicFlow;
+    juce::String engine = "Mastering Engine MX-2026";   // header line after the subtitle
 };
 
 /** Common base for every XAZA plugin: parameter state, visual taps, output metering
@@ -23,6 +24,10 @@ public:
         processing adds or removes (user gains "output"/"makeup" pass through untouched).
         Every plugin except the limiter and the maximizer uses it. */
     explicit PluginBase (juce::AudioProcessorValueTreeState::ParameterLayout layout, bool withAutoGain = true);
+    /** Options for the mixing plugins: an optional external sidechain input bus (off until the host
+        routes it) and the auto gain switch's default. */
+    struct Options { bool autoGain = true, autoGainDefault = true, sidechain = false; };
+    PluginBase (juce::AudioProcessorValueTreeState::ParameterLayout layout, Options options);
     ~PluginBase() override;
 
     /** processDsp() is called in sub-blocks of at most this many samples; float parameters are
@@ -104,6 +109,13 @@ public:
         else        buffer.applyGainRamp (0, buffer.getNumSamples(), a, b);
     }
     float getAutoGainDb() const noexcept                    { return autoGainDbNow.load(); }
+    /** External sidechain of the current sub-block (same samples as processDsp's buffer); no channels
+        when the plugin has no sidechain bus or the host has not connected it. */
+    const juce::AudioBuffer<float>& sidechain() const noexcept { return scActive ? scSub : scNone; }
+    bool hasSidechainSignal() const noexcept                { return scActive; }
+    /** Host transport at the start of the current sub-block (tempo always valid: 120 if unknown). */
+    struct Transport { double bpm = 120.0, ppq = 0.0; bool playing = false, hasPpq = false; };
+    const Transport& transport() const noexcept             { return transportNow; }
     /** Audio thread: report the gain reduction of this block (dB <= 0). */
     void reportGainReduction (float db) noexcept
     {
@@ -130,7 +142,7 @@ public:
    #endif
     bool acceptsMidi() const override                      { return false; }
     bool producesMidi() const override                     { return false; }
-    double getTailLengthSeconds() const override           { return 0.0; }
+    double getTailLengthSeconds() const override           { return tailSeconds; }
     // factory presets live in the plugin's own selector (not host programs: a VST3 program
     // parameter restored by the host would re-apply a preset over the saved state)
     int getNumPrograms() override                          { return 1; }
@@ -148,6 +160,9 @@ public:
     void getStateInformation (juce::MemoryBlock&) override;
     void setStateInformation (const void*, int) override;
     void updateTrackProperties (const TrackProperties&) override;
+
+    /** Delay / reverb tails: how long the plugin rings after the input stops. */
+    void setTailSeconds (double s) noexcept                { tailSeconds = s; }
 
     // parameter helpers for subclasses' layouts -------------------------------------------------
     static std::unique_ptr<juce::AudioParameterFloat> floatParam (const juce::String& id, const juce::String& name,
@@ -167,6 +182,10 @@ private:
         std::atomic<float> cur { 0.0f }, prev { 0.0f };
     };
     std::vector<std::unique_ptr<ParamEntry>> params;   // sorted by id
+    juce::AudioBuffer<float> scSub, scNone;    // sidechain view of the current sub-block / no sidechain
+    bool scActive = false;
+    Transport transportNow;
+    bool withSidechainBus = false;
     const std::vector<Preset>& presetCache() const
     {
         if (! presetsBuilt) { presets = factoryPresets(); presetsBuilt = true; }
@@ -176,6 +195,7 @@ private:
     mutable bool presetsBuilt = false;
     int currentPreset = 0;
     const ParamEntry* find (const char* id) const noexcept;
+    static BusesProperties busesFor (bool sidechain);
     void advanceParams (int numSamples, bool snap) noexcept;
     void runAutoGain (juce::AudioBuffer<float>& in, juce::AudioBuffer<float>& out, bool beforeDsp) noexcept;
 
@@ -184,7 +204,7 @@ private:
     HostBypass hostBypass;
     bool forceBypass = false;
     AudioTap linkTap;                          // Claude Link analysis, filled only while the link listens
-    double fs = 48000.0;
+    double fs = 48000.0, tailSeconds = 0.0;
     float smoothCoeff = 0.1f;
     bool snapParams = true, hasAutoGain = false;
     // auto gain state

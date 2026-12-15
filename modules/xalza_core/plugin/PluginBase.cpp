@@ -1,20 +1,34 @@
 namespace xalza
 {
-static juce::AudioProcessorValueTreeState::ParameterLayout withAutoGainParam (juce::AudioProcessorValueTreeState::ParameterLayout l, bool add)
+static juce::AudioProcessorValueTreeState::ParameterLayout withAutoGainParam (juce::AudioProcessorValueTreeState::ParameterLayout l, bool add, bool def = true)
 {
     if (add)
-        l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "autoGain", 1 }, "Auto gain", true));
+        l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "autoGain", 1 }, "Auto gain", def));
     // host bypass: delay-compensated and crossfaded in processBlock (see HostBypass)
     l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "bypass", 1 }, "Bypass", false));
     return l;
 }
 
+juce::AudioProcessor::BusesProperties PluginBase::busesFor (bool sidechain)
+{
+    auto b = BusesProperties()
+                 .withInput ("Input", juce::AudioChannelSet::stereo(), true)
+                 .withOutput ("Output", juce::AudioChannelSet::stereo(), true);
+    if (sidechain)
+        b = b.withInput ("Sidechain", juce::AudioChannelSet::stereo(), false);
+    return b;
+}
+
 PluginBase::PluginBase (juce::AudioProcessorValueTreeState::ParameterLayout layout, bool withAutoGain)
-    : AudioProcessor (BusesProperties()
-                          .withInput ("Input", juce::AudioChannelSet::stereo(), true)
-                          .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      state (*this, nullptr, "XAZA", withAutoGainParam (std::move (layout), withAutoGain)),
-      hasAutoGain (withAutoGain)
+    : PluginBase (std::move (layout), Options { withAutoGain, true, false })
+{
+}
+
+PluginBase::PluginBase (juce::AudioProcessorValueTreeState::ParameterLayout layout, Options options)
+    : AudioProcessor (busesFor (options.sidechain)),
+      state (*this, nullptr, "XAZA", withAutoGainParam (std::move (layout), options.autoGain, options.autoGainDefault)),
+      withSidechainBus (options.sidechain),
+      hasAutoGain (options.autoGain)
 {
     for (auto* p : getParameters())
         if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (p))
@@ -127,14 +141,21 @@ std::unique_ptr<juce::AudioParameterBool> PluginBase::boolParam (const juce::Str
 bool PluginBase::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     const auto out = layouts.getMainOutputChannelSet();
+    if (layouts.inputBuses.size() > 1)
+    {
+        const auto sc = layouts.getChannelSet (true, 1);
+        if (! (sc.isDisabled() || sc == juce::AudioChannelSet::mono() || sc == juce::AudioChannelSet::stereo()))
+            return false;
+    }
     return (out == juce::AudioChannelSet::mono() || out == juce::AudioChannelSet::stereo())
         && out == layouts.getMainInputChannelSet();
 }
 
 void PluginBase::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    const auto ch = getTotalNumOutputChannels();
+    const auto ch = getMainBusNumOutputChannels();
     fs = sampleRate;
+    scActive = false;
     advanceParams (0, true);
     advanceParams (0, true);
     setLatencySamples (0);
@@ -160,11 +181,27 @@ void PluginBase::prepareToPlay (double sampleRate, int samplesPerBlock)
     linkTap.setSampleRate (sampleRate);
 }
 
-void PluginBase::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+void PluginBase::processBlock (juce::AudioBuffer<float>& hostBuffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
-    for (auto ch = getTotalNumInputChannels(); ch < getTotalNumOutputChannels(); ++ch)
+    // main bus only from here on; an external sidechain (input bus 1) is read through sidechain()
+    auto buffer = getBusBuffer (hostBuffer, false, 0);
+    for (auto ch = getMainBusNumInputChannels(); ch < buffer.getNumChannels(); ++ch)
         buffer.clear (ch, 0, buffer.getNumSamples());
+    juce::AudioBuffer<float> scBlock;
+    if (withSidechainBus && getBusCount (true) > 1 && getBus (true, 1)->isEnabled())
+        scBlock = getBusBuffer (hostBuffer, true, 1);
+    {   // transport: tempo and musical position for tempo-synced processing
+        transportNow.hasPpq = false;
+        transportNow.playing = false;
+        if (auto* ph = getPlayHead())
+            if (auto pos = ph->getPosition())
+            {
+                if (auto bpm = pos->getBpm()) transportNow.bpm = juce::jlimit (20.0, 999.0, *bpm);
+                transportNow.playing = pos->getIsPlaying();
+                if (auto ppq = pos->getPpqPosition()) { transportNow.ppq = *ppq; transportNow.hasPpq = true; }
+            }
+    }
     if (linkMeterReset.exchange (false))
     {
         outputMeter.reset();
@@ -185,8 +222,13 @@ void PluginBase::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffe
         const auto len = juce::jmin (subBlockSize - gridPhase, n - start);
         advanceParams (len, false);
         juce::AudioBuffer<float> sub (buffer.getArrayOfWritePointers(), chs, start, len);
+        scActive = scBlock.getNumChannels() > 0;
+        if (scActive)
+            scSub.setDataToReferTo (scBlock.getArrayOfWritePointers(), scBlock.getNumChannels(), start, len);
         if (hasAutoGain) runAutoGain (sub, sub, true);
         processDsp (sub);
+        if (transportNow.hasPpq)   // musical position of the next sub-block
+            transportNow.ppq += (double) len * transportNow.bpm / (60.0 * fs);
         if (hasAutoGain) runAutoGain (sub, sub, false);
         start += len;
         gridPhase = (gridPhase + len) % subBlockSize;
@@ -455,7 +497,7 @@ void GenericEditor::paint (juce::Graphics& g)
     // technical model name (EQ8, C1, ...) from the product name, the descriptive name as subtitle
     auto model = getAudioProcessor()->getName().fromFirstOccurrenceOf ("XAZA ", false, false);
     if (model.isEmpty()) model = spec.product;
-    drawChassis (g, scaler.bounds(), model, spec.subtitle + "  /  Mastering Engine MX-2026");
+    drawChassis (g, scaler.bounds(), model, spec.subtitle + "  /  " + spec.engine);
 
     drawInsetPanel (g, meterColumn.toFloat());
     auto col = meterColumn.reduced (10);

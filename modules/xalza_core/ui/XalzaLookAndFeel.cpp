@@ -159,7 +159,7 @@ void XalzaLookAndFeel::drawPolymerKnob (juce::Graphics& g, juce::Rectangle<float
     const auto arcW = juce::jmax (2.0f, radius * 0.055f);
     juce::Path track, value;
     track.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, startAngle, endAngle, true);
-    g.setColour (juce::Colour (0xff1a1e1b));
+    g.setColour (colours::arcTrack);
     g.strokePath (track, juce::PathStrokeType (arcW + 1.5f, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
     if (pos > 0.0005f)
     {
@@ -266,7 +266,7 @@ void XalzaLookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& b, b
     const auto pressed = down || b.getToggleState();
     auto r = b.getLocalBounds().reduced (2).withTrimmedBottom (pressed ? 1 : 3).translated (0, pressed ? 1 : 0);
     const auto lit = b.getClickingTogglesState() && b.getToggleState();
-    g.setColour ((lit ? colours::textDark : colours::textLight).withAlpha (b.isEnabled() ? 0.9f : 0.4f));
+    g.setColour ((lit ? colours::litText : colours::textLight).withAlpha (b.isEnabled() ? 0.9f : 0.4f));
     g.setFont (fonts::label (juce::jmin (12.0f, (float) r.getHeight() * 0.5f)));
     // narrow buttons squeeze the label slightly instead of cutting it to "MEASU..."
     g.drawFittedText (b.getButtonText().toUpperCase(), r.reduced (3, 0), juce::Justification::centred, 1, 0.7f);
@@ -296,7 +296,7 @@ void XalzaLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& 
         g.setColour (green.withAlpha (0.25f));
         g.fillEllipse (led.expanded (3.0f));
     }
-    g.setColour (on ? green : juce::Colour (0xff1d2a20));
+    g.setColour (on ? green : colours::ledOff);
     g.fillEllipse (led);
 
     g.setColour (textLight.withAlpha (0.9f));
@@ -354,9 +354,12 @@ void drawEngravedText (juce::Graphics& g, const juce::String& text, juce::Rectan
 {
     g.setFont (fonts::label (height));
     // light catch on the lower edge of the groove, then the groove itself
-    g.setColour (juce::Colours::white.withAlpha (onDarkSurface ? 0.10f : 0.22f));
+    if (colours::darkFinish)   // printed on a dark finish: light ink over a soft drop shadow
+        g.setColour (juce::Colours::black.withAlpha (0.55f));
+    else
+        g.setColour (juce::Colours::white.withAlpha (onDarkSurface ? 0.10f : 0.22f));
     g.drawText (text, area.translated (0.0f, 1.0f), just, false);
-    g.setColour (onDarkSurface ? colours::textLight.withAlpha (0.75f) : colours::textDark.withAlpha (0.85f));
+    g.setColour (onDarkSurface ? colours::textLight.withAlpha (0.75f) : colours::textDark.withAlpha (colours::darkFinish ? 0.95f : 0.85f));
     g.drawText (text, area, just, false);
 }
 

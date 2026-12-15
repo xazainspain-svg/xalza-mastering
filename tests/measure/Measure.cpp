@@ -1,5 +1,19 @@
 #include <JuceHeader.h>
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
+// env XAZA_SC=key.wav feeds the external sidechain bus; XAZA_BPM=tempo runs a playing transport
+struct FixedPlayHead : juce::AudioPlayHead
+{
+    double bpm = 120.0, sr = 48000.0; juce::int64 sample = 0;
+    juce::Optional<PositionInfo> getPosition() const override
+    {
+        PositionInfo p;
+        p.setBpm (bpm);
+        p.setIsPlaying (true);
+        p.setTimeInSamples (sample);
+        p.setPpqPosition ((double) sample / sr * bpm / 60.0);
+        return p;
+    }
+};
 // usage: measure in.wav out.wav block id=v | id=a:b (step at half) | id=a~b (linear ramp over file)
 int main (int argc, char** argv)
 {
@@ -12,7 +26,27 @@ int main (int argc, char** argv)
     const double sr = rd->sampleRate;
     juce::AudioBuffer<float> io (ch, N); rd->read (&io, 0, N, 0, true, true);
     std::unique_ptr<juce::AudioProcessor> p (createPluginFilter());
-    p->setPlayConfigDetails (ch, ch, sr, block);
+    juce::AudioBuffer<float> sc;
+    if (const auto* scPath = std::getenv ("XAZA_SC"))
+    {
+        std::unique_ptr<juce::AudioFormatReader> sr2 (fm.createReaderFor (juce::File (scPath)));
+        if (! sr2) { std::puts ("bad sidechain"); return 1; }
+        sc.setSize ((int) sr2->numChannels, N);
+        sc.clear();
+        sr2->read (&sc, 0, juce::jmin (N, (int) sr2->lengthInSamples), 0, true, true);
+        auto layout = p->getBusesLayout();
+        layout.getMainInputChannelSet() = juce::AudioChannelSet::canonicalChannelSet (ch);
+        layout.getMainOutputChannelSet() = juce::AudioChannelSet::canonicalChannelSet (ch);
+        if (layout.inputBuses.size() < 2 || ! p->setBusesLayout ([&] { layout.inputBuses.getReference (1) = juce::AudioChannelSet::canonicalChannelSet (sc.getNumChannels()); return layout; }()))
+        { std::puts ("no sidechain bus"); return 1; }
+        p->setRateAndBufferSizeDetails (sr, block);
+    }
+    else
+        p->setPlayConfigDetails (ch, ch, sr, block);
+    FixedPlayHead playHead;
+    playHead.sr = sr;
+    if (const auto* bpm = std::getenv ("XAZA_BPM")) { playHead.bpm = std::atof (bpm); p->setPlayHead (&playHead); }
+    juce::AudioBuffer<float> work (ch + sc.getNumChannels(), block);
     struct Auto { juce::RangedAudioParameter* prm; float a, b; int kind; };
     std::vector<Auto> autos;
     for (int i = 4; i < argc; ++i)
@@ -41,8 +75,18 @@ int main (int argc, char** argv)
             if (a.kind == 2) a.prm->setValueNotifyingHost (a.prm->convertTo0to1 (a.a + (a.b - a.a) * (float) pos / (float) N));
         }
         juce::AudioBuffer<float> view (io.getArrayOfWritePointers(), ch, pos, n);
+        playHead.sample = pos;
         const auto t0 = juce::Time::getHighResolutionTicks();
-        p->processBlock (view, midi);
+        if (sc.getNumChannels() > 0)
+        {
+            juce::AudioBuffer<float> w (work.getArrayOfWritePointers(), work.getNumChannels(), 0, n);
+            for (int c = 0; c < ch; ++c) w.copyFrom (c, 0, io, c, pos, n);
+            for (int c = 0; c < sc.getNumChannels(); ++c) w.copyFrom (ch + c, 0, sc, c, pos, n);
+            p->processBlock (w, midi);
+            for (int c = 0; c < ch; ++c) io.copyFrom (c, pos, w, c, 0, n);
+        }
+        else
+            p->processBlock (view, midi);
         cpuSeconds += juce::Time::highResolutionTicksToSeconds (juce::Time::getHighResolutionTicks() - t0);
         if (std::getenv ("XAZA_RT") != nullptr)   // pace like a live host (background IR loads get their time)
             juce::Thread::sleep ((int) (1000.0 * n / sr));

@@ -74,6 +74,11 @@ function(xaza_add_plugin folder code product category)
     if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/plugins/${folder}/Plugin.cpp)
         return()
     endif()
+    # optional 5th argument MIX: mixing collection (no "Mastering" VST3 category)
+    set(collection Mastering)
+    if(ARGC GREATER 4 AND "${ARGV4}" STREQUAL "MIX")
+        set(collection "")
+    endif()
     juce_add_plugin(${target}
         COMPANY_NAME "XAZA"
         BUNDLE_ID com.xaza.${folder}
@@ -84,10 +89,13 @@ function(xaza_add_plugin folder code product category)
         IS_SYNTH FALSE
         NEEDS_MIDI_INPUT FALSE
         NEEDS_MIDI_OUTPUT FALSE
-        VST3_CATEGORIES Fx ${category} Mastering
+        VST3_CATEGORIES Fx ${category} ${collection}
         AU_MAIN_TYPE kAudioUnitType_Effect)
     target_sources(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/plugins/${folder}/Plugin.cpp)
     xalza_configure_plugin(${target})
+    if(collection STREQUAL "")
+        target_compile_definitions(${target} PUBLIC XAZA_THEME_MIX=1)   # dark console finish, amber light
+    endif()
 endfunction()
 
 xaza_add_plugin(Eq        XEqu "XAZA EQ8"        EQ)
@@ -108,6 +116,21 @@ xaza_add_plugin(StereoFix XSfx "XAZA SC1" Spatial)
 xaza_add_plugin(Reference XRef "XAZA RM1" Analyzer)
 xaza_add_plugin(Maximizer XMax "XAZA LX1" Dynamics)
 
+# XAZA MIX: mixing collection (per track / bus), same core and editor
+xaza_add_plugin(Strip     XStp "XAZA CS1" Dynamics MIX)
+xaza_add_plugin(Gate      XGat "XAZA GT1" Dynamics MIX)
+xaza_add_plugin(Duck      XDuk "XAZA SD1" Dynamics MIX)
+xaza_add_plugin(Delay     XDly "XAZA DL1" Delay MIX)
+xaza_add_plugin(Reverb    XRvb "XAZA RV1" Reverb MIX)
+xaza_add_plugin(Fet       XFet "XAZA FC1" Dynamics MIX)
+xaza_add_plugin(Opto      XOpt "XAZA OC1" Dynamics MIX)
+xaza_add_plugin(Bus       XBus "XAZA BC1" Dynamics MIX)
+xaza_add_plugin(VariMu    XVmu "XAZA VC1" Dynamics MIX)
+xaza_add_plugin(ConsoleEq XCeq "XAZA CQ1" EQ MIX)
+xaza_add_plugin(PassiveEq XPeq "XAZA PQ1" EQ MIX)
+xaza_add_plugin(Mod       XMod "XAZA MO1" Modulation MIX)
+xaza_add_plugin(Sibilance XSib "XAZA VD1" Dynamics MIX)
+
 # XAZA TUNE (own folder, own CMakeLists: needs MIDI input)
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/plugins/Tune/CMakeLists.txt)
     add_subdirectory(plugins/Tune)
@@ -121,7 +144,8 @@ endif()
 add_custom_target(xaza_ci)
 foreach(t XazaEq XazaComp XazaClip XazaSat XazaStereo XazaMultiband XazaDynEq XazaDeEss XazaTransient
           XazaMaster XazaSpectra XazaExpand XazaImpact XazaMicro XazaStereoFix XazaReference XazaMaximizer
-          XalzaLimiter XalzaMeter XazaTune)
+          XalzaLimiter XalzaMeter XazaTune XazaStrip XazaGate XazaDuck XazaDelay XazaReverb
+          XazaFet XazaOpto XazaBus XazaVariMu XazaConsoleEq XazaPassiveEq XazaMod XazaSibilance)
     foreach(f VST3 AU)
         if(TARGET ${t}_${f})
             add_dependencies(xaza_ci ${t}_${f})

@@ -5,6 +5,24 @@ namespace xalza
 /** XAZA MX-2026 palette. Everything is matte; only the CRT may glow. */
 namespace colours
 {
+   #if XAZA_THEME_MIX
+    // XAZA MIX finish: dark anodised console, silk-screened labels, warm amber light and CRT
+    constexpr bool darkFinish = true;
+    const juce::Colour chassis    { 0xff2c2d30 };
+    const juce::Colour panel      { 0xff1e1f22 };
+    const juce::Colour knob       { 0xff4a4b50 };
+    const juce::Colour button     { 0xff151618 };
+    const juce::Colour textDark   { 0xffb9b1a2 };   // labels printed on the chassis
+    const juce::Colour textLight  { 0xffefe6d4 };
+    const juce::Colour green      { 0xffffa236 };   // accent light (amber)
+    const juce::Colour phosphor   { 0xffffcf7d };
+    const juce::Colour crtBlack   { 0xff0f0904 };
+    const juce::Colour crtGrid    { 0xff3d2811 };
+    const juce::Colour ledOff     { 0xff2e2316 };
+    const juce::Colour arcTrack   { 0xff111113 };
+    const juce::Colour litText    { 0xff1c1207 };   // ink on a lit amber button
+   #else
+    constexpr bool darkFinish = false;
     const juce::Colour chassis    { 0xff777b78 };
     const juce::Colour panel      { 0xff555956 };
     const juce::Colour knob       { 0xff343835 };
@@ -15,6 +33,10 @@ namespace colours
     const juce::Colour phosphor   { 0xff65ff75 };
     const juce::Colour crtBlack   { 0xff031009 };
     const juce::Colour crtGrid    { 0xff12351b };
+    const juce::Colour ledOff     { 0xff1d2a20 };
+    const juce::Colour arcTrack   { 0xff1a1e1b };
+    const juce::Colour litText    { 0xff161916 };   // = textDark
+   #endif
 
     // aliases used by older components
     const juce::Colour background = chassis;
