@@ -1,0 +1,39 @@
+# Which XAZA plugin for what (product name = folder)
+
+Ids differ per plugin: always read them with xaza_list_parameters. Most XAZA plugins have auto-gain (they compensate only their own level change), "latency" Standard/Low and "output".
+
+| Plugin | Use it for | Key parameters |
+|---|---|---|
+| EQ8 (Eq) | 8-band EQ, M/S per band, zero-latency / natural / linear phase | per-band f/gain/q/type/route, phase |
+| DQ3 (DynEq) | dynamic EQ: intermittent resonances, harsh notes, boomy notes, sibilance | f, q, thr, range, shape, route, attack, release |
+| RS1 (Spectra) | automatic resonance suppression, spectral compression | depth, sharpness, selectivity, compress, tilt |
+| C1 (Comp) | compressor with VCA/opto/FET/valve/digital characters, peak/RMS, FF/FB, upward | character, detector, topology, direction, threshold, ratio, knee, attack, release, autoRelease, scHpf, makeup, mix |
+| MB4 (Multiband) | multiband dynamics | x1..x3 crossovers, thr, ratio, gain per band, attack, release, mix |
+| DS1 (DeEss) | de-essing (split band / wide / shelf) | freq, threshold, range, mode, listen |
+| TS1 (Transient) | attack/sustain shaping, per band or M/S | attack, sustain, speed, split, route, mix |
+| UX1 (Expand) | anti-compression, restore dynamics | restore, tilt |
+| PX1 (Impact) | spectral punch | impact, impactTone |
+| MD1 (Micro) | micro-dynamics / detail | micro |
+| CL1 (Clip) | oversampled clipper for peaks | drive, ceiling, knee, mix |
+| HS1 (Sat) | harmonic saturation | drive, type, tone, mix |
+| SI3 (Stereo) | width per band, mono bass, imager, rotation, balance | split1/2, wLow/wMid/wHigh, monoBelow, balance, safety |
+| SC1 (StereoFix) | fix phase/imbalance, mono bass | stereoFix, monoBelow, balanceFix |
+| RM1 (Reference) | learn the mix, compare and match a reference | actions learn_mix, load_reference, match_reference; match % |
+| TUNE | vocal pitch correction | key, scale, retune, humanize, formant... |
+| TL1 (Limiter) | true-peak limiter (mastering, or bus safety) | input, ceiling, release, clip |
+| LX1 (Maximizer) | loudness to a platform target | platform, target, drive, ceiling |
+| MC1 (Master) | complete mastering chain | eq/comp/width/sat/limiter sections |
+| SCOPE (Meter) | LUFS/LRA/TP metering on any track | (meters only) |
+
+## Mixing plugins (if installed)
+| Plugin | Use it for | Key parameters |
+|---|---|---|
+| CS1 (Strip) | channel strip for every track: trim/polarity > HPF/LPF > gate > EQ<>comp > sat > balance/width. Latency 31 samples | inTrim, invert, hpfOn/hpf/hpfSlope, lpfOn/lpf, gateOn/gateThr/gateRange/gateRelease, lowG/lowF, lmG/lmF/lmQ, hmG/hmF/hmQ, highG/highF, compOn/compChar/compThr/compRatio/compAttack/compRelease/compMakeup/compMix, order, satOn/satDrive/satType, pan, width, output, autoGain (off by default) |
+| GT1 (Gate) | gate/expander with external key | mode, key, threshold, hysteresis, ratio, range, attack, hold, release, scHpf, scLpf, lookahead, listen |
+| SD1 (Duck) | sidechain ducking (kick > bass) or tempo pumping | source, threshold, depth, attack, hold, release, rate, band, split, scHpf, scLpf, lookahead. Does nothing without a sidechain signal in Sidechain mode |
+| DL1 (Delay) | tempo delay, ping-pong, filtered/driven/modulated repeats | sync, division, time, mode, offset, feedback, hpf, lpf, drive, modDepth, modRate, duck, width, mix |
+| RV1 (Reverb) | algorithmic reverb | predelay, size, decay (RT60 s), bass, damp, diffusion, early, mod, lowCut, highCut, width, duck, mix |
+- Sends: DL1/RV1 at mix=100 on return tracks. GT1/SD1/DL1/RV1 have no auto-gain.
+- A typical track: CS1 (cleanup, tone, comp) > DS1 (vocals) > HS1/CL1 if needed. Buses: C1 glue, TS1, SI3.
+
+Mixing with XAZA: put SCOPE (or any XAZA plugin) on the mix bus to measure the whole mix; put EQ8/C1/DS1/TS1/HS1 on tracks; keep TL1/LX1/MC1 for the master stage only.

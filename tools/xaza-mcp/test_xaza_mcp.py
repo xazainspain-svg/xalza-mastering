@@ -45,7 +45,7 @@ def main(test_binary):
         check(init["result"]["serverInfo"]["name"] == "xaza", "MCP initialize")
         mcp.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
         tools = [t["name"] for t in rpc("tools/list")["result"]["tools"]]
-        check(len(tools) == 19 and "xaza_undo" in tools, f"tools/list ({len(tools)} tools)")
+        check(len(tools) == 21 and "xaza_diagnose" in tools, f"tools/list ({len(tools)} tools)")
 
         for _ in range(40):
             res, err = call("xaza_list_instances")
@@ -109,7 +109,16 @@ def main(test_binary):
         check(not err and res["parameters"]["mode"]["text"] == "Hot", "second undo goes one step further back")
 
         prompts = rpc("prompts/list")["result"]["prompts"]
-        check({p["name"] for p in prompts} == {"master_for_platform", "mix_health_check", "match_reference"}, "prompts/list")
+        check({p["name"] for p in prompts} == {"mix_for_me", "master_for_platform", "mix_health_check", "match_reference"},
+              "prompts/list")
+        res, err = call("xaza_mixing_guide", topic="compression")
+        check(not err and "Attack" in res["text"], "mixing guide tool")
+        res_list = rpc("resources/list")["result"]["resources"]
+        rd = rpc("resources/read", {"uri": "xaza://guide/eq"})["result"]["contents"][0]["text"]
+        check(len(res_list) == 14 and "Frequency map" in rd, "guide as MCP resources")
+        res, err = call("xaza_diagnose", seconds=2, role="track")
+        check(not err and any("1000 Hz" in f["issue"] for f in res["findings"]),
+              "diagnose finds the 1 kHz tone as a build-up" + ("" if not err else " " + res))
         g = rpc("prompts/get", {"name": "master_for_platform", "arguments": {"platform": "apple_music"}})
         check("apple_music" in g["result"]["messages"][0]["content"]["text"], "prompts/get fills arguments")
         g = rpc("prompts/get", {"name": "master_for_platform", "arguments": {}})

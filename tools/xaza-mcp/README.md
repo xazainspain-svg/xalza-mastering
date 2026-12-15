@@ -39,11 +39,13 @@ Opciones: `--enable --read-only` (Claude solo mide, no toca nada), `--disable` (
 | `xaza_session_overview` | Todas las instancias con pista, latencia y medidores en una llamada |
 | `xaza_check_delivery` | Comprueba LUFS integrado y true peak contra Spotify, Apple Music, YouTube, Tidal, Amazon, Deezer, EBU R128, ATSC A/85, podcast; dice cuánto subirá/bajará la plataforma |
 | `xaza_try_settings` | Prueba A/B: mide, aplica, vuelve a medir, informa la diferencia y deshace salvo `keep=true` |
+| `xaza_mixing_guide` | Fundamentos de mezcla para Claude: flujo de trabajo, ganancia, balance/panorama, EQ (mapa de frecuencias), compresión (tipos y puntos de partida), dinámica, saturación, espacio/estéreo, graves, voces, instrumentos, objetivos por género, comprobaciones finales y qué plugin XAZA usar para cada cosa (incluye CS1, GT1, SD1, DL1, RV1) |
+| `xaza_diagnose` | Mide una pista o la mezcla y lista problemas probables (resonancias, barro, dureza, sibilancia, inclinación, graves en estéreo, fase, sobrecompresión, headroom) con la prueba medida y la solución XAZA |
 | `xaza_history` / `xaza_undo` | Cada cambio de Claude se guarda antes de aplicarse (últimos 50 por instancia) y se puede deshacer |
 | `xaza_save_preset` / `xaza_load_preset` / `xaza_list_presets` | Presets en `~/.xaza/presets/<plugin>/` |
 | `xaza_run_action` / `xaza_match_reference` | Acciones propias del plugin (REFERENCE: cargar referencia, aprender mezcla, igualar) |
 
-También incluye 3 prompts de flujo de trabajo (en Claude aparecen en el menú «+»): **Master for a platform**, **Mix health check** y **Match a reference**.
+También incluye 4 prompts de flujo de trabajo (en Claude aparecen en el menú «+»): **Mix for me** (Claude mezcla paso a paso, midiendo y explicando cada movimiento), **Master for a platform**, **Mix health check** y **Match a reference**. La guía también está como recursos MCP (`xaza://guide/<tema>`); el texto está en `knowledge/`.
 
 Ejemplo: *"Analiza el master 10 s, déjalo a −14 LUFS con techo −1 dBTP y guárdalo como preset 'Spotify'."*
 
@@ -58,3 +60,4 @@ Ejemplo: *"Analiza el master 10 s, déjalo a −14 LUFS con techo −1 dBTP y gu
 
 - `XazaBridgeTest` (C++): 36 comprobaciones (opt-in, token, loopback, validación atómica, precisión de LUFS/TP/espectro, modo solo lectura, 0 asignaciones en audio).
 - `python3 test_xaza_mcp.py <ruta a XazaBridgeTest>`: prueba completa MCP ↔ plugin.
+- `python3 test_diagnose.py`: guía y heurísticas de diagnóstico (sin plugin).

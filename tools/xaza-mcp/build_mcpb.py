@@ -25,6 +25,8 @@ def main(out_dir):
         z.write(HERE / "mcpb" / "manifest.json", "manifest.json")
         z.write(HERE / "xaza_mcp.py", "server/xaza_mcp.py")
         z.write(HERE / "README.md", "README.md")
+        for f in sorted((HERE / "knowledge").glob("*.md")):
+            z.write(f, f"server/knowledge/{f.name}")
     print(out)
 
 

@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 SERVER_NAME = "xaza"
-SERVER_VERSION = "1.1.0"
+SERVER_VERSION = "1.2.0"
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 
 
@@ -389,6 +389,147 @@ def _read_only() -> bool:
         return False
 
 
+# ---- mixing knowledge and diagnosis ------------------------------------------------------------
+KNOWLEDGE = Path(__file__).resolve().parent / "knowledge"
+GUIDE_ORDER = ["workflow", "gain_staging", "balance_panning", "eq", "compression", "dynamics", "saturation",
+               "space_stereo", "low_end", "vocals", "instruments", "genres", "translation", "xaza_plugins"]
+
+
+def guide_topics() -> dict:
+    out = {}
+    for name in GUIDE_ORDER:
+        f = KNOWLEDGE / f"{name}.md"
+        if f.exists():
+            out[name] = f.read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip()
+    return out
+
+
+def guide(topic: str) -> str:
+    topics = guide_topics()
+    topic = (topic or "index").lower().strip()
+    if topic == "index":
+        return "Mixing guide topics (call xaza_mixing_guide with one):\n" + "\n".join(
+            f"- {k}: {v}" for k, v in topics.items())
+    if topic == "all":
+        return "\n\n".join((KNOWLEDGE / f"{k}.md").read_text(encoding="utf-8") for k in topics)
+    if topic not in topics:
+        raise LinkError("unknown topic; use one of: index, all, " + ", ".join(topics))
+    return (KNOWLEDGE / f"{topic}.md").read_text(encoding="utf-8")
+
+
+REGION_NAMES = [(20, 60, "sub"), (60, 120, "low end body"), (120, 250, "warmth"), (250, 500, "mud zone"),
+                (500, 1000, "boxiness"), (1000, 2000, "nasal/honk"), (2000, 5000, "presence/harshness"),
+                (5000, 9000, "sibilance/edge"), (9000, 20001, "air")]
+
+
+def _region(hz):
+    return next(n for lo, hi, n in REGION_NAMES if lo <= hz < hi)
+
+
+def _fit(points):
+    """Least squares line of dB over octaves: returns (slope dB/oct, intercept)."""
+    import math
+    xs = [math.log2(h) for h, _ in points]
+    ys = [d for _, d in points]
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    sxx = sum((x - mx) ** 2 for x in xs) or 1e-9
+    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+    return slope, my - slope * mx
+
+
+def diagnose_spectrum(spec: dict, meters: dict, role: str = "mix") -> list:
+    """Heuristic findings from measurements. Indicative only: always confirm by ear and with a reference."""
+    import math
+    findings = []
+
+    def add(issue, evidence, suggestion, confidence="medium"):
+        findings.append({"issue": issue, "evidence": evidence, "suggestion": suggestion, "confidence": confidence})
+
+    bands = [b for b in spec.get("bands", []) if b["db"] > -100]
+    if spec.get("stale") or len(bands) < 10:
+        return [{"issue": "no audio", "evidence": "the plugin is not receiving audio (transport stopped?)",
+                 "suggestion": "play the section and measure again", "confidence": "high"}]
+    pts = [(b["hz"], b["db"]) for b in bands if 40 <= b["hz"] <= 16000]
+    slope, icpt = _fit(pts)
+    resid = {b["hz"]: b["db"] - (slope * math.log2(b["hz"]) + icpt) for b in bands if 40 <= b["hz"] <= 16000}
+
+    # local bumps: a band well above the average of its neighbours within +-1 octave
+    hzs = sorted(resid)
+    for h in hzs:
+        neigh = [resid[o] for o in hzs if o != h and 0.5 <= o / h <= 2.0]
+        if len(neigh) >= 3:
+            bump = resid[h] - sum(neigh) / len(neigh)
+            if bump >= 4.0:
+                add(f"resonance / build-up around {round(h, -1 if h >= 100 else 0):g} Hz ({_region(h)})",
+                    f"{bump:.1f} dB above its neighbours (1/3-octave)",
+                    "narrow cut -2..-6 dB (EQ8) or dynamic cut if it comes and goes (DQ3); RS1 for many moving resonances",
+                    "high" if bump >= 6 else "medium")
+
+    if role == "mix":
+        # broad tilt: modern mixes usually fall about 3-6 dB per octave in 1/3-octave band power
+        if slope > -1.5:
+            add("bright / thin overall balance", f"spectral tilt {slope:.1f} dB/oct (typical -3..-6)",
+                "check the low end level and harsh/bright sources; broad -1 dB high shelf or more body 100-250 Hz")
+        elif slope < -7.5:
+            add("dark / heavy overall balance", f"spectral tilt {slope:.1f} dB/oct (typical -3..-6)",
+                "check sub/bass levels and add presence/air on the key sources rather than the bus")
+
+        def region_mean(lo, hi):
+            v = [r for h, r in resid.items() if lo <= h < hi]
+            return sum(v) / len(v) if v else 0.0
+        mud = region_mean(200, 500) - (region_mean(80, 200) + region_mean(500, 2000)) / 2
+        if mud > 2.0:
+            add("muddy low-mids", f"200-500 Hz {mud:.1f} dB above the neighbouring regions",
+                "cut 250-400 Hz on guitars/keys/pads/vocals (not the bus first); HPF sources without low content")
+        harsh = region_mean(2000, 5000) - (region_mean(800, 2000) + region_mean(5000, 10000)) / 2
+        if harsh > 2.0:
+            add("harsh upper mids", f"2-5 kHz {harsh:.1f} dB above the neighbouring regions",
+                "find the source (vocal, guitars, cymbals); DQ3 dynamic cut 2.5-4.5 kHz or RS1")
+        sib = region_mean(5000, 9000) - region_mean(2000, 5000)
+        if sib > 3.0:
+            add("possible sibilance / edge", f"5-9 kHz {sib:.1f} dB above 2-5 kHz",
+                "DS1 on the vocal(s) 5-8 kHz, 3-6 dB on the esses", "low")
+        air = region_mean(9000, 16001) - region_mean(2000, 9000)
+        if air < -6.0:
+            add("closed / lacking air", f"9-16 kHz {air:.1f} dB under the mids",
+                "air shelf +1..+2 dB at 10-12 kHz on vocal and overheads (EQ8, Side only to also widen)", "low")
+
+    # stereo
+    corr = spec.get("correlation", 1.0)
+    if corr < 0:
+        add("phase problem", f"L/R correlation {corr:.2f}", "check polarity/phase of stereo sources; SC1 stereoFix", "high")
+    elif corr < 0.1 and role == "mix":
+        add("very wide / weak mono", f"L/R correlation {corr:.2f}", "reduce width of wideners; check the mix in mono")
+    low_side = [b["side_db"] - b["db"] for b in bands if b["hz"] < 120 and b["db"] > -80]
+    if low_side and max(low_side) > -12:
+        add("stereo low end", f"side energy below 120 Hz only {-max(low_side):.0f} dB under the total",
+            "mono the lows: SI3 or SC1 monoBelow 100-150 Hz", "high" if max(low_side) > -6 else "medium")
+
+    # dynamics and level
+    crest = spec.get("crest_db", 0)
+    if role == "mix" and 0 < crest < 8:
+        add("over-compressed / dense", f"crest factor {crest:.1f} dB", "less bus compression or clipping; parallel instead")
+    peak = spec.get("peak_dbfs", -100)
+    if role == "mix" and peak > -3:
+        add("little headroom for mastering", f"sample peak {peak:.1f} dBFS",
+            "lower the mix bus (aim for peaks <= -6 dBFS) and remove any limiter before export")
+    lufs = meters.get("lufs_short_term", -100)
+    if role == "mix" and lufs > -12:
+        add("mix already very loud", f"short-term {lufs:.1f} LUFS", "leave loudness to mastering unless the user masters in the mix")
+    if not findings:
+        add("no clear problem measured", f"tilt {slope:.1f} dB/oct, crest {crest:.1f} dB, correlation {corr:.2f}",
+            "compare with the user's reference (RM1) and ask what they want to change", "medium")
+    return findings
+
+
+def diagnose(entry, seconds: float, role: str) -> dict:
+    m = measure(entry, seconds)
+    return {"role": role, "findings": diagnose_spectrum(m["spectrum"], m["meters"], role), "meters": m["meters"],
+            "tonal_balance": m["tonal_balance"],
+            "note": "Heuristics from measurements; they do not replace listening or a reference. Confirm with the user."}
+
+
 # ---- MCP tools --------------------------------------------------------------------------------
 INSTANCE = {"type": "string", "description": "Instance id from xaza_list_instances, or part of the plugin or "
                                            "track name. Optional when only one instance is open."}
@@ -446,6 +587,17 @@ TOOLS = [
           "seconds": {"type": "number", "description": "Measuring time per side, default 4 s."},
           "keep": {"type": "boolean", "description": "Keep the new settings (default false)."}},
          ["values"], read_only=False),
+    tool("xaza_mixing_guide", "Mixing knowledge to work like an engineer: workflow, gain staging, balance and "
+         "panning, EQ, compression, other dynamics, saturation, space/stereo, low end, vocals, instruments, genre "
+         "targets, translation checks and which XAZA plugin to use for what. Read 'workflow' before mixing for the "
+         "user and the relevant topic before each kind of decision.",
+         {"topic": {"type": "string", "enum": ["index", "all"] + GUIDE_ORDER}}),
+    tool("xaza_diagnose", "Measure a track or the mix for a few seconds and list likely problems (resonances, mud, "
+         "harshness, sibilance, tilt, stereo low end, phase, over-compression, headroom) with evidence and a XAZA "
+         "fix. Heuristic: confirm by ear / with a reference before acting.",
+         {"instance": INSTANCE, "seconds": {"type": "number", "description": "Default 8 s."},
+          "role": {"type": "string", "enum": ["mix", "track"],
+                   "description": "mix = full mix/bus (all checks); track = single source (no tilt/level checks)."}}),
     tool("xaza_history", "Changes made through Claude on an instance, newest first (each one can be undone).",
          {"instance": INSTANCE}),
     tool("xaza_undo", "Undo the last change(s) Claude made on an instance (parameters, presets, actions).",
@@ -478,6 +630,8 @@ def run_tool(name, a):
         return list_presets(a.get("plugin"))
     if name == "xaza_session_overview":
         return overview()
+    if name == "xaza_mixing_guide":
+        return {"topic": a.get("topic", "index"), "text": guide(a.get("topic", "index"))}
     entry = resolve(a.get("instance"))
     if name in WRITE_TOOLS:
         snapshot(entry, f"{name} {json.dumps({k: v for k, v in a.items() if k != 'instance'})[:300]}")
@@ -505,6 +659,8 @@ def run_tool(name, a):
         return delivery_check(meters, a["platform"])
     if name == "xaza_try_settings":
         return try_settings(entry, a.get("values", {}), float(a.get("seconds", 4) or 4), bool(a.get("keep")))
+    if name == "xaza_diagnose":
+        return diagnose(entry, float(a.get("seconds", 8) or 8), a.get("role", "mix"))
     if name == "xaza_history":
         return {"instance": entry["id"], "changes": history(entry)}
     if name == "xaza_undo":
@@ -521,6 +677,21 @@ def run_tool(name, a):
 
 
 PROMPTS = {
+    "mix_for_me": {
+        "title": "Mix for me",
+        "description": "Claude mixes the song with the XAZA plugins, step by step, measuring and explaining each move.",
+        "arguments": [{"name": "genre", "description": "e.g. reggaeton, trap, pop, rock", "required": False},
+                      {"name": "goal", "description": "what you want (e.g. vocal more upfront, more punch)",
+                       "required": False}],
+        "text": "Mix my song with the XAZA plugins. Genre: {genre}. Goal: {goal}. First read xaza_mixing_guide "
+                "'workflow' and 'xaza_plugins', then xaza_session_overview. Ask me only what you need (reference, "
+                "which section to loop). Work in the workflow order: gain staging, balance advice, corrective EQ, "
+                "dynamics, tone, space, stereo, bus. Before each kind of decision read the matching guide topic; "
+                "use xaza_diagnose on the mix bus and on the tracks you change, and xaza_try_settings for every "
+                "audible move. After each step tell me in one line what changed and the measured effect, and stop "
+                "to let me listen after the balance, after the vocal and before the final check. Tell me what I must "
+                "do in the DAW (faders, sends, routing, automation). Everything can be undone with xaza_undo.",
+    },
     "master_for_platform": {
         "title": "Master for a platform",
         "description": "Analyse the master and bring it to a platform's loudness and true-peak target.",
@@ -560,6 +731,7 @@ def get_prompt(name, args):
         value = str(args.get(arg["name"], "")).strip()
         if arg.get("required") and not value:
             raise LinkError(f"missing argument {arg['name']}")
+        value = value or "not specified (ask me)"
         text = text.replace("{" + arg["name"] + "}", value)
     return {"description": p["description"], "messages": [{"role": "user", "content": {"type": "text", "text": text}}]}
 
@@ -571,17 +743,30 @@ def handle(msg):
     if method == "initialize":
         asked = msg.get("params", {}).get("protocolVersion")
         result = {"protocolVersion": asked if asked in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0],
-                  "capabilities": {"tools": {"listChanged": False}, "prompts": {"listChanged": False}},
+                  "capabilities": {"tools": {"listChanged": False}, "prompts": {"listChanged": False},
+                                   "resources": {"listChanged": False}},
                   "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
                   "instructions": "Tools for the XAZA mastering plugins open in the user's DAW. Start with "
                                   "xaza_list_instances, read parameters before changing them, measure "
                                   "(xaza_analyze) before and after a change, prefer xaza_try_settings for "
                                   "anything audible, and tell the user what you changed. Every change is "
-                                  "recorded and can be reverted with xaza_undo."}
+                                  "recorded and can be reverted with xaza_undo. To mix or master for the "
+                                  "user, first read xaza_mixing_guide (workflow) and follow it."}
     elif method == "ping":
         result = {}
     elif method == "tools/list":
         result = {"tools": TOOLS}
+    elif method == "resources/list":
+        result = {"resources": [{"uri": f"xaza://guide/{k}", "name": k, "title": v, "mimeType": "text/markdown"}
+                                for k, v in guide_topics().items()]}
+    elif method == "resources/read":
+        uri = str(msg.get("params", {}).get("uri", ""))
+        try:
+            if not uri.startswith("xaza://guide/"):
+                raise LinkError("unknown resource")
+            result = {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": guide(uri.rsplit("/", 1)[1])}]}
+        except LinkError as e:
+            return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32002, "message": str(e)}}
     elif method == "prompts/list":
         result = {"prompts": [{"name": n, "title": p["title"], "description": p["description"],
                                "arguments": p["arguments"]} for n, p in PROMPTS.items()]}
