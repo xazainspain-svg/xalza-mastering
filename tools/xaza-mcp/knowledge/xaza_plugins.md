@@ -28,12 +28,14 @@ Ids differ per plugin: always read them with xaza_list_parameters. Most XAZA plu
 ## Mixing plugins (if installed)
 | Plugin | Use it for | Key parameters |
 |---|---|---|
-| CS1 (Strip) | channel strip for every track: trim/polarity > HPF/LPF > gate > EQ<>comp > sat > balance/width. Latency 31 samples | inTrim, invert, hpfOn/hpf/hpfSlope, lpfOn/lpf, gateOn/gateThr/gateRange/gateRelease, lowG/lowF, lmG/lmF/lmQ, hmG/hmF/hmQ, highG/highF, compOn/compChar/compThr/compRatio/compAttack/compRelease/compMakeup/compMix, order, satOn/satDrive/satType, pan, width, output, autoGain (off by default) |
+| CS1 (Strip) | channel strip for every track: trim/polarity > HPF/LPF > gate > EQ<>comp > sat > balance/width. Latency 94 samples @48k | inTrim, invert, hpfOn/hpf/hpfSlope, lpfOn/lpf, gateOn/gateThr/gateRange/gateRelease, lowG/lowF, lmG/lmF/lmQ, hmG/hmF/hmQ, highG/highF, compOn/compChar/compThr/compRatio/compAttack/compRelease/compMakeup/compMix, order, satOn/satDrive/satType, pan, width, output |
 | GT1 (Gate) | gate/expander with external key | mode, key, threshold, hysteresis, ratio, range, attack, hold, release, scHpf, scLpf, lookahead, listen |
 | SD1 (Duck) | sidechain ducking (kick > bass) or tempo pumping | source, threshold, depth, attack, hold, release, rate, band, split, scHpf, scLpf, lookahead. Does nothing without a sidechain signal in Sidechain mode |
 | DL1 (Delay) | tempo delay, ping-pong, filtered/driven/modulated repeats | sync, division, time, mode, offset, feedback, hpf, lpf, drive, modDepth, modRate, duck, width, mix |
 | RV1 (Reverb) | algorithmic reverb | predelay, size, decay (RT60 s), bass, damp, diffusion, early, mod, lowCut, highCut, width, duck, mix |
-- Sends: DL1/RV1 at mix=100 on return tracks. GT1/SD1/DL1/RV1 have no auto-gain.
+- All five also have analog colour: "colorModel" (Tape/Tube/Console) and "color" (0-100 %, default 35). Lower "color" (0-15 %) for transparent work, raise it for density/character.
+- All five have "autoGain" on by default (compensates the colour; level stays the same). Latency @48k: CS1 94 samples, GT1/SD1/DL1/RV1 63 (+ lookahead on GT1/SD1).
+- Sends: DL1/RV1 at mix=100 on return tracks.
 - A typical track: CS1 (cleanup, tone, comp) > DS1 (vocals) > HS1/CL1 if needed. Buses: C1 glue, TS1, SI3.
 
 Mixing with XAZA: put SCOPE (or any XAZA plugin) on the mix bus to measure the whole mix; put EQ8/C1/DS1/TS1/HS1 on tracks; keep TL1/LX1/MC1 for the master stage only.
