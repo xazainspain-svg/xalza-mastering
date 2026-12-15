@@ -28,6 +28,7 @@ END_JUCE_MODULE_DECLARATION
 #include "dsp/Crossover.h"
 #include "dsp/Biquad.h"
 #include "dsp/Dynamics.h"
+#include "dsp/MixDsp.h"
 #include "dsp/SpectralShaper.h"
 #include "dsp/EqEngine.h"
 #include "ui/XalzaLookAndFeel.h"

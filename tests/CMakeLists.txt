@@ -17,7 +17,8 @@ target_link_libraries(XalzaVisualPreview PRIVATE xalza_core juce::juce_opengl ju
     PUBLIC juce::juce_recommended_config_flags)
 
 # Offline snapshots of the real editors, with audio running through the real processors
-foreach(plugin Limit Scope Eq Comp Clip Sat Stereo Multiband DynEq DeEss Transient Master Spectra Expand Impact Micro StereoFix Reference Maximizer)
+foreach(plugin Limit Scope Eq Comp Clip Sat Stereo Multiband DynEq DeEss Transient Master Spectra Expand Impact Micro StereoFix Reference Maximizer
+               Strip Gate Duck Delay Reverb)
     if(plugin STREQUAL "Limit")
         set(shared XalzaLimiter)
     elseif(plugin STREQUAL "Scope")
@@ -46,7 +47,8 @@ target_link_libraries(XazaSpectraAgentTest PRIVATE xalza_core juce::juce_opengl 
 # true peak, aliasing, gain, clicks and THD against the QA criteria.
 option(XAZA_BUILD_MEASURE "Build the offline measurement hosts" ON)
 if(XAZA_BUILD_MEASURE)
-    foreach(t XazaEq XazaComp XazaClip XazaSat XazaStereo XazaMultiband XazaDynEq XazaDeEss XazaTransient XazaMaster XazaSpectra XalzaLimiter XazaExpand XazaImpact XazaMicro XazaStereoFix XazaReference XazaMaximizer)
+    foreach(t XazaEq XazaComp XazaClip XazaSat XazaStereo XazaMultiband XazaDynEq XazaDeEss XazaTransient XazaMaster XazaSpectra XalzaLimiter XazaExpand XazaImpact XazaMicro XazaStereoFix XazaReference XazaMaximizer
+              XazaStrip XazaGate XazaDuck XazaDelay XazaReverb)
         if(TARGET ${t})
             add_executable(M_${t} ${CMAKE_CURRENT_SOURCE_DIR}/measure/Measure.cpp)
             target_include_directories(M_${t} PRIVATE $<TARGET_PROPERTY:${t},INCLUDE_DIRECTORIES>)

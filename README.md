@@ -57,5 +57,18 @@ macOS: las builds no están firmadas todavía (`xattr -dr com.apple.quarantine`)
 | XAZA MASTER | EQ → comp → stereo → sat → limiter in one window |
 | XAZA SPECTRA | Dynamic spectral processor: resonances, comp/anti-comp, impact, micro-dynamics, stereo fix, reference agent |
 
+### XAZA MIX (mixing collection, per track / bus)
+
+| Plugin | What it does |
+|---|---|
+| XAZA CS1 | Channel strip: trim/polarity, low/high cut, gate, 4-band EQ, 5-character compressor (EQ before or after), 8x ADAA saturation, balance, width. Fixed 31-sample latency |
+| XAZA GT1 | Gate / expander: external sidechain key, key filters and listen, hysteresis, hold, lookahead |
+| XAZA SD1 | Sidechain ducker (kick → bass): external key or tempo-synced shape, full band or lows/highs only (LR4 split), lookahead |
+| XAZA DL1 | Delay: tempo sync, stereo / ping-pong / mono, filters and drive in the feedback loop, modulation, ducking, width |
+| XAZA RV1 | Reverb: original 8-line FDN, pre-delay, size, RT60 decay with bass multiplier and damping, early reflections, modulation, wet cuts, ducking |
+
+Plugins with a sidechain input (GT1, SD1) get it from `PluginBase::Options { .sidechain = true }`; tempo-synced ones read `transport()`.
+Checks: `python3 tests/measure/gen.py && python3 tests/measure/mix.py` (neutrality, latency, EQ response, aliasing, gate/duck timing, echo timing, RT60, block-size invariance).
+
 New plugins derive from `xalza::PluginBase` (modules/xalza_core/plugin) and live in `plugins/<Name>/Plugin.cpp`.
 Snapshots: `build/tests/Xaza<Name>Snapshot_artefacts/Release/Xaza<Name>Snapshot out.png` (also prints latency, output peak and a NaN check).
