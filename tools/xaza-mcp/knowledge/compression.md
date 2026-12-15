@@ -8,7 +8,7 @@
 - Sidechain HPF (C1 "scHpf" 60-150 Hz) stops the low end from driving the compressor on buses.
 - Mix (parallel): heavy compression blended 20-50 % keeps transients and adds density.
 
-## Character (C1 "character"/"detector")
+## Character (C1 "character"/"detector"; dedicated: FC1 FET, OC1 opto, BC1 bus VCA, VC1 vari-mu)
 - VCA: clean, precise, punchy (drums, bus glue).
 - Opto: smooth, programme-dependent (vocals, bass).
 - FET: fast, aggressive, colour (vocals in rap/rock, room, drums).

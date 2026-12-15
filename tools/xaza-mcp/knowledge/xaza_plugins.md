@@ -33,9 +33,18 @@ Ids differ per plugin: always read them with xaza_list_parameters. Most XAZA plu
 | SD1 (Duck) | sidechain ducking (kick > bass) or tempo pumping | source, threshold, depth, attack, hold, release, rate, band, split, scHpf, scLpf, lookahead. Does nothing without a sidechain signal in Sidechain mode |
 | DL1 (Delay) | tempo delay, ping-pong, filtered/driven/modulated repeats | sync, division, time, mode, offset, feedback, hpf, lpf, drive, modDepth, modRate, duck, width, mix |
 | RV1 (Reverb) | algorithmic reverb | predelay, size, decay (RT60 s), bass, damp, diffusion, early, mod, lowCut, highCut, width, duck, mix |
-- All five also have analog colour: "colorModel" (Tape/Tube/Console) and "color" (0-100 %, default 35). Lower "color" (0-15 %) for transparent work, raise it for density/character.
-- All five have "autoGain" on by default (compensates the colour; level stays the same). Latency @48k: CS1 94 samples, GT1/SD1/DL1/RV1 63 (+ lookahead on GT1/SD1).
+| FC1 (FET comp) | fast, aggressive FET compression: vocals, drums, room, parallel smash | input, ratio{4:1,8:1,12:1,20:1,All}, attack 0.02-0.8 ms, release 50-1100 ms, scHpf, key, mix |
+| OC1 (Opto comp) | smooth programme-dependent levelling: vocals, bass | reduction 0-100, mode{Compress,Limit}, emphasis, makeup, key, mix |
+| BC1 (Bus comp) | VCA bus glue: drum bus, mix bus (1-2 dB) | threshold, ratio{1.5,2,4,10}, attack{0.1..30 ms}, release{0.1..1.2 s,Auto}, scHpf{Off,60,90,150}, makeup, key, mix |
+| VC1 (Vari-mu) | thick, slow glue; ratio rises with level: bus, master, vocal | input, threshold, ratio 1.5-8, attack{1..60 ms}, release{0.2..3 s,Auto}, scHpf, key, mix |
+| CQ1 (Console EQ) | musical 4-band console EQ with filters for tracks | hpfOn/hpf, lpfOn/lpf, lfG/lfF/lfBell, lmG/lmF/lmQ, hmG/hmF/hmQ, hfG/hfF/hfBell, qMode{Constant,Proportional} |
+| PQ1 (Passive EQ) | passive-style broad tone: low boost+atten trick, air | lowF{20,30,60,100}, lowBoost/lowAtten 0-10, highF{3k..16k}, highBoost, bandwidth, attenF{5k,10k,20k}, highAtten |
+| MO1 (Modulation) | chorus/flanger/phaser for width and movement | mode, rate, sync, depth, delay, feedback, spread, mix |
+| VD1 (Vocal de-esser) | dedicated vocal de-esser (relative detection follows the voice level) | freq, q, threshold, range, mode{Split,Wide}, detect{Absolute,Relative}, release, listen |
+- All mixing plugins have analog colour: "colorModel" (Tape/Tube/Console) and "color" (0-100 %, default 35). Lower "color" (0-15 %) for transparent work, raise it for density/character.
+- All mixing plugins have "autoGain" on by default (compensates the colour; level stays the same) and "output". Latency @48k: CS1 94 samples, the others 63 (+ lookahead on GT1/SD1).
 - Sends: DL1/RV1 at mix=100 on return tracks.
-- A typical track: CS1 (cleanup, tone, comp) > DS1 (vocals) > HS1/CL1 if needed. Buses: C1 glue, TS1, SI3.
+- Choosing a compressor: FC1 = fast/aggressive, OC1 = smooth vocals/bass, BC1 = bus glue, VC1 = thick slow glue, C1 = all-round precise. Choosing an EQ: CQ1 = musical track EQ, PQ1 = broad passive tone, EQ8 = surgical/M-S/linear, DQ3 = dynamic.
+- A typical track: CS1 (cleanup, tone, comp) or CQ1 > FC1/OC1 > VD1/DS1 (vocals) > HS1/CL1 if needed. Buses: BC1 or VC1 glue, TS1, SI3. Width/movement: MO1.
 
 Mixing with XAZA: put SCOPE (or any XAZA plugin) on the mix bus to measure the whole mix; put EQ8/C1/DS1/TS1/HS1 on tracks; keep TL1/LX1/MC1 for the master stage only.
