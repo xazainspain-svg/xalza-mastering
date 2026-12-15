@@ -95,12 +95,13 @@ struct Fade
 
 /** XAZA CS1: mixing channel strip. Input trim and polarity, high/low cut, gate, 4-band EQ,
     compressor (five characters, EQ before or after), oversampled ADAA saturation, balance, width.
-    Every section switches with a 10 ms fade; with all sections off the strip is a clean delay of
-    its fixed latency (the saturation's oversampler, 31 samples). */
+    A console colour stage (Tape / Tube / Console) is on by default; auto gain (on by default)
+    matches the output loudness to the input. Every section switches with a 10 ms fade; with all
+    sections and the colour off the strip is a clean delay of its fixed latency (62 samples @48k). */
 class StripPlugin : public PluginBase
 {
 public:
-    StripPlugin() : PluginBase (layout(), Options { true, false, false }) {}
+    StripPlugin() : PluginBase (layout(), Options { true, true, false }) {}
 
     static juce::AudioProcessorValueTreeState::ParameterLayout layout()
     {
@@ -143,6 +144,8 @@ public:
         l.add (floatParam ("satDrive", "Drive", 0.0f, 24.0f, 6.0f, "dB", 1));
         l.add (choiceParam ("satType", "Type", { "Tape", "Tube" }, 0));
 
+        l.add (choiceParam ("colorModel", "Color model", ColorStage::modelNames(), 2));
+        l.add (floatParam ("color", "Color", 0.0f, 100.0f, 35.0f, "%", 0));
         l.add (floatParam ("pan", "Balance", -100.0f, 100.0f, 0.0f, "", 0));
         l.add (floatParam ("width", "Width", 0.0f, 200.0f, 100.0f, "%", 0));
         l.add (floatParam ("output", "Output", -24.0f, 24.0f, 0.0f, "dB", 1));
@@ -166,7 +169,8 @@ public:
         dcBlock.prepare (sr * factor, ch);
         satDry.prepare (ch, os.getLatencyInSamples());
         satDry.setDelay (os.getLatencyInSamples());
-        setLatencySamples (os.getLatencyInSamples());
+        color.prepare (sr, block, ch);
+        setLatencySamples (os.getLatencyInSamples() + color.getLatencySamples());
         dry.setSize (ch, block);
         gateFade.prepare (sr, flag ("gateOn"));
         compFade.prepare (sr, flag ("compOn"));
@@ -310,6 +314,9 @@ public:
                 for (int c = 0; c < ch; ++c) buffer.copyFrom (c, 0, dry, c, 0, n);
         }
 
+        // console colour (its own level compensation is off here: the strip's auto gain covers everything)
+        color.process (buffer, param ("color") * 0.01f, choice ("colorModel"), false);
+
         // balance and width
         if (ch > 1)
         {
@@ -396,7 +403,8 @@ public:
                    { "Gate", { "gateOn", "gateThr", "gateRange", "gateRelease" } },
                    { "EQ", { "lowG", "lowF", "lmG", "lmF", "lmQ", "hmG", "hmF", "hmQ", "highG", "highF" } },
                    { "Compressor", { "compOn", "compChar", "order", "compThr", "compRatio", "compAttack", "compRelease", "compMakeup", "compMix" } },
-                   { "Saturation / output", { "satOn", "satDrive", "satType", "pan", "width", "output", "autoGain" } } },
+                   { "Saturation / color", { "satOn", "satDrive", "satType", "colorModel", "color" } },
+                   { "Output", { "pan", "width", "output", "autoGain" } } },
                  true, VisualEngine::equalizer, "Mixing Engine MX-2026" };
     }
 
@@ -413,6 +421,7 @@ private:
     Adaa1 adaa;
     DcBlocker dcBlock;
     SampleDelay satDry;
+    ColorStage color;
     juce::AudioBuffer<float> dry;
     Fade gateFade, compFade, satFade, hpFade, lpFade;
 };

@@ -7,7 +7,7 @@ using namespace xalza;
 class ReverbPlugin : public PluginBase
 {
 public:
-    ReverbPlugin() : PluginBase (layout(), Options { false, false, false }) {}
+    ReverbPlugin() : PluginBase (layout(), Options { true, true, false }) {}
 
     static juce::AudioProcessorValueTreeState::ParameterLayout layout()
     {
@@ -25,13 +25,17 @@ public:
         l.add (floatParam ("width", "Width", 0.0f, 200.0f, 100.0f, "%", 0));
         l.add (floatParam ("duck", "Ducking", 0.0f, 100.0f, 0.0f, "%", 0));
         l.add (floatParam ("mix", "Mix", 0.0f, 100.0f, 25.0f, "%", 0));
+        l.add (choiceParam ("colorModel", "Color model", ColorStage::modelNames(), 1));
+        l.add (floatParam ("color", "Color", 0.0f, 100.0f, 35.0f, "%", 0));
         l.add (floatParam ("output", "Output", -24.0f, 12.0f, 0.0f, "dB", 1));
         return l;
     }
 
-    void prepareDsp (double sr, int, int ch) override
+    void prepareDsp (double sr, int block, int ch) override
     {
         fs = sr;
+        color.prepare (sr, block, ch);
+        setLatencySamples (color.getLatencySamples());
         channels = ch;
         readParams();
         fdn.prepare (sr);
@@ -110,6 +114,7 @@ public:
             if (channels > 1) { L[i] = xL * dryG + yL * wetG; R[i] = xR * dryG + yR * wetG; }
             else L[i] = xL * dryG + 0.5f * (yL + yR) * wetG;
         }
+        color.process (buffer, param ("color") * 0.01f, choice ("colorModel"), flag ("autoGain"));
         applyGainRamp (buffer, "output");
         setTailSeconds (param ("predelay") * 0.001 + juce::jmax (1.0f, param ("bass")) * param ("decay") * 1.2 + 0.2);
     }
@@ -127,13 +132,17 @@ public:
         };
     }
 
+    // auto gain compensates only the colour stage (ColorStage measures its own in/out), never the
+    // reverb itself
+    bool staticAutoGainDb (float& db) override { db = 0.0f; return true; }
+
     EditorSpec editorSpec() const override
     {
         return { "Reverb", "Mixing reverb",
                  { { "Space", { "predelay", "size", "decay", "bass", "damp" } },
                    { "Texture", { "diffusion", "early", "mod" } },
                    { "Wet", { "lowCut", "highCut", "width", "duck" } },
-                   { "Output", { "mix", "output" } } },
+                   { "Output", { "colorModel", "color", "mix", "output", "autoGain" } } },
                  false, VisualEngine::process, "Mixing Engine MX-2026" };
     }
 
@@ -144,6 +153,7 @@ private:
     FracDelay pre;
     Biquad lc1, lc2, hc1, hc2;
     float lastLc = -1.0f, lastHc = -1.0f, preCur = 2.0f, env = 0.0f, envA = 0.0f, envR = 0.0f, glide = 0.001f;
+    ColorStage color;
 };
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new ReverbPlugin(); }

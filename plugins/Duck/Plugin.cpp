@@ -4,11 +4,11 @@ using namespace xalza;
 /** XAZA SD1: sidechain ducker. Ducks the track when the external key (e.g. the kick) is above the
     threshold, or on a tempo-synced shape when no routing is available. Full band (a pure gain: with
     no ducking the output is the input, bit for bit), or lows / highs only through a Linkwitz-Riley
-    24 dB/oct split (flat magnitude, crossover phase while a band mode is selected). Optional lookahead. */
+    24 dB/oct split (flat magnitude, crossover phase while a band mode is selected). Optional lookahead. Colour stage at the output (auto gain = the colour's level only). */
 class DuckPlugin : public PluginBase
 {
 public:
-    DuckPlugin() : PluginBase (layout(), Options { false, false, true }) {}
+    DuckPlugin() : PluginBase (layout(), Options { true, true, true }) {}
 
     static juce::StringArray lookaheadNames() { return { "Off", "1 ms", "3 ms", "5 ms" }; }
     static float lookaheadMs (int i) { const float v[] = { 0.0f, 1.0f, 3.0f, 5.0f }; return v[juce::jlimit (0, 3, i)]; }
@@ -31,6 +31,8 @@ public:
         l.add (floatParam ("scLpf", "Key LPF", 100.0f, 20000.0f, 20000.0f, "Hz", 0, 2000.0f));
         l.add (choiceParam ("lookahead", "Lookahead", lookaheadNames(), 0));
         l.add (boolParam ("listen", "Key listen", false));
+        l.add (choiceParam ("colorModel", "Color model", ColorStage::modelNames(), 0));
+        l.add (floatParam ("color", "Color", 0.0f, 100.0f, 35.0f, "%", 0));
         return l;
     }
 
@@ -45,6 +47,7 @@ public:
         holdLeft = 0;
         freePpq = 0.0;
         delay.prepare (ch, (int) std::ceil (0.005 * sr) + 1);
+        color.prepare (sr, block, ch);
         lastLookahead = -1;
         updateLookahead();
         gains.assign ((size_t) block, 1.0f);
@@ -57,7 +60,7 @@ public:
         lastLookahead = choice ("lookahead");
         const auto d = (int) std::round (lookaheadMs (lastLookahead) * 0.001 * fs);
         delay.setDelay (d);
-        setLatencySamples (d);
+        setLatencySamples (d + color.getLatencySamples());
     }
 
     /** Tempo shape: 0..1 duck amount at a position (seconds) inside the cycle. The attack happens
@@ -97,7 +100,7 @@ public:
             double pos = tp.playing && tp.hasPpq ? tp.ppq : freePpq;
             const auto ppqPerSample = bpm / (60.0 * fs);
             // the audio is delayed by the lookahead: shift the shape by the same amount
-            pos -= (double) delay.getDelay() * ppqPerSample;
+            pos -= (double) delay.getDelay() * ppqPerSample;   // the colour stage delays gain and audio alike
             for (int i = 0; i < n; ++i)
             {
                 const auto tSec = (pos + i * ppqPerSample) * 60.0 / bpm;
@@ -166,6 +169,7 @@ public:
             }
         }
         reportGainReduction (juce::jmax (-60.0f, deepest));
+        color.process (buffer, param ("color") * 0.01f, choice ("colorModel"), flag ("autoGain"));
     }
 
     std::vector<Preset> factoryPresets() const override
@@ -180,12 +184,17 @@ public:
         };
     }
 
+    // auto gain compensates only the colour stage (ColorStage measures its own in/out), never the
+    // ducking itself
+    bool staticAutoGainDb (float& db) override { db = 0.0f; return true; }
+
     EditorSpec editorSpec() const override
     {
         return { "Duck", "Sidechain ducker",
                  { { "Trigger", { "source", "rate", "threshold", "lookahead" } },
                    { "Duck", { "depth", "attack", "hold", "release" } },
-                   { "Band / key", { "band", "split", "scHpf", "scLpf", "listen" } } },
+                   { "Band / key", { "band", "split", "scHpf", "scLpf", "listen" } },
+                   { "Color", { "colorModel", "color", "autoGain" } } },
                  true, VisualEngine::process, "Mixing Engine MX-2026" };
     }
 
@@ -199,6 +208,7 @@ private:
     SampleDelay delay;
     std::vector<float> gains;
     juce::AudioBuffer<float> key;
+    ColorStage color;
 };
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new DuckPlugin(); }

@@ -393,3 +393,169 @@ private:
     float coefLow = 0.0f, coefHigh = 0.0f, apGain = 0.6f, erScale = 1.0f;
 };
 } // namespace xalza
+
+namespace xalza
+{
+//==============================================================================================
+/** Analog-style colour for the XAZA MIX plugins: low-order harmonics from a third-order
+    polynomial (tangent-extended beyond its range, so hot peaks never hard-clip), run at 2x on a
+    linear-phase oversampler, plus a small model-specific tonal print. Amount 0 = exact delay
+    (crossfaded, the oversampled path keeps running). The optional level compensation measures the
+    stage's own input and output (1.5 s windows, 0.3 s glide), so it only undoes what the colour adds. */
+class ColorStage
+{
+public:
+    enum Model { tape, tube, console };
+    static juce::StringArray modelNames() { return { "Tape", "Tube", "Console" }; }
+    static constexpr int tapsPerPhase = 64;
+    static constexpr double cutoff = 0.95;   // passband to 21.6 kHz: 2nd harmonics of the top octave fold above 20 kHz
+
+    void prepare (double newFs, int maxBlock, int numChannels)
+    {
+        fs = newFs;
+        channels = juce::jmax (1, juce::jmin (2, numChannels));
+        os.prepare (channels, 2, tapsPerPhase, maxBlock, cutoff, 10.0);
+        dc.prepare (fs * 2.0, channels, 8.0);
+        dry.prepare (channels, os.getLatencyInSamples());
+        dry.setDelay (os.getLatencyInSamples());
+        scratch.setSize (channels, maxBlock);
+        lowF.reset(); highF.reset();
+        lastModel = -1; lastAmount = -1.0f;
+        fade = 0.0f;
+        fadeStep = 1.0f / (0.010f * (float) fs);
+        meanIn = meanOut = 0.0; learned = 0;
+        gain = prevGain = 1.0f;
+        cellPos = 0; cellIn = cellOut = 0.0;
+        glide = 1.0f - std::exp (-(float) cell / (0.3f * (float) fs));
+        release = std::exp (-(float) cell / (0.05f * (float) fs));
+    }
+    int getLatencySamples() const noexcept { return os.getLatencyInSamples(); }
+    float getCompensationDb() const noexcept { return juce::Decibels::gainToDecibels (gain); }
+
+    /** In place on one sub-block. amount 0..1. */
+    void process (juce::AudioBuffer<float>& buffer, float amount, int model, bool compensate) noexcept
+    {
+        const int n = buffer.getNumSamples(), ch = juce::jmin (channels, buffer.getNumChannels());
+        if (scratch.getNumSamples() < n) return;
+        juce::AudioBuffer<float> dv (scratch.getArrayOfWritePointers(), ch, 0, n);
+        for (int c = 0; c < ch; ++c) dv.copyFrom (c, 0, buffer, c, 0, n);
+        dry.process (dv);   // exact delayed input (amount 0, and the reference for the compensation)
+
+        updateFilters (amount, model);
+        const auto k = coeffs (model);
+        const auto c2 = k.c2 * amount, c3 = k.c3 * amount;
+        juce::dsp::AudioBlock<float> block (buffer);
+        auto sub = block.getSubsetChannelBlock (0, (size_t) ch);
+        lowF.process (sub);
+        highF.process (sub);
+        auto up = os.processSamplesUp (sub);
+        for (size_t c = 0; c < up.getNumChannels(); ++c)
+        {
+            auto* d = up.getChannelPointer (c);
+            for (size_t i = 0; i < up.getNumSamples(); ++i)
+            {
+                const auto u = d[i] * headroom;
+                // DC-block only the generated distortion: the dry path (and the bass) stays untouched
+                d[i] = (u + dc.process ((int) c, shape (u, c2, c3) - u)) / headroom;
+            }
+        }
+        os.processSamplesDown (sub);
+
+        // crossfade to the exact delay when the colour is off
+        const auto target = amount > 0.0f ? 1.0f : 0.0f;
+        if (fade != target || target == 0.0f)
+        {
+            float f = fade;
+            for (int c = 0; c < ch; ++c)
+            {
+                f = fade;
+                auto* w = buffer.getWritePointer (c);
+                const auto* d = dv.getReadPointer (c);
+                for (int i = 0; i < n; ++i)
+                {
+                    f = target > f ? juce::jmin (target, f + fadeStep) : juce::jmax (target, f - fadeStep);
+                    w[i] = d[i] + (w[i] - d[i]) * f;
+                }
+            }
+            fade = f;
+        }
+
+        // level compensation of this stage only, on a fixed 32-sample grid (same result whatever
+        // the host block size): energies per cell, gain target updated per cell, ramped across it
+        for (int i = 0; i < n; ++i)
+        {
+            for (int c = 0; c < ch; ++c)
+            {
+                const auto a = dv.getSample (c, i), b = buffer.getSample (c, i);
+                cellIn += (double) a * a; cellOut += (double) b * b;
+            }
+            const auto g = prevGain + (gain - prevGain) * (float) (cellPos + 1) / (float) cell;
+            if (g != 1.0f)
+                for (int c = 0; c < ch; ++c) buffer.setSample (c, i, buffer.getSample (c, i) * g);
+            if (++cellPos < cell) continue;
+            cellPos = 0;
+            const auto eIn = cellIn / cell, eOut = cellOut / cell;
+            cellIn = cellOut = 0.0;
+            prevGain = gain;
+            if (compensate && fade > 0.0f)
+            {
+                if (eIn > 1.0e-8)
+                {
+                    ++learned;
+                    const auto b = juce::jmax ((double) cell / (1.5 * fs), 1.0 / (double) learned);
+                    meanIn += (eIn - meanIn) * b;
+                    meanOut += (eOut - meanOut) * b;
+                }
+                if (meanOut > 1.0e-12 && learned > 0)
+                {
+                    const auto want = juce::jlimit (0.5f, 2.0f, (float) std::sqrt (meanIn / meanOut));
+                    gain = gain * std::pow (want / gain, glide);
+                }
+            }
+            else
+                gain = 1.0f + (gain - 1.0f) * release;
+        }
+    }
+
+private:
+    struct Coeffs { float c2, c3, lowHz, lowDb, highHz, highDb; };
+    static Coeffs coeffs (int model) noexcept
+    {
+        switch (model)
+        {
+            case tube:    return { 0.30f, 0.06f, 120.0f, 0.6f, 9000.0f, 0.5f };    // 2nd harmonic, warm lows, open top
+            case console: return { 0.08f, 0.22f, 40.0f, -0.3f, 12000.0f, 0.4f };   // 3rd harmonic, tighter subs, air
+            default:      return { 0.04f, 0.28f, 70.0f, 0.8f, 14000.0f, -1.0f };   // tape: 3rd harmonic, head bump, soft top
+        }
+    }
+    /** u + c2 u^2 - c3 u^3 on |u| <= 1, tangent line beyond (C1, no hard clip). */
+    static float shape (float u, float c2, float c3) noexcept
+    {
+        if (u > 1.0f)  { const auto y1 = 1.0f + c2 - c3, d1 = 1.0f + 2.0f * c2 - 3.0f * c3; return y1 + d1 * (u - 1.0f); }
+        if (u < -1.0f) { const auto y1 = -1.0f + c2 + c3, d1 = 1.0f - 2.0f * c2 - 3.0f * c3; return y1 + d1 * (u + 1.0f); }
+        return u + c2 * u * u - c3 * u * u * u;
+    }
+    void updateFilters (float amount, int model) noexcept
+    {
+        if (model == lastModel && std::abs (amount - lastAmount) < 1.0e-4f) return;
+        lastModel = model; lastAmount = amount;
+        const auto k = coeffs (model);
+        lowF.setCoeffs (BiquadCoeffs::make (model == tape ? BiquadCoeffs::peak : BiquadCoeffs::lowShelf, fs, k.lowHz, model == tape ? 0.9 : 0.7, k.lowDb * amount));
+        highF.setCoeffs (BiquadCoeffs::make (BiquadCoeffs::highShelf, fs, k.highHz, 0.7, k.highDb * amount));
+    }
+
+    static constexpr float headroom = 0.7f;   // 0 dBFS -> u = 0.7
+    static constexpr int cell = 32;
+    int cellPos = 0;
+    double cellIn = 0.0, cellOut = 0.0;
+    float glide = 0.0f, release = 0.0f;
+    double fs = 48000.0, meanIn = 0.0, meanOut = 0.0;
+    int channels = 2, lastModel = -1, learned = 0;
+    float lastAmount = -1.0f, fade = 0.0f, fadeStep = 0.001f, gain = 1.0f, prevGain = 1.0f;
+    LinearOversampler os;
+    DcBlocker dc;
+    SampleDelay dry;
+    Biquad lowF, highF;
+    juce::AudioBuffer<float> scratch;
+};
+} // namespace xalza

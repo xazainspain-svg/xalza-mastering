@@ -93,6 +93,9 @@ function(xaza_add_plugin folder code product category)
         AU_MAIN_TYPE kAudioUnitType_Effect)
     target_sources(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/plugins/${folder}/Plugin.cpp)
     xalza_configure_plugin(${target})
+    if(collection STREQUAL "")
+        target_compile_definitions(${target} PUBLIC XAZA_THEME_MIX=1)   # dark console finish, amber light
+    endif()
 endfunction()
 
 xaza_add_plugin(Eq        XEqu "XAZA EQ8"        EQ)

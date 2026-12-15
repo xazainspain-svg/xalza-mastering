@@ -2,11 +2,12 @@
 using namespace xalza;
 
 /** XAZA GT1: mixing gate / expander with an external sidechain key, key filters, key listen,
-    hysteresis, hold and optional lookahead (reported latency). No auto gain: removing level is the job. */
+    hysteresis, hold and optional lookahead (reported latency). Colour stage at the output; its auto gain
+    compensates only the colour, never the gating. */
 class GatePlugin : public PluginBase
 {
 public:
-    GatePlugin() : PluginBase (layout(), Options { false, false, true }) {}
+    GatePlugin() : PluginBase (layout(), Options { true, true, true }) {}
 
     static juce::StringArray lookaheadNames() { return { "Off", "0.5 ms", "2 ms", "5 ms" }; }
     static float lookaheadMs (int i) { const float v[] = { 0.0f, 0.5f, 2.0f, 5.0f }; return v[juce::jlimit (0, 3, i)]; }
@@ -27,6 +28,8 @@ public:
         l.add (floatParam ("scLpf", "Key LPF", 500.0f, 20000.0f, 20000.0f, "Hz", 0, 4000.0f));
         l.add (choiceParam ("lookahead", "Lookahead", lookaheadNames(), 0));
         l.add (boolParam ("listen", "Key listen", false));
+        l.add (choiceParam ("colorModel", "Color model", ColorStage::modelNames(), 2));
+        l.add (floatParam ("color", "Color", 0.0f, 100.0f, 35.0f, "%", 0));
         return l;
     }
 
@@ -38,6 +41,7 @@ public:
         hp.reset(); lp.reset();
         lastHp = lastLp = -1.0f;
         delay.prepare (ch, (int) std::ceil (0.005 * sr) + 1);
+        color.prepare (sr, block, ch);
         lastLookahead = -1;
         updateLookahead();
         gains.assign ((size_t) block, 1.0f);
@@ -50,7 +54,7 @@ public:
         lastLookahead = choice ("lookahead");
         const auto d = (int) std::round (lookaheadMs (lastLookahead) * 0.001 * fs);
         delay.setDelay (d);
-        setLatencySamples (d);
+        setLatencySamples (d + color.getLatencySamples());
     }
 
     void processDsp (juce::AudioBuffer<float>& buffer) override
@@ -100,6 +104,7 @@ public:
                 for (int i = 0; i < n; ++i) d[i] *= gains[(size_t) i];
             }
         reportGainReduction (juce::jmax (-60.0f, deepest));
+        color.process (buffer, param ("color") * 0.01f, choice ("colorModel"), flag ("autoGain"));
     }
 
     std::vector<Preset> factoryPresets() const override
@@ -114,12 +119,17 @@ public:
         };
     }
 
+    // auto gain compensates only the colour stage (ColorStage measures its own in/out), never the
+    // gating itself
+    bool staticAutoGainDb (float& db) override { db = 0.0f; return true; }
+
     EditorSpec editorSpec() const override
     {
         return { "Gate", "Mixing gate / expander",
                  { { "Detector", { "mode", "key", "threshold", "hysteresis", "ratio" } },
                    { "Envelope", { "attack", "hold", "release", "range" } },
-                   { "Key", { "scHpf", "scLpf", "lookahead", "listen" } } },
+                   { "Key", { "scHpf", "scLpf", "lookahead", "listen" } },
+                   { "Color", { "colorModel", "color", "autoGain" } } },
                  true, VisualEngine::process, "Mixing Engine MX-2026" };
     }
 
@@ -132,6 +142,7 @@ private:
     SampleDelay delay;
     std::vector<float> gains;
     juce::AudioBuffer<float> key;
+    ColorStage color;
 };
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new GatePlugin(); }

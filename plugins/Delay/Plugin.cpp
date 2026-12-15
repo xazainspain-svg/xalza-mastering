@@ -7,7 +7,7 @@ using namespace xalza;
 class DelayPlugin : public PluginBase
 {
 public:
-    DelayPlugin() : PluginBase (layout(), Options { false, false, false }) {}
+    DelayPlugin() : PluginBase (layout(), Options { true, true, false }) {}
 
     static juce::StringArray divisionNames()
     {
@@ -39,13 +39,17 @@ public:
         l.add (floatParam ("duck", "Ducking", 0.0f, 100.0f, 0.0f, "%", 0));
         l.add (floatParam ("width", "Width", 0.0f, 200.0f, 100.0f, "%", 0));
         l.add (floatParam ("mix", "Mix", 0.0f, 100.0f, 25.0f, "%", 0));
+        l.add (choiceParam ("colorModel", "Color model", ColorStage::modelNames(), 0));
+        l.add (floatParam ("color", "Color", 0.0f, 100.0f, 35.0f, "%", 0));
         l.add (floatParam ("output", "Output", -24.0f, 12.0f, 0.0f, "dB", 1));
         return l;
     }
 
-    void prepareDsp (double sr, int, int ch) override
+    void prepareDsp (double sr, int block, int ch) override
     {
         fs = sr;
+        color.prepare (sr, block, ch);
+        setLatencySamples (color.getLatencySamples());
         channels = ch;
         line.prepare (2, (int) std::ceil (sr * (maxSeconds + 0.01)) + 8);
         for (auto* f : { &hp, &lp }) f->reset();
@@ -125,6 +129,7 @@ public:
             if (channels > 1) { L[i] = xL * dryG + yL * wetG; R[i] = xR * dryG + yR * wetG; }
             else L[i] = xL * dryG + 0.5f * (yL + yR) * wetG;
         }
+        color.process (buffer, param ("color") * 0.01f, choice ("colorModel"), flag ("autoGain"));
         applyGainRamp (buffer, "output");
         // tail: time until the repeats fall 60 dB
         const auto fbNow = juce::jmax (0.001f, fbB);
@@ -144,13 +149,17 @@ public:
         };
     }
 
+    // auto gain compensates only the colour stage (ColorStage measures its own in/out), never the
+    // echoes itself
+    bool staticAutoGainDb (float& db) override { db = 0.0f; return true; }
+
     EditorSpec editorSpec() const override
     {
         return { "Delay", "Mixing delay",
                  { { "Time", { "sync", "division", "time", "mode", "offset" } },
                    { "Feedback", { "feedback", "hpf", "lpf", "drive" } },
                    { "Character", { "modDepth", "modRate", "duck", "width" } },
-                   { "Output", { "mix", "output" } } },
+                   { "Output", { "colorModel", "color", "mix", "output", "autoGain" } } },
                  false, VisualEngine::process, "Mixing Engine MX-2026" };
     }
 
@@ -160,6 +169,7 @@ private:
     FracDelay line;
     Biquad hp, lp;
     float lastHp = -1.0f, lastLp = -1.0f, curL = 0.0f, curR = 0.0f, glide = 0.001f, env = 0.0f, envA = 0.0f, envR = 0.0f;
+    ColorStage color;
 };
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new DelayPlugin(); }
