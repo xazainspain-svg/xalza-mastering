@@ -13,4 +13,4 @@
 - DAW (REAPER/FL Studio): not tested yet — see KNOWN_ISSUES.md.
 
 ## Sanitizers
-- ASan+UBSan (GCC, -O1, Debug): see the line below, filled from the actual run.
+- ASan+UBSan (GCC, -O1, Debug), 2026-12-20: Core 18 cases and Clip 9 cases pass with no sanitizer reports.
