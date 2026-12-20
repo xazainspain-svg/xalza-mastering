@@ -251,6 +251,11 @@ void VisualEngine::tick (float dt)
     look.contrast = settings.contrast;
     look.brightness = 0.35f + 0.5f * settings.intensity;
     look.glow = 0.15f + 0.3f * settings.intensity;
+    if (colours::flatFinish)
+    {
+        look.curvature = 0.0f;
+        look.scanlines = 0.0f;
+    }
     look.grid = (! isArtistic (mode) && mode != spectrum3D && mode != process) || mode == lissajous;
     screen.resolve (image, look);
 

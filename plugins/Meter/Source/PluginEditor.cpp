@@ -81,10 +81,7 @@ void MeterEditor::paint (juce::Graphics& g)
         auto row = c.removeFromTop (54);
         xalza::drawEngravedText (g, r.caption, row.removeFromTop (16).toFloat(), juce::Justification::centredLeft, 10.0f, true);
         auto d = row.reduced (0, 3).toFloat();
-        g.setColour (juce::Colours::black.withAlpha (0.5f));
-        g.fillRoundedRectangle (d, 4.0f);
-        g.setColour (xalza::colours::crtBlack);
-        g.fillRoundedRectangle (d.reduced (2.0f), 3.0f);
+        xalza::drawReadoutWell (g, d);
         // monochrome rule: state shown by brightness / a marker, never by other hues
         auto colour = xalza::colours::green;
         juce::String mark;

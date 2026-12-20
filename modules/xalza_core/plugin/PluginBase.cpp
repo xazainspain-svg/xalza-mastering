@@ -516,10 +516,7 @@ void GenericEditor::paint (juce::Graphics& g)
         auto r = readouts.removeFromTop (70);
         drawEngravedText (g, caption, r.removeFromTop (18).toFloat(), juce::Justification::centredLeft, 10.0f, true);
         auto d = r.reduced (0, 4).toFloat();
-        g.setColour (juce::Colours::black.withAlpha (0.5f));
-        g.fillRoundedRectangle (d, 4.0f);
-        g.setColour (colours::crtBlack);
-        g.fillRoundedRectangle (d.reduced (2.0f), 3.0f);
+        drawReadoutWell (g, d);
         g.setColour (colours::phosphor);
         g.setFont (fonts::mono (22.0f));
         g.drawText (value, d.reduced (10.0f, 0.0f), juce::Justification::centredRight);

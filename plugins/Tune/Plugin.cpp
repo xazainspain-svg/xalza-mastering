@@ -243,8 +243,8 @@ public:
     explicit PitchScreen (TunePlugin& p) : proc (p)
     {
         look.grid = false;
-        look.curvature = 0.18f;
-        look.scanlines = 0.3f;
+        look.curvature = colours::flatFinish ? 0.0f : 0.18f;
+        look.scanlines = colours::flatFinish ? 0.0f : 0.3f;
         look.glow = 0.45f;
         hist.resize (histSize);
         startTimerHz (60);
@@ -258,11 +258,8 @@ public:
     void paint (juce::Graphics& g) override
     {
         auto r = getLocalBounds().toFloat();
-        g.setColour (juce::Colours::black.withAlpha (0.55f));
-        g.fillRoundedRectangle (r, 10.0f);
         auto inner = r.reduced (10.0f);
-        g.setColour (colours::crtBlack);
-        g.fillRoundedRectangle (inner, 8.0f);
+        drawDisplayFrame (g, r, inner, 8.0f);
         if (image.isValid())
             g.drawImage (image, inner, juce::RectanglePlacement::stretchToFit);
         drawOverlay (g, inner);
@@ -577,10 +574,18 @@ public:
         {
             auto r = juce::Rectangle<float> ((float) i * w, 0.0f, w, (float) getHeight()).reduced (3.0f, 2.0f);
             const auto black = noteNames()[i].contains ("#");
-            g.setColour (juce::Colours::white.withAlpha (0.15f));
-            g.fillRoundedRectangle (r.translated (0, 1), 3.0f);
+            if (! colours::flatFinish)
+            {
+                g.setColour (juce::Colours::white.withAlpha (0.15f));
+                g.fillRoundedRectangle (r.translated (0, 1), 3.0f);
+            }
             g.setColour (black ? colours::button : colours::knob);
             g.fillRoundedRectangle (r, 3.0f);
+            if (colours::flatFinish)
+            {
+                g.setColour (colours::edge);
+                g.drawRoundedRectangle (r, 3.0f, 1.0f);
+            }
             const auto on = (mask >> i) & 1;
             auto led = juce::Rectangle<float> (r.getCentreX() - 5, r.getY() + 6, 10, 4);
             g.setColour (on ? colours::green : colours::crtGrid);
@@ -687,10 +692,7 @@ public:
             auto r = readouts.removeFromTop (62);
             drawEngravedText (g, caption, r.removeFromTop (18).toFloat(), juce::Justification::centredLeft, 10.0f, true);
             auto d = r.reduced (0, 3).toFloat();
-            g.setColour (juce::Colours::black.withAlpha (0.5f));
-            g.fillRoundedRectangle (d, 4.0f);
-            g.setColour (colours::crtBlack);
-            g.fillRoundedRectangle (d.reduced (2.0f), 3.0f);
+            drawReadoutWell (g, d);
             g.setColour (colours::phosphor);
             g.setFont (fonts::mono (size));
             g.drawText (value, d.reduced (10.0f, 0.0f), juce::Justification::centredRight);

@@ -112,7 +112,7 @@ void PhosphorScreen::buildRemap (float curvature)
             const auto idx = (size_t) y * (size_t) width + (size_t) x;
             remap[idx] = (sx < 0 || sy < 0 || sx >= width || sy >= height) ? -1 : sy * width + sx;
 
-            const auto vig = 1.0f - 0.45f * (u * u * 0.6f + v * v * 0.8f) * (u * u * 0.6f + v * v * 0.8f);
+            const auto vig = colours::flatFinish ? 1.0f : 1.0f - 0.45f * (u * u * 0.6f + v * v * 0.8f) * (u * u * 0.6f + v * v * 0.8f);
             const auto scan = (y % 3 == 2) ? 1.0f - lastLook.scanlines * 0.55f : 1.0f;
             shade[idx] = juce::jmax (0.0f, vig) * scan;
         }

@@ -125,11 +125,21 @@ void VisualDeck::MenuButton::paintButton (juce::Graphics& g, bool highlighted, b
 {
     auto r = getLocalBounds().toFloat().reduced (1.0f);
     const auto on = getToggleState();
-    g.setGradientFill (juce::ColourGradient (colours::chassis.brighter (down ? 0.0f : 0.15f), r.getX(), r.getY(),
-                                             colours::chassis.darker (0.3f), r.getX(), r.getBottom(), false));
-    g.fillRoundedRectangle (r, 4.0f);
-    g.setColour (juce::Colours::black.withAlpha (0.55f));
-    g.drawRoundedRectangle (r, 4.0f, 1.0f);
+    if (colours::flatFinish)
+    {
+        g.setColour (on ? colours::greenDim : (down ? colours::button.brighter (0.08f) : colours::button));
+        g.fillRoundedRectangle (r, 3.0f);
+        g.setColour (on ? colours::green : (highlighted ? colours::textDark : colours::edge));
+        g.drawRoundedRectangle (r, 3.0f, 1.0f);
+    }
+    else
+    {
+        g.setGradientFill (juce::ColourGradient (colours::chassis.brighter (down ? 0.0f : 0.15f), r.getX(), r.getY(),
+                                                 colours::chassis.darker (0.3f), r.getX(), r.getBottom(), false));
+        g.fillRoundedRectangle (r, 4.0f);
+        g.setColour (juce::Colours::black.withAlpha (0.55f));
+        g.drawRoundedRectangle (r, 4.0f, 1.0f);
+    }
     const auto bar = on ? colours::phosphor : highlighted ? colours::green : colours::green.withAlpha (0.6f);
     const auto icon = r.removeFromLeft (r.getHeight() + 6.0f);
     const auto w = icon.getHeight() * 0.55f, x = icon.getCentreX() - w * 0.5f;
@@ -254,21 +264,28 @@ void VisualDeck::paint (juce::Graphics& g)
 
     // CRT bezel: thick matte frame with an inner lip, screws in the corners
     const auto b = bezel.toFloat();
-    g.setColour (juce::Colours::black.withAlpha (0.35f));
-    g.fillRoundedRectangle (b.translated (0.0f, 3.0f).expanded (2.0f), 14.0f);
-    g.setGradientFill (juce::ColourGradient (colours::chassis.brighter (0.12f), b.getX(), b.getY(),
-                                             colours::chassis.darker (0.25f), b.getX(), b.getBottom(), false));
-    g.fillRoundedRectangle (b, 12.0f);
-    g.setColour (juce::Colours::white.withAlpha (0.18f));
-    g.drawRoundedRectangle (b.reduced (1.0f), 12.0f, 1.0f);
-    const auto lip = engine.getBounds().toFloat().expanded (8.0f);
-    g.setColour (colours::panel.darker (0.4f));
-    g.fillRoundedRectangle (lip, 10.0f);
-    g.setColour (juce::Colours::black.withAlpha (0.6f));
-    g.drawRoundedRectangle (lip, 10.0f, 2.0f);
-    for (auto p : { b.getTopLeft().translated (11, 11), b.getTopRight().translated (-11, 11),
-                    b.getBottomLeft().translated (11, -11), b.getBottomRight().translated (-11, -11) })
-        drawScrew (g, p, 4.5f);
+    if (colours::flatFinish)
+    {
+        drawDisplayFrame (g, b, engine.getBounds().toFloat().expanded (2.0f), 3.0f);
+    }
+    else
+    {
+        g.setColour (juce::Colours::black.withAlpha (0.35f));
+        g.fillRoundedRectangle (b.translated (0.0f, 3.0f).expanded (2.0f), 14.0f);
+        g.setGradientFill (juce::ColourGradient (colours::chassis.brighter (0.12f), b.getX(), b.getY(),
+                                                 colours::chassis.darker (0.25f), b.getX(), b.getBottom(), false));
+        g.fillRoundedRectangle (b, 12.0f);
+        g.setColour (juce::Colours::white.withAlpha (0.18f));
+        g.drawRoundedRectangle (b.reduced (1.0f), 12.0f, 1.0f);
+        const auto lip = engine.getBounds().toFloat().expanded (8.0f);
+        g.setColour (colours::panel.darker (0.4f));
+        g.fillRoundedRectangle (lip, 10.0f);
+        g.setColour (juce::Colours::black.withAlpha (0.6f));
+        g.drawRoundedRectangle (lip, 10.0f, 2.0f);
+        for (auto p : { b.getTopLeft().translated (11, 11), b.getTopRight().translated (-11, 11),
+                        b.getBottomLeft().translated (11, -11), b.getBottomRight().translated (-11, -11) })
+            drawScrew (g, p, 4.5f);
+    }
 
     drawInsetPanel (g, listArea.reduced (2).toFloat());
     if (! menuOpen)

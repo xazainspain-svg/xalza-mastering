@@ -18,10 +18,20 @@ public:
     void paint (juce::Graphics& g) override
     {
         auto r = getLocalBounds().toFloat();
-        g.setColour (juce::Colours::white.withAlpha (0.18f));
-        g.fillRoundedRectangle (r.translated (0.0f, 1.0f), 3.0f);
-        g.setColour (colours::crtBlack);
-        g.fillRoundedRectangle (r, 3.0f);
+        if (colours::flatFinish)
+        {
+            g.setColour (colours::crtBlack);
+            g.fillRoundedRectangle (r, 3.0f);
+            g.setColour (colours::edge);
+            g.drawRoundedRectangle (r.reduced (0.5f), 3.0f, 1.0f);
+        }
+        else
+        {
+            g.setColour (juce::Colours::white.withAlpha (0.18f));
+            g.fillRoundedRectangle (r.translated (0.0f, 1.0f), 3.0f);
+            g.setColour (colours::crtBlack);
+            g.fillRoundedRectangle (r, 3.0f);
+        }
         r = r.reduced (3.0f);
 
         const auto norm = juce::jlimit (0.0f, 1.0f, (value - minDb) / (maxDb - minDb));
