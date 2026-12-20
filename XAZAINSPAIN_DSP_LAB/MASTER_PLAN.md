@@ -1,0 +1,24 @@
+# MASTER PLAN — XAZAINSPAIN DSP LAB
+
+Fases por plugin: INVESTIGACIÓN → DISEÑO MATEMÁTICO → IMPLEMENTACIÓN → COMPILACIÓN → PRUEBAS → OPTIMIZACIÓN → VALIDACIÓN → DOCUMENTACIÓN → EMPAQUETADO.
+Regla: no se pasa al siguiente plugin con errores críticos abiertos en el anterior.
+
+| # | Proyecto | Catálogo | Carpeta | Estado |
+|---|---|---|---|---|
+| 1 | XazaDSP Core | — | 00_CORE | **1.0.0 — validado (Linux), CI Win/mac** |
+| 2 | XAZA Precision Clip | 039 (+040–044 como referencias) | 05_CLIPPERS/XAZA_039_PrecisionClip | **1.0.0 — validado en Linux; falta prueba en DAW Windows** |
+| 3 | Ecualizador paramétrico | 001 (+002–005, 010) | 01_EQUALIZERS | siguiente |
+| 4 | Limitador True Peak | 045 (+046–052) | 06_LIMITERS | pendiente |
+| 5 | Compresor transparente | 011/015 | 02_COMPRESSORS | pendiente |
+| 6 | Saturador multibanda | 031 (+029, 038) | 04_SATURATION | pendiente |
+| 7 | Analizador LUFS | 058 (+057, 059) | 08_ANALYSIS | pendiente (el medidor BS.1770 ya está en el Core) |
+| 8 | Procesador Mid/Side | 055 (+053, 054, 056) | 07_STEREO | pendiente |
+| 9 | Compresor multibanda | 025 (+019) | 02_COMPRESSORS | pendiente |
+| 10 | Supresor de resonancias | 021 (+028) | 03_SPECTRAL | pendiente (proyecto de investigación) |
+| 11 | Procesador tonal adaptativo | 022 | 03_SPECTRAL | pendiente (investigación) |
+| 12 | Procesador de transitorios | 023 | 03_SPECTRAL | pendiente |
+| 13 | Resto del catálogo (003–009, 012–014, 016–020, 024, 026–027, 029–038, 053–075) | | | pendiente |
+| 14 | Suite integral de mastering | 076 | 10_MASTERING_SUITE | pendiente |
+
+Proyectos de investigación de alto riesgo (se tratan aparte, sin promesas de equivalencia): 021 Soothe2, 022 Gullfoss, 062 Melodyne, 064 Revoice Pro, 065 iZotope RX.
+Nota: la colección XAZA existente (20 plugins de mastering + 13 de mezcla en `plugins/`) ya cubre parte de estas funciones; cada proyecto del laboratorio debe partir de esos algoritmos auditados y portarlos a XazaDSP Core en lugar de empezar de cero.

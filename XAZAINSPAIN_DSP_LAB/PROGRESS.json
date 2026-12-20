@@ -1,0 +1,33 @@
+{
+  "lab": "XAZAINSPAIN DSP LAB",
+  "updated": "2026-12-20",
+  "catalogue_size": 76,
+  "modules": [
+    {
+      "id": "000",
+      "name": "XazaDSP Core",
+      "path": "00_CORE",
+      "version": "1.0.0",
+      "status": "implemented",
+      "tests": "Catch2 18 cases, all passing (Linux x64, GCC)",
+      "ci": "lab-precision-clip.yml builds and tests on Windows and macOS"
+    },
+    {
+      "id": "039",
+      "name": "XAZA Precision Clip",
+      "path": "05_CLIPPERS/XAZA_039_PrecisionClip",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 9 cases passing; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "001",
+      "name": "Parametric EQ",
+      "path": "01_EQUALIZERS",
+      "version": null,
+      "status": "next"
+    }
+  ],
+  "not_started": "73 catalogue items (see MASTER_PLAN.md)"
+}

@@ -1,0 +1,6 @@
+curve,drive_db_for_-9_LUFS,lufs,true_peak_dbtp,crest_db,residual_db_vs_linear
+Hard,14.62,-8.98,-1.06,6.95,-16.4
+Knee,14.64,-8.98,-1.06,6.94,-16.4
+Cubic,15.15,-8.99,-1.06,6.91,-16.1
+Tanh,15.77,-8.98,-1.06,6.88,-15.1
+Sigmoid,16.34,-8.99,-1.06,6.87,-14.2

@@ -5,3 +5,6 @@ __pycache__/
 
 # private test audio (internal use only, never commit)
 tune-tests/
+
+# DSP lab release archives (published to the project folder, not to git)
+XAZAINSPAIN_DSP_LAB/15_RELEASES/*.zip

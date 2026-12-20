@@ -1,0 +1,5 @@
+signal,latency_samples,input_peak_dbfs,null_residual_full_band_db,null_residual_20k_band_db
+music_like,295,-6.0,-29.0,-85.5
+pink_noise,295,-4.73,-21.0,-71.7
+sweep_exp,295,-6.0,-35.2,-58.7
+multitone,295,-6.0,-76.4,-76.4
