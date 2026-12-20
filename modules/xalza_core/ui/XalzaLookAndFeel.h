@@ -2,10 +2,13 @@
 
 namespace xalza
 {
-/** XAZA MX-2026 palette. Everything is matte; only the CRT may glow. */
+/** XAZA palettes. Everything is matte; only the accent light may glow. */
 namespace colours
 {
    #if XAZA_THEME_MIX
+    constexpr bool flatFinish = false;   // raised hardware look
+    const juce::Colour edge       { 0xff3a3b40 };
+    const juce::Colour greenDim   { 0xff7a4d1a };
     // XAZA MIX finish: dark anodised console, silk-screened labels, warm amber light and CRT
     constexpr bool darkFinish = true;
     const juce::Colour chassis    { 0xff2c2d30 };
@@ -22,20 +25,25 @@ namespace colours
     const juce::Colour arcTrack   { 0xff111113 };
     const juce::Colour litText    { 0xff1c1207 };   // ink on a lit amber button
    #else
-    constexpr bool darkFinish = false;
-    const juce::Colour chassis    { 0xff777b78 };
-    const juce::Colour panel      { 0xff555956 };
-    const juce::Colour knob       { 0xff343835 };
-    const juce::Colour button     { 0xff282c29 };
-    const juce::Colour textDark   { 0xff161916 };
-    const juce::Colour textLight  { 0xffd0d5d0 };
-    const juce::Colour green      { 0xff43e65b };
-    const juce::Colour phosphor   { 0xff65ff75 };
-    const juce::Colour crtBlack   { 0xff031009 };
-    const juce::Colour crtGrid    { 0xff12351b };
-    const juce::Colour ledOff     { 0xff1d2a20 };
-    const juce::Colour arcTrack   { 0xff1a1e1b };
-    const juce::Colour litText    { 0xff161916 };   // = textDark
+    constexpr bool flatFinish = true;    // flat matte panels with thin edges, no screws or bevels
+    const juce::Colour edge       { 0xff31363b };
+    const juce::Colour greenDim   { 0xff1d7a49 };
+    // XAZA mastering finish (shared with XAZA Precision Clip): graphite, matte flat surfaces,
+    // technological green as the only light
+    constexpr bool darkFinish = true;
+    const juce::Colour chassis    { 0xff1b1e21 };
+    const juce::Colour panel      { 0xff24282c };
+    const juce::Colour knob       { 0xff2a2f33 };
+    const juce::Colour button     { 0xff24282c };
+    const juce::Colour textDark   { 0xff8a939b };   // captions (dim)
+    const juce::Colour textLight  { 0xffd9dee2 };
+    const juce::Colour green      { 0xff2fd67b };
+    const juce::Colour phosphor   { 0xff7fe7aa };   // traces and readouts
+    const juce::Colour crtBlack   { 0xff15181b };   // display wells
+    const juce::Colour crtGrid    { 0xff262b2f };
+    const juce::Colour ledOff     { 0xff31363b };
+    const juce::Colour arcTrack   { 0xff31363b };
+    const juce::Colour litText    { 0xffd9dee2 };   // text on a lit (dim green) button
    #endif
 
     // aliases used by older components
@@ -123,6 +131,10 @@ void drawInsetPanel (juce::Graphics&, juce::Rectangle<float> area, float corner 
 /** Text that looks engraved into the surface (dark fill, light lower edge). */
 void drawEngravedText (juce::Graphics&, const juce::String& text, juce::Rectangle<float> area,
                        juce::Justification just, float height, bool onDarkSurface = false);
+/** Small display well for a numeric readout (flat graphite or recessed, by theme). */
+void drawReadoutWell (juce::Graphics&, juce::Rectangle<float> area);
+/** Frame around a display screen; the screen itself is filled with crtBlack. */
+void drawDisplayFrame (juce::Graphics&, juce::Rectangle<float> frame, juce::Rectangle<float> screen, float corner);
 /** Recessed screw head. */
 void drawScrew (juce::Graphics&, juce::Point<float> centre, float radius, float angle = 0.6f);
 

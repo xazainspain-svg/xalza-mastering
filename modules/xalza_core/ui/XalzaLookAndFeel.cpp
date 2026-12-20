@@ -66,6 +66,19 @@ XalzaLookAndFeel::XalzaLookAndFeel()
     setColour (juce::PopupMenu::highlightedTextColourId, phosphor);
     setColour (juce::TextEditor::backgroundColourId, crtBlack);
     setColour (juce::TextEditor::textColourId, phosphor);
+    if (flatFinish)
+    {
+        setColour (juce::Slider::textBoxOutlineColourId, edge);
+        setColour (juce::Slider::textBoxHighlightColourId, greenDim);
+        setColour (juce::ComboBox::outlineColourId, edge);
+        setColour (juce::ComboBox::textColourId, textLight);
+        setColour (juce::PopupMenu::backgroundColourId, panel);
+        setColour (juce::PopupMenu::textColourId, textLight);
+        setColour (juce::PopupMenu::highlightedBackgroundColourId, greenDim);
+        setColour (juce::PopupMenu::highlightedTextColourId, textLight);
+        setColour (juce::TextEditor::outlineColourId, edge);
+        setColour (juce::TextEditor::focusedOutlineColourId, green);
+    }
 
    #if XALZA_HAS_KNOB_FILMSTRIP
     setKnobFilmstrip (XALZA_ASSET (knob_filmstrip), XALZA_KNOB_FRAMES);
@@ -144,6 +157,34 @@ void XalzaLookAndFeel::drawPolymerKnob (juce::Graphics& g, juce::Rectangle<float
     const auto centre = bounds.getCentre();
     const auto radius = bounds.getWidth() * 0.5f;
     const auto angle = startAngle + pos * (endAngle - startAngle);
+
+    if (flatFinish)
+    {
+        // graphite flat knob: thin track, green value arc, matte cap with a light pointer
+        const auto r = radius - juce::jmax (3.0f, radius * 0.06f);
+        const auto stroke = juce::jmax (3.0f, radius * 0.085f);
+        juce::Path track, value;
+        track.addCentredArc (centre.x, centre.y, r, r, 0.0f, startAngle, endAngle, true);
+        g.setColour (arcTrack);
+        g.strokePath (track, juce::PathStrokeType (stroke, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        if (pos > 0.0005f)
+        {
+            value.addCentredArc (centre.x, centre.y, r, r, 0.0f, startAngle, angle, true);
+            g.setColour (green);
+            g.strokePath (value, juce::PathStrokeType (stroke, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        }
+        if (! drawCap)
+            return;
+        const auto cap = juce::Rectangle<float> (r * 1.36f, r * 1.36f).withCentre (centre);
+        g.setColour (knob);
+        g.fillEllipse (cap);
+        g.setColour (edge);
+        g.drawEllipse (cap, 1.0f);
+        g.setColour (textLight);
+        g.drawLine ({ centre.getPointOnCircumference (r * 0.22f, angle), centre.getPointOnCircumference (r * 0.62f, angle) },
+                    juce::jmax (2.0f, r * 0.05f));
+        return;
+    }
 
     // 1. scale ticks engraved in the chassis
     for (int i = 0; i <= 10; ++i)
@@ -233,6 +274,15 @@ void XalzaLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& b,
 {
     using namespace colours;
     auto r = b.getLocalBounds().toFloat().reduced (2.0f);
+    if (flatFinish)
+    {
+        const auto lit = b.getClickingTogglesState() && b.getToggleState();
+        g.setColour (lit ? greenDim : (down ? button.brighter (0.08f) : button));
+        g.fillRoundedRectangle (r, 3.0f);
+        g.setColour (lit ? green : (highlighted ? textDark : edge));
+        g.drawRoundedRectangle (r, 3.0f, 1.0f);
+        return;
+    }
     const auto pressed = down || b.getToggleState();
     const auto depth = pressed ? 1.0f : 3.0f;
 
@@ -264,9 +314,12 @@ void XalzaLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& b,
 void XalzaLookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& b, bool, bool down)
 {
     const auto pressed = down || b.getToggleState();
-    auto r = b.getLocalBounds().reduced (2).withTrimmedBottom (pressed ? 1 : 3).translated (0, pressed ? 1 : 0);
+    auto r = colours::flatFinish ? b.getLocalBounds().reduced (2)
+                                 : b.getLocalBounds().reduced (2).withTrimmedBottom (pressed ? 1 : 3).translated (0, pressed ? 1 : 0);
     const auto lit = b.getClickingTogglesState() && b.getToggleState();
-    g.setColour ((lit ? colours::litText : colours::textLight).withAlpha (b.isEnabled() ? 0.9f : 0.4f));
+    const auto ink = lit ? colours::litText
+                         : (colours::flatFinish && b.getClickingTogglesState() ? colours::textDark : colours::textLight);
+    g.setColour (ink.withAlpha (b.isEnabled() ? 0.9f : 0.4f));
     g.setFont (fonts::label (juce::jmin (12.0f, (float) r.getHeight() * 0.5f)));
     // narrow buttons squeeze the label slightly instead of cutting it to "MEASU..."
     g.drawFittedText (b.getButtonText().toUpperCase(), r.reduced (3, 0), juce::Justification::centred, 1, 0.7f);
@@ -280,6 +333,17 @@ void XalzaLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& 
     using namespace colours;
     auto r = b.getLocalBounds().toFloat().reduced (2.0f);
     const auto on = b.getToggleState();
+    if (flatFinish)
+    {
+        g.setColour (on ? greenDim : (down ? button.brighter (0.08f) : button));
+        g.fillRoundedRectangle (r, 3.0f);
+        g.setColour (on ? green : (highlighted ? textDark : edge));
+        g.drawRoundedRectangle (r, 3.0f, 1.0f);
+        g.setColour (on ? textLight : textDark);
+        g.setFont (fonts::label (juce::jmin (12.0f, r.getHeight() * 0.5f)));
+        g.drawFittedText (b.getButtonText().toUpperCase(), r.toNearestInt().reduced (3, 0), juce::Justification::centred, 1, 0.7f);
+        return;
+    }
     const auto depth = (down || on) ? 1.0f : 3.0f;
     g.setColour (textDark.withAlpha (0.55f));
     g.fillRoundedRectangle (r.expanded (1.5f), 4.0f);
@@ -308,10 +372,20 @@ void XalzaLookAndFeel::drawComboBox (juce::Graphics& g, int w, int h, bool, int,
 {
     // small recessed CRT-style readout
     auto r = juce::Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (colours::textDark.withAlpha (0.6f));
-    g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (colours::crtBlack);
-    g.fillRoundedRectangle (r.reduced (1.5f), 2.5f);
+    if (colours::flatFinish)
+    {
+        g.setColour (colours::panel);
+        g.fillRoundedRectangle (r, 3.0f);
+        g.setColour (colours::edge);
+        g.drawRoundedRectangle (r, 3.0f, 1.0f);
+    }
+    else
+    {
+        g.setColour (colours::textDark.withAlpha (0.6f));
+        g.fillRoundedRectangle (r, 3.0f);
+        g.setColour (colours::crtBlack);
+        g.fillRoundedRectangle (r.reduced (1.5f), 2.5f);
+    }
     juce::Path arrow;
     const auto ax = (float) w - 14.0f, ay = (float) h * 0.5f;
     arrow.addTriangle (ax - 4.0f, ay - 2.0f, ax + 4.0f, ay - 2.0f, ax, ay + 3.0f);
@@ -327,6 +401,11 @@ juce::Label* XalzaLookAndFeel::createSliderTextBox (juce::Slider& s)
     auto* l = LookAndFeel_V4::createSliderTextBox (s);
     l->setFont (juce::Font (fonts::mono (13.0f)));
     l->setJustificationType (juce::Justification::centred);
+    if (colours::flatFinish)
+    {
+        l->setColour (juce::Label::outlineColourId, colours::edge);
+        l->setColour (juce::Label::backgroundColourId, colours::crtBlack);
+    }
     return l;
 }
 
@@ -353,6 +432,12 @@ void drawEngravedText (juce::Graphics& g, const juce::String& text, juce::Rectan
                        juce::Justification just, float height, bool onDarkSurface)
 {
     g.setFont (fonts::label (height));
+    if (colours::flatFinish)   // printed captions, no relief
+    {
+        g.setColour (colours::textDark);
+        g.drawText (text, area, just, false);
+        return;
+    }
     // light catch on the lower edge of the groove, then the groove itself
     if (colours::darkFinish)   // printed on a dark finish: light ink over a soft drop shadow
         g.setColour (juce::Colours::black.withAlpha (0.55f));
@@ -365,6 +450,8 @@ void drawEngravedText (juce::Graphics& g, const juce::String& text, juce::Rectan
 
 void drawScrew (juce::Graphics& g, juce::Point<float> c, float r, float angle)
 {
+    if (colours::flatFinish)
+        return;   // flat finish: no exposed hardware
     const auto head = juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (c);
     g.setColour (juce::Colours::black.withAlpha (0.35f));                       // countersink
     g.fillEllipse (head.expanded (1.5f));
@@ -382,8 +469,52 @@ void drawScrew (juce::Graphics& g, juce::Point<float> c, float r, float angle)
     g.fillPath (slot);
 }
 
+void drawReadoutWell (juce::Graphics& g, juce::Rectangle<float> d)
+{
+    if (colours::flatFinish)
+    {
+        g.setColour (colours::crtBlack);
+        g.fillRoundedRectangle (d, 3.0f);
+        g.setColour (colours::edge);
+        g.drawRoundedRectangle (d, 3.0f, 1.0f);
+        return;
+    }
+    g.setColour (juce::Colours::black.withAlpha (0.5f));
+    g.fillRoundedRectangle (d, 4.0f);
+    g.setColour (colours::crtBlack);
+    g.fillRoundedRectangle (d.reduced (2.0f), 3.0f);
+}
+
+void drawDisplayFrame (juce::Graphics& g, juce::Rectangle<float> frame, juce::Rectangle<float> screen, float corner)
+{
+    if (colours::flatFinish)
+    {
+        g.setColour (colours::panel);
+        g.fillRoundedRectangle (frame, 4.0f);
+        g.setColour (colours::edge);
+        g.drawRoundedRectangle (frame, 4.0f, 1.0f);
+        g.setColour (colours::crtBlack);
+        g.fillRoundedRectangle (screen, 3.0f);
+        g.setColour (colours::edge);
+        g.drawRoundedRectangle (screen, 3.0f, 1.0f);
+        return;
+    }
+    g.setColour (juce::Colours::black.withAlpha (0.55f));
+    g.fillRoundedRectangle (frame, corner + 2.0f);
+    g.setColour (colours::crtBlack);
+    g.fillRoundedRectangle (screen, corner);
+}
+
 void drawInsetPanel (juce::Graphics& g, juce::Rectangle<float> r, float corner)
 {
+    if (colours::flatFinish)
+    {
+        g.setColour (colours::panel);
+        g.fillRoundedRectangle (r, 4.0f);
+        g.setColour (colours::edge);
+        g.drawRoundedRectangle (r, 4.0f, 1.0f);
+        return;
+    }
     g.setColour (juce::Colours::white.withAlpha (0.18f));                       // lit lower lip
     g.fillRoundedRectangle (r.translated (0.0f, 1.0f), corner);
     g.setColour (juce::Colours::black.withAlpha (0.35f));
@@ -402,6 +533,25 @@ juce::Rectangle<int> drawChassis (juce::Graphics& g, juce::Rectangle<int> bounds
                                   const juce::String& product, const juce::String& subtitle)
 {
     using namespace colours;
+    if (flatFinish)
+    {
+        g.setColour (chassis);
+        g.fillRect (bounds);
+        auto area = bounds.reduced (28, 8);
+        auto header = area.removeFromTop (34).toFloat();
+        g.setColour (textLight);
+        g.setFont (fonts::label (20.0f));
+        g.drawText ("XAZA", header.removeFromLeft (70.0f), juce::Justification::centredLeft, false);
+        g.setColour (green);
+        g.setFont (fonts::label (14.0f));
+        g.drawText (product.toUpperCase(), header.removeFromLeft (260.0f), juce::Justification::centredLeft, false);
+        g.setColour (textDark);
+        g.setFont (fonts::label (10.0f));
+        g.drawText (subtitle.toUpperCase(), header, juce::Justification::centredRight, false);
+        g.setColour (edge);
+        g.fillRect ((float) bounds.getX(), (float) area.getY() + 1.0f, (float) bounds.getWidth(), 1.0f);
+        return area.withTrimmedTop (8).withTrimmedBottom (10);
+    }
     g.drawImageAt (grainTexture (bounds.getWidth(), bounds.getHeight(), chassis, 0.045f), bounds.getX(), bounds.getY());
 
     // very soft top-light falloff (matte, no sheen)

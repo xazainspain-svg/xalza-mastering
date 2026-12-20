@@ -72,10 +72,7 @@ void LimiterEditor::paint (juce::Graphics& g)
         auto r = readouts.removeFromTop (70);
         xalza::drawEngravedText (g, caption, r.removeFromTop (18).toFloat(), juce::Justification::centredLeft, 10.0f, true);
         auto d = r.reduced (0, 4).toFloat();
-        g.setColour (juce::Colours::black.withAlpha (0.5f));
-        g.fillRoundedRectangle (d, 4.0f);
-        g.setColour (xalza::colours::crtBlack);
-        g.fillRoundedRectangle (d.reduced (2.0f), 3.0f);
+        xalza::drawReadoutWell (g, d);
         g.setColour (xalza::colours::phosphor);
         g.setFont (xalza::fonts::mono (22.0f));
         g.drawText (value, d.reduced (10.0f, 0.0f), juce::Justification::centredRight);
