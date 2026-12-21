@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaPrecisionEQ VERSION 1.5.0 LANGUAGES C CXX)
+project(XazaPrecisionEQ VERSION 1.5.1 LANGUAGES C CXX)
 
 # XAZA PRECISION EQ (catalogue 001). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)

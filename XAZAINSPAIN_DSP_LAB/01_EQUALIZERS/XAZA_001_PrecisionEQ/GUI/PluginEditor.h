@@ -37,6 +37,7 @@ public:
 
     void setSelected (int b) { selected = b; repaint(); }
     void setSpectrum (const std::vector<float>& db) { spectrum = db; }
+    bool isDraggingNode() const { return dragging >= 0; }
     bool showAnalyser = true;
 
     static constexpr double fLo = 20.0, fHi = 20000.0, dbRange = 18.0;
@@ -67,8 +68,18 @@ class BandPanel : public juce::Component
 {
 public:
     void paint (juce::Graphics&) override;
+    // the panel can be moved by dragging its background; it then stays where it was left
+    void mouseDown (const juce::MouseEvent& e) override { dragger.startDraggingComponent (this, e); }
+    void mouseDrag (const juce::MouseEvent& e) override
+    {
+        juce::ComponentBoundsConstrainer c;
+        c.setMinimumOnscreenAmounts (getHeight(), getWidth(), getHeight(), getWidth());
+        dragger.dragComponent (this, e, &c);
+    }
     int band = 0;
     juce::String title;
+private:
+    juce::ComponentDragger dragger;
 };
 
 class PrecisionEqEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -83,7 +94,7 @@ public:
 private:
     void timerCallback() override;
     void selectBand (int b);   // -1 = none (the band panel closes)
-    void layoutPanel();
+    void layoutPanel (bool followNode = true);   // false: keep the panel where it is (only resize/refill it)
     void updateAnalyser();
     void setMode (int m);      // 0 static, 1 dynamic, 2 resonance (writes dyn / reso of the selected band)
     void addSmoothBand();

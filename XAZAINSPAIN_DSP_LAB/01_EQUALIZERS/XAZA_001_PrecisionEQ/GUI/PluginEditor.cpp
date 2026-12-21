@@ -662,7 +662,7 @@ void PrecisionEqEditor::addSmoothBand()
     selectBand (b);
 }
 
-void PrecisionEqEditor::layoutPanel()
+void PrecisionEqEditor::layoutPanel (bool followNode)
 {
     if (selected < 0) return;
     const auto p = proc.readParams().bands[(size_t) selected];
@@ -684,8 +684,10 @@ void PrecisionEqEditor::layoutPanel()
     if (p.resonance) db = -std::abs (p.rangeDb);
     else if (usesGain (p.type)) db = p.type == BandType::Tilt ? 0.5 * p.gainDb : p.gainDb;
     const float ny = (float) ga.getY() + (float) ((0.5 - jlimit (-EqGraph::dbRange, EqGraph::dbRange, db) / (2.0 * EqGraph::dbRange)) * ga.getHeight());
-    int x = jlimit (ga.getX() + 6, ga.getRight() - w - 6, (int) nx - w / 2);
+    int x = (int) nx - w / 2;
     int y = ny < ga.getCentreY() ? (int) ny + 22 : (int) ny - h - 22;
+    if (! followNode && panel.isVisible()) { x = panel.getX(); y = panel.getY(); }   // the panel stays put while it is being used
+    x = jlimit (ga.getX() + 6, ga.getRight() - w - 6, x);
     y = jlimit (ga.getY() + 6, ga.getBottom() - h - 6, y);
     panel.setBounds (x, y, w, h);
 
@@ -825,7 +827,9 @@ void PrecisionEqEditor::timerCallback()
     {
         const auto p = proc.readParams().bands[(size_t) selected];
         if (! p.on && ! panel.isMouseOverOrDragging (true)) { selectBand (-1); return; }
-        layoutPanel();   // follows the node (drag, pitch tracking) and the mode
+        // The panel follows the node only while the node itself is dragged on the graph, or a pitch-tracked
+        // band moves while the panel is not in use. Editing from the panel's own knobs never moves it.
+        layoutPanel (graph.isDraggingNode() || (p.track && ! panel.isMouseOverOrDragging (true)));
     }
     bool anyReso = false;
     for (const auto& b : proc.readParams().bands) anyReso = anyReso || (b.on && b.resonance);
@@ -892,5 +896,5 @@ void PrecisionEqEditor::setMode (int m)
     set ("dyn", m == 1 ? 1.0f : 0.0f);
     set ("reso", m == 2 ? 1.0f : 0.0f);
     set ("on", 1.0f);
-    layoutPanel();
+    layoutPanel (false);
 }

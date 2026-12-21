@@ -1,5 +1,10 @@
 # CHANGELOG — XAZA PRECISION EQ
 
+## 1.5.1 — 2026-12-21
+- Corrección (informada por el usuario en su DAW): el panel flotante de banda se movía con el nodo mientras se giraban sus propios mandos, lo que hacía casi imposible usarlo. Ahora el panel solo sigue al nodo cuando se arrastra el nodo en el gráfico (o en bandas con seguimiento de tono si no se está usando el panel); al editar desde el panel se queda quieto.
+- El panel se puede mover arrastrando su fondo y se queda donde se deja.
+- pluginval nivel 10 (Linux, con interfaz) OK; prueba manual bajo Xvfb: girar FREQ de 95 Hz a 30 kHz y GAIN no mueve el panel.
+
 ## 1.5.0 — 2026-12-21
 - Flujo híbrido (petición del usuario: "estilo Pro-Q y Soothe"; diseño propio, sin copiar aspecto):
   - **Edición sobre el gráfico:** al seleccionar un nodo aparece un panel flotante junto a él (ON, tipo, pendiente si es
