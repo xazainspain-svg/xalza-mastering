@@ -623,3 +623,41 @@ TEST_CASE ("tracked band follows the pitch x harmonic and holds it through silen
     CHECK (std::abs (e.meters.pitchHz.load() - 300.0) < 0.5);
     for (float v : z) REQUIRE (std::isfinite (v));
 }
+
+//============================================================================== global mix / delta and resonance macros (1.5)
+#include "../DSP/MixDelta.h"
+
+TEST_CASE ("mix / delta: 100 % is bit-exact, 0 % is the dry signal, delta is wet minus dry")
+{
+    auto wet = noise (4096, 0.3, 11), dry = noise (4096, 0.3, 12);
+    LinearSmoother mix, delta;
+    mix.prepare (48000.0, 0.02, 1.0); delta.prepare (48000.0, 0.02, 0.0);
+    auto w = wet.l;
+    applyMixDelta (w.data(), dry.l.data(), 4096, mix, delta);
+    CHECK (w == wet.l);
+    mix.snap (0.0); w = wet.l;
+    applyMixDelta (w.data(), dry.l.data(), 4096, mix, delta);
+    CHECK (w == dry.l);
+    mix.snap (1.0); delta.snap (1.0); w = wet.l;
+    applyMixDelta (w.data(), dry.l.data(), 4096, mix, delta);
+    double err = 0.0;
+    for (size_t i = 0; i < w.size(); ++i) err = std::max (err, std::abs ((double) w[i] - ((double) wet.l[i] - dry.l[i])));
+    CHECK (err < 1.0e-6);
+}
+
+TEST_CASE ("global resonance depth scales every resonance band")
+{
+    const double fs = 48000.0;
+    for (double scale : { 0.5, 1.0 })
+    {
+        Params p; p.bands[0] = resoBand (BandType::Bell, 3000.0, 0.7, 6.0, 12.0);
+        p.resoDepthScale = scale;
+        Engine e; resoEngine (e, fs, p);
+        auto s = noisePlusTone ((int) (2.0 * fs), fs, 0.05, 3000.0, 0.3, false);
+        const double before = toneDb (s.l, 3000.0, fs, 16384);
+        run (e, s, 512);
+        const double change = toneDb (s.l, 3000.0, fs, 16384) - before;
+        if (std::getenv ("XAZA_REPORT")) WARN ("global depth " << scale << ": " << change << " dB (band depth 12)");
+        CHECK (std::abs (change + 12.0 * scale) < 1.0);
+    }
+}

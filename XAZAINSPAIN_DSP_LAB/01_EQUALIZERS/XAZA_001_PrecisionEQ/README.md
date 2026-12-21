@@ -1,6 +1,6 @@
 # XAZA PRECISION EQ
 
-**XAZAINSPAIN AUDIO TECHNOLOGIES · catálogo 001 · v1.4.0**
+**XAZAINSPAIN AUDIO TECHNOLOGIES · catálogo 001 · v1.5.0**
 
 Ecualizador paramétrico de mastering original: hasta 24 bandas creadas a demanda, cada una estática, dinámica o de supresión de resonancias (modo espectral), fase mínima y latencia cero (salvo el modo Resonance, ~21 ms), con seguimiento de armónicos (las bandas siguen el tono detectado), diseños "matched" al
 prototipo analógico (sin el estrechamiento de agudos cerca de Nyquist de los diseños bilineales), ruteo por banda

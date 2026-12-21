@@ -1,5 +1,17 @@
 # CHANGELOG — XAZA PRECISION EQ
 
+## 1.5.0 — 2026-12-21
+- Flujo híbrido (petición del usuario: "estilo Pro-Q y Soothe"; diseño propio, sin copiar aspecto):
+  - **Edición sobre el gráfico:** al seleccionar un nodo aparece un panel flotante junto a él (ON, tipo, pendiente si es
+    corte, ruta, modo STATIC/DYNAMIC/RESONANCE, TRACK PITCH y solo los mandos que ese modo usa). Clic en vacío o Esc lo
+    cierra; Supr/Retroceso borra la banda. Desaparece la fila de 24 pestañas.
+  - **Capa de resonancias:** barra global DEPTH (0–200 %), SHARPNESS (±12 dB sobre la sensibilidad), SELECTIVITY
+    (0,5–2× el ancho), SPEED (0,25–4× ataque/release) para todas las bandas Resonance; botón **+ SMOOTH** que crea una
+    banda Resonance de espectro completo; en bandas Resonance el nodo marca la profundidad y arrastrarlo hacia abajo la aumenta.
+  - **MIX** (seco alineado por latencia) y **DELTA** (escuchar solo lo que cambia el EQ).
+- Parámetros nuevos: r_depth, r_sharp, r_select, r_speed, mix, delta. Pruebas: 20 grupos (mix/delta exactos; profundidad
+  global 50 % → −6,00 dB y 100 % → −11,97 dB sobre banda de 12 dB).
+
 ## 1.4.0 — 2026-12-21
 - Usabilidad (petición del usuario tras probarlo en FL Studio; sin quitar funciones, audio sin cambios):
   selector de modo por banda STATIC / DYNAMIC / RESONANCE en lugar de dos interruptores; los controles avanzados

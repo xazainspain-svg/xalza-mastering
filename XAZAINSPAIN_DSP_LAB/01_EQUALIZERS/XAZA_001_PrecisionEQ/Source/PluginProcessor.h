@@ -56,7 +56,7 @@ public:
 
 private:
     xaza::eq::Engine engine;
-    xaza::dsp::LinearSmoother bypassMix;
+    xaza::dsp::LinearSmoother bypassMix, mixSmooth, deltaSmooth;
     juce::AudioParameterBool* bypassParam = nullptr;
     std::vector<float> dryScratch[2];
     static constexpr int dryDelaySize = 8192;   // > largest STFT (4096)

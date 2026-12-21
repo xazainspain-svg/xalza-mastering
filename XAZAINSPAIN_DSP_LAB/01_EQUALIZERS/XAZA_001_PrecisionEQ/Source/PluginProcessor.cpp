@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "../DSP/MixDelta.h"
 
 using namespace juce;
 using namespace xaza::eq;
@@ -80,6 +81,18 @@ AudioProcessorValueTreeState::ParameterLayout PrecisionEqProcessor::createLayout
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "output", 1 }, "Output", NormalisableRange<float> (-24.0f, 24.0f, 0.01f), 0.0f,
         AudioParameterFloatAttributes().withLabel ("dB").withStringFromValueFunction ([] (float v, int) { return String (v, 2) + " dB"; })));
     l.add (std::make_unique<AudioParameterBool> (ParameterID { "autogain", 1 }, "Auto Gain", false));
+    auto pct = [] (float v, int) { return String (v, 0) + " %"; };
+    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "r_depth", 1 }, "Resonance Depth", NormalisableRange<float> (0.0f, 200.0f, 1.0f), 100.0f,
+        AudioParameterFloatAttributes().withLabel ("%").withStringFromValueFunction (pct)));
+    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "r_sharp", 1 }, "Resonance Sharpness", NormalisableRange<float> (-12.0f, 12.0f, 0.1f), 0.0f,
+        AudioParameterFloatAttributes().withLabel ("dB").withStringFromValueFunction ([] (float v, int) { return (v > 0 ? "+" : "") + String (v, 1) + " dB"; })));
+    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "r_select", 1 }, "Resonance Selectivity", logRange (0.5f, 2.0f), 1.0f,
+        AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String (v, 2) + " x"; })));
+    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "r_speed", 1 }, "Resonance Speed", logRange (0.25f, 4.0f), 1.0f,
+        AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String (v, 2) + " x time"; })));
+    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "mix", 1 }, "Mix", NormalisableRange<float> (0.0f, 100.0f, 0.1f), 100.0f,
+        AudioParameterFloatAttributes().withLabel ("%").withStringFromValueFunction (pct)));
+    l.add (std::make_unique<AudioParameterBool> (ParameterID { "delta", 1 }, "Delta", false));
     l.add (std::make_unique<AudioParameterBool> (ParameterID { "bypass", 1 }, "Bypass", false));
     return l;
 }
@@ -132,6 +145,10 @@ Params PrecisionEqProcessor::readParams() const
     }
     p.outputDb = outputParam->load();
     p.autoGain = autoGainParam->load() > 0.5f;
+    p.resoDepthScale = state.getRawParameterValue ("r_depth")->load() * 0.01;
+    p.resoSharpDb = state.getRawParameterValue ("r_sharp")->load();
+    p.resoSelect = state.getRawParameterValue ("r_select")->load();
+    p.resoSpeed = state.getRawParameterValue ("r_speed")->load();
     return p;
 }
 
@@ -146,6 +163,8 @@ void PrecisionEqProcessor::prepareToPlay (double sampleRate, int samplesPerBlock
     for (auto& d : dryDelay) std::fill (d.begin(), d.end(), 0.0f);
     dryPos = 0;
     bypassMix.prepare (sampleRate, 0.02, bypassParam->get() ? 1.0 : 0.0);
+    mixSmooth.prepare (sampleRate, 0.02, state.getRawParameterValue ("mix")->load() * 0.01);
+    deltaSmooth.prepare (sampleRate, 0.02, state.getRawParameterValue ("delta")->load() > 0.5f ? 1.0 : 0.0);
     for (auto& d : dryScratch) d.assign ((size_t) jmax (16, samplesPerBlock), 0.0f);
     analyserFifo.reset();
 }
@@ -182,6 +201,13 @@ void PrecisionEqProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&
     float* ptrs[2] = { buffer.getWritePointer (0), chans > 1 ? buffer.getWritePointer (1) : nullptr };
     engine.process (ptrs, n);
 
+    mixSmooth.setTarget (state.getRawParameterValue ("mix")->load() * 0.01);
+    deltaSmooth.setTarget (state.getRawParameterValue ("delta")->load() > 0.5f ? 1.0 : 0.0);
+    for (int c = 0; c < chans; ++c)   // the same smoother values on both channels
+    {
+        auto m = mixSmooth; auto d = deltaSmooth;
+        applyMixDelta (buffer.getWritePointer (c), dryScratch[(size_t) c].data(), n, c + 1 < chans ? m : mixSmooth, c + 1 < chans ? d : deltaSmooth);
+    }
     if (bypassActive)   // the dry copy is delayed by the same latency as the processed path
         for (int i = 0; i < n; ++i)
         {

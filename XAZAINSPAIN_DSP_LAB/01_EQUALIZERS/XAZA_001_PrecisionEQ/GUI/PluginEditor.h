@@ -62,6 +62,15 @@ private:
     std::vector<float> spectrum;
 };
 
+/** Floating editor of the selected band (drawn next to its node). */
+class BandPanel : public juce::Component
+{
+public:
+    void paint (juce::Graphics&) override;
+    int band = 0;
+    juce::String title;
+};
+
 class PrecisionEqEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
@@ -69,11 +78,15 @@ public:
     ~PrecisionEqEditor() override;
     void paint (juce::Graphics&) override;
     void resized() override;
+    bool keyPressed (const juce::KeyPress&) override;
 
 private:
     void timerCallback() override;
-    void selectBand (int b);
+    void selectBand (int b);   // -1 = none (the band panel closes)
+    void layoutPanel();
     void updateAnalyser();
+    void setMode (int m);      // 0 static, 1 dynamic, 2 resonance (writes dyn / reso of the selected band)
+    void addSmoothBand();
 
     struct Knob
     {
@@ -81,23 +94,23 @@ private:
         juce::Label label;
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
     };
-    void setupKnob (Knob&, const char* name);
+    void setupKnob (Knob&, const char* name, juce::Component& parent, int textW = 62);
 
     PrecisionEqProcessor& proc;
     xazaui::LookAndFeel lnf;
     juce::Component content;   // laid out at the design size, scaled as a whole
     juce::TooltipWindow tooltips { this, 500 };
     EqGraph graph;
-    std::array<juce::TextButton, xaza::eq::numBands> bandTabs;
-    juce::ToggleButton bandOn { "ON" }, bandTrack { "TRACK PITCH" }, autoGain { "AUTO GAIN" }, analyser { "ANALYSER" };
-    juce::TextButton modeStatic { "STATIC" }, modeDyn { "DYNAMIC" }, modeReso { "RESONANCE" };
-    void setMode (int m);   // 0 static, 1 dynamic, 2 resonance (writes dyn / reso of the selected band)
+    BandPanel panel;
+    juce::ToggleButton bandOn { "ON" }, bandTrack { "TRACK PITCH" }, autoGain { "AUTO GAIN" }, analyser { "ANALYSER" }, delta { "DELTA" };
+    juce::TextButton modeStatic { "STATIC" }, modeDyn { "DYNAMIC" }, modeReso { "RESONANCE" }, closeBand { "X" }, deleteBand { "DELETE" }, smooth { "+ SMOOTH" };
     juce::ComboBox type, slope, route, presets;
-    Knob freq, gain, q, output, thresh, ratio, attack, release, range, sens, width, harm;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> onAtt, trackAtt, autoAtt;
+    Knob freq, gain, q, thresh, ratio, attack, release, range, sens, width, harm;     // selected band (in the panel)
+    Knob rDepth, rSharp, rSelect, rSpeed, mix, output;                               // global bar
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> onAtt, trackAtt, autoAtt, deltaAtt;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> typeAtt, slopeAtt, routeAtt;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> outAtt;
-    int selected = 0;
+    std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> globalAtts;
+    int selected = -1, shownMode = -1, shownLatency = -1;
     float inPeak = -120.0f, outPeak = -120.0f;
 
     // analyser
@@ -107,8 +120,6 @@ private:
     int ringPos = 0;
     std::vector<float> smoothedDb;
 
-    juce::Rectangle<int> graphArea, controlArea, meterArea, dynamicArea;
-    int shownLatency = -1, shownMode = -1;
+    juce::Rectangle<int> graphArea, barArea, resoArea, meterArea;
     static constexpr int designW = 1180, designH = 640;
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PrecisionEqEditor)
 };

@@ -72,6 +72,8 @@ struct Params
     std::array<Band, numBands> bands {};
     double outputDb = 0.0;
     bool autoGain = false;
+    // global resonance controls (1.5): scale every Resonance band at once
+    double resoDepthScale = 1.0, resoSharpDb = 0.0, resoSelect = 1.0, resoSpeed = 1.0;
 };
 
 struct Sections
@@ -371,8 +373,10 @@ public:
             }
             o.freq = std::clamp (b.freq, minFreq, maxFreq);
             o.q = std::clamp (b.q, 0.1, 40.0);
-            o.sensDb = b.sensDb; o.widthOct = b.widthOct; o.depthDb = std::abs (b.rangeDb);
-            o.ratio = b.ratio; o.attackMs = b.attackMs; o.releaseMs = b.releaseMs;
+            o.sensDb = std::max (0.0, b.sensDb + p.resoSharpDb);
+            o.widthOct = b.widthOct * p.resoSelect;
+            o.depthDb = std::abs (b.rangeDb) * p.resoDepthScale;
+            o.ratio = b.ratio; o.attackMs = b.attackMs * p.resoSpeed; o.releaseMs = b.releaseMs * p.resoSpeed;
         }
         return r;
     }

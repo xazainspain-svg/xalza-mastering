@@ -86,7 +86,8 @@ Point<float> EqGraph::nodePosition (int b, const Params& p) const
 {
     const auto& band = p.bands[(size_t) b];
     double db = 0.0;
-    if (usesGain (band.type) && ! band.resonance) db = band.type == BandType::Tilt ? band.gainDb * 0.5 : band.gainDb;
+    if (band.resonance) db = -std::abs (band.rangeDb);   // resonance node: its depth, drawn downwards
+    else if (usesGain (band.type)) db = band.type == BandType::Tilt ? band.gainDb * 0.5 : band.gainDb;
     return { xForFreq (jlimit (fLo, fHi, band.freq)), yForDb (jlimit (-dbRange, dbRange, db)) };
 }
 
@@ -121,15 +122,16 @@ void EqGraph::setParam (int b, const char* field, float value)
 
 void EqGraph::mouseDown (const MouseEvent& e)
 {
+    if (auto* ed = findParentComponentOfClass<AudioProcessorEditor>()) ed->grabKeyboardFocus();
     dragging = hitNode (e.position);
-    if (dragging < 0) return;
+    if (dragging < 0) { if (! e.mods.isPopupMenu()) onSelect (-1); return; }   // click on empty space closes the band panel
     onSelect (dragging);
     if (e.mods.isPopupMenu()) { showBandMenu (dragging); dragging = -1; return; }
-    for (const char* f : { "freq", "gain", "on" })
+    for (const char* f : { "freq", "gain", "range", "on" })
         if (auto* prm = proc.state.getParameter (PrecisionEqProcessor::pid (dragging, f))) prm->beginChangeGesture();
     setParam (dragging, "on", 1.0f);
     const auto band = proc.readParams().bands[(size_t) dragging];
-    dragStart = e.position; dragFreq0 = band.freq; dragGain0 = band.gainDb;
+    dragStart = e.position; dragFreq0 = band.freq; dragGain0 = band.resonance ? -std::abs (band.rangeDb) : band.gainDb;
     setMouseCursor (MouseCursor::DraggingHandCursor);
 }
 
@@ -152,7 +154,9 @@ void EqGraph::mouseDrag (const MouseEvent& e)
     if (! p.bands[(size_t) dragging].track)   // tracked bands: frequency comes from the pitch
         setParam (dragging, "freq", (float) jlimit (fLo, fHi, freqForX (xForFreq (dragFreq0) + d.x)));
     const auto t = p.bands[(size_t) dragging].type;
-    if (usesGain (t) && ! p.bands[(size_t) dragging].resonance)
+    if (p.bands[(size_t) dragging].resonance)   // vertical = depth (down = more)
+        setParam (dragging, "range", (float) jlimit (-24.0, 0.0, dbForY (yForDb (dragGain0) + d.y)));
+    else if (usesGain (t))
     {
         const double g0 = t == BandType::Tilt ? 0.5 * dragGain0 : dragGain0;
         const double db = jlimit (-dbRange, dbRange, dbForY (yForDb (g0) + d.y));
@@ -163,7 +167,7 @@ void EqGraph::mouseDrag (const MouseEvent& e)
 void EqGraph::mouseUp (const MouseEvent&)
 {
     if (dragging >= 0)
-        for (const char* f : { "freq", "gain", "on" })
+        for (const char* f : { "freq", "gain", "range", "on" })
             if (auto* prm = proc.state.getParameter (PrecisionEqProcessor::pid (dragging, f))) prm->endChangeGesture();
     dragging = -1;
     setMouseCursor (MouseCursor::PointingHandCursor);
@@ -173,7 +177,7 @@ void EqGraph::mouseDoubleClick (const MouseEvent& e)
 {
     const int b = hitNode (e.position);
     if (b < 0) createBand (e.position);   // double click on empty space: new band
-    else deleteBand (b);                  // double click on a node: remove it
+    else { onSelect (-1); deleteBand (b); }   // double click on a node: remove it
 }
 
 void EqGraph::createBand (Point<float> pt)
@@ -404,7 +408,7 @@ void EqGraph::paint (Graphics& g)
 
     g.setColour (panelEdge); g.drawRoundedRectangle (r, 4.0f, 1.0f);
     g.setColour (dim); g.setFont (FontOptions (10.0f));
-    String legend = "double-click: add / remove band   drag: frequency + gain (Shift = fine)   wheel: Q   right-click: options";
+    String legend = "double-click: add / remove   drag: move (Shift = fine)   wheel: Q   right-click: options   Esc: close   Del: remove";
     if (anyDyn) legend += "   white: live dynamic curve";
     if (anyReso) legend += "   red: live resonance reduction";
     bool anyTrack = false;
@@ -439,7 +443,7 @@ void EqGraph::paint (Graphics& g)
         g.setColour (text.withAlpha (0.75f)); g.setFont (FontOptions (20.0f, Font::bold));
         g.drawText ("Double-click anywhere to add a band", r.withTrimmedBottom (r.getHeight() * 0.35f).toNearestInt(), Justification::centredBottom);
         g.setColour (dim); g.setFont (FontOptions (13.0f));
-        g.drawText ("or pick a factory preset at the top right", r.withTrimmedTop (r.getHeight() * 0.68f).toNearestInt(), Justification::centredTop);
+        g.drawText ("+ SMOOTH (bottom left) tames resonances over the whole spectrum,  or pick a factory preset", r.withTrimmedTop (r.getHeight() * 0.68f).toNearestInt(), Justification::centredTop);
     }
 
     // info bubble for the node under the mouse (or being dragged)
@@ -480,25 +484,17 @@ PrecisionEqEditor::PrecisionEqEditor (PrecisionEqProcessor& p)
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (graph);
-    for (int b = 0; b < numBands; ++b)
-    {
-        auto& t = bandTabs[(size_t) b];
-        t.setButtonText (String (b + 1));
-        t.setClickingTogglesState (false);
-        t.setColour (TextButton::buttonColourId, xazaui::panel);
-        t.setColour (TextButton::buttonOnColourId, xazaui::bandColour (b).withAlpha (0.8f));
-        t.setColour (TextButton::textColourOffId, xazaui::text);
-        t.setColour (TextButton::textColourOnId, xazaui::background);
-        t.onClick = [this, b] { selectBand (b); };
-        content.addAndMakeVisible (t);
-    }
+    content.addChildComponent (panel);
+    setWantsKeyboardFocus (true);
+
+    // ---- floating band panel
     StringArray types, slopes, routes;
     for (int t = 0; t < 7; ++t) types.add (typeName ((BandType) t));
     for (int s : slopesDbPerOct) slopes.add (String (s) + " dB/oct");
     for (int r = 0; r < 5; ++r) routes.add (routeName ((Route) r));
     type.addItemList (types, 1); slope.addItemList (slopes, 1); route.addItemList (routes, 1);
-    for (auto* c : { &type, &slope, &route, &presets }) content.addAndMakeVisible (*c);
-    for (auto* t : { &bandOn, &bandTrack, &autoGain, &analyser }) content.addAndMakeVisible (*t);
+    for (auto* c : { &type, &slope, &route }) panel.addAndMakeVisible (*c);
+    for (auto* t : { &bandOn, &bandTrack }) panel.addAndMakeVisible (*t);
     int m = 0;
     for (auto* mb : { &modeStatic, &modeDyn, &modeReso })
     {
@@ -508,44 +504,86 @@ PrecisionEqEditor::PrecisionEqEditor (PrecisionEqProcessor& p)
         mb->setColour (TextButton::textColourOffId, xazaui::dim);
         mb->setColour (TextButton::textColourOnId, xazaui::text);
         mb->onClick = [this, m] { setMode (m); };
-        content.addAndMakeVisible (*mb);
+        panel.addAndMakeVisible (*mb);
         ++m;
     }
+    for (auto* b : { &closeBand, &deleteBand })
+    {
+        b->setColour (TextButton::buttonColourId, xazaui::background);
+        b->setColour (TextButton::textColourOffId, xazaui::dim);
+        panel.addAndMakeVisible (*b);
+    }
+    closeBand.onClick = [this] { selectBand (-1); };
+    deleteBand.onClick = [this]
+    {
+        const int b = selected;
+        selectBand (-1);
+        for (auto* prm : proc.getParameters())
+            if (auto* rp = dynamic_cast<RangedAudioParameter*> (prm); rp != nullptr && rp->getParameterID().startsWith (PrecisionEqProcessor::pid (b, "")))
+            { rp->beginChangeGesture(); rp->setValueNotifyingHost (rp->getDefaultValue()); rp->endChangeGesture(); }
+    };
+    setupKnob (freq, "FREQ", panel);
+    setupKnob (harm, "HARMONIC", panel);
+    setupKnob (gain, "GAIN", panel);
+    setupKnob (q, "Q", panel);
+    setupKnob (thresh, "THRESHOLD", panel);
+    setupKnob (sens, "SENSITIVITY", panel);
+    setupKnob (width, "WIDTH", panel);
+    setupKnob (ratio, "RATIO", panel);
+    setupKnob (attack, "ATTACK", panel);
+    setupKnob (release, "RELEASE", panel);
+    setupKnob (range, "RANGE", panel);
+
     modeStatic.setTooltip ("Fixed EQ band");
     modeDyn.setTooltip ("The gain moves with the level of the band's own signal");
-    bandOn.setTooltip ("Switch the selected band on or off (double-click its node also removes it)");
+    modeReso.setTooltip ("Spectral: pulls down resonant peaks in the band's region (adds ~21 ms latency). Drag the node down for more depth.");
+    bandOn.setTooltip ("Switch the band on or off");
     bandTrack.setTooltip ("The band follows the detected pitch x HARMONIC");
     harm.slider.setTooltip ("Multiple of the detected pitch the band sits on (1 = fundamental)");
     sens.slider.setTooltip ("How far a peak must stand out before it is reduced (lower = more action)");
     width.slider.setTooltip ("Width of the reference spectrum around each peak");
     range.slider.setTooltip ("Maximum gain change (negative cuts, positive boosts; resonance: depth)");
+    closeBand.setTooltip ("Close (Esc)");
+    deleteBand.setTooltip ("Remove this band (Delete)");
+
+    // ---- header and global bar
+    for (auto* t : { &autoGain, &analyser, &delta }) content.addAndMakeVisible (*t);
+    content.addAndMakeVisible (presets);
+    smooth.setColour (TextButton::buttonColourId, xazaui::greenDim);
+    smooth.setColour (TextButton::textColourOffId, xazaui::text);
+    smooth.setTooltip ("Add a resonance band over the whole spectrum (then shape it like any band)");
+    smooth.onClick = [this] { addSmoothBand(); };
+    content.addAndMakeVisible (smooth);
+    setupKnob (rDepth, "DEPTH", content);
+    setupKnob (rSharp, "SHARPNESS", content);
+    setupKnob (rSelect, "SELECTIVITY", content);
+    setupKnob (rSpeed, "SPEED", content);
+    setupKnob (mix, "MIX", content);
+    setupKnob (output, "OUTPUT", content);
+    rDepth.slider.setTooltip ("Scales the depth of every resonance band");
+    rSharp.slider.setTooltip ("Higher = only sharper, more prominent peaks are reduced");
+    rSelect.slider.setTooltip ("Scales the reference width: higher also catches broader peaks");
+    rSpeed.slider.setTooltip ("Scales attack and release of every resonance band (higher = slower)");
+    mix.slider.setTooltip ("Blend of processed and dry signal (latency aligned)");
+    delta.setTooltip ("Listen only to what the EQ changes");
     autoGain.setTooltip ("Keeps the loudness the same while you EQ");
-    modeReso.setTooltip ("Spectral: pulls down resonant peaks in the band's region (adds ~21 ms latency)");
-    setupKnob (freq, "FREQUENCY");
-    setupKnob (gain, "GAIN");
-    setupKnob (q, "Q");
-    setupKnob (thresh, "THRESHOLD");
-    setupKnob (ratio, "RATIO");
-    setupKnob (attack, "ATTACK");
-    setupKnob (release, "RELEASE");
-    setupKnob (range, "RANGE");
-    setupKnob (sens, "SENSITIVITY");
-    setupKnob (width, "WIDTH");
-    setupKnob (harm, "HARMONIC");
-    setupKnob (output, "OUTPUT");
-    outAtt = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, "output", output.slider);
+    const std::pair<Knob*, const char*> globals[] = { { &rDepth, "r_depth" }, { &rSharp, "r_sharp" }, { &rSelect, "r_select" },
+                                                      { &rSpeed, "r_speed" }, { &mix, "mix" }, { &output, "output" } };
+    for (const auto& [k, id] : globals)
+        globalAtts.push_back (std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, id, k->slider));
     autoAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (proc.state, "autogain", autoGain);
+    deltaAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (proc.state, "delta", delta);
     analyser.setToggleState (true, dontSendNotification);
     analyser.onClick = [this] { graph.showAnalyser = analyser.getToggleState(); };
 
     int id = 1;
     for (const auto& fp : PrecisionEqProcessor::factoryPresets()) presets.addItem (fp.name, id++);
     presets.setTextWhenNothingSelected ("Factory presets");
-    presets.onChange = [this] { proc.applyFactoryPreset (presets.getSelectedId() - 1); };
+    presets.onChange = [this] { selectBand (-1); proc.applyFactoryPreset (presets.getSelectedId() - 1); };
 
     window.resize ((size_t) fftSize);
     for (int i = 0; i < fftSize; ++i) window[(size_t) i] = 0.5f - 0.5f * std::cos (MathConstants<float>::twoPi * (float) i / (float) fftSize);
-    selectBand (0);
+    selectBand (-1);
 
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
@@ -560,25 +598,30 @@ PrecisionEqEditor::~PrecisionEqEditor()
     setLookAndFeel (nullptr);
 }
 
-void PrecisionEqEditor::setupKnob (Knob& k, const char* name)
+void PrecisionEqEditor::setupKnob (Knob& k, const char* name, Component& parent, int textW)
 {
-    k.slider.setTextBoxStyle (Slider::TextBoxBelow, false, 72, 18);
+    if (&parent == &panel) textW = 56;
+    k.slider.setTextBoxStyle (Slider::TextBoxBelow, false, textW, 16);
     k.label.setText (name, dontSendNotification);
     k.label.setJustificationType (Justification::centred);
-    k.label.setFont (FontOptions (11.0f, Font::bold));
-    content.addAndMakeVisible (k.slider);
-    content.addAndMakeVisible (k.label);
+    k.label.setFont (FontOptions (10.5f, Font::bold));
+    parent.addAndMakeVisible (k.slider);
+    parent.addAndMakeVisible (k.label);
 }
 
 void PrecisionEqEditor::selectBand (int b)
 {
-    selected = jlimit (0, numBands - 1, b);
-    auto& s = proc.state;
-    // attachments are rebuilt for the selected band (old ones first, so no control drives two parameters)
+    selected = b >= 0 && b < numBands ? b : -1;
     onAtt.reset(); trackAtt.reset(); typeAtt.reset(); slopeAtt.reset(); routeAtt.reset();
     for (auto* k : { &freq, &gain, &q, &thresh, &ratio, &attack, &release, &range, &sens, &width, &harm }) k->attachment.reset();
+    graph.setSelected (selected);
+    shownMode = -1;
+    if (selected < 0) { panel.setVisible (false); return; }
+
+    auto& s = proc.state;
     auto attach = [&] (Knob& k, const char* field)
     { k.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (s, PrecisionEqProcessor::pid (selected, field), k.slider); };
+    attach (freq, "freq"); attach (gain, "gain"); attach (q, "q");
     attach (thresh, "thresh"); attach (ratio, "ratio"); attach (attack, "attack"); attach (release, "release"); attach (range, "range");
     attach (sens, "sens"); attach (width, "width"); attach (harm, "harm");
     trackAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (s, PrecisionEqProcessor::pid (selected, "track"), bandTrack);
@@ -586,12 +629,105 @@ void PrecisionEqEditor::selectBand (int b)
     typeAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (s, PrecisionEqProcessor::pid (selected, "type"), type);
     slopeAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (s, PrecisionEqProcessor::pid (selected, "slope"), slope);
     routeAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (s, PrecisionEqProcessor::pid (selected, "route"), route);
-    freq.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (s, PrecisionEqProcessor::pid (selected, "freq"), freq.slider);
-    gain.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (s, PrecisionEqProcessor::pid (selected, "gain"), gain.slider);
-    q.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (s, PrecisionEqProcessor::pid (selected, "q"), q.slider);
-    for (int i = 0; i < numBands; ++i) bandTabs[(size_t) i].setToggleState (i == selected, dontSendNotification);
-    graph.setSelected (selected);
-    repaint();
+    panel.band = selected;
+    panel.title = "BAND " + String (selected + 1);
+    layoutPanel();
+    panel.setVisible (true);
+    panel.toFront (false);
+}
+
+bool PrecisionEqEditor::keyPressed (const KeyPress& k)
+{
+    if (k == KeyPress::escapeKey) { selectBand (-1); return true; }
+    if ((k == KeyPress::deleteKey || k == KeyPress::backspaceKey) && selected >= 0) { deleteBand.triggerClick(); return true; }
+    return false;
+}
+
+void PrecisionEqEditor::addSmoothBand()
+{
+    const auto p = proc.readParams();
+    int b = -1;
+    for (int i = 0; i < numBands && b < 0; ++i) if (! p.bands[(size_t) i].on) b = i;
+    if (b < 0) return;
+    auto set = [&] (const char* field, float v)
+    {
+        if (auto* prm = proc.state.getParameter (PrecisionEqProcessor::pid (b, field)))
+        { prm->beginChangeGesture(); prm->setValueNotifyingHost (prm->convertTo0to1 (v)); prm->endChangeGesture(); }
+    };
+    set ("type", (float) (int) BandType::Tilt);   // Tilt = whole-spectrum region in resonance mode
+    set ("freq", 1000.0f); set ("gain", 0.0f); set ("route", 0.0f); set ("dyn", 0.0f);
+    set ("reso", 1.0f); set ("sens", 6.0f); set ("width", 1.0f); set ("ratio", 4.0f);
+    set ("attack", 5.0f); set ("release", 80.0f); set ("range", -6.0f);
+    set ("on", 1.0f);
+    selectBand (b);
+}
+
+void PrecisionEqEditor::layoutPanel()
+{
+    if (selected < 0) return;
+    const auto p = proc.readParams().bands[(size_t) selected];
+    const int mode = p.resonance ? 2 : (p.dynamic && usesGain (p.type) ? 1 : 0);
+    const int kw = 62, kh = 76;
+    std::vector<Knob*> knobs { p.track ? &harm : &freq };
+    if (! p.resonance) knobs.push_back (&gain);   // resonance bands do not use gain
+    knobs.push_back (&q);
+    if (mode == 1) for (auto* k : { &thresh, &ratio, &attack, &release, &range }) knobs.push_back (k);
+    if (mode == 2) for (auto* k : { &sens, &width, &ratio, &attack, &release, &range }) knobs.push_back (k);
+    const int w = jmax (470, (int) knobs.size() * kw + 20), h = 8 + 26 + 4 + 24 + 6 + kh + 8;
+
+    // place next to the node, inside the graph
+    const auto ga = graph.getBounds();
+    const auto live = proc.meters().bandFreqHz[(size_t) selected].load();
+    const double f = p.track && live > 0.0f ? (double) live : p.freq;
+    const float nx = (float) ga.getX() + (float) (std::log (jlimit (EqGraph::fLo, EqGraph::fHi, f) / EqGraph::fLo) / std::log (EqGraph::fHi / EqGraph::fLo)) * (float) ga.getWidth();
+    double db = 0.0;
+    if (p.resonance) db = -std::abs (p.rangeDb);
+    else if (usesGain (p.type)) db = p.type == BandType::Tilt ? 0.5 * p.gainDb : p.gainDb;
+    const float ny = (float) ga.getY() + (float) ((0.5 - jlimit (-EqGraph::dbRange, EqGraph::dbRange, db) / (2.0 * EqGraph::dbRange)) * ga.getHeight());
+    int x = jlimit (ga.getX() + 6, ga.getRight() - w - 6, (int) nx - w / 2);
+    int y = ny < ga.getCentreY() ? (int) ny + 22 : (int) ny - h - 22;
+    y = jlimit (ga.getY() + 6, ga.getBottom() - h - 6, y);
+    panel.setBounds (x, y, w, h);
+
+    // contents
+    auto r = panel.getLocalBounds().reduced (8);
+    auto row1 = r.removeFromTop (26);
+    row1.removeFromLeft (66);   // title is painted here
+    closeBand.setBounds (row1.removeFromRight (26).reduced (1));
+    row1.removeFromRight (4);
+    deleteBand.setBounds (row1.removeFromRight (62).reduced (1));
+    row1.removeFromRight (6);
+    bandOn.setBounds (row1.removeFromLeft (52));
+    type.setBounds (row1.removeFromLeft (104).reduced (1));
+    const bool cut = p.type == BandType::LowCut || p.type == BandType::HighCut;
+    slope.setVisible (cut);
+    if (cut) slope.setBounds (row1.removeFromLeft (94).reduced (1));
+    route.setBounds (row1.removeFromLeft (82).reduced (1));
+    r.removeFromTop (4);
+    auto row2 = r.removeFromTop (24);
+    modeStatic.setBounds (row2.removeFromLeft (64));
+    modeDyn.setBounds (row2.removeFromLeft (76).withTrimmedLeft (2));
+    modeReso.setBounds (row2.removeFromLeft (100).withTrimmedLeft (2));
+    row2.removeFromLeft (10);
+    bandTrack.setBounds (row2.removeFromLeft (120));
+    r.removeFromTop (6);
+    for (auto* k : { &freq, &harm, &gain, &q, &thresh, &sens, &width, &ratio, &attack, &release, &range })
+    { k->slider.setVisible (false); k->label.setVisible (false); }
+    for (auto* k : knobs)
+    {
+        auto c = r.removeFromLeft (kw);
+        k->label.setBounds (c.removeFromTop (14));
+        k->slider.setBounds (c);
+        k->slider.setVisible (true); k->label.setVisible (true);
+    }
+    range.label.setText (p.resonance ? "DEPTH" : "RANGE", dontSendNotification);
+    modeStatic.setToggleState (mode == 0, dontSendNotification);
+    modeDyn.setToggleState (mode == 1, dontSendNotification);
+    modeReso.setToggleState (mode == 2, dontSendNotification);
+    modeDyn.setEnabled (usesGain (p.type));
+    gain.slider.setEnabled (usesGain (p.type) && ! p.resonance);
+    q.slider.setEnabled (usesQ (p.type, p.slope) || p.resonance);
+    panel.repaint();
 }
 
 void PrecisionEqEditor::resized()
@@ -607,44 +743,38 @@ void PrecisionEqEditor::resized()
     autoGain.setBounds (header.removeFromRight (100));
 
     auto body = Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10);
-    controlArea = body.removeFromBottom (160);
+    barArea = body.removeFromBottom (92);
     body.removeFromBottom (10);
     meterArea = body.removeFromRight (44);
     body.removeFromRight (10);
     graphArea = body;
     graph.setBounds (graphArea);
 
-    auto c = controlArea.reduced (10, 8);
-    auto tabs = c.removeFromLeft (232);
-    for (int b = 0; b < numBands; ++b)
-        bandTabs[(size_t) b].setBounds (tabs.getX() + (b % 8) * 29, tabs.getY() + (b / 8) * 28, 27, 25);
-    tabs.removeFromTop (88);
-    auto row1 = tabs.removeFromTop (28);
-    bandOn.setBounds (row1.withWidth (110).reduced (0, 3));
-    bandTrack.setBounds (row1.withTrimmedLeft (116).withWidth (116).reduced (0, 3));
-    auto row2 = tabs.removeFromTop (28);
-    row2 = row2.reduced (0, 3);
-    modeStatic.setBounds (row2.removeFromLeft (62));
-    modeDyn.setBounds (row2.removeFromLeft (72).withTrimmedLeft (2));
-    modeReso.setBounds (row2.removeFromLeft (96).withTrimmedLeft (2));
-    c.removeFromLeft (12);
-    auto combos = c.removeFromLeft (150);
-    type.setBounds (combos.removeFromTop (30).reduced (0, 2)); combos.removeFromTop (8);
-    slope.setBounds (combos.removeFromTop (30).reduced (0, 2)); combos.removeFromTop (8);
-    route.setBounds (combos.removeFromTop (30).reduced (0, 2));
-    c.removeFromLeft (10);
-    auto placeKnob = [] (Knob& k, Rectangle<int> r) { k.label.setBounds (r.removeFromTop (16)); k.slider.setBounds (r); };
-    const auto fSlot = c.removeFromLeft (80);
-    placeKnob (freq, fSlot); placeKnob (harm, fSlot);   // same slot: frequency, or harmonic while tracking
-    for (auto* k : { &gain, &q }) placeKnob (*k, c.removeFromLeft (80));
-    c.removeFromLeft (14);
-    auto dyn = c.removeFromLeft (6 * 64);
-    dynamicArea = dyn.expanded (5, 3);
-    const auto first = dyn.removeFromLeft (64);
-    placeKnob (thresh, first); placeKnob (sens, first);   // same slot: threshold (dynamic) or sensitivity (resonance)
-    for (auto* k : { &width, &ratio, &attack, &release, &range }) placeKnob (*k, dyn.removeFromLeft (64));
-    c.removeFromLeft (10);
-    placeKnob (output, c);
+    auto bar = barArea.reduced (10, 6);
+    smooth.setBounds (bar.removeFromLeft (110).withSizeKeepingCentre (110, 34));
+    bar.removeFromLeft (14);
+    resoArea = bar.removeFromLeft (4 * 82 + 16);
+    auto ra = resoArea.reduced (8, 0).withTrimmedTop (2).withTrimmedBottom (12);
+    auto place = [] (Knob& k, Rectangle<int> c) { k.label.setBounds (c.removeFromTop (14)); k.slider.setBounds (c); };
+    for (auto* k : { &rDepth, &rSharp, &rSelect, &rSpeed }) place (*k, ra.removeFromLeft (82));
+    output.slider.setTextBoxStyle (Slider::TextBoxBelow, false, 70, 16);
+    place (output, bar.removeFromRight (84));
+    bar.removeFromRight (10);
+    place (mix, bar.removeFromRight (84));
+    bar.removeFromRight (6);
+    delta.setBounds (bar.removeFromRight (90).withSizeKeepingCentre (90, 26));
+    layoutPanel();
+}
+
+void BandPanel::paint (Graphics& g)
+{
+    using namespace xazaui;
+    auto r = getLocalBounds().toFloat().reduced (0.5f);
+    g.setColour (panel.withAlpha (0.97f)); g.fillRoundedRectangle (r, 6.0f);
+    g.setColour (bandColour (band)); g.drawRoundedRectangle (r, 6.0f, 1.5f);
+    g.fillEllipse (10.0f, 14.0f, 10.0f, 10.0f);
+    g.setColour (text); g.setFont (FontOptions (12.0f, Font::bold));
+    g.drawText (title, 24, 8, 60, 26, Justification::centredLeft);
 }
 
 void PrecisionEqEditor::updateAnalyser()
@@ -691,37 +821,15 @@ void PrecisionEqEditor::timerCallback()
     graph.repaint();
     repaint (meterArea);
     if (proc.getLatencySamples() != shownLatency) { shownLatency = proc.getLatencySamples(); repaint (0, 0, getWidth(), getHeight() / 10); }
-    // dim controls the selected band type does not use
-    const auto p = proc.readParams().bands[(size_t) selected];
-    q.slider.setEnabled (usesQ (p.type, p.slope));
-    slope.setEnabled (p.type == BandType::LowCut || p.type == BandType::HighCut);
-    const bool dynOk = usesGain (p.type) && ! p.resonance;
-    const int mode = p.resonance ? 2 : (p.dynamic && usesGain (p.type) ? 1 : 0);
-    modeStatic.setToggleState (mode == 0, dontSendNotification);
-    modeDyn.setToggleState (mode == 1, dontSendNotification);
-    modeReso.setToggleState (mode == 2, dontSendNotification);
-    modeDyn.setEnabled (usesGain (p.type));
-    // advanced controls only in the mode that uses them (static: the panel folds away)
-    for (auto* k : { &ratio, &attack, &release, &range }) { k->slider.setVisible (mode != 0); k->label.setVisible (mode != 0); }
-    thresh.slider.setVisible (mode == 1); thresh.label.setVisible (mode == 1);
-    width.slider.setVisible (mode == 2); width.label.setVisible (mode == 2);
-    if (mode != shownMode) { shownMode = mode; repaint (dynamicArea.expanded (2, 12)); }
-    sens.slider.setVisible (mode == 2); sens.label.setVisible (mode == 2);
-    freq.slider.setVisible (! p.track); freq.label.setVisible (! p.track);
-    harm.slider.setVisible (p.track); harm.label.setVisible (p.track);
-    range.label.setText (p.resonance ? "DEPTH" : "RANGE", dontSendNotification);
-    gain.slider.setEnabled (usesGain (p.type) && ! p.resonance);
-    thresh.slider.setEnabled (dynOk && p.dynamic);
-    sens.slider.setEnabled (p.resonance);
-    width.slider.setEnabled (p.resonance);
-    for (auto* k : { &ratio, &attack, &release, &range }) k->slider.setEnabled (p.resonance || (dynOk && p.dynamic));
-    const auto all = proc.readParams();
-    for (int b = 0; b < numBands; ++b)
+    if (selected >= 0)
     {
-        bandTabs[(size_t) b].setColour (TextButton::buttonColourId,
-                                        all.bands[(size_t) b].on ? xazaui::bandColour (b).withAlpha (0.35f) : xazaui::panel);
-        bandTabs[(size_t) b].setColour (TextButton::textColourOffId, all.bands[(size_t) b].on ? xazaui::text : xazaui::dim.withAlpha (0.45f));
+        const auto p = proc.readParams().bands[(size_t) selected];
+        if (! p.on && ! panel.isMouseOverOrDragging (true)) { selectBand (-1); return; }
+        layoutPanel();   // follows the node (drag, pitch tracking) and the mode
     }
+    bool anyReso = false;
+    for (const auto& b : proc.readParams().bands) anyReso = anyReso || (b.on && b.resonance);
+    for (auto* k : { &rDepth, &rSharp, &rSelect, &rSpeed }) k->slider.setEnabled (anyReso);
 }
 
 void PrecisionEqEditor::paint (Graphics& g)
@@ -741,23 +849,18 @@ void PrecisionEqEditor::paint (Graphics& g)
                 320, 18, 420, 20, Justification::centredLeft);
     g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
 
-    auto ca = controlArea.toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (ca, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (ca, 4.0f, 1.0f);
-    g.setColour (bandColour (selected)); g.fillRect (ca.getX(), ca.getY() + 6.0f, 3.0f, ca.getHeight() - 12.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (dynamicArea.toFloat(), 4.0f, 1.0f);
-    if (shownMode == 0)
-    {
-        g.setColour (dim); g.setFont (FontOptions (13.0f));
-        g.drawFittedText ("Static band.\nChoose DYNAMIC or RESONANCE (left)\nfor level-dependent controls.", dynamicArea.reduced (14), Justification::centred, 3);
-    }
-
+    auto ba = barArea.toFloat();
+    g.setColour (xazaui::panel); g.fillRoundedRectangle (ba, 4.0f);
+    g.setColour (panelEdge); g.drawRoundedRectangle (ba, 4.0f, 1.0f);
+    g.drawRoundedRectangle (resoArea.toFloat(), 4.0f, 1.0f);
+    g.setColour (dim); g.setFont (FontOptions (9.5f, Font::bold));
+    g.drawText ("GLOBAL  -  APPLIES TO EVERY RESONANCE BAND", resoArea.withTrimmedTop (resoArea.getHeight() - 13), Justification::centred);
 
     // peak meters (in / out)
     auto ma = meterArea.toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (ma, 4.0f);
+    g.setColour (xazaui::panel); g.fillRoundedRectangle (ma, 4.0f);
     g.setColour (panelEdge); g.drawRoundedRectangle (ma, 4.0f, 1.0f);
-    auto bar = [&] (Rectangle<float> r, float db)
+    auto meterBar = [&] (Rectangle<float> r, float db)
     {
         g.setColour (background); g.fillRect (r);
         const float n = jlimit (0.0f, 1.0f, (db + 60.0f) / 60.0f);
@@ -765,9 +868,9 @@ void PrecisionEqEditor::paint (Graphics& g)
         g.fillRect (r.withTop (r.getBottom() - n * r.getHeight()));
     };
     auto inner = ma.reduced (6.0f, 22.0f);
-    bar (inner.removeFromLeft (inner.getWidth() * 0.5f - 2.0f), inPeak);
+    meterBar (inner.removeFromLeft (inner.getWidth() * 0.5f - 2.0f), inPeak);
     inner.removeFromLeft (4.0f);
-    bar (inner, outPeak);
+    meterBar (inner, outPeak);
     g.setColour (dim); g.setFont (FontOptions (9.0f));
     g.drawText ("IN OUT", ma.withHeight (18.0f).toNearestInt(), Justification::centred);
     g.drawText (outPeak <= -119.0f ? String ("-inf") : String (outPeak, 1), ma.withTop (ma.getBottom() - 18.0f).toNearestInt(), Justification::centred);
@@ -780,6 +883,7 @@ void PrecisionEqEditor::paint (Graphics& g)
 
 void PrecisionEqEditor::setMode (int m)
 {
+    if (selected < 0) return;
     auto set = [&] (const char* field, float v)
     {
         if (auto* prm = proc.state.getParameter (PrecisionEqProcessor::pid (selected, field)))
@@ -788,4 +892,5 @@ void PrecisionEqEditor::setMode (int m)
     set ("dyn", m == 1 ? 1.0f : 0.0f);
     set ("reso", m == 2 ? 1.0f : 0.0f);
     set ("on", 1.0f);
+    layoutPanel();
 }
