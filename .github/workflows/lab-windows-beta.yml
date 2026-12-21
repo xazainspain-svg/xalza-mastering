@@ -1,0 +1,50 @@
+name: lab-windows-beta
+
+# XAZAINSPAIN DSP LAB: Windows VST3 of Precision EQ + Precision Clip published as a private pre-release
+# (beta testing; the session environment cannot download Actions artifacts, but can read release assets).
+on:
+  push:
+    branches: [claude/project-thread-v0naf2]
+    paths: ['XAZAINSPAIN_DSP_LAB/**', '.github/workflows/lab-windows-beta.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: lab-windows-beta-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Precision EQ and Precision Clip (VST3, Release)
+        run: |
+          cmake -S XAZAINSPAIN_DSP_LAB/01_EQUALIZERS/XAZA_001_PrecisionEQ -B build-eq -DXAZA_EQ_BUILD_TESTS=OFF
+          cmake --build build-eq --config Release --target XazaPrecisionEQ_VST3 --parallel 4
+          cmake -S XAZAINSPAIN_DSP_LAB/05_CLIPPERS/XAZA_039_PrecisionClip -B build-clip -DXAZA_CLIP_BUILD_TESTS=OFF
+          cmake --build build-clip --config Release --parallel 4
+      - name: Package
+        run: |
+          mkdir -p dist
+          EQ=$(find build-eq -name "XAZA Precision EQ.vst3" -type d | grep Release | head -1)
+          CL=$(find build-clip -name "*.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
+          echo "EQ: $EQ"; echo "Clip: $CL"
+          cp -R "$EQ" "$CL" dist/
+          find dist -maxdepth 4
+          SHA=$(git rev-parse --short HEAD)
+          (cd dist && 7z a -tzip "../XAZA-Lab-PrecisionEQ-1.3-PrecisionClip-Windows-$SHA.zip" . > /dev/null)
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "lab-beta-$SHA" XAZA-Lab-*.zip --repo "${{ github.repository }}" --prerelease \
+            --target "${{ github.sha }}" --title "XAZA DSP Lab beta $SHA (Windows VST3)" \
+            --notes "Unsigned beta test build of XAZA Precision EQ and XAZA Precision Clip. Internal testing only."
