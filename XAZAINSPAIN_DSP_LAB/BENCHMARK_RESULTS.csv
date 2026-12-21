@@ -88,3 +88,8 @@ module,version,metric,condition,value,unit,source,machine
 011 Transparent Comp,1.0.0,thd,1 kHz -6 dBFS thr -18 ratio 2 detector peak/RMS,-73.5/-117.1,dB,Tests/EngineTests.cpp,Linux
 011 Transparent Comp,1.0.0,auto_release,recovery after 2 s GR auto 0/100 %,231/1153,ms,Tests/EngineTests.cpp,Linux
 011 Transparent Comp,1.0.0,cpu,48000 Hz basic/all,0.46/0.45,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+031 Multiband Saturator,1.0.0,flat_sum,bands off 20 Hz-20 kHz 2/3/4 bands,0.0000,dB,Tests/EngineTests.cpp,Linux
+031 Multiband Saturator,1.0.0,latency,44.1/48/96 kHz all factors,127/127/63,samples,Tests/EngineTests.cpp,Linux
+031 Multiband Saturator,1.0.0,alias,15 kHz -6 dBFS Hard 18 dB 2x/4x/8x,-23.9/-65.1/-72.5,dBc,Tests/EngineTests.cpp,Linux
+031 Multiband Saturator,1.0.0,alias,5 kHz -6 dBFS Soft 12 dB 2x/4x/8x,-98.9/-147.6/-146.6,dBc,Tests/EngineTests.cpp,Linux
+031 Multiband Saturator,1.0.0,cpu,48000 Hz 3 bands 2x/4x/8x,5.55/8.01/18.83,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)

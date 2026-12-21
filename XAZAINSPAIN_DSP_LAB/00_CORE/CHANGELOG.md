@@ -1,5 +1,8 @@
 # CHANGELOG — XazaDSP Core
 
+## 1.2.0 — 2026-12-21
+- `MultibandSplitter::setCrossover()`: mueve un cruce sin reiniciar el estado (automatización suavizada), usado por 031.
+
 ## 1.1.0 — 2026-12-21
 - `MatchedFilter.h`: prototipos analógicos (campana, estanterías, pasos 1.º/2.º orden, banda, tilt) y diseño "matched" en magnitud (polos por invarianza al impulso, ceros ajustados en DC/Nyquist/corte; doble cero en paso alto).
 - `exactlyEqual()` en Common.h. Prueba nueva (19 grupos).

@@ -5,13 +5,13 @@ Regla: no se pasa al siguiente plugin con errores críticos abiertos en el anter
 
 | # | Proyecto | Catálogo | Carpeta | Estado |
 |---|---|---|---|---|
-| 1 | XazaDSP Core | — | 00_CORE | **1.1.0 — validado (Linux), CI Win/mac** |
+| 1 | XazaDSP Core | — | 00_CORE | **1.2.0 — validado (Linux), CI Win/mac** |
 | 2 | XAZA Precision Clip | 039 (+040–044 como referencias) | 05_CLIPPERS/XAZA_039_PrecisionClip | **1.0.0 — validado en Linux; falta prueba en DAW Windows** |
 | 3 | XAZA Precision EQ | 001 (+002–005, 010) | 01_EQUALIZERS/XAZA_001_PrecisionEQ | **1.5.1 (24 bandas, dinámicas, modo Resonance, seguimiento de armónicos) — validado en Linux; falta prueba en DAW y fase lineal** |
 | 4 | XAZA True Peak Limiter | 045 (+046–052) | 06_LIMITERS/XAZA_045_TruePeakLimiter | **1.0.0 — validado en Linux; falta prueba en DAW** |
 | 5 | XAZA Transparent Comp | 011 (+015) | 02_COMPRESSORS/XAZA_011_TransparentComp | **1.0.0 — validado en Linux; falta prueba en DAW** |
-| 6 | Saturador multibanda | 031 (+029, 038) | 04_SATURATION | siguiente |
-| 7 | Analizador LUFS | 058 (+057, 059) | 08_ANALYSIS | pendiente (el medidor BS.1770 ya está en el Core) |
+| 6 | XAZA Multiband Saturator | 031 (+029, 038) | 04_SATURATION/XAZA_031_MultibandSaturator | **1.0.0 — validado en Linux; falta prueba en DAW** |
+| 7 | Analizador LUFS | 058 (+057, 059) | 08_ANALYSIS | siguiente (el medidor BS.1770 ya está en el Core) |
 | 8 | Procesador Mid/Side | 055 (+053, 054, 056) | 07_STEREO | pendiente |
 | 9 | Compresor multibanda | 025 (+019) | 02_COMPRESSORS | pendiente |
 | 10 | Supresor de resonancias | 021 (+028) | 03_SPECTRAL | pendiente (proyecto de investigación) |

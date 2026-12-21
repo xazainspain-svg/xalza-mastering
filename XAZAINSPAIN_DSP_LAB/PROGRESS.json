@@ -50,11 +50,20 @@
     },
     {
       "id": "031",
-      "name": "Saturador multibanda",
-      "path": "04_SATURATION",
+      "name": "XAZA Multiband Saturator",
+      "path": "04_SATURATION/XAZA_031_MultibandSaturator",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 10 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "058",
+      "name": "Analizador LUFS",
+      "path": "08_ANALYSIS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "71 catalogue items (see MASTER_PLAN.md)"
+  "not_started": "70 catalogue items (see MASTER_PLAN.md)"
 }

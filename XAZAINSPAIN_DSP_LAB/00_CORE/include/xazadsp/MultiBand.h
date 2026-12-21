@@ -56,6 +56,13 @@ public:
             for (int j = 0; j < nb - 1; ++j) { comp[k][j].setCoeffs (xo[j].allpassCoeffs()); comp[k][j].reset(); }
     }
     int numBands() const noexcept { return nb; }
+    /** Moves crossover i (0 .. numBands-2) without resetting the filter state (for smoothed automation). */
+    void setCrossover (int i, double hz) noexcept
+    {
+        if (i < 0 || i >= nb - 1) return;
+        xo[i].setFrequency (hz);
+        for (int k = 0; k < nb; ++k) comp[k][i].setCoeffs (xo[i].allpassCoeffs());
+    }
     /** Splits x into bands[0..nb-1] (low -> high). */
     void process (double x, double* bands) noexcept
     {

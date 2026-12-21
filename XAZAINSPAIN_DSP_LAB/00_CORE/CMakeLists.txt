@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaDSPCore VERSION 1.1.0 LANGUAGES CXX)
+project(XazaDSPCore VERSION 1.2.0 LANGUAGES CXX)
 
 # Header-only library: other projects use   add_subdirectory(<lab>/00_CORE)  +  target_link_libraries(x PRIVATE xazadsp::core)
 add_library(xazadsp_core INTERFACE)

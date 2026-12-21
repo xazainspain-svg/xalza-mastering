@@ -1,9 +1,9 @@
 # Next task
 
-**031 — Saturador multibanda** (04_SATURATION).
+**058 — Analizador LUFS** (08_ANALYSIS).
 
 Scope for v1.0 (propuesta):
-- Divisor de bandas Linkwitz-Riley (suma plana medida), saturación por banda con ADAA/sobremuestreo, drive/mix/salida por banda, auto gain que solo compensa el propio proceso.
-- Tests: suma plana con drive 0, alias medido, THD por modelo, independencia de bloque, sin clics.
+- Medidor BS.1770-5 / EBU R128 del Core: momentáneo, corto plazo, integrado (con compuerta), LRA, true peak 4x+, PLR, historial, objetivos por plataforma.
+- Tests: señales de conformidad EBU Tech 3341/3342 (generadas), independencia de bloque, reset.
 
-Abierto de módulos anteriores: pruebas en DAW Windows de 039, 001, 045 y 011 (K-001); fase lineal de 001 (K-008); latencia de 045 (K-013); THD de 011 con detector pico (K-015).
+Abierto: pruebas en DAW (K-001); fase lineal 001 (K-008); latencia 045 (K-013); THD 011 pico (K-015); CPU 8x de 031 (K-016).
