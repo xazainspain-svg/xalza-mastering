@@ -40,12 +40,21 @@
       "measurements": "Benchmarks/results/*.csv"
     },
     {
-      "id": "011/015",
-      "name": "Compresor transparente",
-      "path": "02_COMPRESSORS",
+      "id": "011",
+      "name": "XAZA Transparent Comp",
+      "path": "02_COMPRESSORS/XAZA_011_TransparentComp",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 9 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "031",
+      "name": "Saturador multibanda",
+      "path": "04_SATURATION",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "72 catalogue items (see MASTER_PLAN.md)"
+  "not_started": "71 catalogue items (see MASTER_PLAN.md)"
 }

@@ -1,0 +1,16 @@
+# XAZAINSPAIN preset
+format=1
+name=Vocal Smooth
+# plugin: XAZA Transparent Comp (parameter IDs of the APVTS layout)
+attack=5.0
+autorel=50.0
+detector=40.0
+knee=8.0
+link=100.0
+makeup=4.0
+mix=100.0
+ratio=3.0
+release=120.0
+schpf=100.0
+stereo=0.0
+threshold=-24.0

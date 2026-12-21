@@ -38,3 +38,4 @@ Source: "{#Stage}\*"; DestDir: "{commoncf64}\VST3"; Flags: ignoreversion recurse
 Type: filesandordirs; Name: "{commoncf64}\VST3\XAZA Precision EQ.vst3"
 Type: filesandordirs; Name: "{commoncf64}\VST3\XAZA Precision Clip.vst3"
 Type: filesandordirs; Name: "{commoncf64}\VST3\XAZA True Peak Limiter.vst3"
+Type: filesandordirs; Name: "{commoncf64}\VST3\XAZA Transparent Comp.vst3"

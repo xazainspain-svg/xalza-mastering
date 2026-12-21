@@ -83,3 +83,8 @@ module,version,metric,condition,value,unit,source,machine
 045 True Peak Limiter,1.0.0,thd,100 Hz ~1 dB GR release 200 ms 4x,-71.1,dB,Tests/EngineTests.cpp,Linux
 045 True Peak Limiter,1.0.0,thd,55 Hz ~6 dB GR release 30 ms adaptive 0/100 %,-29.1/-38.3,dB,Tests/EngineTests.cpp,Linux
 045 True Peak Limiter,1.0.0,cpu,48000 Hz 1x/2x/4x,2.71/2.90/3.73,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+011 Transparent Comp,1.0.0,static_curve,max |measured-theory| -60..0 dBFS,0.0485,dB,Tests/EngineTests.cpp,Linux
+011 Transparent Comp,1.0.0,latency,all,0,samples,Tests/EngineTests.cpp,Linux
+011 Transparent Comp,1.0.0,thd,1 kHz -6 dBFS thr -18 ratio 2 detector peak/RMS,-73.5/-117.1,dB,Tests/EngineTests.cpp,Linux
+011 Transparent Comp,1.0.0,auto_release,recovery after 2 s GR auto 0/100 %,231/1153,ms,Tests/EngineTests.cpp,Linux
+011 Transparent Comp,1.0.0,cpu,48000 Hz basic/all,0.46/0.45,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)

@@ -1,0 +1,7 @@
+sample_rate,config,ns_per_stereo_frame,percent_of_one_core
+44100,basic (peak + stereo linked),96.1,0.42
+44100,all features (RMS 50% + auto rel + SC HPF + M/S + mix),93.4,0.41
+48000,basic (peak + stereo linked),95.0,0.46
+48000,all features (RMS 50% + auto rel + SC HPF + M/S + mix),92.9,0.45
+96000,basic (peak + stereo linked),96.5,0.93
+96000,all features (RMS 50% + auto rel + SC HPF + M/S + mix),95.3,0.91

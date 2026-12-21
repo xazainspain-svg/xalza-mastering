@@ -1,2 +1,2 @@
 # 02_COMPRESSORS
-Sin proyectos todavía. Ver MASTER_PLAN.md para el orden de desarrollo.
+- `XAZA_011_TransparentComp/` — XAZA Transparent Comp 1.0.0.

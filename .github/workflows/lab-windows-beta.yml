@@ -32,14 +32,17 @@ jobs:
           cmake --build build-clip --config Release --parallel 4
           cmake -S XAZAINSPAIN_DSP_LAB/06_LIMITERS/XAZA_045_TruePeakLimiter -B build-tpl -DXAZA_TPL_BUILD_TESTS=OFF
           cmake --build build-tpl --config Release --target XazaTruePeakLimiter_VST3 --parallel 4
+          cmake -S XAZAINSPAIN_DSP_LAB/02_COMPRESSORS/XAZA_011_TransparentComp -B build-tc -DXAZA_TCOMP_BUILD_TESTS=OFF
+          cmake --build build-tc --config Release --target XazaTransparentComp_VST3 --parallel 4
       - name: Package
         run: |
           mkdir -p dist
           EQ=$(find build-eq -name "XAZA Precision EQ.vst3" -type d | grep Release | head -1)
           CL=$(find build-clip -name "*.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           TL=$(find build-tpl -name "XAZA True Peak Limiter.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
-          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"
-          cp -R "$EQ" "$CL" "$TL" dist/
+          TC=$(find build-tc -name "XAZA Transparent Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
+          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"; echo "Comp: $TC"
+          cp -R "$EQ" "$CL" "$TL" "$TC" dist/
           find dist -maxdepth 4
           SHA=$(git rev-parse --short HEAD)
           (cd dist && 7z a -tzip "../XAZA-Lab-Windows-VST3-$SHA.zip" . > /dev/null)

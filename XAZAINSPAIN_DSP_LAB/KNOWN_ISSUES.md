@@ -16,3 +16,4 @@
 | K-011 | Precision EQ | Menor | Activar/desactivar el modo Resonance cambia la latencia (0 ↔ ~21 ms); el host la reajusta, con hueco/fundido de 5 ms; resolución gruesa en graves (fs/N ≈ 47 Hz) | Abierto — IMPROVEMENTS I-4 |
 | K-013 | True Peak Limiter | Menor | Latencia 11,48 ms @48 kHz (filtro de sobremuestreo de 127 muestras también en 1x + 5 ms fijos) | Abierto — IMPROVEMENTS I-1 |
 | K-014 | True Peak Limiter | Menor | Cambiar lookahead u oversampling reinicia la etapa principal; durante ~L muestras el techo lo sostiene solo la guarda | Abierto — medido sin sobrepasos en la prueba de automatización |
+| K-015 | Transparent Comp | Menor | Sin sobremuestreo en la etapa de ganancia: con detector pico y ataques rápidos la THD sube (−73,5 dB a 1 kHz, 6 dB GR, 10/150 ms; RMS −117 dB) | Abierto — IMPROVEMENTS |

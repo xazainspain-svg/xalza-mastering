@@ -6,7 +6,8 @@
 | 039 XAZA Precision Clip | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass; pluginval 1.0.4 strictness 10 pass (44.1/48/96 kHz, GUI under Xvfb); `Benchmarks/results/` |
 | 001 XAZA Precision EQ | 1.5.0 | Implemented (24 bands, dynamic + resonance modes, harmonic tracking), Linux-validated | 20 engine tests pass; pluginval 1.0.4 strictness 10 pass; ASan/UBSan clean; `Benchmarks/results/` |
 | 045 XAZA True Peak Limiter | 1.0.0 | Implemented, Linux-validated | 8 engine tests pass, ASan/UBSan clean (TP worst 0.068 dB under the ceiling vs 16x reference); pluginval strictness 10 pass; `Benchmarks/results/` |
-| 011/015 Transparent compressor | — | Next | `NEXT_TASK.md` |
+| 011 XAZA Transparent Comp | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass, ASan/UBSan clean (static curve ≤ 0.049 dB from theory, latency 0); pluginval strictness 10 pass; `Benchmarks/results/` |
+| 031 Multiband saturator | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms

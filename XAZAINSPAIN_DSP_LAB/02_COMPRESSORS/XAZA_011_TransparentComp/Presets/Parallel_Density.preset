@@ -1,0 +1,16 @@
+# XAZAINSPAIN preset
+format=1
+name=Parallel Density
+# plugin: XAZA Transparent Comp (parameter IDs of the APVTS layout)
+attack=1.0
+autorel=30.0
+detector=0.0
+knee=3.0
+link=100.0
+makeup=10.0
+mix=30.0
+ratio=6.0
+release=100.0
+schpf=60.0
+stereo=0.0
+threshold=-35.0

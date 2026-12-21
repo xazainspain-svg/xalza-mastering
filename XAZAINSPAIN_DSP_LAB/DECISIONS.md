@@ -22,3 +22,5 @@
 | D-018 | 2026-12-21 | Interfaz 1.5: edición en panel flotante junto al nodo + capa global de resonancias (macros DEPTH/SHARPNESS/SELECTIVITY/SPEED, MIX, DELTA) | El usuario pidió un flujo híbrido tipo Pro-Q + Soothe; diseño propio |
 | D-019 | 2026-12-21 | True Peak Limiter: etapa principal de pico de muestra a 1x/2x/4x con retardo fijo de 5 ms (lookahead variable sin cambiar latencia) + guarda TP de 039 por canal con link | Latencia constante; techo demostrable; 4x deja casi sin trabajo a la guarda |
 | D-020 | 2026-12-21 | Release adaptativo = release rápida hacia una media lenta de la reducción; se documenta su efecto medido (menos distorsión en graves) y no se afirma anti-bombeo | La métrica de bombeo no mejoró (TEST_REPORT) |
+| D-021 | 2026-12-21 | Transparent Comp: feed-forward de latencia cero, suavizado en dB con branching (Giannoulis 2012), detector pico↔RMS continuo, mix con seco sin retardo | Latencia 0 y curva exacta; bit a bit transparente bajo umbral |
+| D-022 | 2026-12-21 | Auto Release = segundo suavizador lento (5× release) combinado con min() | Medido: tras 2 s de reducción recupera en 1153 ms y tras 20 ms en 231 ms (igual que sin él) |
