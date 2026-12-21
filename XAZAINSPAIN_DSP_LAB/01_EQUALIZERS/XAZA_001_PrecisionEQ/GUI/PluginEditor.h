@@ -32,6 +32,8 @@ public:
     void mouseUp (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
+    void mouseMove (const juce::MouseEvent&) override;
+    void mouseExit (const juce::MouseEvent&) override;
 
     void setSelected (int b) { selected = b; repaint(); }
     void setSpectrum (const std::vector<float>& db) { spectrum = db; }
@@ -54,7 +56,9 @@ private:
 
     PrecisionEqProcessor& proc;
     std::function<void (int)> onSelect;
-    int selected = 0, dragging = -1;
+    int selected = 0, dragging = -1, hover = -1;
+    juce::Point<float> dragStart;
+    double dragFreq0 = 1000.0, dragGain0 = 0.0;
     std::vector<float> spectrum;
 };
 
@@ -82,12 +86,15 @@ private:
     PrecisionEqProcessor& proc;
     xazaui::LookAndFeel lnf;
     juce::Component content;   // laid out at the design size, scaled as a whole
+    juce::TooltipWindow tooltips { this, 500 };
     EqGraph graph;
     std::array<juce::TextButton, xaza::eq::numBands> bandTabs;
-    juce::ToggleButton bandOn { "ON" }, bandDyn { "DYNAMIC" }, bandReso { "RESONANCE" }, bandTrack { "TRACK PITCH" }, autoGain { "AUTO GAIN" }, analyser { "ANALYSER" };
+    juce::ToggleButton bandOn { "ON" }, bandTrack { "TRACK PITCH" }, autoGain { "AUTO GAIN" }, analyser { "ANALYSER" };
+    juce::TextButton modeStatic { "STATIC" }, modeDyn { "DYNAMIC" }, modeReso { "RESONANCE" };
+    void setMode (int m);   // 0 static, 1 dynamic, 2 resonance (writes dyn / reso of the selected band)
     juce::ComboBox type, slope, route, presets;
     Knob freq, gain, q, output, thresh, ratio, attack, release, range, sens, width, harm;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> onAtt, dynAtt, resoAtt, trackAtt, autoAtt;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> onAtt, trackAtt, autoAtt;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> typeAtt, slopeAtt, routeAtt;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> outAtt;
     int selected = 0;
@@ -101,7 +108,7 @@ private:
     std::vector<float> smoothedDb;
 
     juce::Rectangle<int> graphArea, controlArea, meterArea, dynamicArea;
-    int shownLatency = -1;
+    int shownLatency = -1, shownMode = -1;
     static constexpr int designW = 1180, designH = 640;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PrecisionEqEditor)
 };

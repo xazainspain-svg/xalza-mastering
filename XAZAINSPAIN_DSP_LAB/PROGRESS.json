@@ -25,7 +25,7 @@
       "id": "001",
       "name": "XAZA Precision EQ",
       "path": "01_EQUALIZERS/XAZA_001_PrecisionEQ",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented (24 bands, per-band dynamic and resonance modes, harmonic tracking), validated on Linux; Windows/macOS via CI; DAW test and linear phase pending",
       "tests": "Catch2 18 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"

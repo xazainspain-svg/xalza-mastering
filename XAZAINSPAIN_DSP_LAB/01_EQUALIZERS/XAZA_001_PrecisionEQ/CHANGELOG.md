@@ -1,5 +1,12 @@
 # CHANGELOG — XAZA PRECISION EQ
 
+## 1.4.0 — 2026-12-21
+- Usabilidad (petición del usuario tras probarlo en FL Studio; sin quitar funciones, audio sin cambios):
+  selector de modo por banda STATIC / DYNAMIC / RESONANCE en lugar de dos interruptores; los controles avanzados
+  solo aparecen en el modo que los usa (en STATIC el panel se pliega con una indicación); burbuja con los datos de la
+  banda al pasar el ratón o arrastrar; arrastre relativo con Shift = ajuste fino; cursor de mano sobre los nodos;
+  mensaje de inicio cuando no hay bandas; pestañas de bandas sin usar atenuadas; ayudas emergentes (tooltips).
+
 ## 1.3.0 — 2026-12-21
 - **Seguimiento de armónicos** por banda (diseño propio; inspiración solo funcional): detector de tono YIN causal
   sobre la suma mono de la entrada (40–1500 Hz, `DSP/PitchTracker.h`). Con **Track Pitch** activo, la frecuencia de la

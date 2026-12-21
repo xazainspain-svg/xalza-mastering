@@ -7,7 +7,7 @@ Regla: no se pasa al siguiente plugin con errores críticos abiertos en el anter
 |---|---|---|---|---|
 | 1 | XazaDSP Core | — | 00_CORE | **1.1.0 — validado (Linux), CI Win/mac** |
 | 2 | XAZA Precision Clip | 039 (+040–044 como referencias) | 05_CLIPPERS/XAZA_039_PrecisionClip | **1.0.0 — validado en Linux; falta prueba en DAW Windows** |
-| 3 | XAZA Precision EQ | 001 (+002–005, 010) | 01_EQUALIZERS/XAZA_001_PrecisionEQ | **1.3.0 (24 bandas, dinámicas, modo Resonance, seguimiento de armónicos) — validado en Linux; falta prueba en DAW y fase lineal** |
+| 3 | XAZA Precision EQ | 001 (+002–005, 010) | 01_EQUALIZERS/XAZA_001_PrecisionEQ | **1.4.0 (24 bandas, dinámicas, modo Resonance, seguimiento de armónicos) — validado en Linux; falta prueba en DAW y fase lineal** |
 | 4 | Limitador True Peak | 045 (+046–052) | 06_LIMITERS | siguiente |
 | 5 | Compresor transparente | 011/015 | 02_COMPRESSORS | pendiente |
 | 6 | Saturador multibanda | 031 (+029, 038) | 04_SATURATION | pendiente |

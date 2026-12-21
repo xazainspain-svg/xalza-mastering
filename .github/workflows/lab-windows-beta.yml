@@ -39,7 +39,7 @@ jobs:
           cp -R "$EQ" "$CL" dist/
           find dist -maxdepth 4
           SHA=$(git rev-parse --short HEAD)
-          (cd dist && 7z a -tzip "../XAZA-Lab-PrecisionEQ-1.3-PrecisionClip-Windows-$SHA.zip" . > /dev/null)
+          (cd dist && 7z a -tzip "../XAZA-Lab-PrecisionEQ-PrecisionClip-Windows-$SHA.zip" . > /dev/null)
           echo "SHA=$SHA" >> "$GITHUB_ENV"
       - name: Publish pre-release
         env:
