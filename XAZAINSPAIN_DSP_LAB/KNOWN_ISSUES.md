@@ -11,4 +11,5 @@
 | K-007 | Licencias | Comercial | Vender binarios JUCE cerrados requiere licencia JUCE adecuada; confirmar también la licencia del VST3 SDK incluido | Abierto — antes de vender |
 | K-008 | Precision EQ | Mejora | Sin modo de fase lineal en 1.0.0 | Abierto — IMPROVEMENTS I-3 |
 | K-009 | Precision EQ | Menor | Campanas estrechas > 15 kHz a 44,1 kHz se desvían hasta ~1,3 dB del analógico (bilineal: 7,9 dB) | Abierto — IMPROVEMENTS I-1 |
-| K-010 | Precision EQ | Mejora | Modo espectral tipo supresor de resonancias no implementado; ubicación pendiente de decisión del usuario | Abierto — IMPROVEMENTS I-4 |
+| K-010 | Precision EQ | Mejora | Modo espectral tipo supresor de resonancias no implementado; ubicación pendiente de decisión del usuario | Resuelto en 1.2.0 (modo Resonance) |
+| K-011 | Precision EQ | Menor | Activar/desactivar el modo Resonance cambia la latencia (0 ↔ ~21 ms); el host la reajusta, con hueco/fundido de 5 ms; resolución gruesa en graves (fs/N ≈ 47 Hz) | Abierto — IMPROVEMENTS I-4 |

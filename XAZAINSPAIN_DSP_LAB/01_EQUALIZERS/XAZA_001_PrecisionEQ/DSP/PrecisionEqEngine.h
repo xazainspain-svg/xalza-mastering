@@ -1,8 +1,8 @@
 // XAZA PRECISION EQ (catalogue 001) - engine. JUCE-free, depends only on XazaDSP Core.
 //
-// 8 bands: bell, low/high shelf, low/high cut (6..96 dB/oct), notch, tilt.
+// 24 bands: bell, low/high shelf, low/high cut (6..96 dB/oct), notch, tilt.
 // Per-band routing: stereo, mid, side, left, right.
-// Minimum phase, zero latency. Bells, shelves and cuts use magnitude-matched designs
+// Minimum phase, zero latency (except the optional per-band resonance mode, ~21 ms, see ResonanceSuppressor.h). Bells, shelves and cuts use magnitude-matched designs
 // (xazadsp/MatchedFilter.h), so the response follows the analog prototype up to Nyquist
 // instead of cramping. The curve the editor draws is the response of the exact digital
 // coefficients the audio path runs (responseDb), so display = processing.
@@ -14,6 +14,7 @@
 #pragma once
 #include <xazadsp/XazaDSP.h>
 #include <xazadsp/MatchedFilter.h>
+#include "ResonanceSuppressor.h"
 #include <array>
 #include <atomic>
 
@@ -52,7 +53,12 @@ struct Band
     bool dynamic = false;
     double thresholdDb = -20.0, ratio = 2.0, attackMs = 10.0, releaseMs = 120.0, rangeDb = -6.0;   // range < 0 cuts, > 0 boosts
 
-    bool sameDiscrete (const Band& o) const noexcept { return on == o.on && type == o.type && slope == o.slope && route == o.route; }
+    // resonance mode (spectral, see ResonanceSuppressor.h): the band stops filtering and suppresses peaks in its region.
+    // Uses ratio, attack, release and |range| (depth) from above, plus:
+    bool resonance = false;
+    double sensDb = 6.0, widthOct = 1.0;
+
+    bool sameDiscrete (const Band& o) const noexcept { return on == o.on && type == o.type && slope == o.slope && route == o.route && resonance == o.resonance; }
 };
 
 struct Params
@@ -148,7 +154,7 @@ inline double responseDb (const Params& p, double fs, double f, int which = 0)
     std::complex<double> h { 1.0, 0.0 };
     for (const auto& b : p.bands)
     {
-        if (! b.on) continue;
+        if (! b.on || b.resonance) continue;   // resonance bands have no static curve
         bool applies = false;
         switch (b.route)
         {
@@ -224,6 +230,7 @@ public:
         }
         out.prepare (fs, 0.05, params.outputDb);
         detCoef = timeConstantCoeff (0.010, fs);
+        reso.prepare (fs, channels);
         gridPos = 0;
         snapParams (params);
     }
@@ -244,6 +251,7 @@ public:
             b.logQ.setTarget (std::log (b.target.q));
             if (! b.target.sameDiscrete (b.active)) b.mix.setTarget (0.0);   // fade out, switch, fade in
         }
+        reso.setBands (resoBandsOf (p));
         if (changed) updateOutputTarget();
     }
 
@@ -265,6 +273,7 @@ public:
             b.dirty = true;
             b.redesign (fs, true);
         }
+        reso.setBands (resoBandsOf (p));
         updateOutputTarget();
         out.snapDb (outTargetDb);
     }
@@ -290,22 +299,49 @@ public:
                 const double g = out.next();
                 for (int c = 0; c < channels; ++c)
                 {
-                    const float y = (float) (work[(size_t) c][(size_t) i] * g);
-                    ch[c][done + i] = y;
-                    outPk = std::max (outPk, std::abs (y));
+                    ch[c][done + i] = (float) (work[(size_t) c][(size_t) i] * g);
                 }
             }
             done += len;
             gridPos = (gridPos + len) % gridSize;
         }
+        reso.process (ch, n);
+        for (int c = 0; c < channels; ++c)
+            for (int i = 0; i < n; ++i) outPk = std::max (outPk, std::abs (ch[c][i]));
         meters.inPeakDb.store ((float) gainToDb (inPk, -120.0), std::memory_order_relaxed);
         meters.outPeakDb.store ((float) gainToDb (outPk, -120.0), std::memory_order_relaxed);
     }
 
     const Params& getParams() const noexcept { return params; }
     double sampleRate() const noexcept { return fs; }
-    int latency() const noexcept { return 0; }
+    /** 0, or the STFT size while at least one band is in resonance mode. */
+    int latency() const noexcept { return reso.latency(); }
     Meters meters;
+    ResonanceSuppressor reso;   // public for the editor's live reduction display (atomics only)
+
+    static std::array<ResoBand, resoBands> resoBandsOf (const Params& p)
+    {
+        std::array<ResoBand, resoBands> r {};
+        for (int i = 0; i < numBands; ++i)
+        {
+            const auto& b = p.bands[(size_t) i];
+            auto& o = r[(size_t) i];
+            o.on = b.on && b.resonance;
+            o.route = (int) b.route;
+            switch (b.type)
+            {
+                case BandType::LowShelf: case BandType::LowCut:   o.shape = 1; break;
+                case BandType::HighShelf: case BandType::HighCut: o.shape = 2; break;
+                case BandType::Tilt:                              o.shape = 3; break;
+                case BandType::Bell: case BandType::Notch:        o.shape = 0; break;
+            }
+            o.freq = std::clamp (b.freq, minFreq, maxFreq);
+            o.q = std::clamp (b.q, 0.1, 40.0);
+            o.sensDb = b.sensDb; o.widthOct = b.widthOct; o.depthDb = std::abs (b.rangeDb);
+            o.ratio = b.ratio; o.attackMs = b.attackMs; o.releaseMs = b.releaseMs;
+        }
+        return r;
+    }
 
 private:
     struct BandState
@@ -330,7 +366,7 @@ private:
             power = { 0.0, 0.0 };
             dynDb = 0.0;
         }
-        bool dynamicActive() const { return active.dynamic && usesGain (active.type); }
+        bool dynamicActive() const { return active.dynamic && ! active.resonance && usesGain (active.type); }
 
         static bool same (const BiquadCoeffs& a, const BiquadCoeffs& b)
         {
@@ -345,7 +381,8 @@ private:
             const double f = std::exp (logF.getCurrent()), g = gain.getCurrent() + dynDb, q = std::exp (logQ.getCurrent());
             if (dirty || ! exactlyEqual (f, curF) || ! exactlyEqual (g, curG) || ! exactlyEqual (q, curQ))
             {
-                designBand (active.type, active.slope, f, g, q, fs, to);
+                if (active.resonance) { to.count = 1; to.c[0] = {}; }   // spectral only: the IIR section is identity
+                else designBand (active.type, active.slope, f, g, q, fs, to);
                 curF = f; curG = g; curQ = q;
             }
             if (dirty || snap || from.count != to.count) from = to;
@@ -369,7 +406,8 @@ private:
             const auto &x = a.bands[(size_t) i], &y = b.bands[(size_t) i];
             if (! x.sameDiscrete (y) || ! exactlyEqual (x.freq, y.freq) || ! exactlyEqual (x.gainDb, y.gainDb) || ! exactlyEqual (x.q, y.q)) return false;
             if (x.dynamic != y.dynamic || ! exactlyEqual (x.thresholdDb, y.thresholdDb) || ! exactlyEqual (x.ratio, y.ratio)
-                || ! exactlyEqual (x.attackMs, y.attackMs) || ! exactlyEqual (x.releaseMs, y.releaseMs) || ! exactlyEqual (x.rangeDb, y.rangeDb)) return false;
+                || ! exactlyEqual (x.attackMs, y.attackMs) || ! exactlyEqual (x.releaseMs, y.releaseMs) || ! exactlyEqual (x.rangeDb, y.rangeDb)
+                || ! exactlyEqual (x.sensDb, y.sensDb) || ! exactlyEqual (x.widthOct, y.widthOct)) return false;
         }
         return true;
     }
@@ -402,6 +440,7 @@ private:
             // continuous dynamic settings follow the target directly (they only shape the gain computer)
             b.active.dynamic = b.target.dynamic; b.active.thresholdDb = b.target.thresholdDb; b.active.ratio = b.target.ratio;
             b.active.attackMs = b.target.attackMs; b.active.releaseMs = b.target.releaseMs; b.active.rangeDb = b.target.rangeDb;
+            b.active.sensDb = b.target.sensDb; b.active.widthOct = b.target.widthOct;
             if (b.active.on || b.mix.getCurrent() > 0.0 || b.mix.isSmoothing())
             {
                 updateDynamics (b);
@@ -412,7 +451,11 @@ private:
         {
             meterTicks = 0;
             for (int i = 0; i < numBands; ++i)
-                meters.dynamicDb[(size_t) i].store ((float) bands[(size_t) i].dynDb, std::memory_order_relaxed);
+            {
+                const auto& b = bands[(size_t) i];
+                meters.dynamicDb[(size_t) i].store (b.active.resonance ? reso.bandDb[(size_t) i].load (std::memory_order_relaxed) : (float) b.dynDb,
+                                                    std::memory_order_relaxed);
+            }
         }
     }
 

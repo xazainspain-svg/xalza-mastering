@@ -11,11 +11,11 @@ int main()
     const int block = 256, seconds = 4;
     std::printf ("sample_rate,config,ns_per_stereo_frame,percent_of_one_core\n");
     for (double fs : { 48000.0, 96000.0 })
-        for (int cfg = 0; cfg < 6; ++cfg)
+        for (int cfg = 0; cfg < 8; ++cfg)
         {
             Params p;
             const char* name = "";
-            const int used = cfg >= 4 ? 24 : 8;
+            const int used = cfg >= 4 && cfg <= 5 ? 24 : 8;
             for (int i = 0; i < used; ++i)
             {
                 auto& b = p.bands[(size_t) i];
@@ -23,9 +23,11 @@ int main()
                 if (cfg == 5) { b.dynamic = true; b.thresholdDb = -30.0; b.rangeDb = -6.0; }
                 if (cfg >= 2 && cfg <= 3 && i == 0) { b.type = BandType::LowCut; b.slope = 7; }
                 if (cfg >= 2 && cfg <= 3 && i == 7) { b.type = BandType::HighCut; b.slope = 7; }
+                if (cfg == 6 && i < 4) { b.resonance = true; b.q = 0.7; b.sensDb = 6.0; b.rangeDb = -6.0; }
+                if (cfg == 7) { b.resonance = true; b.q = 0.7; b.sensDb = 6.0; b.rangeDb = -6.0; b.route = (Route) (i % 5); }
                 if (cfg == 3) b.route = i % 2 ? Route::Side : Route::Mid;
             }
-            const char* names[] = { "all bands off", "8 bells", "6 bells + 2 cuts 96 dB/oct", "same with alternating mid/side", "24 bells", "24 dynamic bells" };
+            const char* names[] = { "all bands off", "8 bells", "6 bells + 2 cuts 96 dB/oct", "same with alternating mid/side", "24 bells", "24 dynamic bells", "4 bells + 4 resonance bands", "8 resonance bands on all 5 routes" };
             name = names[cfg];
             Engine e; e.prepare (fs, block, 2);
             e.snapParams (p);

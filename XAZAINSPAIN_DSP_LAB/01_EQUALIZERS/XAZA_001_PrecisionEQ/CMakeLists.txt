@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaPrecisionEQ VERSION 1.1.0 LANGUAGES C CXX)
+project(XazaPrecisionEQ VERSION 1.2.0 LANGUAGES C CXX)
 
 # XAZA PRECISION EQ (catalogue 001). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)
@@ -28,6 +28,8 @@ if(XAZA_EQ_BUILD_TESTS)
     target_link_libraries(eq_response PRIVATE xaza_eq_dsp)
     add_executable(eq_bench Benchmarks/eq_bench.cpp)
     target_link_libraries(eq_bench PRIVATE xaza_eq_dsp)
+    add_executable(reso_demo Benchmarks/reso_demo.cpp)
+    target_link_libraries(reso_demo PRIVATE xaza_eq_dsp)
     include(CTest)
     add_test(NAME xaza_eq_tests COMMAND xaza_eq_tests)
 endif()

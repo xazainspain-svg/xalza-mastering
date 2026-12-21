@@ -34,6 +34,21 @@ Cada banda es un prototipo analógico normalizado H(s) = (n2 s² + n1 s + n0)/(d
 - Ganancia efectiva = ganancia estática suavizada + Δ → rediseño de coeficientes con interpolación por muestra (§2).
 - Retardo de control: una celda de rejilla (16 muestras, 0,33 ms a 48 kHz). Feed-forward, latencia 0.
 
+## 3b. Modo Resonance (por banda, 1.2) — `DSP/ResonanceSuppressor.h`
+Diseño propio (inspiración solo funcional: "suavizar resonancias"). Tras la cadena IIR, una STFT por canal
+(sqrt-Hann WOLA, salto N/4; N = 1024 hasta 50 kHz, 2048 hasta 100 kHz, 4096 por encima):
+1. Nivel por bin en dBFS (un seno a fondo de escala = 0 dB), potencia promediada ~25 ms (el ruido no cuenta como resonancia).
+2. Envolvente = media del nivel en ±Width/2 octavas (sumas prefijas, O(bins) por banda).
+3. Exceso = nivel − envolvente − Sensitivity; objetivo = min(|Range|, exceso·(1−1/Ratio)) · peso(f) (0 bajo −80 dBFS).
+   Peso de la región: campana 1/(1+(Q(f/f0−f0/f))²) para Bell/Notch; 1/(1+(f/f0)⁴) para Low Shelf/Low Cut;
+   1/(1+(f0/f)⁴) para High Shelf/High Cut; 1 para Tilt.
+4. Ataque/release por bin y banda (por trama); bandas de la misma ruta combinadas con max(); dilatación de 1 bin.
+5. Ganancia real por bin (fase cero por trama). Mid/Side se obtienen de los espectros L/R (lineal): Stereo enlazado
+   (detección max(|L|²,|R|²)), Mid, Side, Left, Right.
+Sin exceso las ganancias son exactamente 1 → salida = entrada retrasada N muestras (MEDIDO: error 0 en float).
+La latencia (N) se notifica al host solo mientras hay alguna banda en modo Resonance; el cambio de modo hace un
+fundido de 5 ms. Resolución: fs/N ≈ 47 Hz (48 kHz) → por debajo de ~200 Hz la detección es gruesa (INFERIDO de N).
+
 ## 4. Auto gain (estimación estática)
 Compensación = −10·log10( Σ w(f)·|H(f)|² / Σ w(f) ), 120 frecuencias log entre 20 Hz y 20 kHz (peso igual por
 octava = ruido rosa), w = |K(f)|² (ponderación K de BS.1770). Media de los caminos izquierdo y derecho; las bandas
@@ -41,3 +56,4 @@ Side no cuentan (supone programa mayoritariamente centrado — INFERIDO). Error 
 
 ## 5. Curva en pantalla
 `responseDb()` evalúa los coeficientes digitales exactos (los mismos que procesa el audio) → curva = respuesta real.
+Las bandas Resonance no tienen curva estática; su reducción en vivo (roja) es la que aplica la STFT (máximo entre rutas).

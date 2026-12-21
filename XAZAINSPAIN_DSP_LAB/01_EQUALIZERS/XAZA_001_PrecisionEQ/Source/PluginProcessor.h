@@ -47,6 +47,7 @@ public:
 
     juce::AudioProcessorValueTreeState state;
     xaza::eq::Meters& meters() { return engine.meters; }
+    const xaza::eq::ResonanceSuppressor& resonance() const noexcept { return engine.reso; }
 
     /** Post-EQ mono signal for the analyser (single producer / single consumer). */
     static constexpr int fifoSize = 1 << 15;
@@ -58,8 +59,12 @@ private:
     xaza::dsp::LinearSmoother bypassMix;
     juce::AudioParameterBool* bypassParam = nullptr;
     std::vector<float> dryScratch[2];
+    static constexpr int dryDelaySize = 8192;   // > largest STFT (4096)
+    std::array<std::vector<float>, 2> dryDelay { std::vector<float> (dryDelaySize, 0.0f), std::vector<float> (dryDelaySize, 0.0f) };
+    int dryPos = 0, reportedLatency = 0;
+    std::atomic<bool> isProcessing { false };
     std::atomic<double> sampleRateForDisplay { 48000.0 };
-    std::array<std::array<std::atomic<float>*, 13>, xaza::eq::numBands> bandParams {};
+    std::array<std::array<std::atomic<float>*, 16>, xaza::eq::numBands> bandParams {};
     std::atomic<float>* outputParam = nullptr;
     std::atomic<float>* autoGainParam = nullptr;
 

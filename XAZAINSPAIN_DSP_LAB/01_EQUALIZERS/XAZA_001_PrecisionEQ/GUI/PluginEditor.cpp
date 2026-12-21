@@ -86,7 +86,7 @@ Point<float> EqGraph::nodePosition (int b, const Params& p) const
 {
     const auto& band = p.bands[(size_t) b];
     double db = 0.0;
-    if (usesGain (band.type)) db = band.type == BandType::Tilt ? band.gainDb * 0.5 : band.gainDb;
+    if (usesGain (band.type) && ! band.resonance) db = band.type == BandType::Tilt ? band.gainDb * 0.5 : band.gainDb;
     return { xForFreq (jlimit (fLo, fHi, band.freq)), yForDb (jlimit (-dbRange, dbRange, db)) };
 }
 
@@ -127,7 +127,7 @@ void EqGraph::mouseDrag (const MouseEvent& e)
     const auto p = proc.readParams();
     setParam (dragging, "freq", (float) jlimit (fLo, fHi, freqForX (e.position.x)));
     const auto t = p.bands[(size_t) dragging].type;
-    if (usesGain (t))
+    if (usesGain (t) && ! p.bands[(size_t) dragging].resonance)
     {
         const double db = jlimit (-dbRange, dbRange, dbForY (e.position.y));
         setParam (dragging, "gain", (float) (t == BandType::Tilt ? 2.0 * db : db));
@@ -192,7 +192,8 @@ void EqGraph::showBandMenu (int b)
     m.addSectionHeader ("Band " + String (b + 1));
     m.addSubMenu ("Type", types);
     m.addSubMenu ("Route", routes);
-    m.addItem (2, "Dynamic", usesGain (band.type), band.dynamic);
+    m.addItem (2, "Dynamic", usesGain (band.type) && ! band.resonance, band.dynamic);
+    m.addItem (4, "Resonance (spectral)", true, band.resonance);
     m.addItem (3, band.on ? "Bypass band" : "Enable band");
     m.addSeparator();
     m.addItem (1, "Delete band");
@@ -205,6 +206,7 @@ void EqGraph::showBandMenu (int b)
         };
         if (r == 1) deleteBand (b);
         else if (r == 2) set ("dyn", band.dynamic ? 0.0f : 1.0f);
+        else if (r == 4) set ("reso", band.resonance ? 0.0f : 1.0f);
         else if (r == 3) set ("on", band.on ? 0.0f : 1.0f);
         else if (r >= 100 && r < 107) set ("type", (float) (r - 100));
         else if (r >= 200 && r < 205) set ("route", (float) (r - 200));
@@ -298,7 +300,7 @@ void EqGraph::paint (Graphics& g)
     bool anyDyn = false;
     Params live = p;
     for (int b = 0; b < numBands; ++b)
-        if (p.bands[(size_t) b].on && p.bands[(size_t) b].dynamic && usesGain (p.bands[(size_t) b].type))
+        if (p.bands[(size_t) b].on && p.bands[(size_t) b].dynamic && ! p.bands[(size_t) b].resonance && usesGain (p.bands[(size_t) b].type))
         {
             anyDyn = true;
             live.bands[(size_t) b].gainDb += proc.meters().dynamicDb[(size_t) b].load();
@@ -313,6 +315,31 @@ void EqGraph::paint (Graphics& g)
             if (i == 0) lp.startNewSubPath ((float) i, y); else lp.lineTo ((float) i, y);
         }
         g.setColour (text.withAlpha (0.8f)); g.strokePath (lp, PathStrokeType (1.4f));
+    }
+    // resonance mode: live spectral reduction, drawn down from the 0 dB line
+    bool anyReso = false;
+    for (const auto& band : p.bands) anyReso = anyReso || (band.on && band.resonance);
+    if (anyReso)
+    {
+        const auto& rs = proc.resonance();
+        Path rp;
+        const float y0 = yForDb (0.0);
+        rp.startNewSubPath (xForFreq (resoCurveFreq (0)), y0);
+        for (int i = 0; i < resoCurvePoints; ++i)
+        {
+            const double f = resoCurveFreq (i);
+            if (f >= 0.5 * fs) break;
+            rp.lineTo (xForFreq (f), yForDb (jlimit (-dbRange, 0.0, (double) rs.curveDb[(size_t) i].load())));
+        }
+        rp.lineTo (rp.getCurrentPosition().x, y0);
+        rp.closeSubPath();
+        float deepest = 0.0f;
+        for (const auto& v : rs.curveDb) deepest = jmin (deepest, v.load());
+        if (deepest < -0.05f)   // nothing is drawn while no resonance is being reduced
+        {
+            g.setColour (Colour (0xffe0533d).withAlpha (0.35f)); g.fillPath (rp);
+            g.setColour (Colour (0xffe0533d).withAlpha (0.9f)); g.strokePath (rp, PathStrokeType (1.2f));
+        }
     }
     if (anySide) total (4, warn.withAlpha (0.9f), 1.6f);
     if (anyRight) total (2, Colour (0xff3fb8e8).withAlpha (0.9f), 1.6f);
@@ -329,11 +356,11 @@ void EqGraph::paint (Graphics& g)
         const bool on = p.bands[(size_t) b].on;
         if (! on && b != selected) continue;
         const auto pos = nodePosition (b, p);
-        if (on && p.bands[(size_t) b].dynamic && usesGain (p.bands[(size_t) b].type))
+        if (on && (p.bands[(size_t) b].resonance || (p.bands[(size_t) b].dynamic && usesGain (p.bands[(size_t) b].type))))
         {
             // dynamic gain: a line from the static node to where the gain is right now
             const float now = proc.meters().dynamicDb[(size_t) b].load();
-            const auto livePos = Point<float> (pos.x, yForDb (jlimit (-dbRange, dbRange, (double) (p.bands[(size_t) b].gainDb + now))));
+            const auto livePos = Point<float> (pos.x, yForDb (jlimit (-dbRange, dbRange, (double) ((p.bands[(size_t) b].resonance ? 0.0 : p.bands[(size_t) b].gainDb) + now))));
             g.setColour (bandColour (b)); g.drawLine ({ pos, livePos }, 3.0f);
             g.drawEllipse (Rectangle<float> (8.0f, 8.0f).withCentre (livePos), 1.5f);
         }
@@ -350,6 +377,7 @@ void EqGraph::paint (Graphics& g)
     g.setColour (dim); g.setFont (FontOptions (10.0f));
     String legend = "double-click: add band / remove band   right-click: band menu   wheel: Q";
     if (anyDyn) legend += "   white: live dynamic curve";
+    if (anyReso) legend += "   red: live resonance reduction";
     if (anySide) legend += "   side path (amber)";
     if (anyRight) legend += "   right path (blue)";
     g.drawText (legend, r.reduced (8.0f, 4.0f).toNearestInt(), Justification::topRight);
@@ -380,7 +408,7 @@ PrecisionEqEditor::PrecisionEqEditor (PrecisionEqProcessor& p)
     for (int r = 0; r < 5; ++r) routes.add (routeName ((Route) r));
     type.addItemList (types, 1); slope.addItemList (slopes, 1); route.addItemList (routes, 1);
     for (auto* c : { &type, &slope, &route, &presets }) content.addAndMakeVisible (*c);
-    for (auto* t : { &bandOn, &bandDyn, &autoGain, &analyser }) content.addAndMakeVisible (*t);
+    for (auto* t : { &bandOn, &bandDyn, &bandReso, &autoGain, &analyser }) content.addAndMakeVisible (*t);
     setupKnob (freq, "FREQUENCY");
     setupKnob (gain, "GAIN");
     setupKnob (q, "Q");
@@ -389,6 +417,8 @@ PrecisionEqEditor::PrecisionEqEditor (PrecisionEqProcessor& p)
     setupKnob (attack, "ATTACK");
     setupKnob (release, "RELEASE");
     setupKnob (range, "RANGE");
+    setupKnob (sens, "SENSITIVITY");
+    setupKnob (width, "WIDTH");
     setupKnob (output, "OUTPUT");
     outAtt = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, "output", output.slider);
     autoAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (proc.state, "autogain", autoGain);
@@ -432,12 +462,14 @@ void PrecisionEqEditor::selectBand (int b)
     selected = jlimit (0, numBands - 1, b);
     auto& s = proc.state;
     // attachments are rebuilt for the selected band (old ones first, so no control drives two parameters)
-    onAtt.reset(); dynAtt.reset(); typeAtt.reset(); slopeAtt.reset(); routeAtt.reset();
-    for (auto* k : { &freq, &gain, &q, &thresh, &ratio, &attack, &release, &range }) k->attachment.reset();
+    onAtt.reset(); dynAtt.reset(); resoAtt.reset(); typeAtt.reset(); slopeAtt.reset(); routeAtt.reset();
+    for (auto* k : { &freq, &gain, &q, &thresh, &ratio, &attack, &release, &range, &sens, &width }) k->attachment.reset();
     dynAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (s, PrecisionEqProcessor::pid (selected, "dyn"), bandDyn);
     auto attach = [&] (Knob& k, const char* field)
     { k.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (s, PrecisionEqProcessor::pid (selected, field), k.slider); };
     attach (thresh, "thresh"); attach (ratio, "ratio"); attach (attack, "attack"); attach (release, "release"); attach (range, "range");
+    attach (sens, "sens"); attach (width, "width");
+    resoAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (s, PrecisionEqProcessor::pid (selected, "reso"), bandReso);
     onAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (s, PrecisionEqProcessor::pid (selected, "on"), bandOn);
     typeAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (s, PrecisionEqProcessor::pid (selected, "type"), type);
     slopeAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (s, PrecisionEqProcessor::pid (selected, "slope"), slope);
@@ -475,8 +507,10 @@ void PrecisionEqEditor::resized()
     for (int b = 0; b < numBands; ++b)
         bandTabs[(size_t) b].setBounds (tabs.getX() + (b % 8) * 29, tabs.getY() + (b / 8) * 28, 27, 25);
     tabs.removeFromTop (88);
-    bandOn.setBounds (tabs.withWidth (110).reduced (0, 4));
-    bandDyn.setBounds (tabs.withTrimmedLeft (116).withWidth (110).reduced (0, 4));
+    auto row1 = tabs.removeFromTop (28);
+    bandOn.setBounds (row1.withWidth (110).reduced (0, 3));
+    bandDyn.setBounds (row1.withTrimmedLeft (116).withWidth (110).reduced (0, 3));
+    bandReso.setBounds (tabs.removeFromTop (28).withTrimmedLeft (116).withWidth (116).reduced (0, 3));
     c.removeFromLeft (12);
     auto combos = c.removeFromLeft (150);
     type.setBounds (combos.removeFromTop (30).reduced (0, 2)); combos.removeFromTop (8);
@@ -486,9 +520,11 @@ void PrecisionEqEditor::resized()
     auto placeKnob = [] (Knob& k, Rectangle<int> r) { k.label.setBounds (r.removeFromTop (16)); k.slider.setBounds (r); };
     for (auto* k : { &freq, &gain, &q }) placeKnob (*k, c.removeFromLeft (80));
     c.removeFromLeft (14);
-    auto dyn = c.removeFromLeft (5 * 74);
+    auto dyn = c.removeFromLeft (6 * 64);
     dynamicArea = dyn.expanded (5, 3);
-    for (auto* k : { &thresh, &ratio, &attack, &release, &range }) placeKnob (*k, dyn.removeFromLeft (74));
+    const auto first = dyn.removeFromLeft (64);
+    placeKnob (thresh, first); placeKnob (sens, first);   // same slot: threshold (dynamic) or sensitivity (resonance)
+    for (auto* k : { &width, &ratio, &attack, &release, &range }) placeKnob (*k, dyn.removeFromLeft (64));
     c.removeFromLeft (10);
     placeKnob (output, c);
 }
@@ -536,14 +572,21 @@ void PrecisionEqEditor::timerCallback()
     if (analyser.getToggleState()) updateAnalyser();
     graph.repaint();
     repaint (meterArea);
+    if (proc.getLatencySamples() != shownLatency) { shownLatency = proc.getLatencySamples(); repaint (0, 0, getWidth(), getHeight() / 10); }
     // dim controls the selected band type does not use
     const auto p = proc.readParams().bands[(size_t) selected];
-    gain.slider.setEnabled (usesGain (p.type));
     q.slider.setEnabled (usesQ (p.type, p.slope));
     slope.setEnabled (p.type == BandType::LowCut || p.type == BandType::HighCut);
-    const bool dynOk = usesGain (p.type);
+    const bool dynOk = usesGain (p.type) && ! p.resonance;
     bandDyn.setEnabled (dynOk);
-    for (auto* k : { &thresh, &ratio, &attack, &release, &range }) k->slider.setEnabled (dynOk && p.dynamic);
+    thresh.slider.setVisible (! p.resonance); thresh.label.setVisible (! p.resonance);
+    sens.slider.setVisible (p.resonance); sens.label.setVisible (p.resonance);
+    range.label.setText (p.resonance ? "DEPTH" : "RANGE", dontSendNotification);
+    gain.slider.setEnabled (usesGain (p.type) && ! p.resonance);
+    thresh.slider.setEnabled (dynOk && p.dynamic);
+    sens.slider.setEnabled (p.resonance);
+    width.slider.setEnabled (p.resonance);
+    for (auto* k : { &ratio, &attack, &release, &range }) k->slider.setEnabled (p.resonance || (dynOk && p.dynamic));
     const auto all = proc.readParams();
     for (int b = 0; b < numBands; ++b)
         bandTabs[(size_t) b].setColour (TextButton::buttonColourId,
@@ -561,7 +604,10 @@ void PrecisionEqEditor::paint (Graphics& g)
     g.setColour (green); g.setFont (FontOptions (10.0f));
     g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
     g.setColour (dim);
-    g.drawText ("MINIMUM PHASE  |  ZERO LATENCY  |  ANALOG-MATCHED", 320, 18, 300, 20, Justification::centredLeft);
+    const int lat = proc.getLatencySamples();
+    g.drawText (lat == 0 ? String ("MINIMUM PHASE  |  ZERO LATENCY  |  ANALOG-MATCHED")
+                         : "MINIMUM PHASE  |  RESONANCE MODE: " + String (1000.0 * lat / jmax (1.0, proc.getSampleRate()), 1) + " ms LATENCY",
+                320, 18, 420, 20, Justification::centredLeft);
     g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
 
     auto ca = controlArea.toFloat();

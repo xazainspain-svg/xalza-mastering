@@ -83,10 +83,10 @@ private:
     juce::Component content;   // laid out at the design size, scaled as a whole
     EqGraph graph;
     std::array<juce::TextButton, xaza::eq::numBands> bandTabs;
-    juce::ToggleButton bandOn { "ON" }, bandDyn { "DYNAMIC" }, autoGain { "AUTO GAIN" }, analyser { "ANALYSER" };
+    juce::ToggleButton bandOn { "ON" }, bandDyn { "DYNAMIC" }, bandReso { "RESONANCE" }, autoGain { "AUTO GAIN" }, analyser { "ANALYSER" };
     juce::ComboBox type, slope, route, presets;
-    Knob freq, gain, q, output, thresh, ratio, attack, release, range;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> onAtt, dynAtt, autoAtt;
+    Knob freq, gain, q, output, thresh, ratio, attack, release, range, sens, width;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> onAtt, dynAtt, resoAtt, autoAtt;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> typeAtt, slopeAtt, routeAtt;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> outAtt;
     int selected = 0;
@@ -100,6 +100,7 @@ private:
     std::vector<float> smoothedDb;
 
     juce::Rectangle<int> graphArea, controlArea, meterArea, dynamicArea;
+    int shownLatency = -1;
     static constexpr int designW = 1180, designH = 640;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PrecisionEqEditor)
 };

@@ -6,8 +6,8 @@ using namespace xaza::eq;
 
 namespace
 {
-const char* fieldNames[] = { "on", "type", "freq", "gain", "q", "slope", "route", "dyn", "thresh", "ratio", "attack", "release", "range" };
-enum Field { fOn, fType, fFreq, fGain, fQ, fSlope, fRoute, fDyn, fThresh, fRatio, fAttack, fRelease, fRange, numFields };
+const char* fieldNames[] = { "on", "type", "freq", "gain", "q", "slope", "route", "dyn", "thresh", "ratio", "attack", "release", "range", "reso", "sens", "width" };
+enum Field { fOn, fType, fFreq, fGain, fQ, fSlope, fRoute, fDyn, fThresh, fRatio, fAttack, fRelease, fRange, fReso, fSens, fWidth, numFields };
 
 NormalisableRange<float> logRange (float lo, float hi)
 {
@@ -67,6 +67,11 @@ AudioProcessorValueTreeState::ParameterLayout PrecisionEqProcessor::createLayout
             AudioParameterFloatAttributes().withLabel ("ms").withStringFromValueFunction (msText)));
         group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "range"), 1 }, n + "Range", NormalisableRange<float> (-24.0f, 24.0f, 0.1f), -6.0f,
             AudioParameterFloatAttributes().withLabel ("dB").withStringFromValueFunction (dB)));
+        group->addChild (std::make_unique<AudioParameterBool> (ParameterID { pid (b, "reso"), 1 }, n + "Resonance", false));
+        group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "sens"), 1 }, n + "Sensitivity", NormalisableRange<float> (0.0f, 24.0f, 0.1f), 6.0f,
+            AudioParameterFloatAttributes().withLabel ("dB").withStringFromValueFunction (dB)));
+        group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "width"), 1 }, n + "Envelope Width", logRange (0.25f, 4.0f), 1.0f,
+            AudioParameterFloatAttributes().withLabel ("oct").withStringFromValueFunction ([] (float v, int) { return String (v, 2) + " oct"; })));
         l.add (std::move (group));
     }
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "output", 1 }, "Output", NormalisableRange<float> (-24.0f, 24.0f, 0.01f), 0.0f,
@@ -116,6 +121,9 @@ Params PrecisionEqProcessor::readParams() const
         d.attackMs = v[fAttack]->load();
         d.releaseMs = v[fRelease]->load();
         d.rangeDb = v[fRange]->load();
+        d.resonance = v[fReso]->load() > 0.5f;
+        d.sensDb = v[fSens]->load();
+        d.widthOct = v[fWidth]->load();
     }
     p.outputDb = outputParam->load();
     p.autoGain = autoGainParam->load() > 0.5f;
@@ -128,7 +136,10 @@ void PrecisionEqProcessor::prepareToPlay (double sampleRate, int samplesPerBlock
     sampleRateForDisplay = sampleRate;
     engine.prepare (sampleRate, jmax (16, samplesPerBlock), chans);
     engine.snapParams (readParams());
-    setLatencySamples (0);
+    reportedLatency = engine.latency();
+    setLatencySamples (reportedLatency);
+    for (auto& d : dryDelay) std::fill (d.begin(), d.end(), 0.0f);
+    dryPos = 0;
     bypassMix.prepare (sampleRate, 0.02, bypassParam->get() ? 1.0 : 0.0);
     for (auto& d : dryScratch) d.assign ((size_t) jmax (16, samplesPerBlock), 0.0f);
     analyserFifo.reset();
@@ -136,6 +147,7 @@ void PrecisionEqProcessor::prepareToPlay (double sampleRate, int samplesPerBlock
 
 void PrecisionEqProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
 {
+    const struct Busy { std::atomic<bool>& f; explicit Busy (std::atomic<bool>& x) : f (x) { f = true; } ~Busy() { f = false; } } busy { isProcessing };
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples(), chans = jmin (2, buffer.getNumChannels());
     for (int c = getTotalNumInputChannels(); c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, n);
@@ -143,18 +155,29 @@ void PrecisionEqProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&
 
     bypassMix.setTarget (bypassParam->get() ? 1.0 : 0.0);
     const bool bypassActive = bypassMix.isSmoothing() || bypassMix.getCurrent() > 0.0;
-    if (bypassActive)
-    {
-        if ((int) dryScratch[0].size() < n)
-            for (auto& d : dryScratch) d.resize ((size_t) n);   // only if the host exceeds the announced block size
-        for (int c = 0; c < chans; ++c) std::copy_n (buffer.getReadPointer (c), n, dryScratch[(size_t) c].data());
-    }
-
     engine.setParams (readParams());
+    if (engine.latency() != reportedLatency)   // resonance mode switched on/off: tell the host
+    {
+        reportedLatency = engine.latency();
+        setLatencySamples (reportedLatency);
+    }
+    if ((int) dryScratch[0].size() < n)
+        for (auto& d : dryScratch) d.resize ((size_t) n);   // only if the host exceeds the announced block size
+    // dry path for bypass, delayed by the reported latency (always written, so it is valid when bypass engages)
+    for (int i = 0; i < n; ++i)
+    {
+        for (int c = 0; c < chans; ++c)
+        {
+            auto& d = dryDelay[(size_t) c];
+            d[(size_t) dryPos] = buffer.getSample (c, i);
+            dryScratch[(size_t) c][(size_t) i] = d[(size_t) ((dryPos - reportedLatency + dryDelaySize) % dryDelaySize)];
+        }
+        dryPos = (dryPos + 1) % dryDelaySize;
+    }
     float* ptrs[2] = { buffer.getWritePointer (0), chans > 1 ? buffer.getWritePointer (1) : nullptr };
     engine.process (ptrs, n);
 
-    if (bypassActive)   // zero latency: the dry copy is already aligned
+    if (bypassActive)   // the dry copy is delayed by the same latency as the processed path
         for (int i = 0; i < n; ++i)
         {
             const float b = (float) bypassMix.next();
@@ -204,6 +227,10 @@ const std::vector<PrecisionEqProcessor::FactoryPreset>& PrecisionEqProcessor::fa
         { "Kick/Bass Separation", { { "b2_on", 1 }, { "b2_type", 0 }, { "b2_freq", 55 }, { "b2_gain", 2.0f }, { "b2_q", 1.4f },
                                     { "b3_on", 1 }, { "b3_freq", 110 }, { "b3_gain", -2.5f }, { "b3_q", 1.8f } } },
         { "Gentle Tilt Brighter", { { "b4_on", 1 }, { "b4_type", 6 }, { "b4_freq", 1000 }, { "b4_gain", 2.0f } } },
+        { "Resonance Tamer (Vocal)", { { "b5_on", 1 }, { "b5_freq", 3500 }, { "b5_q", 0.5f }, { "b5_reso", 1 }, { "b5_sens", 6 }, { "b5_width", 1.0f },
+                                       { "b5_ratio", 4 }, { "b5_attack", 5 }, { "b5_release", 80 }, { "b5_range", -6 } } },
+        { "Harshness Smoother (Master)", { { "b6_on", 1 }, { "b6_type", 2 }, { "b6_freq", 2000 }, { "b6_reso", 1 }, { "b6_sens", 9 }, { "b6_width", 1.5f },
+                                           { "b6_ratio", 3 }, { "b6_attack", 8 }, { "b6_release", 120 }, { "b6_range", -3 } } },
     };
     return presets;
 }
@@ -231,7 +258,17 @@ void PrecisionEqProcessor::setStateInformation (const void* data, int sizeInByte
 {
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
         if (xml->hasTagName (state.state.getType()))
+        {
             state.replaceState (ValueTree::fromXml (*xml));
+            // report the latency of the restored settings now (hosts read it before the next processBlock)
+            bool anyReso = false;
+            for (const auto& b : readParams().bands) anyReso = anyReso || (b.on && b.resonance);
+            if (getSampleRate() > 0.0 && ! isProcessing.load())
+            {
+                reportedLatency = anyReso ? ResonanceSuppressor::fftSizeFor (getSampleRate()) : 0;
+                setLatencySamples (reportedLatency);
+            }
+        }
 }
 
 AudioProcessorEditor* PrecisionEqProcessor::createEditor() { return new PrecisionEqEditor (*this); }

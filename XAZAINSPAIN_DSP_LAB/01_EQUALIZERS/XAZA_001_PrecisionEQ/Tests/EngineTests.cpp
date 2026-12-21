@@ -412,3 +412,135 @@ TEST_CASE ("dynamic band: fast gain riding does not click")
     CHECK (rel < -100.0);
   }
 }
+
+//============================================================================== resonance mode (1.2)
+namespace
+{
+Band resoBand (BandType t, double f, double q, double sens, double depth, Route r = Route::Stereo)
+{
+    Band b = band (t, f, 0.0, q, 1, r);
+    b.resonance = true; b.sensDb = sens; b.rangeDb = -depth; b.ratio = 20.0; b.attackMs = 1.0; b.releaseMs = 50.0; b.widthOct = 1.0;
+    return b;
+}
+
+void resoEngine (Engine& e, double fs, const Params& p)
+{
+    e.prepare (fs, 512, 2);
+    e.snapParams (p);
+    Stereo warm { std::vector<float> (8192, 0.0f), std::vector<float> (8192, 0.0f) };
+    run (e, warm, 512);   // the 5 ms switch fade and the STFT warm-up happen here
+}
+
+/** Amplitude of a sine at f over the last `len` samples (single-bin DFT, Hann). */
+double toneDb (const std::vector<float>& x, double f, double fs, int len)
+{
+    std::complex<double> acc {};
+    double ws = 0.0;
+    const size_t start = x.size() - (size_t) len;
+    for (int i = 0; i < len; ++i)
+    {
+        const double w = 0.5 - 0.5 * std::cos (twoPi * i / len);
+        acc += w * (double) x[start + (size_t) i] * std::polar (1.0, -twoPi * f * (double) i / fs);
+        ws += w;
+    }
+    return gainToDb (2.0 * std::abs (acc) / ws);
+}
+
+Stereo noisePlusTone (int n, double fs, double noiseAmp, double f, double amp, bool mono)
+{
+    auto s = noise (n, noiseAmp, 7);
+    for (int i = 0; i < n; ++i)
+    {
+        const float t = (float) (amp * std::sin (twoPi * f * i / fs));
+        s.l[(size_t) i] += t;
+        s.r[(size_t) i] = mono ? s.l[(size_t) i] : s.r[(size_t) i] + t;
+    }
+    return s;
+}
+} // namespace
+
+TEST_CASE ("resonance mode: latency is reported only while active and the STFT reconstructs exactly")
+{
+    for (double fs : { 44100.0, 48000.0, 96000.0 })
+    {
+        Params p;
+        Engine off; off.prepare (fs, 512, 2); off.snapParams (p);
+        CHECK (off.latency() == 0);
+        p.bands[0] = resoBand (BandType::Bell, 1000.0, 1.0, 24.0, 12.0);
+        Engine e; resoEngine (e, fs, p);
+        const int N = e.latency();
+        CHECK (N == (fs <= 50000.0 ? 1024 : 2048));
+        // impulse: flat spectrum -> no excess -> gains exactly 1 -> output = input delayed by N
+        Stereo s { std::vector<float> (8192, 0.0f), std::vector<float> (8192, 0.0f) };
+        s.l[100] = 0.5f; s.r[100] = -0.25f;
+        run (e, s, 256);
+        double err = 0.0;
+        for (size_t i = 0; i < s.l.size(); ++i)
+        {
+            const double el = (i == (size_t) (100 + N) ? 0.5 : 0.0), er = (i == (size_t) (100 + N) ? -0.25 : 0.0);
+            err = std::max ({ err, std::abs (s.l[i] - el), std::abs (s.r[i] - er) });
+        }
+        if (std::getenv ("XAZA_REPORT")) WARN ("reso fs " << fs << " latency " << N << " max reconstruction error " << gainToDb (err, -300.0) << " dB");
+        CHECK (err < 1.0e-6);
+    }
+}
+
+TEST_CASE ("resonance mode pulls a resonant tone down by the depth and leaves other regions alone")
+{
+    const double fs = 48000.0;
+    const int n = (int) (2.0 * fs), len = 16384;
+    {
+        Params p; p.bands[0] = resoBand (BandType::Bell, 3000.0, 0.7, 6.0, 9.0);
+        Engine e; resoEngine (e, fs, p);
+        auto s = noisePlusTone (n, fs, 0.05, 3000.0, 0.3, false);
+        const double before = toneDb (s.l, 3000.0, fs, len);
+        run (e, s, 512);
+        const double change = toneDb (s.l, 3000.0, fs, len) - before;
+        if (std::getenv ("XAZA_REPORT")) WARN ("reso tone in region: " << change << " dB (depth 9)");
+        CHECK (change < -8.0);
+        CHECK (change > -10.0);
+    }
+    {
+        Params p; p.bands[0] = resoBand (BandType::Bell, 8000.0, 2.0, 6.0, 9.0);
+        Engine e; resoEngine (e, fs, p);
+        auto s = noisePlusTone (n, fs, 0.05, 300.0, 0.3, false);
+        const double before = toneDb (s.l, 300.0, fs, len);
+        run (e, s, 512);
+        const double change = toneDb (s.l, 300.0, fs, len) - before;
+        if (std::getenv ("XAZA_REPORT")) WARN ("reso tone outside region: " << change << " dB");
+        CHECK (std::abs (change) < 0.05);
+    }
+}
+
+TEST_CASE ("resonance mode on Side leaves a mono signal untouched (delayed only)")
+{
+    const double fs = 48000.0;
+    Params p; p.bands[0] = resoBand (BandType::Bell, 2000.0, 0.5, 0.0, 24.0, Route::Side);
+    Engine e; resoEngine (e, fs, p);
+    const int N = e.latency();
+    auto s = noisePlusTone (24000, fs, 0.1, 2000.0, 0.5, true);
+    const auto in = s.l;
+    run (e, s, 333);
+    double err = 0.0;
+    for (size_t i = 0; i + (size_t) N < in.size(); ++i)
+        err = std::max ({ err, std::abs ((double) s.l[i + (size_t) N] - in[i]), std::abs ((double) s.r[i + (size_t) N] - in[i]) });
+    CHECK (err < 1.0e-5);
+}
+
+TEST_CASE ("switching resonance mode off returns to the bit-exact zero-latency path")
+{
+    const double fs = 48000.0;
+    Params p; p.bands[0] = resoBand (BandType::Bell, 3000.0, 0.7, 6.0, 9.0);
+    Engine e; resoEngine (e, fs, p);
+    auto s = noisePlusTone (24000, fs, 0.05, 3000.0, 0.3, false);
+    run (e, s, 512);
+    p.bands[0].resonance = false;   // band stays on as a 0 dB bell: identity
+    e.setParams (p);
+    CHECK (e.latency() == 0);
+    auto t = noisePlusTone (48000, fs, 0.05, 3000.0, 0.3, false);
+    const auto in = t;
+    run (e, t, 512);
+    bool exact = true;
+    for (size_t i = 12000; i < t.l.size(); ++i) exact = exact && t.l[i] == in.l[i] && t.r[i] == in.r[i];
+    CHECK (exact);
+}

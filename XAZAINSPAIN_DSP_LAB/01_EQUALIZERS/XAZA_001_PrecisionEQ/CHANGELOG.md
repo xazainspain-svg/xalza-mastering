@@ -1,5 +1,15 @@
 # CHANGELOG — XAZA PRECISION EQ
 
+## 1.2.0 — 2026-12-21
+- Modo **Resonance** por banda (supresión espectral de resonancias, diseño propio): la banda deja de filtrar y define
+  una región (tipo/frecuencia/Q) donde los picos estables que sobresalen de la envolvente espectral local se reducen.
+  Parámetros nuevos: Resonance, Sensitivity (0–24 dB), Envelope Width (0,25–4 oct); usa Ratio, Attack, Release y
+  |Range| como profundidad. Rutas Stereo (enlazado) / Mid / Side / Left / Right.
+- STFT sqrt-Hann, salto N/4, N = 1024/2048/4096 según fs (~21–23 ms). Latencia notificada al host **solo** mientras
+  alguna banda está en modo Resonance; sin bandas Resonance la salida sigue siendo bit a bit la de 1.1 (latencia 0).
+- Bypass con la señal seca retrasada la misma latencia. Curva roja de reducción en vivo. Presets: Resonance Tamer
+  (Vocal), Harshness Smoother (Master). 16 grupos de prueba.
+
 ## 1.1.0 — 2026-12-21
 - Hasta 24 bandas, creadas con doble clic y borradas con doble clic o desde el menú de banda (clic derecho).
 - Modo dinámico por banda (Bell, shelves, Tilt): umbral, ratio, ataque, release y rango (corte o realce), detector

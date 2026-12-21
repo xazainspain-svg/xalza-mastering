@@ -17,3 +17,4 @@
 | D-013 | 2026-12-21 | `MatchedFilter.h` va al Core (1.1.0) | Lo reutilizarán limitador, compresores (filtros de sidechain) y la suite |
 | D-014 | 2026-12-21 | Precision EQ 1.1: 24 bandas fijas creadas a demanda (no ilimitadas) | Los hosts necesitan un número fijo de parámetros automatizables |
 | D-015 | 2026-12-21 | Modo dinámico feed-forward con detector limitado a la banda y Δ en la rejilla de 16 | Latencia 0, bit a bit igual a la banda estática bajo el umbral |
+| D-016 | 2026-12-21 | Supresión de resonancias dentro de Precision EQ como modo por banda (decisión del usuario); STFT única por canal tras los IIR, latencia solo si está activo | Una sola herramienta; sin coste ni latencia para quien no lo usa |

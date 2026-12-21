@@ -19,12 +19,15 @@ Formato: problema · origen · evidencia · alternativa · implementación · pr
   convolución particionada uniforme (FFT del Core), latencia fija informada al host, prueba de igualdad curva/medida y de pre-eco.
 - **Estado:** no implementado en 1.0.0.
 
-## I-4 Supresión de resonancias adaptativa (PENDIENTE, decisión del usuario)
+## I-4 Supresión de resonancias adaptativa (HECHO en 1.2)
 - **Petición (2026-12-21):** bandas dinámicas "tipo Soothe".
 - **Hecho en 1.1:** modo dinámico por banda (umbral/ratio/ataque/release/rango), latencia 0.
 - **Pendiente:** detección automática de resonancias en el rango de la banda (análisis espectral STFT, ganancia por
   bin suavizada en tiempo/frecuencia). Exige latencia (~20 ms) y es un proyecto de investigación (catálogo 021);
   ubicación (dentro del EQ o plugin aparte) a decidir por el usuario.
+- **Decisión del usuario (2026-12-21):** dentro de Precision EQ. **Hecho en 1.2:** modo Resonance por banda (ALGORITHM.md §3b).
+- **Abierto:** resolución en graves (fs/N ≈ 47 Hz); cambiar de modo cambia la latencia (los hosts la reajustan; mejor
+  con transporte parado); posible modo de latencia fija para quien automatice el interruptor.
 
 ## I-5 Coste del modo dinámico con muchas bandas (ABIERTO, menor)
 - **Evidencia (MEDIDO):** 24 campanas dinámicas = 3,15 % de un núcleo a 48 kHz (rediseño "matched" por banda cada 16 muestras).
