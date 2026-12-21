@@ -544,3 +544,82 @@ TEST_CASE ("switching resonance mode off returns to the bit-exact zero-latency p
     for (size_t i = 12000; i < t.l.size(); ++i) exact = exact && t.l[i] == in.l[i] && t.r[i] == in.r[i];
     CHECK (exact);
 }
+
+//============================================================================== harmonic tracking (1.3)
+namespace
+{
+/** Band-limited sawtooth (additive, harmonics below 0.45 fs), phase-continuous across frequency changes. */
+struct Saw
+{
+    double fs, phase = 0.0;
+    float next (double f)
+    {
+        double y = 0.0;
+        for (int h = 1; h * f < 0.45 * fs && h <= 40; ++h) y += std::sin (h * phase) / h;
+        phase += twoPi * f / fs;
+        if (phase > twoPi) phase -= twoPi;
+        return (float) (0.3 * y);
+    }
+};
+} // namespace
+
+TEST_CASE ("pitch tracker: sawtooth pitch within 2 cents up to 440 Hz and 6 cents up to 1.2 kHz")
+{
+    double worst = 0.0;
+    for (double fs : { 44100.0, 48000.0, 96000.0 })
+        for (double f : { 45.0, 55.0, 110.0, 220.0, 330.0, 440.0, 880.0, 1200.0 })
+        {
+            PitchTracker t; t.prepare (fs);
+            Saw s { fs };
+            std::vector<float> x ((size_t) (0.4 * fs));
+            for (auto& v : x) v = s.next (f);
+            const float* ch[1] = { x.data() };
+            t.process (ch, 1, (int) x.size());
+            REQUIRE (t.pitchHz() > 0.0);
+            const double cents = 1200.0 * std::log2 (t.pitchHz() / f);
+            worst = std::max (worst, std::abs (cents));
+            if (std::getenv ("XAZA_REPORT")) WARN ("fs " << fs << " f " << f << ": " << cents << " ct");
+            CHECK (std::abs (cents) < (f <= 440.0 ? 2.0 : 6.0));
+        }
+    if (std::getenv ("XAZA_REPORT")) WARN ("pitch tracker worst error: " << worst << " cents");
+}
+
+TEST_CASE ("tracked band follows the pitch x harmonic and holds it through silence")
+{
+    const double fs = 48000.0;
+    Params p;
+    p.bands[0] = band (BandType::Bell, 1000.0, -12.0, 8.0);
+    p.bands[0].track = true; p.bands[0].harmonic = 2;
+    Engine e; e.prepare (fs, 512, 2); e.snapParams (p);
+    Saw saw { fs };
+    const int n = (int) (0.6 * fs), len = 16384;
+    auto runTone = [&] (double f, std::vector<float>& in, std::vector<float>& out)
+    {
+        in.resize ((size_t) n); out.resize ((size_t) n);
+        for (int i = 0; i < n; ++i) in[(size_t) i] = saw.next (f);
+        out = in;
+        std::vector<float> r = in;
+        for (int i = 0; i < n; i += 512)
+        {
+            float* ch[2] = { out.data() + i, r.data() + i };
+            e.process (ch, std::min (512, n - i));
+        }
+    };
+    std::vector<float> in, out;
+    for (double f0 : { 200.0, 300.0 })
+    {
+        runTone (f0, in, out);
+        const double h2 = toneDb (out, 2 * f0, fs, len) - toneDb (in, 2 * f0, fs, len);
+        const double h3 = toneDb (out, 3 * f0, fs, len) - toneDb (in, 3 * f0, fs, len);
+        if (std::getenv ("XAZA_REPORT")) WARN ("tracking f0 " << f0 << ": pitch " << e.meters.pitchHz.load() << " Hz, H2 " << h2 << " dB, H3 " << h3 << " dB");
+        CHECK (std::abs (e.meters.pitchHz.load() - f0) < 0.5);
+        CHECK (std::abs (h2 + 12.0) < 0.5);
+        CHECK (std::abs (h3) < 0.5);
+    }
+    // silence: the pitch is held, output finite
+    std::vector<float> z ((size_t) 24000, 0.0f), z2 = z;
+    float* ch[2] = { z.data(), z2.data() };
+    e.process (ch, 24000);
+    CHECK (std::abs (e.meters.pitchHz.load() - 300.0) < 0.5);
+    for (float v : z) REQUIRE (std::isfinite (v));
+}

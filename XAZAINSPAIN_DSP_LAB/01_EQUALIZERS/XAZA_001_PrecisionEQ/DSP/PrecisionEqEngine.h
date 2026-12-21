@@ -15,6 +15,7 @@
 #include <xazadsp/XazaDSP.h>
 #include <xazadsp/MatchedFilter.h>
 #include "ResonanceSuppressor.h"
+#include "PitchTracker.h"
 #include <array>
 #include <atomic>
 
@@ -57,6 +58,11 @@ struct Band
     // Uses ratio, attack, release and |range| (depth) from above, plus:
     bool resonance = false;
     double sensDb = 6.0, widthOct = 1.0;
+
+    // harmonic tracking (1.3): the band's frequency follows the detected pitch x harmonic (PitchTracker.h);
+    // freq is used until a first pitch is found. Works with every type and mode.
+    bool track = false;
+    int harmonic = 1;
 
     bool sameDiscrete (const Band& o) const noexcept { return on == o.on && type == o.type && slope == o.slope && route == o.route && resonance == o.resonance; }
 };
@@ -198,6 +204,9 @@ struct Meters
 {
     std::atomic<float> inPeakDb { -120.0f }, outPeakDb { -120.0f }, autoGainDb { 0.0f };
     std::array<std::atomic<float>, numBands> dynamicDb {};   // current dynamic gain change per band (dB)
+    std::array<std::atomic<float>, numBands> bandFreqHz {};  // frequency each band is running at (tracking moves it)
+    std::atomic<float> pitchHz { 0.0f };                     // detected pitch (0 = none yet)
+    std::atomic<bool> pitchVoiced { false };
 };
 
 /** Static gain computer of the dynamic mode, soft knee 6 dB. Returns the gain change in dB (sign of range). */
@@ -231,6 +240,7 @@ public:
         out.prepare (fs, 0.05, params.outputDb);
         detCoef = timeConstantCoeff (0.010, fs);
         reso.prepare (fs, channels);
+        tracker.prepare (fs);
         gridPos = 0;
         snapParams (params);
     }
@@ -246,12 +256,14 @@ public:
             b.target = p.bands[(size_t) i];
             b.target.freq = std::clamp (b.target.freq, minFreq, maxFreq);
             b.target.q = std::clamp (b.target.q, 0.1, 40.0);
-            b.logF.setTarget (std::log (b.target.freq));
+            b.logF.setTarget (std::log (runFreq (b.target)));
             b.gain.setTarget (b.target.gainDb);
             b.logQ.setTarget (std::log (b.target.q));
             if (! b.target.sameDiscrete (b.active)) b.mix.setTarget (0.0);   // fade out, switch, fade in
         }
-        reso.setBands (resoBandsOf (p));
+        anyTrack = false;
+        for (const auto& x : p.bands) anyTrack = anyTrack || (x.on && x.track);
+        reso.setBands (liveResoBands());
         if (changed) updateOutputTarget();
     }
 
@@ -265,7 +277,7 @@ public:
             b.target = b.active = p.bands[(size_t) i];
             b.target.freq = b.active.freq = std::clamp (b.target.freq, minFreq, maxFreq);
             b.target.q = b.active.q = std::clamp (b.target.q, 0.1, 40.0);
-            b.logF.snap (std::log (b.target.freq));
+            b.logF.snap (std::log (runFreq (b.target)));
             b.gain.snap (b.target.gainDb);
             b.logQ.snap (std::log (b.target.q));
             b.mix.snap (b.active.on ? 1.0 : 0.0);
@@ -273,7 +285,9 @@ public:
             b.dirty = true;
             b.redesign (fs, true);
         }
-        reso.setBands (resoBandsOf (p));
+        anyTrack = false;
+        for (const auto& x : p.bands) anyTrack = anyTrack || (x.on && x.track);
+        reso.setBands (liveResoBands());
         updateOutputTarget();
         out.snapDb (outTargetDb);
     }
@@ -283,6 +297,12 @@ public:
         float inPk = 0.0f, outPk = 0.0f;
         for (int c = 0; c < channels; ++c)
             for (int i = 0; i < n; ++i) inPk = std::max (inPk, std::abs (ch[c][i]));
+        if (anyTrack)
+        {
+            tracker.process (ch, channels, n);   // on the input, before the EQ
+            trackedHz = tracker.pitchHz();
+            reso.setBands (liveResoBands());          // resonance bands that track follow too
+        }
 
         int done = 0;
         while (done < n)
@@ -318,6 +338,20 @@ public:
     int latency() const noexcept { return reso.latency(); }
     Meters meters;
     ResonanceSuppressor reso;   // public for the editor's live reduction display (atomics only)
+
+    /** Frequency a band runs at: tracked pitch x harmonic, or its own frequency. */
+    double runFreq (const Band& b) const noexcept
+    {
+        if (! b.track || trackedHz <= 0.0) return std::clamp (b.freq, minFreq, maxFreq);
+        return std::clamp (trackedHz * std::clamp (b.harmonic, 1, 16), minFreq, std::min (maxFreq, 0.49 * fs));
+    }
+
+    std::array<ResoBand, resoBands> liveResoBands() const
+    {
+        auto r = resoBandsOf (params);
+        for (int i = 0; i < numBands; ++i) r[(size_t) i].freq = runFreq (params.bands[(size_t) i]);
+        return r;
+    }
 
     static std::array<ResoBand, resoBands> resoBandsOf (const Params& p)
     {
@@ -407,7 +441,8 @@ private:
             if (! x.sameDiscrete (y) || ! exactlyEqual (x.freq, y.freq) || ! exactlyEqual (x.gainDb, y.gainDb) || ! exactlyEqual (x.q, y.q)) return false;
             if (x.dynamic != y.dynamic || ! exactlyEqual (x.thresholdDb, y.thresholdDb) || ! exactlyEqual (x.ratio, y.ratio)
                 || ! exactlyEqual (x.attackMs, y.attackMs) || ! exactlyEqual (x.releaseMs, y.releaseMs) || ! exactlyEqual (x.rangeDb, y.rangeDb)
-                || ! exactlyEqual (x.sensDb, y.sensDb) || ! exactlyEqual (x.widthOct, y.widthOct)) return false;
+                || ! exactlyEqual (x.sensDb, y.sensDb) || ! exactlyEqual (x.widthOct, y.widthOct)
+                || x.track != y.track || x.harmonic != y.harmonic) return false;
         }
         return true;
     }
@@ -429,13 +464,14 @@ private:
             {
                 // faded out: switch the discrete settings, clear the filter memory, jump to the targets
                 b.active = b.target;
-                b.logF.snap (std::log (b.target.freq));
+                b.logF.snap (std::log (runFreq (b.target)));
                 b.gain.snap (b.target.gainDb);
                 b.logQ.snap (std::log (b.target.q));
                 b.resetState();
                 b.dirty = true;
                 b.mix.setTarget (b.active.on ? 1.0 : 0.0);
             }
+            if (b.target.track && trackedHz > 0.0) b.logF.setTarget (std::log (runFreq (b.target)));   // glides (20 ms)
             b.logF.next(); b.gain.next(); b.logQ.next();
             // continuous dynamic settings follow the target directly (they only shape the gain computer)
             b.active.dynamic = b.target.dynamic; b.active.thresholdDb = b.target.thresholdDb; b.active.ratio = b.target.ratio;
@@ -450,9 +486,12 @@ private:
         if (++meterTicks >= 64)   // ~ every 21 ms at 48 kHz is plenty for the display
         {
             meterTicks = 0;
+            meters.pitchHz.store ((float) trackedHz, std::memory_order_relaxed);
+            meters.pitchVoiced.store (anyTrack && tracker.isVoiced(), std::memory_order_relaxed);
             for (int i = 0; i < numBands; ++i)
             {
                 const auto& b = bands[(size_t) i];
+                meters.bandFreqHz[(size_t) i].store ((float) std::exp (b.logF.getCurrent()), std::memory_order_relaxed);
                 meters.dynamicDb[(size_t) i].store (b.active.resonance ? reso.bandDb[(size_t) i].load (std::memory_order_relaxed) : (float) b.dynDb,
                                                     std::memory_order_relaxed);
             }
@@ -581,7 +620,9 @@ private:
         }
     }
 
-    double fs = 48000.0;
+    double fs = 48000.0, trackedHz = 0.0;
+    bool anyTrack = false;
+    PitchTracker tracker;
     int channels = 2, gridPos = 0, meterTicks = 0;
     bool fadingNow = false;
     double detCoef = 0.999;

@@ -29,6 +29,13 @@ Formato: problema · origen · evidencia · alternativa · implementación · pr
 - **Abierto:** resolución en graves (fs/N ≈ 47 Hz); cambiar de modo cambia la latencia (los hosts la reajustan; mejor
   con transporte parado); posible modo de latencia fija para quien automatice el interruptor.
 
+## I-6 Seguimiento de armónicos (HECHO en 1.3, mejoras abiertas)
+- **Petición (2026-12-21):** "tracking de armónicos" como en un EQ comercial de referencia (inspiración funcional).
+- **Hecho:** YIN causal, bandas = f0 × armónico (TEST_REPORT §3d).
+- **Abierto:** rango fijo 40–1500 Hz (sin parámetros de rango); entrada de detección = programa (sin sidechain);
+  material polifónico da un tono poco fiable (YIN es monofónico, INFERIDO del método); precisión 3,5–5,7 cents por
+  encima de 800 Hz; la banda llega ~25 ms tarde en notas rápidas (sin anticipación).
+
 ## I-5 Coste del modo dinámico con muchas bandas (ABIERTO, menor)
 - **Evidencia (MEDIDO):** 24 campanas dinámicas = 3,15 % de un núcleo a 48 kHz (rediseño "matched" por banda cada 16 muestras).
 - **Alternativa:** tabla de coeficientes por ganancia o rediseño cada 32 muestras para bandas dinámicas.

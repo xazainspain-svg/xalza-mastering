@@ -1,4 +1,4 @@
-# TEST_REPORT — XAZA PRECISION EQ 1.2.0
+# TEST_REPORT — XAZA PRECISION EQ 1.3.0
 
 Fecha: 2026-12-21 · Entorno: contenedor Linux x86-64 (Intel Xeon 2,3 GHz), GCC 13.3, CMake 3.28, JUCE 9.0.7.
 Todo es **MEDIDO** y reproducible (`Tests/EngineTests.cpp` con `XAZA_REPORT=1`, `Benchmarks/`).
@@ -7,7 +7,7 @@ Windows/macOS: compilación, pruebas y pluginval en CI; **sin prueba en DAW toda
 ## 1. Resumen
 | Comprobación | Resultado |
 |---|---|
-| Pruebas del motor (Catch2) | **16/16 grupos OK** (1.0.0: 9, 1.1.0: 12) |
+| Pruebas del motor (Catch2) | **18/18 grupos OK** (1.0.0: 9, 1.1.0: 12, 1.2.0: 16) |
 | Pruebas de XazaDSP Core 1.1 | **19/19 grupos OK** |
 | pluginval 1.0.4, nivel 10, en proceso, con editor (Xvfb), 44,1/48/96 kHz × bloques 64–1024 | **SUCCESS** (VST3 Linux) |
 | AddressSanitizer + UBSan (motor y Core) | ver §6 |
@@ -56,6 +56,14 @@ Límite conocido: el error crece en campanas estrechas por encima de ~15 kHz a 4
 | Demo `Benchmarks/reso_demo.cpp` (ruido oscurecido + tonos 2,2/3,6/6,1 kHz; banda 3,5 kHz Q 0,5, sens 3, ratio 8, prof. 9) | tonos −3,8 / −8,8 / −5,9 dB; ruido fuera de los tonos 2–8 kHz −0,28 dB, 100 Hz–1 kHz −0,04 dB (`resonance_demo.csv`, `Documentation/resonance_demo.png`) |
 | Sin promedio de potencia (prueba descartada) | el ruido 2–8 kHz bajaba −0,89 dB → se añadió promedio de 25 ms |
 
+## 3d. Seguimiento de armónicos (1.3)
+| Prueba | Resultado (MEDIDO) |
+|---|---|
+| Diente de sierra de banda limitada 45–440 Hz, 44,1/48/96 kHz | error ≤ **1,8 cents** |
+| 880 Hz / 1200 Hz | ≤ **3,5 / 5,7 cents** (resolución de retardo a ~12 kHz) |
+| Banda Bell −12 dB Q 8, Track, armónico 2; sierra 200 Hz → 300 Hz (fase continua) | tono 200,03 / 300,09 Hz; H2 **−12,00 dB** en ambos; H3 −0,35 dB (falda de la campana) |
+| Silencio tras el tono | tono mantenido (300 Hz), salida finita |
+
 ## 4. Auto gain (ruido rosa 20 s, BS.1770 integrado)
 | Ajuste | Compensación | ΔLUFS |
 |---|---|---|
@@ -74,8 +82,9 @@ Límite conocido: el error crece en campanas estrechas por encima de ~15 kHz a 4
 | 24 campanas dinámicas | 2,73 | 6,36 |
 | 4 campanas + 4 bandas Resonance | 1,54 | 4,26 |
 | 8 bandas Resonance en las 5 rutas | 2,38 | 6,30 |
+| 8 campanas, 4 siguiendo el tono (1.3) | 1,43 | 1,89 |
 
 Medidas en contenedor compartido: varían entre ejecuciones (p. ej. 8 Resonance a 48 kHz: 2,38–4,01 % en 3 ejecuciones).
 
 ## 6. Sanitizers
-AddressSanitizer + UndefinedBehaviorSanitizer (GCC, Debug -O1), 2026-12-21: motor 9/9 grupos y Core 19/19 grupos OK, **sin informes**. 1.2.0: motor 16/16 grupos, **sin informes**.
+AddressSanitizer + UndefinedBehaviorSanitizer (GCC, Debug -O1), 2026-12-21: motor 9/9 grupos y Core 19/19 grupos OK, **sin informes**. 1.2.0: motor 16/16 grupos, **sin informes**. 1.3.0: motor 18/18 grupos, **sin informes**.

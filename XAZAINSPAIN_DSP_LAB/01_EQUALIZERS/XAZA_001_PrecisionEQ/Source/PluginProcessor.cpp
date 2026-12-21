@@ -6,8 +6,8 @@ using namespace xaza::eq;
 
 namespace
 {
-const char* fieldNames[] = { "on", "type", "freq", "gain", "q", "slope", "route", "dyn", "thresh", "ratio", "attack", "release", "range", "reso", "sens", "width" };
-enum Field { fOn, fType, fFreq, fGain, fQ, fSlope, fRoute, fDyn, fThresh, fRatio, fAttack, fRelease, fRange, fReso, fSens, fWidth, numFields };
+const char* fieldNames[] = { "on", "type", "freq", "gain", "q", "slope", "route", "dyn", "thresh", "ratio", "attack", "release", "range", "reso", "sens", "width", "track", "harm" };
+enum Field { fOn, fType, fFreq, fGain, fQ, fSlope, fRoute, fDyn, fThresh, fRatio, fAttack, fRelease, fRange, fReso, fSens, fWidth, fTrack, fHarm, numFields };
 
 NormalisableRange<float> logRange (float lo, float hi)
 {
@@ -72,6 +72,9 @@ AudioProcessorValueTreeState::ParameterLayout PrecisionEqProcessor::createLayout
             AudioParameterFloatAttributes().withLabel ("dB").withStringFromValueFunction (dB)));
         group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "width"), 1 }, n + "Envelope Width", logRange (0.25f, 4.0f), 1.0f,
             AudioParameterFloatAttributes().withLabel ("oct").withStringFromValueFunction ([] (float v, int) { return String (v, 2) + " oct"; })));
+        group->addChild (std::make_unique<AudioParameterBool> (ParameterID { pid (b, "track"), 1 }, n + "Track Pitch", false));
+        group->addChild (std::make_unique<AudioParameterInt> (ParameterID { pid (b, "harm"), 1 }, n + "Harmonic", 1, 16, 1,
+            AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return v == 1 ? String ("f0") : String (v) + " x f0"; })));
         l.add (std::move (group));
     }
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "output", 1 }, "Output", NormalisableRange<float> (-24.0f, 24.0f, 0.01f), 0.0f,
@@ -124,6 +127,8 @@ Params PrecisionEqProcessor::readParams() const
         d.resonance = v[fReso]->load() > 0.5f;
         d.sensDb = v[fSens]->load();
         d.widthOct = v[fWidth]->load();
+        d.track = v[fTrack]->load() > 0.5f;
+        d.harmonic = jlimit (1, 16, (int) std::lround (v[fHarm]->load()));
     }
     p.outputDb = outputParam->load();
     p.autoGain = autoGainParam->load() > 0.5f;
@@ -231,6 +236,11 @@ const std::vector<PrecisionEqProcessor::FactoryPreset>& PrecisionEqProcessor::fa
                                        { "b5_ratio", 4 }, { "b5_attack", 5 }, { "b5_release", 80 }, { "b5_range", -6 } } },
         { "Harshness Smoother (Master)", { { "b6_on", 1 }, { "b6_type", 2 }, { "b6_freq", 2000 }, { "b6_reso", 1 }, { "b6_sens", 9 }, { "b6_width", 1.5f },
                                            { "b6_ratio", 3 }, { "b6_attack", 8 }, { "b6_release", 120 }, { "b6_range", -3 } } },
+        { "Harmonic Tracker (Vocal)", { { "b3_on", 1 }, { "b3_track", 1 }, { "b3_harm", 1 }, { "b3_gain", 2.0f }, { "b3_q", 4.0f },
+                                        { "b4_on", 1 }, { "b4_track", 1 }, { "b4_harm", 3 }, { "b4_gain", -3.0f }, { "b4_q", 6.0f },
+                                        { "b5_on", 1 }, { "b5_track", 1 }, { "b5_harm", 5 }, { "b5_gain", 1.5f }, { "b5_q", 6.0f } } },
+        { "Bass Fundamental Lock", { { "b2_on", 1 }, { "b2_type", 0 }, { "b2_track", 1 }, { "b2_harm", 1 }, { "b2_gain", 3.0f }, { "b2_q", 3.0f },
+                                     { "b3_on", 1 }, { "b3_track", 1 }, { "b3_harm", 2 }, { "b3_gain", -2.0f }, { "b3_q", 5.0f } } },
     };
     return presets;
 }

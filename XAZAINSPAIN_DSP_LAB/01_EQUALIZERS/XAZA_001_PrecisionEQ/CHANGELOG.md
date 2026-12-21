@@ -1,5 +1,13 @@
 # CHANGELOG — XAZA PRECISION EQ
 
+## 1.3.0 — 2026-12-21
+- **Seguimiento de armónicos** por banda (diseño propio; inspiración solo funcional): detector de tono YIN causal
+  sobre la suma mono de la entrada (40–1500 Hz, `DSP/PitchTracker.h`). Con **Track Pitch** activo, la frecuencia de la
+  banda = tono detectado × **Harmonic** (1–16), con deslizamiento de 20 ms; en silencio o sin tono se mantiene la última.
+  Funciona con todos los tipos y con los modos dinámico y Resonance. Sin latencia añadida.
+- Interfaz: botón TRACK PITCH, mando HARMONIC (ocupa el lugar de FREQUENCY), lectura del tono (Hz, nota, cents).
+  Presets: Harmonic Tracker (Vocal), Bass Fundamental Lock. 18 grupos de prueba.
+
 ## 1.2.0 — 2026-12-21
 - Modo **Resonance** por banda (supresión espectral de resonancias, diseño propio): la banda deja de filtrar y define
   una región (tipo/frecuencia/Q) donde los picos estables que sobresalen de la envolvente espectral local se reducen.

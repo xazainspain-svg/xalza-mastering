@@ -90,9 +90,18 @@ Point<float> EqGraph::nodePosition (int b, const Params& p) const
     return { xForFreq (jlimit (fLo, fHi, band.freq)), yForDb (jlimit (-dbRange, dbRange, db)) };
 }
 
+Params EqGraph::liveParams() const
+{
+    auto p = proc.readParams();
+    for (int b = 0; b < numBands; ++b)
+        if (p.bands[(size_t) b].on && p.bands[(size_t) b].track && proc.meters().pitchHz.load() > 0.0f)
+            p.bands[(size_t) b].freq = proc.meters().bandFreqHz[(size_t) b].load();
+    return p;
+}
+
 int EqGraph::hitNode (Point<float> pt) const
 {
-    const auto p = proc.readParams();
+    const auto p = liveParams();
     int best = -1;
     float bestD = 12.0f;
     for (int b = 0; b < numBands; ++b)
@@ -125,7 +134,8 @@ void EqGraph::mouseDrag (const MouseEvent& e)
 {
     if (dragging < 0) return;
     const auto p = proc.readParams();
-    setParam (dragging, "freq", (float) jlimit (fLo, fHi, freqForX (e.position.x)));
+    if (! p.bands[(size_t) dragging].track)   // tracked bands: frequency comes from the pitch
+        setParam (dragging, "freq", (float) jlimit (fLo, fHi, freqForX (e.position.x)));
     const auto t = p.bands[(size_t) dragging].type;
     if (usesGain (t) && ! p.bands[(size_t) dragging].resonance)
     {
@@ -194,6 +204,7 @@ void EqGraph::showBandMenu (int b)
     m.addSubMenu ("Route", routes);
     m.addItem (2, "Dynamic", usesGain (band.type) && ! band.resonance, band.dynamic);
     m.addItem (4, "Resonance (spectral)", true, band.resonance);
+    m.addItem (5, "Track pitch", true, band.track);
     m.addItem (3, band.on ? "Bypass band" : "Enable band");
     m.addSeparator();
     m.addItem (1, "Delete band");
@@ -207,6 +218,7 @@ void EqGraph::showBandMenu (int b)
         if (r == 1) deleteBand (b);
         else if (r == 2) set ("dyn", band.dynamic ? 0.0f : 1.0f);
         else if (r == 4) set ("reso", band.resonance ? 0.0f : 1.0f);
+        else if (r == 5) set ("track", band.track ? 0.0f : 1.0f);
         else if (r == 3) set ("on", band.on ? 0.0f : 1.0f);
         else if (r >= 100 && r < 107) set ("type", (float) (r - 100));
         else if (r >= 200 && r < 205) set ("route", (float) (r - 200));
@@ -262,7 +274,7 @@ void EqGraph::paint (Graphics& g)
         g.setColour (dim.withAlpha (0.18f)); g.fillPath (sp);
     }
 
-    const auto p = proc.readParams();
+    const auto p = liveParams();
     const double fs = proc.currentSampleRate();
     const int cols = jmax (2, getWidth());
 
@@ -378,6 +390,26 @@ void EqGraph::paint (Graphics& g)
     String legend = "double-click: add band / remove band   right-click: band menu   wheel: Q";
     if (anyDyn) legend += "   white: live dynamic curve";
     if (anyReso) legend += "   red: live resonance reduction";
+    bool anyTrack = false;
+    for (const auto& band : p.bands) anyTrack = anyTrack || (band.on && band.track);
+    if (anyTrack)
+    {
+        const float hz = proc.meters().pitchHz.load();
+        const bool voiced = proc.meters().pitchVoiced.load();
+        String t = "PITCH  ";
+        if (hz > 0.0f)
+        {
+            static const char* names[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+            const double midi = 69.0 + 12.0 * std::log2 (hz / 440.0);
+            const int nn = (int) std::lround (midi);
+            const int cents = (int) std::lround (100.0 * (midi - nn));
+            t << String (hz, 1) << " Hz  " << names[((nn % 12) + 12) % 12] << String (nn / 12 - 1)
+              << (cents >= 0 ? "  +" : "  ") << String (cents) << " ct" << (voiced ? "" : "  (held)");
+        }
+        else t << "--";
+        g.setColour (voiced ? green : dim); g.setFont (FontOptions (13.0f, Font::bold));
+        g.drawText (t, r.reduced (10.0f, 22.0f).toNearestInt(), Justification::bottomLeft);
+    }
     if (anySide) legend += "   side path (amber)";
     if (anyRight) legend += "   right path (blue)";
     g.drawText (legend, r.reduced (8.0f, 4.0f).toNearestInt(), Justification::topRight);
@@ -408,7 +440,7 @@ PrecisionEqEditor::PrecisionEqEditor (PrecisionEqProcessor& p)
     for (int r = 0; r < 5; ++r) routes.add (routeName ((Route) r));
     type.addItemList (types, 1); slope.addItemList (slopes, 1); route.addItemList (routes, 1);
     for (auto* c : { &type, &slope, &route, &presets }) content.addAndMakeVisible (*c);
-    for (auto* t : { &bandOn, &bandDyn, &bandReso, &autoGain, &analyser }) content.addAndMakeVisible (*t);
+    for (auto* t : { &bandOn, &bandDyn, &bandReso, &bandTrack, &autoGain, &analyser }) content.addAndMakeVisible (*t);
     setupKnob (freq, "FREQUENCY");
     setupKnob (gain, "GAIN");
     setupKnob (q, "Q");
@@ -419,6 +451,7 @@ PrecisionEqEditor::PrecisionEqEditor (PrecisionEqProcessor& p)
     setupKnob (range, "RANGE");
     setupKnob (sens, "SENSITIVITY");
     setupKnob (width, "WIDTH");
+    setupKnob (harm, "HARMONIC");
     setupKnob (output, "OUTPUT");
     outAtt = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, "output", output.slider);
     autoAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (proc.state, "autogain", autoGain);
@@ -462,13 +495,14 @@ void PrecisionEqEditor::selectBand (int b)
     selected = jlimit (0, numBands - 1, b);
     auto& s = proc.state;
     // attachments are rebuilt for the selected band (old ones first, so no control drives two parameters)
-    onAtt.reset(); dynAtt.reset(); resoAtt.reset(); typeAtt.reset(); slopeAtt.reset(); routeAtt.reset();
-    for (auto* k : { &freq, &gain, &q, &thresh, &ratio, &attack, &release, &range, &sens, &width }) k->attachment.reset();
+    onAtt.reset(); dynAtt.reset(); resoAtt.reset(); trackAtt.reset(); typeAtt.reset(); slopeAtt.reset(); routeAtt.reset();
+    for (auto* k : { &freq, &gain, &q, &thresh, &ratio, &attack, &release, &range, &sens, &width, &harm }) k->attachment.reset();
     dynAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (s, PrecisionEqProcessor::pid (selected, "dyn"), bandDyn);
     auto attach = [&] (Knob& k, const char* field)
     { k.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (s, PrecisionEqProcessor::pid (selected, field), k.slider); };
     attach (thresh, "thresh"); attach (ratio, "ratio"); attach (attack, "attack"); attach (release, "release"); attach (range, "range");
-    attach (sens, "sens"); attach (width, "width");
+    attach (sens, "sens"); attach (width, "width"); attach (harm, "harm");
+    trackAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (s, PrecisionEqProcessor::pid (selected, "track"), bandTrack);
     resoAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (s, PrecisionEqProcessor::pid (selected, "reso"), bandReso);
     onAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (s, PrecisionEqProcessor::pid (selected, "on"), bandOn);
     typeAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (s, PrecisionEqProcessor::pid (selected, "type"), type);
@@ -510,7 +544,9 @@ void PrecisionEqEditor::resized()
     auto row1 = tabs.removeFromTop (28);
     bandOn.setBounds (row1.withWidth (110).reduced (0, 3));
     bandDyn.setBounds (row1.withTrimmedLeft (116).withWidth (110).reduced (0, 3));
-    bandReso.setBounds (tabs.removeFromTop (28).withTrimmedLeft (116).withWidth (116).reduced (0, 3));
+    auto row2 = tabs.removeFromTop (28);
+    bandTrack.setBounds (row2.withWidth (110).reduced (0, 3));
+    bandReso.setBounds (row2.withTrimmedLeft (116).withWidth (116).reduced (0, 3));
     c.removeFromLeft (12);
     auto combos = c.removeFromLeft (150);
     type.setBounds (combos.removeFromTop (30).reduced (0, 2)); combos.removeFromTop (8);
@@ -518,7 +554,9 @@ void PrecisionEqEditor::resized()
     route.setBounds (combos.removeFromTop (30).reduced (0, 2));
     c.removeFromLeft (10);
     auto placeKnob = [] (Knob& k, Rectangle<int> r) { k.label.setBounds (r.removeFromTop (16)); k.slider.setBounds (r); };
-    for (auto* k : { &freq, &gain, &q }) placeKnob (*k, c.removeFromLeft (80));
+    const auto fSlot = c.removeFromLeft (80);
+    placeKnob (freq, fSlot); placeKnob (harm, fSlot);   // same slot: frequency, or harmonic while tracking
+    for (auto* k : { &gain, &q }) placeKnob (*k, c.removeFromLeft (80));
     c.removeFromLeft (14);
     auto dyn = c.removeFromLeft (6 * 64);
     dynamicArea = dyn.expanded (5, 3);
@@ -581,6 +619,8 @@ void PrecisionEqEditor::timerCallback()
     bandDyn.setEnabled (dynOk);
     thresh.slider.setVisible (! p.resonance); thresh.label.setVisible (! p.resonance);
     sens.slider.setVisible (p.resonance); sens.label.setVisible (p.resonance);
+    freq.slider.setVisible (! p.track); freq.label.setVisible (! p.track);
+    harm.slider.setVisible (p.track); harm.label.setVisible (p.track);
     range.label.setText (p.resonance ? "DEPTH" : "RANGE", dontSendNotification);
     gain.slider.setEnabled (usesGain (p.type) && ! p.resonance);
     thresh.slider.setEnabled (dynOk && p.dynamic);

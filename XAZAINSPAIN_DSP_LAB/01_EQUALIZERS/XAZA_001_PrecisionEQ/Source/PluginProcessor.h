@@ -64,7 +64,7 @@ private:
     int dryPos = 0, reportedLatency = 0;
     std::atomic<bool> isProcessing { false };
     std::atomic<double> sampleRateForDisplay { 48000.0 };
-    std::array<std::array<std::atomic<float>*, 16>, xaza::eq::numBands> bandParams {};
+    std::array<std::array<std::atomic<float>*, 18>, xaza::eq::numBands> bandParams {};
     std::atomic<float>* outputParam = nullptr;
     std::atomic<float>* autoGainParam = nullptr;
 

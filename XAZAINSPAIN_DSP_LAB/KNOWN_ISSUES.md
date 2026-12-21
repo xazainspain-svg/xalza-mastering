@@ -12,4 +12,5 @@
 | K-008 | Precision EQ | Mejora | Sin modo de fase lineal en 1.0.0 | Abierto — IMPROVEMENTS I-3 |
 | K-009 | Precision EQ | Menor | Campanas estrechas > 15 kHz a 44,1 kHz se desvían hasta ~1,3 dB del analógico (bilineal: 7,9 dB) | Abierto — IMPROVEMENTS I-1 |
 | K-010 | Precision EQ | Mejora | Modo espectral tipo supresor de resonancias no implementado; ubicación pendiente de decisión del usuario | Resuelto en 1.2.0 (modo Resonance) |
+| K-012 | Precision EQ | A investigar | pluginval nivel 10 (Linux, Xvfb, con editor) terminó 1 vez con segfault durante "Fuzz parameters" en 1.3.0; 10 repeticiones posteriores (incl. misma semilla, bajo gdb) OK; ASan del motor limpio | Abierto — vigilar en CI Win/mac |
 | K-011 | Precision EQ | Menor | Activar/desactivar el modo Resonance cambia la latencia (0 ↔ ~21 ms); el host la reajusta, con hueco/fundido de 5 ms; resolución gruesa en graves (fs/N ≈ 47 Hz) | Abierto — IMPROVEMENTS I-4 |

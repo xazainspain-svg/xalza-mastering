@@ -1,0 +1,15 @@
+# XAZAINSPAIN preset
+format=1
+name=Bass Fundamental Lock
+# plugin: XAZA Precision EQ (APVTS parameter IDs; unlisted parameters = defaults)
+b2_gain=3.0
+b2_harm=1
+b2_on=1
+b2_q=3.0
+b2_track=1
+b2_type=0
+b3_gain=-2.0
+b3_harm=2
+b3_on=1
+b3_q=5.0
+b3_track=1

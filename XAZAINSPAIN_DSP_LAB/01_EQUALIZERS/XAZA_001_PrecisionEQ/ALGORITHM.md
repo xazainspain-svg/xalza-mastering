@@ -49,6 +49,16 @@ Sin exceso las ganancias son exactamente 1 → salida = entrada retrasada N mues
 La latencia (N) se notifica al host solo mientras hay alguna banda en modo Resonance; el cambio de modo hace un
 fundido de 5 ms. Resolución: fs/N ≈ 47 Hz (48 kHz) → por debajo de ~200 Hz la detección es gruesa (INFERIDO de N).
 
+## 3c. Seguimiento de armónicos (por banda, 1.3) — `DSP/PitchTracker.h`
+YIN causal (de Cheveigné y Kawahara, JASA 2002 — método publicado) sobre la suma mono de la **entrada**, diezmada a
+~12 kHz tras un paso bajo Butterworth de 4.º orden; rango 40–1500 Hz; análisis cada 64 muestras diezmadas (~5,3 ms):
+función diferencia, normalización por media acumulada, primer mínimo bajo 0,12, interpolación parabólica sobre la
+función diferencia sin normalizar, mediana de las 3 últimas estimaciones. Sin tono (o < −70 dBFS) se mantiene el último.
+Banda con Track: frecuencia objetivo = f0 × Harmonic (limitada a 10 Hz…0,49·fs), recorrida con el suavizado
+logarítmico de 20 ms de la banda (sin clics: la interpolación de coeficientes de §2 sigue activa). La estimación describe
+los ~25 ms previos de entrada (ventana + salto): en notas rápidas la banda llega con ese retraso (no hay anticipación).
+Auto gain usa la frecuencia fijada de la banda, no la seguida (estimación estática).
+
 ## 4. Auto gain (estimación estática)
 Compensación = −10·log10( Σ w(f)·|H(f)|² / Σ w(f) ), 120 frecuencias log entre 20 Hz y 20 kHz (peso igual por
 octava = ruido rosa), w = |K(f)|² (ponderación K de BS.1770). Media de los caminos izquierdo y derecho; las bandas

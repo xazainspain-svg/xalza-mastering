@@ -1,8 +1,8 @@
 # XAZA PRECISION EQ
 
-**XAZAINSPAIN AUDIO TECHNOLOGIES · catálogo 001 · v1.2.0**
+**XAZAINSPAIN AUDIO TECHNOLOGIES · catálogo 001 · v1.3.0**
 
-Ecualizador paramétrico de mastering original: hasta 24 bandas creadas a demanda, cada una estática, dinámica o de supresión de resonancias (modo espectral), fase mínima y latencia cero (salvo el modo Resonance, ~21 ms), diseños "matched" al
+Ecualizador paramétrico de mastering original: hasta 24 bandas creadas a demanda, cada una estática, dinámica o de supresión de resonancias (modo espectral), fase mínima y latencia cero (salvo el modo Resonance, ~21 ms), con seguimiento de armónicos (las bandas siguen el tono detectado), diseños "matched" al
 prototipo analógico (sin el estrechamiento de agudos cerca de Nyquist de los diseños bilineales), ruteo por banda
 estéreo / mid / side / izquierda / derecha, automatización sin clics y curva en pantalla = respuesta real.
 
@@ -26,10 +26,12 @@ estéreo / mid / side / izquierda / derecha, automatización sin clics y curva e
 | Resonance | on/off | la banda no filtra: reduce picos estables que sobresalen de la envolvente espectral en su región (ALGORITHM.md §3b) |
 | Sensitivity | 0 … 24 dB | cuánto debe sobresalir un pico de la envolvente local para reducirse (menos = más acción) |
 | Envelope Width | 0,25 … 4 oct | ancho de la envolvente de referencia (más ancho = detecta picos más anchos) |
+| Track Pitch | on/off | la frecuencia sigue al tono detectado en la entrada (40–1500 Hz) × Harmonic; sin tono se mantiene la última |
+| Harmonic | 1 … 16 | múltiplo del tono fundamental (1 = f0) |
 
 Globales: **Output** (−24 … +24 dB), **Auto Gain** (compensación estática de sonoridad K-ponderada, ver ALGORITHM.md),
 **Bypass** (fundido de 20 ms; seco retrasado la latencia vigente). Interfaz: doble clic en vacío crea una banda y sobre un nodo la borra, clic derecho = menú de banda, nodos arrastrables (frecuencia/ganancia), rueda = Q, curva dinámica en vivo (blanca), reducción de resonancias en vivo (roja),
-analizador FFT post-EQ, curva del camino side/derecho cuando se usan, ventana escalable 60–200 %, 11 presets de fábrica.
+analizador FFT post-EQ, curva del camino side/derecho cuando se usan, ventana escalable 60–200 %, lectura del tono detectado, 13 presets de fábrica.
 
 ![Modo Resonance medido](Documentation/resonance_demo.png)
 
