@@ -1,0 +1,17 @@
+# XAZAINSPAIN preset
+format=1
+name=Low-End Tidy
+# plugin: XAZA Precision EQ (APVTS parameter IDs; unlisted parameters = defaults)
+b1_freq=30
+b1_on=1
+b1_slope=4
+b1_type=3
+b2_freq=150
+b2_on=1
+b2_route=2
+b2_slope=1
+b2_type=3
+b3_freq=220
+b3_gain=-2.0
+b3_on=1
+b3_q=1.2

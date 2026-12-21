@@ -1,0 +1,210 @@
+#include "PluginProcessor.h"
+#include "PluginEditor.h"
+
+using namespace juce;
+using namespace xaza::eq;
+
+namespace
+{
+const char* fieldNames[] = { "on", "type", "freq", "gain", "q", "slope", "route" };
+enum Field { fOn, fType, fFreq, fGain, fQ, fSlope, fRoute };
+
+NormalisableRange<float> logRange (float lo, float hi)
+{
+    return { lo, hi,
+             [] (float a, float b, float t) { return a * std::pow (b / a, t); },
+             [] (float a, float b, float v) { return std::log (v / a) / std::log (b / a); },
+             [] (float, float, float v) { return v; } };
+}
+
+const float defaultFreqs[numBands] = { 30.0f, 100.0f, 250.0f, 800.0f, 2500.0f, 6000.0f, 10000.0f, 18000.0f };
+const BandType defaultTypes[numBands] = { BandType::LowCut, BandType::LowShelf, BandType::Bell, BandType::Bell,
+                                          BandType::Bell, BandType::Bell, BandType::HighShelf, BandType::HighCut };
+}
+
+AudioProcessorValueTreeState::ParameterLayout PrecisionEqProcessor::createLayout()
+{
+    AudioProcessorValueTreeState::ParameterLayout l;
+    StringArray types, slopes, routes;
+    for (int t = 0; t < 7; ++t) types.add (typeName ((BandType) t));
+    for (int s : slopesDbPerOct) slopes.add (String (s) + " dB/oct");
+    for (int r = 0; r < 5; ++r) routes.add (routeName ((Route) r));
+
+    for (int b = 0; b < numBands; ++b)
+    {
+        const String n = "Band " + String (b + 1) + " ";
+        auto group = std::make_unique<AudioProcessorParameterGroup> ("band" + String (b + 1), n.trim(), "|");
+        group->addChild (std::make_unique<AudioParameterBool> (ParameterID { pid (b, "on"), 1 }, n + "On", false));
+        group->addChild (std::make_unique<AudioParameterChoice> (ParameterID { pid (b, "type"), 1 }, n + "Type", types, (int) defaultTypes[b]));
+        group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "freq"), 1 }, n + "Frequency", logRange ((float) minFreq, (float) maxFreq), defaultFreqs[b],
+            AudioParameterFloatAttributes().withLabel ("Hz").withStringFromValueFunction ([] (float v, int)
+                { return v >= 1000.0f ? String (v / 1000.0f, 2) + " kHz" : String (v, 1) + " Hz"; })));
+        group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "gain"), 1 }, n + "Gain", NormalisableRange<float> (-30.0f, 30.0f, 0.01f), 0.0f,
+            AudioParameterFloatAttributes().withLabel ("dB").withStringFromValueFunction ([] (float v, int) { return String (v, 2) + " dB"; })));
+        group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "q"), 1 }, n + "Q", logRange (0.1f, 40.0f), 0.707f,
+            AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String (v, 3); })));
+        group->addChild (std::make_unique<AudioParameterChoice> (ParameterID { pid (b, "slope"), 1 }, n + "Slope", slopes, 3));
+        group->addChild (std::make_unique<AudioParameterChoice> (ParameterID { pid (b, "route"), 1 }, n + "Route", routes, 0));
+        l.add (std::move (group));
+    }
+    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "output", 1 }, "Output", NormalisableRange<float> (-24.0f, 24.0f, 0.01f), 0.0f,
+        AudioParameterFloatAttributes().withLabel ("dB").withStringFromValueFunction ([] (float v, int) { return String (v, 2) + " dB"; })));
+    l.add (std::make_unique<AudioParameterBool> (ParameterID { "autogain", 1 }, "Auto Gain", false));
+    l.add (std::make_unique<AudioParameterBool> (ParameterID { "bypass", 1 }, "Bypass", false));
+    return l;
+}
+
+PrecisionEqProcessor::PrecisionEqProcessor()
+    : AudioProcessor (BusesProperties().withInput ("Input", AudioChannelSet::stereo(), true)
+                                       .withOutput ("Output", AudioChannelSet::stereo(), true)),
+      state (*this, nullptr, "XazaPrecisionEQ", createLayout())
+{
+    bypassParam = dynamic_cast<AudioParameterBool*> (state.getParameter ("bypass"));
+    for (int b = 0; b < numBands; ++b)
+        for (int f = 0; f < 7; ++f)
+            bandParams[(size_t) b][(size_t) f] = state.getRawParameterValue (pid (b, fieldNames[f]));
+    outputParam = state.getRawParameterValue ("output");
+    autoGainParam = state.getRawParameterValue ("autogain");
+}
+
+bool PrecisionEqProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+{
+    const auto out = layouts.getMainOutputChannelSet();
+    if (out != AudioChannelSet::mono() && out != AudioChannelSet::stereo()) return false;
+    return layouts.getMainInputChannelSet() == out;
+}
+
+Params PrecisionEqProcessor::readParams() const
+{
+    Params p;
+    for (int b = 0; b < numBands; ++b)
+    {
+        const auto& v = bandParams[(size_t) b];
+        auto& d = p.bands[(size_t) b];
+        d.on = v[fOn]->load() > 0.5f;
+        d.type = (BandType) jlimit (0, 6, (int) v[fType]->load());
+        d.freq = v[fFreq]->load();
+        d.gainDb = v[fGain]->load();
+        d.q = v[fQ]->load();
+        d.slope = jlimit (0, numSlopes - 1, (int) v[fSlope]->load());
+        d.route = (Route) jlimit (0, 4, (int) v[fRoute]->load());
+    }
+    p.outputDb = outputParam->load();
+    p.autoGain = autoGainParam->load() > 0.5f;
+    return p;
+}
+
+void PrecisionEqProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
+{
+    const int chans = jmax (1, getTotalNumOutputChannels());
+    sampleRateForDisplay = sampleRate;
+    engine.prepare (sampleRate, jmax (16, samplesPerBlock), chans);
+    engine.snapParams (readParams());
+    setLatencySamples (0);
+    bypassMix.prepare (sampleRate, 0.02, bypassParam->get() ? 1.0 : 0.0);
+    for (auto& d : dryScratch) d.assign ((size_t) jmax (16, samplesPerBlock), 0.0f);
+    analyserFifo.reset();
+}
+
+void PrecisionEqProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
+{
+    juce::ScopedNoDenormals noDenormals;
+    const int n = buffer.getNumSamples(), chans = jmin (2, buffer.getNumChannels());
+    for (int c = getTotalNumInputChannels(); c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, n);
+    if (n == 0) return;
+
+    bypassMix.setTarget (bypassParam->get() ? 1.0 : 0.0);
+    const bool bypassActive = bypassMix.isSmoothing() || bypassMix.getCurrent() > 0.0;
+    if (bypassActive)
+    {
+        if ((int) dryScratch[0].size() < n)
+            for (auto& d : dryScratch) d.resize ((size_t) n);   // only if the host exceeds the announced block size
+        for (int c = 0; c < chans; ++c) std::copy_n (buffer.getReadPointer (c), n, dryScratch[(size_t) c].data());
+    }
+
+    engine.setParams (readParams());
+    float* ptrs[2] = { buffer.getWritePointer (0), chans > 1 ? buffer.getWritePointer (1) : nullptr };
+    engine.process (ptrs, n);
+
+    if (bypassActive)   // zero latency: the dry copy is already aligned
+        for (int i = 0; i < n; ++i)
+        {
+            const float b = (float) bypassMix.next();
+            for (int c = 0; c < chans; ++c)
+            {
+                auto* d = buffer.getWritePointer (c);
+                d[i] += b * (dryScratch[(size_t) c][(size_t) i] - d[i]);
+            }
+        }
+
+    // analyser feed (mono sum); drops samples if the editor is closed and the FIFO is full
+    const auto scope = analyserFifo.write (n);
+    auto feed = [&] (int start, int size, int offset)
+    {
+        for (int i = 0; i < size; ++i)
+        {
+            float v = buffer.getSample (0, offset + i);
+            if (chans > 1) v = 0.5f * (v + buffer.getSample (1, offset + i));
+            analyserBuffer[(size_t) (start + i)] = v;
+        }
+    };
+    if (scope.blockSize1 > 0) feed (scope.startIndex1, scope.blockSize1, 0);
+    if (scope.blockSize2 > 0) feed (scope.startIndex2, scope.blockSize2, scope.blockSize1);
+}
+
+const std::vector<PrecisionEqProcessor::FactoryPreset>& PrecisionEqProcessor::factoryPresets()
+{
+    // values: { "bN_field", value } (type/slope/route as choice indices). Unlisted parameters are reset to defaults.
+    static const std::vector<FactoryPreset> presets {
+        { "Init", {} },
+        { "Master Polish", { { "b1_on", 1 }, { "b1_type", 3 }, { "b1_freq", 25 }, { "b1_slope", 3 },
+                             { "b2_on", 1 }, { "b2_freq", 90 }, { "b2_gain", 1.0f },
+                             { "b4_on", 1 }, { "b4_freq", 350 }, { "b4_gain", -1.2f }, { "b4_q", 0.8f },
+                             { "b7_on", 1 }, { "b7_freq", 12000 }, { "b7_gain", 1.5f } } },
+        { "Air Lift (Mid/Side)", { { "b7_on", 1 }, { "b7_freq", 14000 }, { "b7_gain", 2.5f }, { "b7_route", 2 },
+                                   { "b6_on", 1 }, { "b6_freq", 9000 }, { "b6_gain", 1.0f }, { "b6_q", 0.5f }, { "b6_route", 1 } } },
+        { "Low-End Tidy", { { "b1_on", 1 }, { "b1_type", 3 }, { "b1_freq", 30 }, { "b1_slope", 4 },
+                            { "b2_on", 1 }, { "b2_type", 3 }, { "b2_freq", 150 }, { "b2_slope", 1 }, { "b2_route", 2 },
+                            { "b3_on", 1 }, { "b3_freq", 220 }, { "b3_gain", -2.0f }, { "b3_q", 1.2f } } },
+        { "Vocal Presence", { { "b1_on", 1 }, { "b1_type", 3 }, { "b1_freq", 80 }, { "b1_slope", 3 },
+                              { "b4_on", 1 }, { "b4_freq", 300 }, { "b4_gain", -2.0f }, { "b4_q", 1.0f },
+                              { "b5_on", 1 }, { "b5_freq", 3200 }, { "b5_gain", 2.5f }, { "b5_q", 0.9f },
+                              { "b7_on", 1 }, { "b7_freq", 11000 }, { "b7_gain", 2.0f } } },
+        { "Harshness Control", { { "b5_on", 1 }, { "b5_freq", 2800 }, { "b5_gain", -2.5f }, { "b5_q", 2.5f },
+                                 { "b6_on", 1 }, { "b6_freq", 6500 }, { "b6_gain", -2.0f }, { "b6_q", 3.0f } } },
+        { "Kick/Bass Separation", { { "b2_on", 1 }, { "b2_type", 0 }, { "b2_freq", 55 }, { "b2_gain", 2.0f }, { "b2_q", 1.4f },
+                                    { "b3_on", 1 }, { "b3_freq", 110 }, { "b3_gain", -2.5f }, { "b3_q", 1.8f } } },
+        { "Gentle Tilt Brighter", { { "b4_on", 1 }, { "b4_type", 6 }, { "b4_freq", 1000 }, { "b4_gain", 2.0f } } },
+    };
+    return presets;
+}
+
+void PrecisionEqProcessor::applyFactoryPreset (int index)
+{
+    const auto& list = factoryPresets();
+    if (index < 0 || index >= (int) list.size()) return;
+    for (auto* p : getParameters())
+        if (auto* rp = dynamic_cast<RangedAudioParameter*> (p); rp != nullptr && rp->getParameterID() != "bypass")
+            rp->setValueNotifyingHost (rp->getDefaultValue());
+    for (const auto& [id, value] : list[(size_t) index].values)
+        if (auto* p = state.getParameter (id))
+            p->setValueNotifyingHost (p->convertTo0to1 (value));
+}
+
+void PrecisionEqProcessor::getStateInformation (MemoryBlock& destData)
+{
+    auto s = state.copyState();
+    s.setProperty ("formatVersion", 1, nullptr);
+    if (auto xml = s.createXml()) copyXmlToBinary (*xml, destData);
+}
+
+void PrecisionEqProcessor::setStateInformation (const void* data, int sizeInBytes)
+{
+    if (auto xml = getXmlFromBinary (data, sizeInBytes))
+        if (xml->hasTagName (state.state.getType()))
+            state.replaceState (ValueTree::fromXml (*xml));
+}
+
+AudioProcessorEditor* PrecisionEqProcessor::createEditor() { return new PrecisionEqEditor (*this); }
+
+AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new PrecisionEqProcessor(); }

@@ -1,0 +1,54 @@
+# TEST_REPORT — XAZA PRECISION EQ 1.0.0
+
+Fecha: 2026-12-21 · Entorno: contenedor Linux x86-64 (Intel Xeon 2,3 GHz), GCC 13.3, CMake 3.28, JUCE 9.0.7.
+Todo es **MEDIDO** y reproducible (`Tests/EngineTests.cpp` con `XAZA_REPORT=1`, `Benchmarks/`).
+Windows/macOS: compilación, pruebas y pluginval en CI; **sin prueba en DAW todavía**.
+
+## 1. Resumen
+| Comprobación | Resultado |
+|---|---|
+| Pruebas del motor (Catch2) | **9/9 grupos OK** |
+| Pruebas de XazaDSP Core 1.1 | **19/19 grupos OK** |
+| pluginval 1.0.4, nivel 10, en proceso, con editor (Xvfb), 44,1/48/96 kHz × bloques 64–1024 | **SUCCESS** (VST3 Linux) |
+| AddressSanitizer + UBSan (motor y Core) | ver §6 |
+| Curva mostrada vs respuesta al impulso medida (8 bandas de todos los tipos) | **máx. 2,2·10⁻⁷ dB** |
+| Ajustes neutros (8 bandas a 0 dB) | **salida idéntica bit a bit** |
+| Salida con bloques 1/7/333/512/1024 (y con automatización 1/16/64/512/1024) | **idéntica bit a bit** |
+| Latencia | **0 muestras** |
+
+## 2. Fidelidad al prototipo analógico (error máximo 20 Hz–20 kHz, dB) — `Benchmarks/results/response_error.csv`
+| Caso | 44,1 kHz XAZA | 44,1 kHz bilineal | 48 kHz XAZA | 48 kHz bilineal |
+|---|---|---|---|---|
+| Bell +12 dB Q1 @ 10 kHz | 0,68 | 3,82 | 0,63 | 3,30 |
+| Bell +12 dB Q1 @ 16 kHz | 1,29 | 7,85 | 1,00 | 6,05 |
+| Bell −9 dB Q4 @ 12 kHz | 0,24 | 2,48 | 0,20 | 2,08 |
+| High shelf +6 dB @ 8 kHz | 0,06 | 0,47 | 0,05 | 0,40 |
+| High shelf −6 dB @ 16 kHz | 0,37 | 1,75 | 0,23 | 1,49 |
+| Low shelf +6 dB @ 100 Hz | 0,00 | 0,00 | 0,00 | 0,00 |
+
+Cortes (donde la respuesta analógica es > −12 dB): High Cut 24 dB/oct @ 10 kHz 0,38 dB (44,1 k) / 0,27 dB (48 k);
+Low Cut 12 dB/oct @ 5 kHz 0,004 dB; Tilt 0,008 dB. Gráfica: `Documentation/response_vs_analog.png`.
+Límite conocido: el error crece en campanas estrechas por encima de ~15 kHz a 44,1 kHz (IMPROVEMENTS.md I-1).
+
+## 3. Clics y automatización
+- Salto 0 → +12 dB (campana 1 kHz sobre tono de 1 kHz): energía por encima de 4 kHz **−115 dB** respecto al tono.
+- 2 s de cambios aleatorios cada 50 ms de ganancia, frecuencia, tipo, pendiente, ruta y on/off: paso máximo entre
+  muestras 0,050 frente al límite de una señal lisa de igual pico 0,164 → sin discontinuidades.
+
+## 4. Auto gain (ruido rosa 20 s, BS.1770 integrado)
+| Ajuste | Compensación | ΔLUFS |
+|---|---|---|
+| High shelf +6 dB @ 3 kHz | −3,70 dB | +0,13 |
+| Low shelf −6 dB @ 150 Hz + bell +4 dB @ 2,5 kHz | −1,28 dB | −0,01 |
+| Low cut 24 dB/oct @ 120 Hz + tilt +4 dB | −0,78 dB | +0,06 |
+
+## 5. CPU (`Benchmarks/results/cpu_benchmark.csv`, % de un núcleo, estéreo, una banda automatizada)
+| | 48 kHz | 96 kHz |
+|---|---|---|
+| Bandas apagadas | 0,03 | 0,06 |
+| 8 campanas | 0,40 | 0,79 |
+| 6 campanas + 2 cortes de 96 dB/oct | 0,56 | 1,15 |
+| Igual, alternando mid/side | 0,45 | 0,89 |
+
+## 6. Sanitizers
+AddressSanitizer + UndefinedBehaviorSanitizer (GCC, Debug -O1), 2026-12-21: motor 9/9 grupos y Core 19/19 grupos OK, **sin informes**.

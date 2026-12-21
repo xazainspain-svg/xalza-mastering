@@ -1,7 +1,7 @@
 // XazaDSP Core - umbrella header. XAZAINSPAIN AUDIO TECHNOLOGIES.
 #pragma once
 #define XAZADSP_VERSION_MAJOR 1
-#define XAZADSP_VERSION_MINOR 0
+#define XAZADSP_VERSION_MINOR 1
 #define XAZADSP_VERSION_PATCH 0
 
 #include "Common.h"
@@ -17,3 +17,4 @@
 #include "MultiBand.h"
 #include "Analysis.h"
 #include "Presets.h"
+#include "MatchedFilter.h"

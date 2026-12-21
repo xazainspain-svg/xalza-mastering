@@ -1,0 +1,8 @@
+# XAZAINSPAIN preset
+format=1
+name=Gentle Tilt Brighter
+# plugin: XAZA Precision EQ (APVTS parameter IDs; unlisted parameters = defaults)
+b4_freq=1000
+b4_gain=2.0
+b4_on=1
+b4_type=6

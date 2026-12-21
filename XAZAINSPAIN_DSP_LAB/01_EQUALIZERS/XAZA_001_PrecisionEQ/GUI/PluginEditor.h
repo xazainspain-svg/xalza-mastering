@@ -1,0 +1,102 @@
+// XAZA PRECISION EQ - editor. XAZAINSPAIN visual identity: graphite, matte surfaces, technological green.
+#pragma once
+#include <juce_audio_utils/juce_audio_utils.h>
+#include <juce_dsp/juce_dsp.h>
+#include "PluginProcessor.h"
+
+namespace xazaui
+{
+    const juce::Colour background { 0xff1b1e21 }, panel { 0xff24282c }, panelEdge { 0xff31363b },
+                       text { 0xffd9dee2 }, dim { 0xff8a939b }, green { 0xff2fd67b }, greenDim { 0xff1d7a49 }, warn { 0xffe0b341 };
+
+    class LookAndFeel : public juce::LookAndFeel_V4
+    {
+    public:
+        LookAndFeel();
+        void drawRotarySlider (juce::Graphics&, int x, int y, int w, int h, float pos, float start, float end, juce::Slider&) override;
+        void drawToggleButton (juce::Graphics&, juce::ToggleButton&, bool highlighted, bool down) override;
+        void drawComboBox (juce::Graphics&, int w, int h, bool down, int bx, int by, int bw, int bh, juce::ComboBox&) override;
+    };
+
+    juce::Colour bandColour (int band);
+}
+
+/** Frequency-response display: analyser, total curve (exact digital response), draggable band nodes. */
+class EqGraph : public juce::Component
+{
+public:
+    EqGraph (PrecisionEqProcessor&, std::function<void (int)> onSelect);
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseDrag (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
+    void mouseDoubleClick (const juce::MouseEvent&) override;
+    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
+
+    void setSelected (int b) { selected = b; repaint(); }
+    void setSpectrum (const std::vector<float>& db) { spectrum = db; }
+    bool showAnalyser = true;
+
+    static constexpr double fLo = 20.0, fHi = 20000.0, dbRange = 18.0;
+
+private:
+    float xForFreq (double f) const;
+    double freqForX (float x) const;
+    float yForDb (double db) const;
+    double dbForY (float y) const;
+    juce::Point<float> nodePosition (int band, const xaza::eq::Params&) const;
+    int hitNode (juce::Point<float>) const;
+    void setParam (int band, const char* field, float value);
+
+    PrecisionEqProcessor& proc;
+    std::function<void (int)> onSelect;
+    int selected = 0, dragging = -1;
+    std::vector<float> spectrum;
+};
+
+class PrecisionEqEditor : public juce::AudioProcessorEditor, private juce::Timer
+{
+public:
+    explicit PrecisionEqEditor (PrecisionEqProcessor&);
+    ~PrecisionEqEditor() override;
+    void paint (juce::Graphics&) override;
+    void resized() override;
+
+private:
+    void timerCallback() override;
+    void selectBand (int b);
+    void updateAnalyser();
+
+    struct Knob
+    {
+        juce::Slider slider { juce::Slider::RotaryHorizontalVerticalDrag, juce::Slider::TextBoxBelow };
+        juce::Label label;
+        std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
+    };
+    void setupKnob (Knob&, const char* name);
+
+    PrecisionEqProcessor& proc;
+    xazaui::LookAndFeel lnf;
+    juce::Component content;   // laid out at the design size, scaled as a whole
+    EqGraph graph;
+    std::array<juce::TextButton, xaza::eq::numBands> bandTabs;
+    juce::ToggleButton bandOn { "ON" }, autoGain { "AUTO GAIN" }, analyser { "ANALYSER" };
+    juce::ComboBox type, slope, route, presets;
+    Knob freq, gain, q, output;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> onAtt, autoAtt;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> typeAtt, slopeAtt, routeAtt;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> outAtt;
+    int selected = 0;
+    float inPeak = -120.0f, outPeak = -120.0f;
+
+    // analyser
+    static constexpr int fftOrder = 13, fftSize = 1 << fftOrder;
+    juce::dsp::FFT fft { fftOrder };
+    std::vector<float> ring = std::vector<float> ((size_t) fftSize, 0.0f), fftData = std::vector<float> ((size_t) fftSize * 2, 0.0f), window;
+    int ringPos = 0;
+    std::vector<float> smoothedDb;
+
+    juce::Rectangle<int> graphArea, controlArea, meterArea;
+    static constexpr int designW = 1000, designH = 600;
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PrecisionEqEditor)
+};

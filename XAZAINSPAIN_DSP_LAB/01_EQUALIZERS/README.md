@@ -1,2 +1,2 @@
 # 01_EQUALIZERS
-Sin proyectos todavía. Ver MASTER_PLAN.md para el orden de desarrollo.
+- `XAZA_001_PrecisionEQ/` — XAZA Precision EQ 1.0.0 (paramétrico 8 bandas, fase mínima, analog-matched).

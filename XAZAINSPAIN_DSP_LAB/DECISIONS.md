@@ -12,3 +12,6 @@
 | D-008 | 2026-12-20 | Presets de fábrica en la interfaz, no como programas del host | Lección de la colección: con varios programas pluginval falla la restauración de estado |
 | D-009 | 2026-12-20 | `build.yml` ignora `XAZAINSPAIN_DSP_LAB/**`; el laboratorio tiene su propio workflow | Evitar 1,5 h de CI de la colección por cambios del laboratorio |
 | D-010 | 2026-12-20 | Los ZIP de 15_RELEASES no se versionan; se publican en la carpeta del proyecto | Evitar binarios en el historial de git |
+| D-011 | 2026-12-21 | Precision EQ 1.0: fase mínima, latencia cero, diseños "matched" (Vicanek generalizado) en vez de sobremuestreo | Error frente al analógico ≤ 1,3 dB en el peor caso medido (bilineal 7,9 dB) sin latencia; modo lineal aplazado a 1.1 |
+| D-012 | 2026-12-21 | Interpolación de coeficientes muestra a muestra sobre rejilla fija de 16 | Salto de ganancia −74 dB → −115 dB; salida independiente del bloque |
+| D-013 | 2026-12-21 | `MatchedFilter.h` va al Core (1.1.0) | Lo reutilizarán limitador, compresores (filtros de sidechain) y la suite |

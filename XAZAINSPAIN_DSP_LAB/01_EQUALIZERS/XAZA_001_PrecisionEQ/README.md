@@ -1,0 +1,44 @@
+# XAZA PRECISION EQ
+
+**XAZAINSPAIN AUDIO TECHNOLOGIES · catálogo 001 · v1.0.0**
+
+Ecualizador paramétrico de mastering original: 8 bandas, fase mínima y latencia cero, diseños "matched" al
+prototipo analógico (sin el estrechamiento de agudos cerca de Nyquist de los diseños bilineales), ruteo por banda
+estéreo / mid / side / izquierda / derecha, automatización sin clics y curva en pantalla = respuesta real.
+
+![Interfaz](Documentation/interface.png)
+
+## Parámetros (por banda ×8)
+| Parámetro | Rango | Notas |
+|---|---|---|
+| On | on/off | doble clic en el nodo también lo cambia |
+| Type | Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Tilt | |
+| Frequency | 10 Hz … 30 kHz (log) | limitado a 0,49·fs internamente |
+| Gain | −30 … +30 dB | Bell, shelves, Tilt (Tilt: ganancia total de extremo a extremo) |
+| Q | 0,1 … 40 (log) | Bell, shelves, Notch; en cortes solo con 12 dB/oct (resonancia) |
+| Slope | 6, 12, 18, 24, 36, 48, 72, 96 dB/oct | cortes Butterworth |
+| Route | Stereo, Mid, Side, Left, Right | |
+
+Globales: **Output** (−24 … +24 dB), **Auto Gain** (compensación estática de sonoridad K-ponderada, ver ALGORITHM.md),
+**Bypass** (fundido de 20 ms; latencia 0). Interfaz: nodos arrastrables (frecuencia/ganancia), rueda = Q,
+analizador FFT post-EQ, curva del camino side/derecho cuando se usan, ventana escalable 60–200 %, 8 presets de fábrica.
+
+## Compilar
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release            # descarga JUCE 9.0.7 y Catch2 3.7.1
+cmake --build build --config Release
+ctest --test-dir build -C Release                          # pruebas del motor
+```
+Windows 11: Visual Studio 2022 Build Tools + CMake ≥ 3.22 (mismo comando; VST3 en
+`build/XazaPrecisionEQ_artefacts/Release/VST3/`). Opciones: `-DXAZA_JUCE_PATH=<JUCE local>`, `-DXAZA_EQ_BUILD_PLUGIN=OFF`.
+
+## Medir
+```bash
+python3 Benchmarks/measure.py build/eq_response Benchmarks/results   # respuesta vs analógico vs bilineal
+build/eq_bench > Benchmarks/results/cpu_benchmark.csv
+XAZA_REPORT=1 build/xaza_eq_tests                                     # imprime las cifras de cada prueba
+```
+
+## Estado
+Linux x64: pruebas, sanitizers y pluginval nivel 10 OK. Windows/macOS: CI (`.github/workflows/lab-precision-eq.yml`).
+Pendiente: prueba en DAW (REAPER/FL Studio) y modo de fase lineal (ver IMPROVEMENTS.md).

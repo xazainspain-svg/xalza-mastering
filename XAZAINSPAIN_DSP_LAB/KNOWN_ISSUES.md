@@ -9,3 +9,5 @@
 | K-005 | Precision Clip | Menor | Latencia de 295 muestras a 48 kHz también en 1x | Abierto — decisión de producto (IMPROVEMENTS I-5) |
 | K-006 | Precision Clip | Menor | Si el host entrega bloques mayores que los anunciados, el búfer del bypass se redimensiona en el hilo de audio | Abierto (no ocurre en hosts conformes) |
 | K-007 | Licencias | Comercial | Vender binarios JUCE cerrados requiere licencia JUCE adecuada; confirmar también la licencia del VST3 SDK incluido | Abierto — antes de vender |
+| K-008 | Precision EQ | Mejora | Sin modo de fase lineal en 1.0.0 | Abierto — IMPROVEMENTS I-3 |
+| K-009 | Precision EQ | Menor | Campanas estrechas > 15 kHz a 44,1 kHz se desvían hasta ~1,3 dB del analógico (bilineal: 7,9 dB) | Abierto — IMPROVEMENTS I-1 |

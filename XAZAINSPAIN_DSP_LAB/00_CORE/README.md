@@ -15,6 +15,7 @@ target_link_libraries(mi_plugin PRIVATE xazadsp::core)
 |---|---|
 | `Common.h` | dB, `ScopedNoDenormals` (FTZ/DAZ), `sanitize`, `dot` (SIMD con orden fijo), Bessel I0 |
 | `Smoothing.h` | rampas lineales exactas, rampas en dB, suavizado de un polo |
+| `MatchedFilter.h` | diseños "matched" al prototipo analógico (sin cramping cerca de Nyquist), latencia cero |
 | `Biquad.h` | diseño bilineal (paso bajo/alto/banda, notch, allpass, campana, estanterías, tilt, 1.er orden), TDF-II en double, respuesta en frecuencia, `DcBlocker` |
 | `Fft.h` | FFT radix-2 (compleja y real), ventanas Hann, Blackman-Harris, Kaiser (+ beta de Kaiser) |
 | `Stft.h` | STFT/WOLA en streaming con reconstrucción perfecta (latencia = N) |

@@ -1,5 +1,9 @@
 # CHANGELOG — XazaDSP Core
 
+## 1.1.0 — 2026-12-21
+- `MatchedFilter.h`: prototipos analógicos (campana, estanterías, pasos 1.º/2.º orden, banda, tilt) y diseño "matched" en magnitud (polos por invarianza al impulso, ceros ajustados en DC/Nyquist/corte; doble cero en paso alto).
+- `exactlyEqual()` en Common.h. Prueba nueva (19 grupos).
+
 ## 1.0.0 — 2026-12-20
 - Primera versión (13 cabeceras, ver README). Conceptos portados y reescritos sin JUCE a partir del módulo
   `xalza_core` del repositorio (sobremuestreador de latencia entera, ADAA, medidores) y ampliados.

@@ -80,6 +80,8 @@ inline float dot (const float* a, const float* b, int n) noexcept
     return r;
 }
 
+/** Exact comparison without -Wfloat-equal (for change detection, not for tolerances). */
+inline bool exactlyEqual (double a, double b) noexcept { return ! (a < b || a > b); }
 inline bool isPowerOfTwo (int n) noexcept { return n > 0 && (n & (n - 1)) == 0; }
 inline int nextPowerOfTwo (int n) noexcept { int p = 1; while (p < n) p <<= 1; return p; }
 

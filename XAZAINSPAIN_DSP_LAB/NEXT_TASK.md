@@ -1,11 +1,10 @@
 # Next task
 
-**001 — XAZA parametric EQ** (01_EQUALIZERS).
+**045 — XAZA True Peak Limiter** (06_LIMITERS).
 
 Scope for v1.0:
-- Bells/shelves/HP/LP with matched analogue response at high frequencies (no cramping), minimum phase by default, optional linear phase.
-- Coefficient interpolation without zipper noise (measure transient on 0→12 dB step).
-- Displayed curve = measured response (test compares both).
-- Reuse 00_CORE (Biquad, Fir, Stft, Metering) and the 039 test/benchmark layout.
+- Lookahead limiter with provable ceiling in true peak (reuse 00_CORE LookaheadLimiter + TruePeakDetector, the 039 guard design).
+- Program-dependent release without pumping; stereo link; optional oversampled path.
+- Tests: ceiling vs 16x reference on the test-signal set, latency exact, THD at low GR, block independence, no clicks.
 
-Before starting: confirm Windows DAW test feedback for 039 (KNOWN_ISSUES.md).
+Open from earlier modules: Windows DAW tests of 039 and 001 (KNOWN_ISSUES K-001); 001 linear phase (K-008).

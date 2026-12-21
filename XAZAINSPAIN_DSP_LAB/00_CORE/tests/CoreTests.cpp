@@ -475,3 +475,34 @@ TEST_CASE ("No NaN / denormal blow-up after silence; sanitising", "[robustness]"
     CHECK (sanitize (bad, 4));
     CHECK (allFinite (bad, 4));
 }
+
+TEST_CASE ("matched filters: analog fit, stability, high-pass double zero")
+{
+    using namespace xaza::dsp;
+    auto maxErr = [] (const BiquadCoeffs& c, const analog::Prototype& p, double fs, double fc)
+    {
+        double e = 0.0;
+        for (double f = 20.0; f < std::min (20000.0, 0.499 * fs); f *= 1.02)
+            e = std::max (e, std::abs (c.magnitudeDb (f, fs) - p.magnitudeDb (f / fc)));
+        return e;
+    };
+    const double fs = 48000.0;
+    BiquadCoeffs c;
+    // boosted bell near Nyquist: matched within 1.0 dB where the bilinear design is off by ~6 dB
+    REQUIRE (designMatched (analog::bell (12.0, 1.0), fs, 16000.0, c));
+    CHECK (c.isStable());
+    CHECK (maxErr (c, analog::bell (12.0, 1.0), fs, 16000.0) < 1.0);
+    CHECK (maxErr (designBiquad (FilterType::Bell, fs, 16000.0, 1.0, 12.0), analog::bell (12.0, 1.0), fs, 16000.0) > 5.0);
+    // shelves are essentially exact at low corner frequencies
+    REQUIRE (designMatched (analog::lowShelf (6.0, 0.7071), fs, 100.0, c));
+    CHECK (maxErr (c, analog::lowShelf (6.0, 0.7071), fs, 100.0) < 0.001);
+    // high-pass keeps a double zero at DC (12 dB/oct) and unity far above the corner
+    REQUIRE (designMatched (analog::highPass2 (0.7071), fs, 1000.0, c));
+    CHECK (std::abs (c.b0 + c.b1 + c.b2) < 1.0e-12);
+    CHECK (std::abs (c.b1 + 2.0 * c.b0) < 1.0e-12);
+    CHECK (std::abs (c.magnitudeDb (12000.0, fs)) < 0.05);
+    // first-order low-pass matched at DC and Nyquist
+    REQUIRE (designMatched (analog::lowPass1(), fs, 5000.0, c));
+    CHECK (std::abs (c.magnitudeDb (1.0, fs)) < 1.0e-6);
+    CHECK (std::abs (c.magnitudeDb (0.5 * fs - 1.0e-6, fs) - analog::lowPass1().magnitudeDb (0.5 * fs / 5000.0)) < 1.0e-3);
+}

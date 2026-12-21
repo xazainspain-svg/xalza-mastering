@@ -1,0 +1,13 @@
+case,sample_rate,xaza_max_err_db,bilinear_max_err_db
+Bell +12 dB Q1 @ 10 kHz,44100,0.677,3.819
+Bell +12 dB Q1 @ 16 kHz,44100,1.289,7.851
+Bell -9 dB Q4 @ 12 kHz,44100,0.242,2.48
+High shelf +6 dB @ 8 kHz,44100,0.06,0.474
+High shelf -6 dB @ 16 kHz,44100,0.371,1.748
+Low shelf +6 dB @ 100 Hz,44100,0.0,0.0
+Bell +12 dB Q1 @ 10 kHz,48000,0.627,3.295
+Bell +12 dB Q1 @ 16 kHz,48000,0.995,6.045
+Bell -9 dB Q4 @ 12 kHz,48000,0.197,2.075
+High shelf +6 dB @ 8 kHz,48000,0.045,0.402
+High shelf -6 dB @ 16 kHz,48000,0.231,1.489
+Low shelf +6 dB @ 100 Hz,48000,0.0,0.0

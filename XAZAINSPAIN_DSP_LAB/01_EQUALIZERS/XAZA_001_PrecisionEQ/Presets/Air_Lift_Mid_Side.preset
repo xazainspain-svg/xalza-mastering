@@ -1,0 +1,13 @@
+# XAZAINSPAIN preset
+format=1
+name=Air Lift (Mid/Side)
+# plugin: XAZA Precision EQ (APVTS parameter IDs; unlisted parameters = defaults)
+b6_freq=9000
+b6_gain=1.0
+b6_on=1
+b6_q=0.5
+b6_route=1
+b7_freq=14000
+b7_gain=2.5
+b7_on=1
+b7_route=2
