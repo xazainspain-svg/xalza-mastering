@@ -47,6 +47,9 @@ private:
     juce::Point<float> nodePosition (int band, const xaza::eq::Params&) const;
     int hitNode (juce::Point<float>) const;
     void setParam (int band, const char* field, float value);
+    void createBand (juce::Point<float>);
+    void deleteBand (int band);
+    void showBandMenu (int band);
 
     PrecisionEqProcessor& proc;
     std::function<void (int)> onSelect;
@@ -80,10 +83,10 @@ private:
     juce::Component content;   // laid out at the design size, scaled as a whole
     EqGraph graph;
     std::array<juce::TextButton, xaza::eq::numBands> bandTabs;
-    juce::ToggleButton bandOn { "ON" }, autoGain { "AUTO GAIN" }, analyser { "ANALYSER" };
+    juce::ToggleButton bandOn { "ON" }, bandDyn { "DYNAMIC" }, autoGain { "AUTO GAIN" }, analyser { "ANALYSER" };
     juce::ComboBox type, slope, route, presets;
-    Knob freq, gain, q, output;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> onAtt, autoAtt;
+    Knob freq, gain, q, output, thresh, ratio, attack, release, range;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> onAtt, dynAtt, autoAtt;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> typeAtt, slopeAtt, routeAtt;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> outAtt;
     int selected = 0;
@@ -96,7 +99,7 @@ private:
     int ringPos = 0;
     std::vector<float> smoothedDb;
 
-    juce::Rectangle<int> graphArea, controlArea, meterArea;
-    static constexpr int designW = 1000, designH = 600;
+    juce::Rectangle<int> graphArea, controlArea, meterArea, dynamicArea;
+    static constexpr int designW = 1180, designH = 640;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PrecisionEqEditor)
 };

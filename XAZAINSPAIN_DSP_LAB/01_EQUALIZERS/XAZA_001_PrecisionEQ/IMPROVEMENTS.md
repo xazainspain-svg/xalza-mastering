@@ -18,3 +18,14 @@ Formato: problema · origen · evidencia · alternativa · implementación · pr
 - **Plan:** FIR por muestreo en frecuencia de la magnitud analógica (sin cramping), construida en un hilo de trabajo,
   convolución particionada uniforme (FFT del Core), latencia fija informada al host, prueba de igualdad curva/medida y de pre-eco.
 - **Estado:** no implementado en 1.0.0.
+
+## I-4 Supresión de resonancias adaptativa (PENDIENTE, decisión del usuario)
+- **Petición (2026-12-21):** bandas dinámicas "tipo Soothe".
+- **Hecho en 1.1:** modo dinámico por banda (umbral/ratio/ataque/release/rango), latencia 0.
+- **Pendiente:** detección automática de resonancias en el rango de la banda (análisis espectral STFT, ganancia por
+  bin suavizada en tiempo/frecuencia). Exige latencia (~20 ms) y es un proyecto de investigación (catálogo 021);
+  ubicación (dentro del EQ o plugin aparte) a decidir por el usuario.
+
+## I-5 Coste del modo dinámico con muchas bandas (ABIERTO, menor)
+- **Evidencia (MEDIDO):** 24 campanas dinámicas = 3,15 % de un núcleo a 48 kHz (rediseño "matched" por banda cada 16 muestras).
+- **Alternativa:** tabla de coeficientes por ganancia o rediseño cada 32 muestras para bandas dinámicas.

@@ -24,10 +24,20 @@ Cada banda es un prototipo analógico normalizado H(s) = (n2 s² + n1 s + n0)/(d
 - Banda a 0 dB: sección identidad, se omite el cálculo → transparencia bit a bit.
 - Salida: ganancia suavizada 50 ms (output + auto gain).
 
-## 3. Auto gain (estimación estática)
+## 3. Modo dinámico (por banda, 1.1)
+- Detector: la señal que entra en la banda pasa por un filtro de detección (pasa banda con la Q de la banda en Bell,
+  paso bajo/alto 2.º orden en fc para Low/High Shelf, banda completa en Tilt); potencia con constante de 10 ms;
+  nivel = 10·log10(2·potencia) (un seno lee su pico). Estéreo enlazado (máximo de L y R); Mid/Side/L/R detectan su propio camino.
+- Computador: rodilla suave 6 dB, Δ = (nivel − umbral)·(1 − 1/ratio), limitado a |Range|, signo de Range.
+- Suavizado de Δ en la rejilla de 16 muestras: ataque si |Δ| crece, release si decrece; se asienta exactamente en 0
+  (por debajo del umbral la banda dinámica es idéntica bit a bit a la estática).
+- Ganancia efectiva = ganancia estática suavizada + Δ → rediseño de coeficientes con interpolación por muestra (§2).
+- Retardo de control: una celda de rejilla (16 muestras, 0,33 ms a 48 kHz). Feed-forward, latencia 0.
+
+## 4. Auto gain (estimación estática)
 Compensación = −10·log10( Σ w(f)·|H(f)|² / Σ w(f) ), 120 frecuencias log entre 20 Hz y 20 kHz (peso igual por
 octava = ruido rosa), w = |K(f)|² (ponderación K de BS.1770). Media de los caminos izquierdo y derecho; las bandas
-Side no cuentan (supone programa mayoritariamente centrado — INFERIDO). Error medido con ruido rosa ≤ 0,13 LU.
+Side no cuentan (supone programa mayoritariamente centrado — INFERIDO). Error medido con ruido rosa ≤ 0,13 LU. No incluye el movimiento dinámico.
 
-## 4. Curva en pantalla
+## 5. Curva en pantalla
 `responseDb()` evalúa los coeficientes digitales exactos (los mismos que procesa el audio) → curva = respuesta real.

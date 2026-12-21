@@ -59,7 +59,7 @@ private:
     juce::AudioParameterBool* bypassParam = nullptr;
     std::vector<float> dryScratch[2];
     std::atomic<double> sampleRateForDisplay { 48000.0 };
-    std::array<std::array<std::atomic<float>*, 7>, xaza::eq::numBands> bandParams {};
+    std::array<std::array<std::atomic<float>*, 13>, xaza::eq::numBands> bandParams {};
     std::atomic<float>* outputParam = nullptr;
     std::atomic<float>* autoGainParam = nullptr;
 

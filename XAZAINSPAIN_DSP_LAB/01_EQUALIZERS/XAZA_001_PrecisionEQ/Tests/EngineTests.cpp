@@ -129,6 +129,8 @@ TEST_CASE ("output does not depend on the host block size")
     Params a, b;
     a.bands[0] = band (BandType::Bell, 1000, 6, 1);
     a.bands[1] = band (BandType::LowCut, 80, 0, 0.7071, 3);
+    a.bands[12] = band (BandType::Bell, 3000, 0, 2); a.bands[12].dynamic = true; a.bands[12].thresholdDb = -40; a.bands[12].rangeDb = -9;
+    a.bands[13] = band (BandType::HighShelf, 6000, 2, 0.7071, 1, Route::Side); a.bands[13].dynamic = true; a.bands[13].thresholdDb = -45; a.bands[13].rangeDb = 4;
     b = a; b.bands[0].freq = 4000; b.bands[0].gainDb = -6; b.bands[2] = band (BandType::HighShelf, 8000, 3); b.outputDb = -2;
     auto render = [&] (int block, bool change)
     {
@@ -309,4 +311,104 @@ TEST_CASE ("auto gain keeps pink-noise loudness within 0.5 LU")
         INFO ("delta LUFS " << d << " (compensation " << e.meters.autoGainDb.load() << " dB)"); if (std::getenv ("XAZA_REPORT")) WARN ("delta LUFS " << d << " (compensation " << e.meters.autoGainDb.load() << " dB)");
         CHECK (std::abs (d) < 0.5);
     }
+}
+
+namespace
+{
+/** Sine through one dynamic band; returns the output/input level ratio (dB) over the last 0.25 s. */
+double dynamicGainOnTone (const Band& bd, double freq, double ampDb, double fs = 48000.0)
+{
+    Params p; p.bands[5] = bd;
+    Engine e; e.prepare (fs, 256, 2); e.snapParams (p);
+    const int n = (int) (fs * 1.5);
+    const double amp = dbToGain (ampDb);
+    Stereo s { std::vector<float> ((size_t) n), std::vector<float> ((size_t) n) };
+    for (int i = 0; i < n; ++i) s.l[(size_t) i] = s.r[(size_t) i] = (float) (amp * std::sin (twoPi * freq * i / fs));
+    const auto in = s;
+    run (e, s, 256);
+    double pi = 0, po = 0;
+    for (int i = n - (int) (fs / 4); i < n; ++i) { pi += (double) in.l[(size_t) i] * in.l[(size_t) i]; po += (double) s.l[(size_t) i] * s.l[(size_t) i]; }
+    return powerToDb (po / pi);
+}
+}
+
+TEST_CASE ("dynamic band: static gain computer is met on a steady tone")
+{
+    Band b = band (BandType::Bell, 2000, 0, 1);
+    b.dynamic = true; b.thresholdDb = -20; b.ratio = 4; b.rangeDb = -12; b.attackMs = 5; b.releaseMs = 100;
+    // -6 dBFS tone at the centre: 14 dB over, 4:1 -> 10.5 dB of cut (inside the 12 dB range)
+    const double cut = dynamicGainOnTone (b, 2000, -6);
+    INFO ("cut " << cut << " dB (expected -10.5)"); if (std::getenv ("XAZA_REPORT")) WARN ("cut " << cut << " dB (expected -10.5)");
+    CHECK (std::abs (cut + 10.5) < 0.3);
+    // range limits the cut
+    b.rangeDb = -6;
+    CHECK (std::abs (dynamicGainOnTone (b, 2000, -6) + 6.0) < 0.3);
+    // upward (positive range): 14 dB over at 2:1 -> +7 dB, capped at +5
+    b.rangeDb = 5; b.ratio = 2;
+    const double boost = dynamicGainOnTone (b, 2000, -6);
+    INFO ("boost " << boost); if (std::getenv ("XAZA_REPORT")) WARN ("boost " << boost << " dB (expected +5)");
+    CHECK (std::abs (boost - 5.0) < 0.3);
+    // a tone far outside the band does not trigger it (detector is band-limited)
+    b.rangeDb = -12; b.ratio = 4;
+    CHECK (std::abs (dynamicGainOnTone (b, 200, -6)) < 0.2);
+}
+
+TEST_CASE ("dynamic band below threshold is bit-identical to the static band")
+{
+    Params stat, dyn;
+    stat.bands[2] = band (BandType::Bell, 1000, 3, 1);
+    dyn = stat; dyn.bands[2].dynamic = true; dyn.bands[2].thresholdDb = -10; dyn.bands[2].rangeDb = -6;
+    auto s1 = noise (24000, 0.003, 4), s2 = s1;   // about -50 dBFS
+    Engine a; a.prepare (48000.0, 256, 2); a.snapParams (stat); run (a, s1, 256);
+    Engine b; b.prepare (48000.0, 256, 2); b.snapParams (dyn);  run (b, s2, 256);
+    CHECK (s1.l == s2.l);
+    CHECK (s1.r == s2.r);
+}
+
+TEST_CASE ("dynamic band: fast gain riding does not click")
+{
+    // 1 kHz tone bursts alternating -40 / -6 dBFS every 100 ms, 12 dB range; fast (1/20 ms) and moderate (10/100 ms) timing
+  for (double attack : { 1.0, 10.0 })
+  {
+    const double fs = 48000.0;
+    const int n = (int) fs * 2;
+    Params p; p.bands[0] = band (BandType::Bell, 1000, 0, 1);
+    auto& b = p.bands[0]; b.dynamic = true; b.thresholdDb = -30; b.ratio = 10; b.rangeDb = -12; b.attackMs = attack; b.releaseMs = attack * 20.0;
+    Engine e; e.prepare (fs, 128, 2); e.snapParams (p);
+    Stereo s { std::vector<float> ((size_t) n), std::vector<float> ((size_t) n) };
+    double env = 0.01;
+    for (int i = 0; i < n; ++i)
+    {
+        const double target = (i / 4800) % 2 ? 0.5 : 0.01;
+        env += 0.002 * (target - env);   // ~10 ms amplitude ramp so the input itself is smooth
+        s.l[(size_t) i] = s.r[(size_t) i] = (float) (env * std::sin (twoPi * 1000.0 * i / fs));
+    }
+    const auto in = s;
+    run (e, s, 128);
+    double maxStepIn = 0, maxStepOut = 0;
+    for (int i = 1; i < n; ++i)
+    {
+        maxStepIn = std::max (maxStepIn, (double) std::abs (in.l[(size_t) i] - in.l[(size_t) i - 1]));
+        maxStepOut = std::max (maxStepOut, (double) std::abs (s.l[(size_t) i] - s.l[(size_t) i - 1]));
+    }
+    INFO ("max step in " << maxStepIn << " out " << maxStepOut);
+    CHECK (maxStepOut <= maxStepIn * 1.05);   // only cuts: never steeper than the input
+    // the residual (output - input) must stay band-limited: energy above 6 kHz < -80 dB re the input
+    std::vector<double> diff ((size_t) n);
+    for (int i = 0; i < n; ++i) diff[(size_t) i] = (double) s.l[(size_t) i] - in.l[(size_t) i];
+    // 6 kHz high-pass, 8 sections (1 kHz is > 120 dB down, so only what the processing adds above 6 kHz is measured)
+    std::array<Biquad, 8> hp;
+    for (auto& h : hp) h.setCoeffs (designBiquad (FilterType::HighPass, fs, 6000.0, 0.7071));
+    double eHf = 0, eIn = 0;
+    for (int i = 0; i < n; ++i)
+    {
+        double y = diff[(size_t) i];
+        for (auto& h : hp) y = h.process (y);
+        if (i > 4800) eHf += y * y;
+        eIn += (double) in.l[(size_t) i] * in.l[(size_t) i];
+    }
+    const double rel = powerToDb (eHf / eIn);
+    INFO ("HF residual " << rel << " dB"); if (std::getenv ("XAZA_REPORT")) WARN ("attack " << attack << " ms: HF residual " << rel << " dB re input; max step in " << maxStepIn << " out " << maxStepOut);
+    CHECK (rel < -100.0);
+  }
 }

@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 000 XazaDSP Core | 1.1.0 | Implemented | `00_CORE/tests` 19 cases pass (Linux GCC), ASan/UBSan clean |
 | 039 XAZA Precision Clip | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass; pluginval 1.0.4 strictness 10 pass (44.1/48/96 kHz, GUI under Xvfb); `Benchmarks/results/` |
-| 001 XAZA Precision EQ | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass; pluginval 1.0.4 strictness 10 pass; ASan/UBSan clean; `Benchmarks/results/` |
+| 001 XAZA Precision EQ | 1.1.0 | Implemented (24 bands, dynamic mode), Linux-validated | 12 engine tests pass; pluginval 1.0.4 strictness 10 pass; ASan/UBSan clean; `Benchmarks/results/` |
 | 045 True Peak Limiter | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
@@ -16,3 +16,4 @@
 ## Sanitizers
 - ASan+UBSan (GCC, -O1, Debug), 2026-12-20: Core 18 cases and Clip 9 cases pass with no sanitizer reports.
 - 2026-12-21: Precision EQ engine 9 cases and Core 19 cases pass with no sanitizer reports.
+- 2026-12-21: Precision EQ 1.1.0 engine 12 cases pass with no sanitizer reports.

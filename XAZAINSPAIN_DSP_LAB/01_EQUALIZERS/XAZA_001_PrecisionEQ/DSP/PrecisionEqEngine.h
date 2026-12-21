@@ -24,7 +24,7 @@ using namespace xaza::dsp;
 enum class BandType { Bell, LowShelf, HighShelf, LowCut, HighCut, Notch, Tilt };
 enum class Route { Stereo, Mid, Side, Left, Right };
 
-inline constexpr int numBands = 8, maxSections = 8, gridSize = 16;
+inline constexpr int numBands = 24, maxSections = 8, gridSize = 16;
 inline constexpr int slopesDbPerOct[] = { 6, 12, 18, 24, 36, 48, 72, 96 };
 inline constexpr int numSlopes = 8;
 inline constexpr double minFreq = 10.0, maxFreq = 30000.0;
@@ -47,6 +47,10 @@ struct Band
     double freq = 1000.0, gainDb = 0.0, q = 0.7071067811865476;
     int slope = 1;                    // index into slopesDbPerOct (cuts only)
     Route route = Route::Stereo;
+
+    // dynamic mode (Bell, shelves, Tilt): the gain moves by up to rangeDb while the band's own signal is above threshold
+    bool dynamic = false;
+    double thresholdDb = -20.0, ratio = 2.0, attackMs = 10.0, releaseMs = 120.0, rangeDb = -6.0;   // range < 0 cuts, > 0 boosts
 
     bool sameDiscrete (const Band& o) const noexcept { return on == o.on && type == o.type && slope == o.slope && route == o.route; }
 };
@@ -187,7 +191,19 @@ inline double autoGainDb (const Params& p, double fs, int channels)
 struct Meters
 {
     std::atomic<float> inPeakDb { -120.0f }, outPeakDb { -120.0f }, autoGainDb { 0.0f };
+    std::array<std::atomic<float>, numBands> dynamicDb {};   // current dynamic gain change per band (dB)
 };
+
+/** Static gain computer of the dynamic mode, soft knee 6 dB. Returns the gain change in dB (sign of range). */
+inline double dynamicGainDb (const Band& b, double levelDb)
+{
+    const double knee = 6.0, over = levelDb - b.thresholdDb, slope = 1.0 - 1.0 / std::max (1.0, b.ratio);
+    double amount = 0.0;
+    if (over >= 0.5 * knee) amount = over * slope;
+    else if (over > -0.5 * knee) amount = slope * (over + 0.5 * knee) * (over + 0.5 * knee) / (2.0 * knee);
+    amount = std::min (amount, std::abs (b.rangeDb));
+    return b.rangeDb < 0.0 ? -amount : amount;
+}
 
 class Engine
 {
@@ -207,6 +223,7 @@ public:
             b.dirty = true;
         }
         out.prepare (fs, 0.05, params.outputDb);
+        detCoef = timeConstantCoeff (0.010, fs);
         gridPos = 0;
         snapParams (params);
     }
@@ -298,10 +315,22 @@ private:
         Sections from, to;                 // coefficients are interpolated from -> to across each grid step
         bool interpolating = false, identity = true;
         std::array<std::array<std::array<double, 2>, maxSections>, 2> z {};   // [channel][section] TDF-II state
+        // dynamic detector: band-limited power (10 ms) per channel, gain change smoothed with attack/release
+        std::array<Biquad, 2> det {};
+        std::array<double, 2> power { 0.0, 0.0 };
+        double dynDb = 0.0, detF = -1.0, detQ = -1.0;
+        int detType = -1;
         bool dirty = true;
         double curF = 0, curG = 0, curQ = 0;
 
-        void resetState() { for (auto& c : z) for (auto& s : c) s = { 0.0, 0.0 }; }
+        void resetState()
+        {
+            for (auto& c : z) for (auto& s : c) s = { 0.0, 0.0 };
+            for (auto& d : det) d.reset();
+            power = { 0.0, 0.0 };
+            dynDb = 0.0;
+        }
+        bool dynamicActive() const { return active.dynamic && usesGain (active.type); }
 
         static bool same (const BiquadCoeffs& a, const BiquadCoeffs& b)
         {
@@ -313,7 +342,7 @@ private:
         void redesign (double fs, bool snap)
         {
             from = to;
-            const double f = std::exp (logF.getCurrent()), g = gain.getCurrent(), q = std::exp (logQ.getCurrent());
+            const double f = std::exp (logF.getCurrent()), g = gain.getCurrent() + dynDb, q = std::exp (logQ.getCurrent());
             if (dirty || ! exactlyEqual (f, curF) || ! exactlyEqual (g, curG) || ! exactlyEqual (q, curQ))
             {
                 designBand (active.type, active.slope, f, g, q, fs, to);
@@ -339,6 +368,8 @@ private:
         {
             const auto &x = a.bands[(size_t) i], &y = b.bands[(size_t) i];
             if (! x.sameDiscrete (y) || ! exactlyEqual (x.freq, y.freq) || ! exactlyEqual (x.gainDb, y.gainDb) || ! exactlyEqual (x.q, y.q)) return false;
+            if (x.dynamic != y.dynamic || ! exactlyEqual (x.thresholdDb, y.thresholdDb) || ! exactlyEqual (x.ratio, y.ratio)
+                || ! exactlyEqual (x.attackMs, y.attackMs) || ! exactlyEqual (x.releaseMs, y.releaseMs) || ! exactlyEqual (x.rangeDb, y.rangeDb)) return false;
         }
         return true;
     }
@@ -368,8 +399,70 @@ private:
                 b.mix.setTarget (b.active.on ? 1.0 : 0.0);
             }
             b.logF.next(); b.gain.next(); b.logQ.next();
-            if (b.active.on || b.mix.getCurrent() > 0.0 || b.mix.isSmoothing()) b.redesign (fs, false);
+            // continuous dynamic settings follow the target directly (they only shape the gain computer)
+            b.active.dynamic = b.target.dynamic; b.active.thresholdDb = b.target.thresholdDb; b.active.ratio = b.target.ratio;
+            b.active.attackMs = b.target.attackMs; b.active.releaseMs = b.target.releaseMs; b.active.rangeDb = b.target.rangeDb;
+            if (b.active.on || b.mix.getCurrent() > 0.0 || b.mix.isSmoothing())
+            {
+                updateDynamics (b);
+                b.redesign (fs, false);
+            }
         }
+        if (++meterTicks >= 64)   // ~ every 21 ms at 48 kHz is plenty for the display
+        {
+            meterTicks = 0;
+            for (int i = 0; i < numBands; ++i)
+                meters.dynamicDb[(size_t) i].store ((float) bands[(size_t) i].dynDb, std::memory_order_relaxed);
+        }
+    }
+
+    /** Detector filter follows the band (band pass for bells, low/high pass for shelves, full band for tilt). */
+    void updateDetector (BandState& b)
+    {
+        const double f = std::exp (b.logF.getCurrent()), q = std::exp (b.logQ.getCurrent());
+        if (exactlyEqual (f, b.detF) && exactlyEqual (q, b.detQ) && (int) b.active.type == b.detType) return;
+        BiquadCoeffs k;
+        switch (b.active.type)
+        {
+            case BandType::Bell:      k = designBiquad (FilterType::BandPass, fs, f, q); break;
+            case BandType::LowShelf:  k = designBiquad (FilterType::LowPass, fs, f, 0.7071067811865476); break;
+            case BandType::HighShelf: k = designBiquad (FilterType::HighPass, fs, f, 0.7071067811865476); break;
+            case BandType::Tilt:      // full-band detection
+            case BandType::LowCut:
+            case BandType::HighCut:
+            case BandType::Notch:     k = {}; break;
+        }
+        for (auto& d : b.det) d.setCoeffs (k);
+        b.detF = f; b.detQ = q; b.detType = (int) b.active.type;
+    }
+
+    void updateDynamics (BandState& b)
+    {
+        if (! b.dynamicActive() && exactlyEqual (b.dynDb, 0.0)) return;   // static band: nothing to do
+        double target = 0.0;
+        if (b.dynamicActive())
+        {
+            updateDetector (b);
+            const double pw = channels == 2 && b.active.route == Route::Stereo ? std::max (b.power[0], b.power[1]) : b.power[0];
+            target = dynamicGainDb (b.active, powerToDb (2.0 * pw, -200.0));   // x2: a sine's level reads as its peak
+        }
+        const bool attack = std::abs (target) > std::abs (b.dynDb);
+        const double ms = std::max (0.1, attack ? b.active.attackMs : b.active.releaseMs);
+        const double a = timeConstantCoeff (ms * 0.001, fs / gridSize);
+        b.dynDb = target + a * (b.dynDb - target);
+        if (std::abs (b.dynDb - target) < 1.0e-6) b.dynDb = target;   // settle exactly (0 dB -> bit-identical to the static band)
+    }
+
+    void detect (BandState& b, int c, const double* x, int len) noexcept
+    {
+        auto& d = b.det[(size_t) c];
+        double pw = b.power[(size_t) c];
+        for (int i = 0; i < len; ++i)
+        {
+            const double y = d.process (x[i]);
+            pw = y * y + detCoef * (pw - y * y);
+        }
+        b.power[(size_t) c] = pw;
     }
 
     void filterChannel (BandState& b, int c, double* x, int len) noexcept
@@ -404,31 +497,37 @@ private:
         if (! fading && b.mix.getCurrent() <= 0.0) return;    // off
         for (int i = 0; i < len; ++i) mixBuf[(size_t) i] = b.mix.next();
         fadingNow = fading || mixBuf[(size_t) len - 1] < 1.0;
-        if (b.identity) return;                               // neutral (0 dB) band: exact identity
+        const bool dyn = b.dynamicActive();
+        if (b.identity && ! dyn) return;                      // neutral (0 dB) band: exact identity
 
         const bool stereo = channels == 2;
+        auto run = [&] (int c, double* x)
+        {
+            if (dyn) detect (b, c, x, len);
+            if (! b.identity) filterChannel (b, c, x, len);
+        };
         switch (b.active.route)
         {
             case Route::Stereo:
-                for (int c = 0; c < channels; ++c) filterChannel (b, c, work[(size_t) c].data(), len);
+                for (int c = 0; c < channels; ++c) run (c, work[(size_t) c].data());
                 break;
             case Route::Left:
-                filterChannel (b, 0, work[0].data(), len);
+                run (0, work[0].data());
                 break;
             case Route::Right:
-                if (stereo) filterChannel (b, 1, work[1].data(), len);
+                if (stereo) run (1, work[1].data());
                 break;
             case Route::Mid:
             case Route::Side:
             {
-                if (! stereo) { if (b.active.route == Route::Mid) filterChannel (b, 0, work[0].data(), len); break; }
+                if (! stereo) { if (b.active.route == Route::Mid) run (0, work[0].data()); break; }
                 std::array<double, gridSize> m {}, s {};
                 for (int i = 0; i < len; ++i)
                 {
                     m[(size_t) i] = 0.5 * (work[0][(size_t) i] + work[1][(size_t) i]);
                     s[(size_t) i] = 0.5 * (work[0][(size_t) i] - work[1][(size_t) i]);
                 }
-                filterChannel (b, 0, b.active.route == Route::Mid ? m.data() : s.data(), len);
+                run (0, b.active.route == Route::Mid ? m.data() : s.data());
                 for (int i = 0; i < len; ++i)
                 {
                     work[0][(size_t) i] = m[(size_t) i] + s[(size_t) i];
@@ -440,8 +539,9 @@ private:
     }
 
     double fs = 48000.0;
-    int channels = 2, gridPos = 0;
+    int channels = 2, gridPos = 0, meterTicks = 0;
     bool fadingNow = false;
+    double detCoef = 0.999;
     Params params;
     std::array<BandState, numBands> bands {};
     GainSmoother out;

@@ -1,4 +1,4 @@
-# TEST_REPORT — XAZA PRECISION EQ 1.0.0
+# TEST_REPORT — XAZA PRECISION EQ 1.1.0
 
 Fecha: 2026-12-21 · Entorno: contenedor Linux x86-64 (Intel Xeon 2,3 GHz), GCC 13.3, CMake 3.28, JUCE 9.0.7.
 Todo es **MEDIDO** y reproducible (`Tests/EngineTests.cpp` con `XAZA_REPORT=1`, `Benchmarks/`).
@@ -7,13 +7,13 @@ Windows/macOS: compilación, pruebas y pluginval en CI; **sin prueba en DAW toda
 ## 1. Resumen
 | Comprobación | Resultado |
 |---|---|
-| Pruebas del motor (Catch2) | **9/9 grupos OK** |
+| Pruebas del motor (Catch2) | **12/12 grupos OK** (1.0.0: 9) |
 | Pruebas de XazaDSP Core 1.1 | **19/19 grupos OK** |
 | pluginval 1.0.4, nivel 10, en proceso, con editor (Xvfb), 44,1/48/96 kHz × bloques 64–1024 | **SUCCESS** (VST3 Linux) |
 | AddressSanitizer + UBSan (motor y Core) | ver §6 |
 | Curva mostrada vs respuesta al impulso medida (8 bandas de todos los tipos) | **máx. 2,2·10⁻⁷ dB** |
-| Ajustes neutros (8 bandas a 0 dB) | **salida idéntica bit a bit** |
-| Salida con bloques 1/7/333/512/1024 (y con automatización 1/16/64/512/1024) | **idéntica bit a bit** |
+| Ajustes neutros (24 bandas a 0 dB) | **salida idéntica bit a bit** |
+| Salida con bloques 1/7/333/512/1024 (y con automatización 1/16/64/512/1024), con 2 bandas dinámicas | **idéntica bit a bit** |
 | Latencia | **0 muestras** |
 
 ## 2. Fidelidad al prototipo analógico (error máximo 20 Hz–20 kHz, dB) — `Benchmarks/results/response_error.csv`
@@ -35,6 +35,16 @@ Límite conocido: el error crece en campanas estrechas por encima de ~15 kHz a 4
 - 2 s de cambios aleatorios cada 50 ms de ganancia, frecuencia, tipo, pendiente, ruta y on/off: paso máximo entre
   muestras 0,050 frente al límite de una señal lisa de igual pico 0,164 → sin discontinuidades.
 
+## 3b. Modo dinámico (1.1)
+| Prueba | Esperado | Medido |
+|---|---|---|
+| Tono −6 dBFS en el centro de una campana dinámica (umbral −20, 4:1, rango −12) | −10,5 dB | **−10,51 dB** |
+| Igual con rango −6 | −6 dB | −6,0 ± 0,3 dB (pasa) |
+| Realce (rango +5, 2:1) | +5 dB (limitado por rango) | **+5,00 dB** |
+| Tono a 200 Hz con la banda en 2 kHz | 0 dB | < 0,2 dB (pasa) |
+| Señal por debajo del umbral | idéntica a la banda estática | **bit a bit** |
+| Ráfagas −40/−6 dBFS cada 100 ms, ataque 1 ms y 10 ms: energía añadida > 6 kHz | — | **−126 / −128 dB** re entrada |
+
 ## 4. Auto gain (ruido rosa 20 s, BS.1770 integrado)
 | Ajuste | Compensación | ΔLUFS |
 |---|---|---|
@@ -45,10 +55,12 @@ Límite conocido: el error crece en campanas estrechas por encima de ~15 kHz a 4
 ## 5. CPU (`Benchmarks/results/cpu_benchmark.csv`, % de un núcleo, estéreo, una banda automatizada)
 | | 48 kHz | 96 kHz |
 |---|---|---|
-| Bandas apagadas | 0,03 | 0,06 |
-| 8 campanas | 0,40 | 0,79 |
-| 6 campanas + 2 cortes de 96 dB/oct | 0,56 | 1,15 |
-| Igual, alternando mid/side | 0,45 | 0,89 |
+| Bandas apagadas | 0,05 | 0,10 |
+| 8 campanas | 0,46 | 0,86 |
+| 6 campanas + 2 cortes de 96 dB/oct | 0,63 | 1,27 |
+| Igual, alternando mid/side | 0,48 | 0,96 |
+| 24 campanas | 1,16 | 2,12 |
+| 24 campanas dinámicas | 3,15 | 5,91 |
 
 ## 6. Sanitizers
 AddressSanitizer + UndefinedBehaviorSanitizer (GCC, Debug -O1), 2026-12-21: motor 9/9 grupos y Core 19/19 grupos OK, **sin informes**.

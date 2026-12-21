@@ -1,14 +1,14 @@
 # XAZA PRECISION EQ
 
-**XAZAINSPAIN AUDIO TECHNOLOGIES · catálogo 001 · v1.0.0**
+**XAZAINSPAIN AUDIO TECHNOLOGIES · catálogo 001 · v1.1.0**
 
-Ecualizador paramétrico de mastering original: 8 bandas, fase mínima y latencia cero, diseños "matched" al
+Ecualizador paramétrico de mastering original: hasta 24 bandas creadas a demanda, cada una estática o dinámica, fase mínima y latencia cero, diseños "matched" al
 prototipo analógico (sin el estrechamiento de agudos cerca de Nyquist de los diseños bilineales), ruteo por banda
 estéreo / mid / side / izquierda / derecha, automatización sin clics y curva en pantalla = respuesta real.
 
 ![Interfaz](Documentation/interface.png)
 
-## Parámetros (por banda ×8)
+## Parámetros (por banda ×24)
 | Parámetro | Rango | Notas |
 |---|---|---|
 | On | on/off | doble clic en el nodo también lo cambia |
@@ -18,10 +18,15 @@ estéreo / mid / side / izquierda / derecha, automatización sin clics y curva e
 | Q | 0,1 … 40 (log) | Bell, shelves, Notch; en cortes solo con 12 dB/oct (resonancia) |
 | Slope | 6, 12, 18, 24, 36, 48, 72, 96 dB/oct | cortes Butterworth |
 | Route | Stereo, Mid, Side, Left, Right | |
+| Dynamic | on/off | Bell, shelves y Tilt: la ganancia se mueve según la señal de la propia banda |
+| Threshold | −60 … 0 dB | nivel (pico de un seno) de la señal filtrada de la banda |
+| Ratio | 1:1 … 20:1 | rodilla suave de 6 dB |
+| Attack / Release | 0,1–200 ms / 5–2000 ms | |
+| Range | −24 … +24 dB | negativo = recorta al superar el umbral; positivo = realza |
 
 Globales: **Output** (−24 … +24 dB), **Auto Gain** (compensación estática de sonoridad K-ponderada, ver ALGORITHM.md),
-**Bypass** (fundido de 20 ms; latencia 0). Interfaz: nodos arrastrables (frecuencia/ganancia), rueda = Q,
-analizador FFT post-EQ, curva del camino side/derecho cuando se usan, ventana escalable 60–200 %, 8 presets de fábrica.
+**Bypass** (fundido de 20 ms; latencia 0). Interfaz: doble clic en vacío crea una banda y sobre un nodo la borra, clic derecho = menú de banda, nodos arrastrables (frecuencia/ganancia), rueda = Q, curva dinámica en vivo (blanca),
+analizador FFT post-EQ, curva del camino side/derecho cuando se usan, ventana escalable 60–200 %, 9 presets de fábrica.
 
 ## Compilar
 ```bash
@@ -41,4 +46,6 @@ XAZA_REPORT=1 build/xaza_eq_tests                                     # imprime 
 
 ## Estado
 Linux x64: pruebas, sanitizers y pluginval nivel 10 OK. Windows/macOS: CI (`.github/workflows/lab-precision-eq.yml`).
-Pendiente: prueba en DAW (REAPER/FL Studio) y modo de fase lineal (ver IMPROVEMENTS.md).
+Pendiente: prueba en DAW (REAPER/FL Studio), modo de fase lineal y modo espectral tipo supresor de resonancias (ver IMPROVEMENTS.md).
+
+¿Por qué 24 y no "ilimitadas"? Los hosts VST3/AU necesitan un número fijo de parámetros automatizables; 24 bandas creadas a demanda es el mismo criterio que usan los EQ de referencia del mercado (RESEARCH.md).

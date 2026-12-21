@@ -1,0 +1,14 @@
+# XAZAINSPAIN preset
+format=1
+name=Dynamic Bass Control
+# plugin: XAZA Precision EQ (APVTS parameter IDs; unlisted parameters = defaults)
+b2_attack=20
+b2_dyn=1
+b2_freq=70
+b2_on=1
+b2_q=1.2
+b2_range=-4
+b2_ratio=2.5
+b2_release=200
+b2_thresh=-14
+b2_type=0

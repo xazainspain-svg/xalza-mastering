@@ -6,8 +6,8 @@ using namespace xaza::eq;
 
 namespace
 {
-const char* fieldNames[] = { "on", "type", "freq", "gain", "q", "slope", "route" };
-enum Field { fOn, fType, fFreq, fGain, fQ, fSlope, fRoute };
+const char* fieldNames[] = { "on", "type", "freq", "gain", "q", "slope", "route", "dyn", "thresh", "ratio", "attack", "release", "range" };
+enum Field { fOn, fType, fFreq, fGain, fQ, fSlope, fRoute, fDyn, fThresh, fRatio, fAttack, fRelease, fRange, numFields };
 
 NormalisableRange<float> logRange (float lo, float hi)
 {
@@ -17,9 +17,19 @@ NormalisableRange<float> logRange (float lo, float hi)
              [] (float, float, float v) { return v; } };
 }
 
-const float defaultFreqs[numBands] = { 30.0f, 100.0f, 250.0f, 800.0f, 2500.0f, 6000.0f, 10000.0f, 18000.0f };
-const BandType defaultTypes[numBands] = { BandType::LowCut, BandType::LowShelf, BandType::Bell, BandType::Bell,
-                                          BandType::Bell, BandType::Bell, BandType::HighShelf, BandType::HighCut };
+// bands 1-8 keep their 1.0.0 defaults (state compatibility); 9-24 are bells spread over the spectrum
+float defaultFreq (int b)
+{
+    static const float f8[8] = { 30.0f, 100.0f, 250.0f, 800.0f, 2500.0f, 6000.0f, 10000.0f, 18000.0f };
+    return b < 8 ? f8[b] : (float) (40.0 * std::pow (400.0, (b - 8) / 15.0));
+}
+BandType defaultType (int b)
+{
+    static const BandType t8[8] = { BandType::LowCut, BandType::LowShelf, BandType::Bell, BandType::Bell,
+                                    BandType::Bell, BandType::Bell, BandType::HighShelf, BandType::HighCut };
+    return b < 8 ? t8[b] : BandType::Bell;
+}
+String msText (float v, int) { return v < 10.0f ? String (v, 2) + " ms" : String (v, 0) + " ms"; }
 }
 
 AudioProcessorValueTreeState::ParameterLayout PrecisionEqProcessor::createLayout()
@@ -35,8 +45,8 @@ AudioProcessorValueTreeState::ParameterLayout PrecisionEqProcessor::createLayout
         const String n = "Band " + String (b + 1) + " ";
         auto group = std::make_unique<AudioProcessorParameterGroup> ("band" + String (b + 1), n.trim(), "|");
         group->addChild (std::make_unique<AudioParameterBool> (ParameterID { pid (b, "on"), 1 }, n + "On", false));
-        group->addChild (std::make_unique<AudioParameterChoice> (ParameterID { pid (b, "type"), 1 }, n + "Type", types, (int) defaultTypes[b]));
-        group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "freq"), 1 }, n + "Frequency", logRange ((float) minFreq, (float) maxFreq), defaultFreqs[b],
+        group->addChild (std::make_unique<AudioParameterChoice> (ParameterID { pid (b, "type"), 1 }, n + "Type", types, (int) defaultType (b)));
+        group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "freq"), 1 }, n + "Frequency", logRange ((float) minFreq, (float) maxFreq), defaultFreq (b),
             AudioParameterFloatAttributes().withLabel ("Hz").withStringFromValueFunction ([] (float v, int)
                 { return v >= 1000.0f ? String (v / 1000.0f, 2) + " kHz" : String (v, 1) + " Hz"; })));
         group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "gain"), 1 }, n + "Gain", NormalisableRange<float> (-30.0f, 30.0f, 0.01f), 0.0f,
@@ -45,6 +55,18 @@ AudioProcessorValueTreeState::ParameterLayout PrecisionEqProcessor::createLayout
             AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String (v, 3); })));
         group->addChild (std::make_unique<AudioParameterChoice> (ParameterID { pid (b, "slope"), 1 }, n + "Slope", slopes, 3));
         group->addChild (std::make_unique<AudioParameterChoice> (ParameterID { pid (b, "route"), 1 }, n + "Route", routes, 0));
+        auto dB = [] (float v, int) { return String (v, 1) + " dB"; };
+        group->addChild (std::make_unique<AudioParameterBool> (ParameterID { pid (b, "dyn"), 1 }, n + "Dynamic", false));
+        group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "thresh"), 1 }, n + "Threshold", NormalisableRange<float> (-60.0f, 0.0f, 0.1f), -20.0f,
+            AudioParameterFloatAttributes().withLabel ("dB").withStringFromValueFunction (dB)));
+        group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "ratio"), 1 }, n + "Ratio", logRange (1.0f, 20.0f), 2.0f,
+            AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String (v, 2) + ":1"; })));
+        group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "attack"), 1 }, n + "Attack", logRange (0.1f, 200.0f), 10.0f,
+            AudioParameterFloatAttributes().withLabel ("ms").withStringFromValueFunction (msText)));
+        group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "release"), 1 }, n + "Release", logRange (5.0f, 2000.0f), 120.0f,
+            AudioParameterFloatAttributes().withLabel ("ms").withStringFromValueFunction (msText)));
+        group->addChild (std::make_unique<AudioParameterFloat> (ParameterID { pid (b, "range"), 1 }, n + "Range", NormalisableRange<float> (-24.0f, 24.0f, 0.1f), -6.0f,
+            AudioParameterFloatAttributes().withLabel ("dB").withStringFromValueFunction (dB)));
         l.add (std::move (group));
     }
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "output", 1 }, "Output", NormalisableRange<float> (-24.0f, 24.0f, 0.01f), 0.0f,
@@ -61,7 +83,7 @@ PrecisionEqProcessor::PrecisionEqProcessor()
 {
     bypassParam = dynamic_cast<AudioParameterBool*> (state.getParameter ("bypass"));
     for (int b = 0; b < numBands; ++b)
-        for (int f = 0; f < 7; ++f)
+        for (int f = 0; f < numFields; ++f)
             bandParams[(size_t) b][(size_t) f] = state.getRawParameterValue (pid (b, fieldNames[f]));
     outputParam = state.getRawParameterValue ("output");
     autoGainParam = state.getRawParameterValue ("autogain");
@@ -88,6 +110,12 @@ Params PrecisionEqProcessor::readParams() const
         d.q = v[fQ]->load();
         d.slope = jlimit (0, numSlopes - 1, (int) v[fSlope]->load());
         d.route = (Route) jlimit (0, 4, (int) v[fRoute]->load());
+        d.dynamic = v[fDyn]->load() > 0.5f;
+        d.thresholdDb = v[fThresh]->load();
+        d.ratio = v[fRatio]->load();
+        d.attackMs = v[fAttack]->load();
+        d.releaseMs = v[fRelease]->load();
+        d.rangeDb = v[fRange]->load();
     }
     p.outputDb = outputParam->load();
     p.autoGain = autoGainParam->load() > 0.5f;
@@ -170,8 +198,9 @@ const std::vector<PrecisionEqProcessor::FactoryPreset>& PrecisionEqProcessor::fa
                               { "b4_on", 1 }, { "b4_freq", 300 }, { "b4_gain", -2.0f }, { "b4_q", 1.0f },
                               { "b5_on", 1 }, { "b5_freq", 3200 }, { "b5_gain", 2.5f }, { "b5_q", 0.9f },
                               { "b7_on", 1 }, { "b7_freq", 11000 }, { "b7_gain", 2.0f } } },
-        { "Harshness Control", { { "b5_on", 1 }, { "b5_freq", 2800 }, { "b5_gain", -2.5f }, { "b5_q", 2.5f },
-                                 { "b6_on", 1 }, { "b6_freq", 6500 }, { "b6_gain", -2.0f }, { "b6_q", 3.0f } } },
+        { "Dynamic Harshness Control", { { "b5_on", 1 }, { "b5_freq", 2800 }, { "b5_q", 2.5f }, { "b5_dyn", 1 }, { "b5_thresh", -30 }, { "b5_ratio", 3 }, { "b5_range", -4 },
+                                         { "b6_on", 1 }, { "b6_freq", 6500 }, { "b6_q", 3.0f }, { "b6_dyn", 1 }, { "b6_thresh", -34 }, { "b6_ratio", 3 }, { "b6_attack", 3 }, { "b6_release", 60 }, { "b6_range", -5 } } },
+        { "Dynamic Bass Control", { { "b2_on", 1 }, { "b2_type", 0 }, { "b2_freq", 70 }, { "b2_q", 1.2f }, { "b2_dyn", 1 }, { "b2_thresh", -14 }, { "b2_ratio", 2.5f }, { "b2_attack", 20 }, { "b2_release", 200 }, { "b2_range", -4 } } },
         { "Kick/Bass Separation", { { "b2_on", 1 }, { "b2_type", 0 }, { "b2_freq", 55 }, { "b2_gain", 2.0f }, { "b2_q", 1.4f },
                                     { "b3_on", 1 }, { "b3_freq", 110 }, { "b3_gain", -2.5f }, { "b3_q", 1.8f } } },
         { "Gentle Tilt Brighter", { { "b4_on", 1 }, { "b4_type", 6 }, { "b4_freq", 1000 }, { "b4_gain", 2.0f } } },

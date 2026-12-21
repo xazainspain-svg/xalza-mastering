@@ -11,19 +11,22 @@ int main()
     const int block = 256, seconds = 4;
     std::printf ("sample_rate,config,ns_per_stereo_frame,percent_of_one_core\n");
     for (double fs : { 48000.0, 96000.0 })
-        for (int cfg = 0; cfg < 4; ++cfg)
+        for (int cfg = 0; cfg < 6; ++cfg)
         {
             Params p;
             const char* name = "";
-            for (int i = 0; i < numBands; ++i)
+            const int used = cfg >= 4 ? 24 : 8;
+            for (int i = 0; i < used; ++i)
             {
                 auto& b = p.bands[(size_t) i];
-                b.on = cfg > 0; b.type = BandType::Bell; b.freq = 60.0 * std::pow (2.0, i); b.gainDb = 3.0; b.q = 1.0;
-                if (cfg >= 2 && i == 0) { b.type = BandType::LowCut; b.slope = 7; }
-                if (cfg >= 2 && i == 7) { b.type = BandType::HighCut; b.slope = 7; }
+                b.on = cfg > 0; b.type = BandType::Bell; b.freq = 40.0 * std::pow (2.0, i * 9.0 / used); b.gainDb = 3.0; b.q = 1.0;
+                if (cfg == 5) { b.dynamic = true; b.thresholdDb = -30.0; b.rangeDb = -6.0; }
+                if (cfg >= 2 && cfg <= 3 && i == 0) { b.type = BandType::LowCut; b.slope = 7; }
+                if (cfg >= 2 && cfg <= 3 && i == 7) { b.type = BandType::HighCut; b.slope = 7; }
                 if (cfg == 3) b.route = i % 2 ? Route::Side : Route::Mid;
             }
-            name = cfg == 0 ? "all bands off" : cfg == 1 ? "8 bells" : cfg == 2 ? "6 bells + 2 cuts 96 dB/oct" : "same with alternating mid/side";
+            const char* names[] = { "all bands off", "8 bells", "6 bells + 2 cuts 96 dB/oct", "same with alternating mid/side", "24 bells", "24 dynamic bells" };
+            name = names[cfg];
             Engine e; e.prepare (fs, block, 2);
             e.snapParams (p);
             std::mt19937 rng (1);
