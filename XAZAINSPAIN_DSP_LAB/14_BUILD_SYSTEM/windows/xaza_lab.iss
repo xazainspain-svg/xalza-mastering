@@ -1,0 +1,40 @@
+; XAZAINSPAIN DSP LAB: Windows beta installer (Inno Setup 6), unsigned, for internal testing.
+; Build: ISCC /DAppVersion=<sha> /DStage=<dir with *.vst3 bundles> /DOutDir=<dir> xaza_lab.iss
+
+#ifndef AppVersion
+  #define AppVersion "0.0.0"
+#endif
+#ifndef Stage
+  #define Stage "stage"
+#endif
+#ifndef OutDir
+  #define OutDir "dist"
+#endif
+
+[Setup]
+AppId={{B7E2D4A1-3C58-4F0E-9A61-2E8D7C5B9F14}
+AppName=XAZAINSPAIN DSP Lab (beta)
+AppVersion={#AppVersion}
+AppPublisher=XAZAINSPAIN AUDIO TECHNOLOGIES
+DefaultDirName={autopf}\XAZAINSPAIN DSP Lab
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+OutputDir={#OutDir}
+OutputBaseFilename=XAZA-Lab-Setup-{#AppVersion}-Windows
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+PrivilegesRequired=admin
+Compression=lzma2/ultra64
+SolidCompression=yes
+WizardStyle=modern
+UninstallDisplayName=XAZAINSPAIN DSP Lab (beta)
+MinVersion=10.0
+
+[Files]
+; VST3 bundles are folders: copied to the standard system VST3 location
+Source: "{#Stage}\*"; DestDir: "{commoncf64}\VST3"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{commoncf64}\VST3\XAZA Precision EQ.vst3"
+Type: filesandordirs; Name: "{commoncf64}\VST3\XAZA Precision Clip.vst3"
+Type: filesandordirs; Name: "{commoncf64}\VST3\XAZA True Peak Limiter.vst3"
