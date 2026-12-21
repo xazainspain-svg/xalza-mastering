@@ -133,9 +133,9 @@ public:
     static constexpr double maxLookaheadS = 0.005;
     /** Main stage target below the ceiling: the oversampled samples are limited, the reconstructed
         waveform between them and the decimation filter ripple are left to the guard (TEST_REPORT.md). */
-    static constexpr double mainMarginDb = 0.15;
+    static constexpr double mainMarginDb = 0.20;
     /** Guard detector-to-reconstruction safety margin (8x / 96-tap detector, same design as 039). */
-    static constexpr double guardMarginDb = 0.10;
+    static constexpr double guardMarginDb = 0.18;
     static constexpr int osTaps = 128;
 
     void prepare (double sampleRate, int maximumBlock, int numChannels)
@@ -143,7 +143,9 @@ public:
         fs = sampleRate;
         maxBlock = std::max (16, maximumBlock);
         channels = std::clamp (numChannels, 1, 2);
-        dBase = std::max (1, (int) std::lround (maxLookaheadS * fs));
+        // 1x main detector: 8x true-peak estimate (32 taps, latency 16); its delay is reserved in every mode
+        tp1.prepare (fs, channels, 8, 32);
+        dBase = std::max (1, (int) std::lround (maxLookaheadS * fs)) + tp1.latency();
         for (int i = 0; i < 3; ++i)
         {
             const int F = factors[i];
@@ -184,6 +186,7 @@ public:
             for (int c = 0; c < 2; ++c) { std::fill (ring[i][(size_t) c].begin(), ring[i][(size_t) c].end(), 0.0f); gain[i][(size_t) c].reset(); }
         }
         ringPos = 0;
+        tp1.reset(); prev1 = {};
         dryDelay.reset(); osDelay.reset(); tpOut.reset(); loud.reset();
         for (auto& g : guard) g.reset();
     }
@@ -201,7 +204,7 @@ public:
         const int idx = std::clamp (p.oversamplingIndex, 0, 2);
         if (idx != activeOs)
         {
-            os[idx].reset(); osDelay.reset();
+            os[idx].reset(); osDelay.reset(); tp1.reset(); prev1 = {};
             for (int c = 0; c < 2; ++c) { std::fill (ring[idx][(size_t) c].begin(), ring[idx][(size_t) c].end(), 0.0f); gain[idx][(size_t) c].reset(); }
             activeOs = idx;
             ringPos = 0;
@@ -214,7 +217,7 @@ public:
         const double la = std::clamp (p.lookaheadMs, 0.5, maxLookaheadS * 1000.0);
         if (la < appliedLookahead || la > appliedLookahead)
         {
-            const int L = std::clamp ((int) std::lround (la * 0.001 * fs) * F, 1, dBase * F);
+            const int L = std::clamp ((int) std::lround (la * 0.001 * fs) * F, 1, (dBase - tp1.latency()) * F);
             for (int c = 0; c < 2; ++c) gain[activeOs][(size_t) c].setLookahead (L);
             appliedLookahead = la;
         }
@@ -282,6 +285,7 @@ private:
         {
             const double c0 = ceil[(size_t) (j / F)] * mainMargin;
             int rDet = ringPos - (dF - L); if (rDet < 0) rDet += cap;
+            int rTp = ringPos - (dF - L - tp1.latency()); if (rTp < 0) rTp += cap;
             int rOut = ringPos - dF;       if (rOut < 0) rOut += cap;
             double g[2] { 1.0, 1.0 };
             float delayed[2] {};
@@ -290,7 +294,16 @@ private:
                 auto& r = ring[idx][(size_t) c];
                 r[(size_t) ringPos] = u[c][j];
                 delayed[c] = r[(size_t) rOut];
-                g[c] = gain[idx][(size_t) c].next (std::abs ((double) r[(size_t) rDet]), c0);
+                double det;
+                if (F == 1)
+                {
+                    // true-peak estimate of the interval around the detected sample (reconstruction between samples)
+                    const double pk = tp1.process (c, r[(size_t) rTp]);
+                    det = std::max (pk, prev1[(size_t) c]);
+                    prev1[(size_t) c] = pk;
+                }
+                else det = std::abs ((double) r[(size_t) rDet]);
+                g[c] = gain[idx][(size_t) c].next (det, c0);
             }
             if (channels == 2 && link > 0.0)
             {
@@ -388,7 +401,8 @@ private:
     DelayLine dryDelay, osDelay;
     std::array<std::vector<float>, 2> direct;
     GuardStage guard[2];
-    TruePeakDetector tpOut;
+    TruePeakDetector tpOut, tp1;
+    std::array<double, 2> prev1 {};
     LoudnessMeter loud;
     GainSmoother smDrive, smCeil, smTrim;
     std::array<std::vector<float>, 2> dry;

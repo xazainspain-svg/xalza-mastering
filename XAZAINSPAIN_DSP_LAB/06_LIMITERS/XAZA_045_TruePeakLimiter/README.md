@@ -19,11 +19,11 @@ Limitador de picos con lookahead y techo garantizado en **true peak** (incluye l
 Medidores: pico de entrada, true peak de salida, reducción (actual y máxima), acción de la guarda TP, LUFS a corto plazo (BS.1770). 9 presets de fábrica.
 
 ## Resultados (MEDIDO, Linux x64; detalle en TEST_REPORT.md)
-- True peak de salida ≤ techo en todo el conjunto de prueba: peor caso −0,0145 dB respecto al techo (referencia 16x/128 tomas).
-- Latencia fija: 535 muestras @48 kHz (11,15 ms); 510 @44,1 kHz; 847 @96 kHz.
-- THD con ~1 dB de reducción: −150 dB o menos a 1 kHz, −71,4 dB a 100 Hz.
-- Release adaptativo 100 %: THD de un bajo de 55 Hz con ~6 dB de reducción −38,2 dB frente a −29,1 dB sin él.
-- CPU @48 kHz: 2,3 % (1x), 3,0 % (2x), 3,9 % (4x) de un núcleo.
+- True peak de salida ≤ techo en todo el conjunto de prueba: peor caso 0,068 dB por debajo del techo (referencia 16x/128 tomas).
+- Latencia fija: 551 muestras @48 kHz (11,48 ms); 526 @44,1 kHz; 863 @96 kHz.
+- THD con ~1 dB de reducción: −150 dB o menos a 1 kHz, −71,1 dB a 100 Hz.
+- Release adaptativo 100 %: THD de un bajo de 55 Hz con ~6 dB de reducción −38,3 dB frente a −29,1 dB sin él.
+- CPU @48 kHz: 2,7 % (1x), 2,9 % (2x), 3,7 % (4x) de un núcleo.
 - pluginval nivel 10 (con interfaz) OK.
 
 ## Compilar
