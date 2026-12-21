@@ -32,8 +32,17 @@
     },
     {
       "id": "045",
-      "name": "True Peak Limiter",
-      "path": "06_LIMITERS",
+      "name": "XAZA True Peak Limiter",
+      "path": "06_LIMITERS/XAZA_045_TruePeakLimiter",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 8 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "011/015",
+      "name": "Compresor transparente",
+      "path": "02_COMPRESSORS",
       "version": null,
       "status": "next"
     }

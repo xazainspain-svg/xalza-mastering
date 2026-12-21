@@ -1,0 +1,11 @@
+# XAZAINSPAIN preset
+format=1
+name=Safety Ceiling -0.1
+# plugin: XAZA True Peak Limiter (parameter IDs of the APVTS layout)
+adaptive=50.0
+ceiling=-0.1
+input=0.0
+link=100.0
+lookahead=2.0
+os=0.0
+release=300.0

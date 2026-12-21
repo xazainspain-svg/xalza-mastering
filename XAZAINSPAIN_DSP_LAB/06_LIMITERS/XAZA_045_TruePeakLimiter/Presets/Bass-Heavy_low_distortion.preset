@@ -1,0 +1,11 @@
+# XAZAINSPAIN preset
+format=1
+name=Bass-Heavy low distortion
+# plugin: XAZA True Peak Limiter (parameter IDs of the APVTS layout)
+adaptive=100.0
+ceiling=-1.0
+input=5.0
+link=100.0
+lookahead=5.0
+os=2.0
+release=200.0

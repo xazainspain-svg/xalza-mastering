@@ -24,22 +24,25 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
-      - name: Build Precision EQ and Precision Clip (VST3, Release)
+      - name: Build Precision EQ, Precision Clip and True Peak Limiter (VST3, Release)
         run: |
           cmake -S XAZAINSPAIN_DSP_LAB/01_EQUALIZERS/XAZA_001_PrecisionEQ -B build-eq -DXAZA_EQ_BUILD_TESTS=OFF
           cmake --build build-eq --config Release --target XazaPrecisionEQ_VST3 --parallel 4
           cmake -S XAZAINSPAIN_DSP_LAB/05_CLIPPERS/XAZA_039_PrecisionClip -B build-clip -DXAZA_CLIP_BUILD_TESTS=OFF
           cmake --build build-clip --config Release --parallel 4
+          cmake -S XAZAINSPAIN_DSP_LAB/06_LIMITERS/XAZA_045_TruePeakLimiter -B build-tpl -DXAZA_TPL_BUILD_TESTS=OFF
+          cmake --build build-tpl --config Release --target XazaTruePeakLimiter_VST3 --parallel 4
       - name: Package
         run: |
           mkdir -p dist
           EQ=$(find build-eq -name "XAZA Precision EQ.vst3" -type d | grep Release | head -1)
           CL=$(find build-clip -name "*.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
-          echo "EQ: $EQ"; echo "Clip: $CL"
-          cp -R "$EQ" "$CL" dist/
+          TL=$(find build-tpl -name "XAZA True Peak Limiter.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
+          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"
+          cp -R "$EQ" "$CL" "$TL" dist/
           find dist -maxdepth 4
           SHA=$(git rev-parse --short HEAD)
-          (cd dist && 7z a -tzip "../XAZA-Lab-PrecisionEQ-PrecisionClip-Windows-$SHA.zip" . > /dev/null)
+          (cd dist && 7z a -tzip "../XAZA-Lab-Windows-VST3-$SHA.zip" . > /dev/null)
           echo "SHA=$SHA" >> "$GITHUB_ENV"
       - name: Installer (.exe)
         run: |
@@ -52,4 +55,4 @@ jobs:
         run: |
           gh release create "lab-beta-$SHA" XAZA-Lab-*.zip XAZA-Lab-Setup-*.exe --repo "${{ github.repository }}" --prerelease \
             --target "${{ github.sha }}" --title "XAZA DSP Lab beta $SHA (Windows VST3)" \
-            --notes "Unsigned beta test build of XAZA Precision EQ and XAZA Precision Clip. Internal testing only."
+            --notes "Unsigned beta test build of XAZA Precision EQ, XAZA Precision Clip and XAZA True Peak Limiter. Internal testing only."
