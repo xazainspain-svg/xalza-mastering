@@ -39,6 +39,7 @@
 | 006 XAZA Tone EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (bit-exact flat; processed = designed curve 0.00000 dB in 3 styles; Broad 1.75 vs 1.00 oct at +3 dB; auto gain keeps 20 Hz–20 kHz pink noise within 0.035 dB; Mid/Side exact; block-size independent; glide ≤ 0.315 dB/ms), ASan/UBSan clean; pluginval strictness 10: 4 of 4 |
 | 007 XAZA Parallel EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (bit-exact flat; each band alone exact at f / DC / Nyquist; parallel interaction 7.32 vs 9.49 dB in series; processed = designed curve 0.00000 dB; 40 random settings stable; HP/LP −3.010 dB, 12.03 dB/oct; block-size independent), ASan/UBSan clean; pluginval strictness 10: 4 of 4 |
 | 008 XAZA Program EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (bit-exact flat; knob scales exact; low boost + atten bump +0.89 / dip −2.89 dB; high boost width 0.57–2.83 oct; processed = designed curve 0.00000 dB; block-size independent; stepped frequencies glide), ASan/UBSan clean; pluginval strictness 10: 4 of 4 |
+| 009 XAZA Air EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (bit-exact flat; five bells exact at f; Air shelf within 0.39 dB of analog 1–20 kHz at 44.1/48 kHz and 0.14 dB at 96 kHz, 2.5–40 kHz; boost-only and monotonic; processed = designed curve 0.00000 dB; block-size independent; Air frequency glides), ASan/UBSan clean; pluginval strictness 10: 4 of 4 |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms
