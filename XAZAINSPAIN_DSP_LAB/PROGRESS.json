@@ -653,11 +653,20 @@
     },
     {
       "id": "073",
-      "name": "Delay modulado de estilo analógico (catálogo 073)",
+      "name": "XAZA Bucket Delay",
+      "path": "09_VOCAL/XAZA_073_BucketDelay",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "074",
+      "name": "Reverb de diseño con decaimiento por bandas dibujable (catálogo 074)",
       "path": "09_VOCAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "11 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "10 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }

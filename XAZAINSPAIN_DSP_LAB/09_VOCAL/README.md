@@ -11,3 +11,4 @@
 - `XAZA_070_PlateReverb/` — XAZA Plate Reverb 1.0.0.
 - `XAZA_071_VintageVerb/` — XAZA Vintage Verb 1.0.0.
 - `XAZA_072_VocalLeveler/` — XAZA Vocal Leveler 1.0.0.
+- `XAZA_073_BucketDelay/` — XAZA Bucket Delay 1.0.0.
