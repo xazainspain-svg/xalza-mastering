@@ -2,70 +2,11 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 namespace
 {
 using namespace xaza::mcal;
-const juce::Colour measColour (0xffe0b341), resultColour (0xff4fb3e8);
+const juce::Colour measColour (xazaui::serA), resultColour (xazaui::serB);
 }
 
 using namespace juce;
@@ -89,11 +30,11 @@ void CurveView::update()
 void CurveView::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     const auto all = getLocalBounds().toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (all, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (all, 4.0f, 1.0f);
+    screenBox (g, all);
     auto area = all.reduced (14.0f, 10.0f);
-    g.setColour (dim); g.setFont (FontOptions (11.0f, Font::bold));
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
     auto title = area.removeFromTop (16);
     g.drawText ("RESPONSE (dB, normalised to the 200 Hz - 2 kHz mean)", title.toNearestInt(), Justification::centredLeft);
     const std::pair<Colour, const char*> legend[] = { { measColour, "MEASURED" }, { text, "TARGET" }, { green, "CORRECTION" }, { resultColour, "RESULT" } };
@@ -105,11 +46,11 @@ void CurveView::paint (Graphics& g)
         lx += 100.0f;
     }
     auto plot = area.reduced (30.0f, 4.0f).withTrimmedBottom (14.0f);
-    g.setColour (background); g.fillRect (plot);
+    xazaui::screenFill (g, plot);
     const double fLo = 20.0, fHi = 20000.0, range = 18.0;
     auto fx = [&] (double f) { return plot.getX() + plot.getWidth() * (float) (std::log (f / fLo) / std::log (fHi / fLo)); };
     auto dy = [&] (double db) { return jmap ((float) jlimit (-range, range, db), (float) range, (float) -range, plot.getY(), plot.getBottom()); };
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (double db = -18; db <= 18; db += 6)
     {
         g.setColour (db == 0 ? panelEdge.brighter (0.3f) : panelEdge); g.drawHorizontalLine ((int) dy (db), plot.getX(), plot.getRight());
@@ -151,9 +92,9 @@ void CurveView::paint (Graphics& g)
     }
     else
     {
-        g.setColour (dim); g.setFont (FontOptions (13.0f, Font::bold));
+        g.setColour (dim); g.setFont (xazaui::uiFont (13.0f, Font::bold));
         g.drawText ("No measurement loaded: LOAD MEASUREMENT reads a text file of \"frequency dB\" lines (exported by your measurement software).",
-                    plot.reduced (20).toNearestInt(), Justification::centred);
+                    plot.reduced (20).withTrimmedBottom (plot.getHeight() * 0.5f).toNearestInt(), Justification::centred);
     }
     g.restoreState();
 }
@@ -191,6 +132,7 @@ MonitorCalibratorEditor::MonitorCalibratorEditor (MonitorCalibratorProcessor& p)
     presets.setTextWhenNothingSelected ("Factory presets");
     presets.onChange = [this] { proc.applyFactoryPreset (presets.getSelectedId() - 1); };
     content.addAndMakeVisible (presets);
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -225,7 +167,7 @@ void MonitorCalibratorEditor::setupKnob (Knob& k, const char* name, const char* 
     k.slider.setColour (Slider::rotarySliderFillColourId, c);
     k.label.setText (name, dontSendNotification);
     k.label.setJustificationType (Justification::centred);
-    k.label.setFont (FontOptions (11.0f, Font::bold));
+    k.label.setFont (xazaui::uiFont (11.0f, Font::bold));
     k.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, paramId, k.slider);
     content.addAndMakeVisible (k.slider);
     content.addAndMakeVisible (k.label);
@@ -238,7 +180,7 @@ void MonitorCalibratorEditor::setupChoice (Choice& c, const char* name, const ch
     c.attachment = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.state, paramId, c.box);
     c.label.setText (name, dontSendNotification);
     c.label.setJustificationType (Justification::centred);
-    c.label.setFont (FontOptions (11.0f, Font::bold));
+    c.label.setFont (xazaui::uiFont (11.0f, Font::bold));
     content.addAndMakeVisible (c.box);
     content.addAndMakeVisible (c.label);
 }
@@ -277,6 +219,7 @@ void MonitorCalibratorEditor::resized()
     s.removeFromTop (22);
     enabled.setBounds (s.removeFromTop (30)); s.removeFromTop (6);
     safeGain.setBounds (s.removeFromTop (30));
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &shapeArea, &rangeArea, &sideArea });
 }
 
 void MonitorCalibratorEditor::timerCallback()
@@ -286,31 +229,25 @@ void MonitorCalibratorEditor::timerCallback()
     inPeak = fall (inPeak, m.inPeakDb.load());
     outPk = fall (outPk, m.outPeakDb.load());
     curve.update();
-    repaint (sideArea);
+    repaint (sideArea.transformedBy (content.getTransform()));
     repaint (0, 0, designW, 56);
 }
 
 void MonitorCalibratorEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA MONITOR CALIBRATOR", 16, 8, 340, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
+    lnf.paintFace (g, content, designW, designH, 360);
     const auto name = proc.measurementName();
-    g.setColour (name.isEmpty() ? dim : text); g.setFont (FontOptions (12.0f));
+    g.setColour (name.isEmpty() ? dim : text); g.setFont (xazaui::uiFont (12.0f));
     g.drawText (status.isNotEmpty() ? status : (name.isEmpty() ? String ("No measurement") : "Measurement: " + name), 360, 18, 360, 20, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
     const std::pair<Rectangle<int>, const char*> groups[] = { { shapeArea, "CORRECTION" }, { rangeArea, "RANGE / FILTER" }, { sideArea, "STATUS" } };
     const Colour gc[] = { green, resultColour, panelEdge };
     int i = 0;
     for (const auto& [a, gname] : groups)
     {
-        g.setColour (panel); g.fillRoundedRectangle (a.toFloat(), 4.0f);
-        g.setColour (gc[i].withAlpha (0.6f)); g.drawRoundedRectangle (a.toFloat(), 4.0f, 1.0f);
-        g.setColour (i < 2 ? gc[i] : dim); g.setFont (FontOptions (11.0f, Font::bold));
+        panelBox (g, a);
+        g.setColour (i < 2 ? xazaui::onPanel (gc[i]) : dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
         g.drawText (gname, a.reduced (10, 6).removeFromTop (14), Justification::centredLeft);
         ++i;
     }
@@ -319,8 +256,8 @@ void MonitorCalibratorEditor::paint (Graphics& g)
     auto line = [&] (const String& label, const String& value, Colour c)
     {
         auto r = s.removeFromTop (32);
-        g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold)); g.drawText (label, r.removeFromTop (13), Justification::centredLeft);
-        g.setColour (c); g.setFont (FontOptions (14.0f, Font::bold)); g.drawText (value, r, Justification::centredLeft);
+        g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold)); g.drawText (label, r.removeFromTop (13), Justification::centredLeft);
+        g.setColour (c); g.setFont (xazaui::uiFont (14.0f, Font::bold)); g.drawText (value, r, Justification::centredLeft);
     };
     auto& m = proc.meters();
     line ("POINTS", String ((int) proc.measurementCopy().size()), text);

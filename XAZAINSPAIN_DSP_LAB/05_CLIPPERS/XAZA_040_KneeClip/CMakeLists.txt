@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaKneeClip VERSION 1.0.0 LANGUAGES C CXX)
+project(XazaKneeClip VERSION 1.1.0 LANGUAGES C CXX)
 
 # XAZA KNEE CLIP (catalogue 040). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)
@@ -64,4 +64,6 @@ if(XAZA_KNC_BUILD_PLUGIN)
     target_link_libraries(XazaKneeClip
         PRIVATE xaza_knc_dsp juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+    include(${XAZA_LAB_ROOT}/00_CORE/ui/XazaUi.cmake)
+    xaza_add_identity(XazaKneeClip TITLE LondrinaSolid-Regular BODY IBMPlexSansCondensed-Medium BOLD IBMPlexSansCondensed-Bold)
 endif()

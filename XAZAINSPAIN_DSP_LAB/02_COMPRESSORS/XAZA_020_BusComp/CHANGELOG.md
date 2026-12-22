@@ -1,4 +1,9 @@
 # CHANGELOG — XAZA Bus Comp
 
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: plano de metro: varias líneas que llegan a una sola. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 — 2026-12-22
 - Primera versión: compresor de bus enlazado, Feed-Forward / Feedback, ratio, ataque y release escalonados con Auto, SC HPF, makeup, mix, curva real, historial y aguja. Tests 5/5, ASan/UBSan limpio, pluginval nivel 10 (Linux) OK.

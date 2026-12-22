@@ -1,4 +1,4 @@
-# XAZA Opto Comp 1.0.0 (catálogo 017)
+# XAZA Opto Comp 1.1.0 (catálogo 017)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XOc1
 
 Nivelador de dos controles con release dependiente del programa. Diseño propio: no se modela ninguna célula óptica ni circuito. Latencia 0.

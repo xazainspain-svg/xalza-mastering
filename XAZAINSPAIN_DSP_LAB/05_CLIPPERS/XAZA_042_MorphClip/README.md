@@ -1,4 +1,4 @@
-# XAZA Morph Clip 1.0.0 (catálogo 042)
+# XAZA Morph Clip 1.1.0 (catálogo 042)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMh1
 
 Clipper cuya curva pasa de forma continua de suave (tanh) a dura con un solo control (Morph), en Stereo o Mid/Side, con Gain Match, Delta y Mix. Sobremuestreo 8x (4x a 96 kHz, 2x a 192 kHz) con ADAA y antiderivada exacta. Diseño propio, inspiración solo funcional (catálogo 042): no se copia código, aspecto, marca ni presets de ningún producto.

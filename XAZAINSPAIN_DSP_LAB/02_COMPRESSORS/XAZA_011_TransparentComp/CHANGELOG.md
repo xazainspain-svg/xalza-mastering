@@ -1,3 +1,8 @@
 # Changelog
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: cristal esmerilado casi invisible. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 (2026-12-21)
 Primera versión: compresor feed-forward de latencia cero, rodilla suave, detector pico/RMS, Auto Release, SC HPF, link, Mid/Side, auto makeup, mix, delta, 9 presets.

@@ -1,22 +1,9 @@
-// XAZA RESONANCE SUPPRESSOR - editor. XAZAINSPAIN visual identity: graphite, matte surfaces, technological green.
+// XAZA RESONANCE SUPPRESSOR - editor. Its face is described in Identity.h and drawn by the shared XAZA skin kit.
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
+#include "XazaSkin.h"
 
-namespace xazaui
-{
-    const juce::Colour background { 0xff1b1e21 }, panel { 0xff24282c }, panelEdge { 0xff31363b },
-                       text { 0xffd9dee2 }, dim { 0xff8a939b }, green { 0xff2fd67b }, greenDim { 0xff1d7a49 }, warn { 0xffe0b341 }, red { 0xffe0564b };
-
-    class LookAndFeel : public juce::LookAndFeel_V4
-    {
-    public:
-        LookAndFeel();
-        void drawRotarySlider (juce::Graphics&, int x, int y, int w, int h, float pos, float start, float end, juce::Slider&) override;
-        void drawToggleButton (juce::Graphics&, juce::ToggleButton&, bool highlighted, bool down) override;
-        void drawComboBox (juce::Graphics&, int w, int h, bool down, int bx, int by, int bw, int bh, juce::ComboBox&) override;
-    };
-}
 
 /** Input spectrum (grey), live reduction per frequency (amber, from the top), and the Low..High/tilt region weight (green). */
 class ReductionDisplay : public juce::Component, public juce::SettableTooltipClient

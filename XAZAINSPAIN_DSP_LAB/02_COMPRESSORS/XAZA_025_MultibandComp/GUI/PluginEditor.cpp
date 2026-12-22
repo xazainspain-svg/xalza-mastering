@@ -2,70 +2,11 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 // ---------------------------------------------------------------- band display
 namespace
 {
-const Colour bandColours[4] = { Colour (0xff3fa7ff), Colour (0xff2fd67b), Colour (0xffe0b341), Colour (0xffd96bff) };
+const Colour bandColours[4] = { xazaui::serB, xazaui::scr::green, xazaui::serA, xazaui::serC };
 constexpr double fLo = 20.0, fHi = 20000.0;
 }
 
@@ -120,6 +61,7 @@ void BandDisplay::mouseUp (const MouseEvent&)
 void BandDisplay::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     const auto p = proc.readParams();
     auto r = getLocalBounds().toFloat();
     g.setColour (panel); g.fillRoundedRectangle (r, 4.0f);
@@ -145,20 +87,20 @@ void BandDisplay::paint (Graphics& g)
         const float d = gr[(size_t) b];
         const float norm = jlimit (0.0f, 1.0f, -d / 24.0f);
         auto bar = Rectangle<float> (reg.getCentreX() - 9.0f, meterTop, 18.0f, 56.0f);
-        g.setColour (background); g.fillRect (bar);
+        xazaui::screenFill (g, bar);
         g.setColour (bandColours[b]);
         g.fillRect (bar.withHeight (bar.getHeight() * norm));
-        g.setColour (text); g.setFont (FontOptions (9.5f));
+        g.setColour (text); g.setFont (xazaui::uiFont (9.5f));
         g.drawText (d < -0.05f ? String (d, 1) : String ("0.0"), bar.translated (16.0f, 0.0f).withWidth (40.0f).toNearestInt(), Justification::centredLeft);
-        g.setColour (audible ? text : dim); g.setFont (FontOptions (12.0f, Font::bold));
+        g.setColour (audible ? text : dim); g.setFont (xazaui::uiFont (12.0f, Font::bold));
         g.drawText ("BAND " + String (b + 1), reg.reduced (6.0f, 8.0f).toNearestInt(), Justification::centredTop);
-        g.setFont (FontOptions (11.0f));
+        g.setFont (xazaui::uiFont (11.0f));
         g.setColour (bandColours[b]);
         const String info = bp.on ? String (bp.thresholdDb, 1) + " dB  " + String (bp.ratio, 1) + ":1" : String ("OFF");
         g.drawText (info, reg.reduced (6.0f, 26.0f).toNearestInt(), Justification::centredTop);
     }
     // grid + crossovers
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (double f : { 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0 })
     {
         const float x = xForFreq (f);
@@ -170,7 +112,7 @@ void BandDisplay::paint (Graphics& g)
     {
         const float x = edges[i + 1];
         g.setColour (i == dragging ? text : green); g.drawLine (x, r.getY() + 4.0f, x, r.getBottom() - 16.0f, 2.0f);
-        g.setColour (text); g.setFont (FontOptions (10.0f, Font::bold));
+        g.setColour (text); g.setFont (xazaui::uiFont (10.0f, Font::bold));
         const double f = xo[(size_t) i];
         g.drawText (f >= 1000.0 ? String (f / 1000.0, 2) + " kHz" : String ((int) std::lround (f)) + " Hz",
                     (int) x - 34, (int) meterTop - 22, 68, 14, Justification::centred);
@@ -184,7 +126,7 @@ MultibandCompEditor::MultibandCompEditor (MultibandCompProcessor& p) : AudioProc
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (display);
-    display.setTooltip ("Drag a green line to move a crossover. Bars: gain reduction of each band (0 to -24 dB).");
+    display.setTooltip ("Drag a vertical line to move a crossover. Bars: gain reduction of each band (0 to -24 dB).");
     for (int b = 0; b < xaza::mbcomp::maxBands; ++b)
     {
         auto& u = bands[(size_t) b];
@@ -210,6 +152,7 @@ MultibandCompEditor::MultibandCompEditor (MultibandCompProcessor& p) : AudioProc
     presets.onChange = [this] { proc.applyFactoryPreset (presets.getSelectedId() - 1); };
     content.addAndMakeVisible (presets);
 
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -229,7 +172,7 @@ void MultibandCompEditor::setupKnob (Knob& k, const String& id, const String& na
     k.slider.setTooltip (tip);
     k.label.setText (name, dontSendNotification);
     k.label.setJustificationType (Justification::centred);
-    k.label.setFont (FontOptions (10.5f, Font::bold));
+    k.label.setFont (xazaui::uiFont (10.5f, Font::bold));
     content.addAndMakeVisible (k.slider);
     content.addAndMakeVisible (k.label);
     k.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, id, k.slider);
@@ -302,6 +245,9 @@ void MultibandCompEditor::resized()
         placeKnob (u.attack, k2.removeFromLeft (kw));
         placeKnob (u.release, k2);
     }
+    std::vector<Rectangle<int>*> blocks { &globalArea };
+    for (auto& u : bands) { blocks.push_back (&u.area); blocks.push_back (&u.curve); }
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), blocks);
 }
 
 void MultibandCompEditor::timerCallback()
@@ -336,17 +282,11 @@ void MultibandCompEditor::timerCallback()
 void MultibandCompEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA MULTIBAND COMP", 16, 8, 360, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
+    lnf.paintFace (g, content, designW, designH, 290);
+    g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("LR4 bands  |  0 latency", 290, 12, 200, 14, Justification::centredLeft);
     g.drawText ("IN " + (inPeak <= -119.0f ? String ("-inf") : String (inPeak, 1)) + "   OUT " + (outPk <= -119.0f ? String ("-inf") : String (outPk, 1)) + " dBFS", 290, 28, 220, 14, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
 
     const auto p = proc.readParams();
     for (int b = 0; b < xaza::mbcomp::maxBands; ++b)
@@ -354,14 +294,14 @@ void MultibandCompEditor::paint (Graphics& g)
         const auto& u = bands[(size_t) b];
         const bool en = b < p.numBands;
         const auto& bp = p.bands[(size_t) b];
-        g.setColour (panel.withAlpha (en ? 1.0f : 0.4f)); g.fillRoundedRectangle (u.area.toFloat(), 4.0f);
-        g.setColour (en ? bandColours[b].withAlpha (0.7f) : panelEdge); g.drawRoundedRectangle (u.area.toFloat(), 4.0f, 1.0f);
-        g.setColour (en ? bandColours[b] : dim); g.setFont (FontOptions (12.0f, Font::bold));
+        { const Graphics::ScopedSaveState save (g); g.setOpacity (1.0f); panelBox (g, u.area); if (! en) { g.setColour (background.withAlpha (0.35f)); g.fillRoundedRectangle (u.area.toFloat(), identity.radius); } }
+        g.setColour (en ? xazaui::onPanel (bandColours[b]) : dim); g.setFont (xazaui::uiFont (12.0f, Font::bold));
         g.drawText ("BAND " + String (b + 1), u.area.getX() + 10, u.area.getY() + 8, 60, 26, Justification::centredLeft);
 
         // static curve (input dB -> output dB, -60..0), from the same gain computer as the DSP, + live band level
         auto cr = u.curve.toFloat();
-        g.setColour (background); g.fillRect (cr);
+        XAZA_SCREEN;
+        xazaui::screenFill (g, cr);
         g.setColour (panelEdge); g.drawRect (cr);
         g.drawLine (cr.getX(), cr.getBottom(), cr.getRight(), cr.getY(), 0.5f);
         if (en)
@@ -381,14 +321,13 @@ void MultibandCompEditor::paint (Graphics& g)
                 const double y = u.level + (bp.on ? xaza::mbcomp::bandGainDb (u.level, bp, p.kneeDb) : 0.0);
                 g.setColour (text); g.fillEllipse (Rectangle<float> (6.0f, 6.0f).withCentre (map (u.level, y)));
             }
-            g.setColour (dim); g.setFont (FontOptions (9.5f));
+            g.setColour (dim); g.setFont (xazaui::uiFont (9.5f));
             g.drawText ("in/out dB", cr.reduced (4).toNearestInt(), Justification::topLeft);
         }
     }
 
     auto ga = globalArea.toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (ga, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (ga, 4.0f, 1.0f);
-    g.setColour (dim); g.setFont (FontOptions (12.0f, Font::bold));
+    panelBox (g, ga);
+    g.setColour (dim); g.setFont (xazaui::uiFont (12.0f, Font::bold));
     g.drawText ("GLOBAL", globalArea.reduced (10, 4).removeFromTop (16), Justification::centredLeft);
 }

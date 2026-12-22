@@ -2,70 +2,11 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 namespace
 {
 using namespace xaza::mph;
-const juce::Colour harmEven (0xffe0b341), harmOdd (0xff4fb3e8);
+const juce::Colour harmEven (xazaui::serA), harmOdd (xazaui::serB);
 }
 
 using namespace juce;
@@ -73,21 +14,21 @@ using namespace juce;
 void CurveView::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     const auto all = getLocalBounds().toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (all, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (all, 4.0f, 1.0f);
+    screenBox (g, all);
     const auto p = proc.readParams();
     auto area = all.reduced (14.0f, 12.0f);
     auto left = area.removeFromLeft (area.getWidth() * 0.42f);
     area.removeFromLeft (20.0f);
 
     // clip curve (input gain applied), input / output +-1.5
-    g.setColour (dim); g.setFont (FontOptions (11.0f, Font::bold));
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
     g.drawText ("CLIP CURVE (drive applied)", left.removeFromTop (16).toNearestInt(), Justification::centredLeft);
     auto sq = left.reduced (4.0f);
     const float side = std::min (sq.getWidth(), sq.getHeight());
     sq = sq.withSizeKeepingCentre (side, side);
-    g.setColour (background); g.fillRect (sq);
+    xazaui::screenFill (g, sq);
     g.setColour (panelEdge); g.drawRect (sq); g.drawLine (sq.getCentreX(), sq.getY(), sq.getCentreX(), sq.getBottom()); g.drawLine (sq.getX(), sq.getCentreY(), sq.getRight(), sq.getCentreY());
     auto map = [&] (double x, double y) { return Point<float> (sq.getCentreX() + (float) (x / 1.5) * side * 0.5f, sq.getCentreY() - (float) (jlimit (-1.5, 1.5, y) / 1.5) * side * 0.5f); };
     g.setColour (dim.withAlpha (0.5f)); g.drawLine (Line<float> (map (-1.5, -1.5), map (1.5, 1.5)), 1.0f);
@@ -97,10 +38,10 @@ void CurveView::paint (Graphics& g)
         const double x = -1.5 + 3.0 * i / 240.0, y = transfer (p, x);
         if (i == 0) pa.startNewSubPath (map (x, y)); else pa.lineTo (map (x, y));
     }
-    g.setColour (green); g.strokePath (pa, PathStrokeType (2.0f));
+    xazaui::strokeTrace (g, pa, green, 2.0f);
 
     // harmonics of a -6 dBFS sine through the static curve (exact DFT of one period)
-    g.setColour (dim); g.setFont (FontOptions (11.0f, Font::bold));
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
     g.drawText ("HARMONICS OF A 0 dBFS SINE (dBc, curve only)", area.removeFromTop (16).toNearestInt(), Justification::centredLeft);
     constexpr int N = 512, H = 9;
     double re[H + 1] {}, im[H + 1] {};
@@ -112,7 +53,7 @@ void CurveView::paint (Graphics& g)
     const double fund = std::hypot (re[1], im[1]);
     auto plot = area.reduced (34.0f, 4.0f).withTrimmedBottom (14.0f);
     auto dbToY = [&] (double db) { return jmap ((float) jlimit (-120.0, 0.0, db), -120.0f, 0.0f, plot.getBottom(), plot.getY()); };
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (double db = 0.0; db >= -120.0; db -= 20.0)
     {
         const float y = dbToY (db);
@@ -135,10 +76,10 @@ MorphClipEditor::MorphClipEditor (MorphClipProcessor& p) : AudioProcessorEditor 
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (curve);
-    setupKnob (drive, "DRIVE", "Gain into the clipper (0-24 dB).", "drive", harmEven);
-    setupKnob (morph, "MORPH", "0 % = soft (tanh), 100 % = hard clip; in between a blend of both curves.", "morph", harmEven);
-    setupKnob (ceiling, "CEILING", "Clip level (-12 to 0 dBFS). In Mid/Side it applies to Mid and Side.", "ceiling", harmEven);
-    setupKnob (mix, "MIX", "Amount of the clipped signal against the untouched (latency-aligned) input.", "mix", harmOdd);
+    setupKnob (drive, "DRIVE", "Gain into the clipper (0-24 dB).", "drive", xazaui::onPanel (harmEven));
+    setupKnob (morph, "MORPH", "0 % = soft (tanh), 100 % = hard clip; in between a blend of both curves.", "morph", xazaui::onPanel (harmEven));
+    setupKnob (ceiling, "CEILING", "Clip level (-12 to 0 dBFS). In Mid/Side it applies to Mid and Side.", "ceiling", xazaui::onPanel (harmEven));
+    setupKnob (mix, "MIX", "Amount of the clipped signal against the untouched (latency-aligned) input.", "mix", xazaui::onPanel (harmOdd));
     setupKnob (output, "OUTPUT", "Output gain.", "output", xazaui::green);
     mode.addItemList ({ "Stereo", "Mid/Side" }, 1);
     mode.setTooltip ("Stereo clips L and R. Mid/Side clips Mid and Side separately (L/R peaks can reach twice the ceiling).");
@@ -154,6 +95,7 @@ MorphClipEditor::MorphClipEditor (MorphClipProcessor& p) : AudioProcessorEditor 
     presets.setTextWhenNothingSelected ("Factory presets");
     presets.onChange = [this] { proc.applyFactoryPreset (presets.getSelectedId() - 1); };
     content.addAndMakeVisible (presets);
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -174,7 +116,7 @@ void MorphClipEditor::setupKnob (Knob& k, const char* name, const char* tip, con
     k.slider.setColour (Slider::rotarySliderFillColourId, c);
     k.label.setText (name, dontSendNotification);
     k.label.setJustificationType (Justification::centred);
-    k.label.setFont (FontOptions (11.0f, Font::bold));
+    k.label.setFont (xazaui::uiFont (11.0f, Font::bold));
     k.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, paramId, k.slider);
     content.addAndMakeVisible (k.slider);
     content.addAndMakeVisible (k.label);
@@ -206,6 +148,7 @@ void MorphClipEditor::resized()
     }
     auto s = sideArea.reduced (10, 8);
     s.removeFromTop (18);
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &harmArea, &shapeArea, &sideArea });
 }
 
 void MorphClipEditor::timerCallback()
@@ -216,28 +159,19 @@ void MorphClipEditor::timerCallback()
     outPk = fall (outPk, m.outPeakDb.load());
     colPk = fall (colPk, m.colourDb.load());
     curve.repaint();
-    repaint (sideArea);
+    repaint (sideArea.transformedBy (content.getTransform()));
 }
 
 void MorphClipEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA MORPH CLIP", 16, 8, 340, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
+    lnf.paintFace (g, content, designW, designH);
     const std::pair<Rectangle<int>, const char*> groups[] = { { harmArea, "CLIPPER" }, { shapeArea, "OUTPUT" }, { sideArea, "METERS" } };
-    const Colour gc[] = { harmEven, harmOdd, panelEdge };
     int i = 0;
     for (const auto& [a, name] : groups)
     {
-        g.setColour (panel); g.fillRoundedRectangle (a.toFloat(), 4.0f);
-        g.setColour (gc[i].withAlpha (0.6f)); g.drawRoundedRectangle (a.toFloat(), 4.0f, 1.0f);
-        g.setColour (i < 2 ? gc[i] : dim); g.setFont (FontOptions (11.0f, Font::bold));
-        g.drawText (name, a.reduced (10, 6).removeFromTop (14), Justification::centredLeft);
+        panelBox (g, a, name, i);
         ++i;
     }
     auto s = sideArea.reduced (10, 8);
@@ -245,13 +179,13 @@ void MorphClipEditor::paint (Graphics& g)
     auto line = [&] (const String& name, float value)
     {
         auto r = s.removeFromTop (32);
-        g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold)); g.drawText (name, r.removeFromTop (13), Justification::centredLeft);
-        g.setColour (value > -0.1f ? red : text); g.setFont (FontOptions (14.0f, Font::bold));
+        g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold)); g.drawText (name, r.removeFromTop (13), Justification::centredLeft);
+        g.setColour (value > -0.1f ? red : text); g.setFont (xazaui::uiFont (14.0f, Font::bold));
         g.drawText (value <= -119.0f ? String ("-inf") : String (value, 1) + " dBFS", r, Justification::centredLeft);
     };
     line ("IN PEAK", inPeak);
     line ("OUT PEAK", outPk);
     line ("REMOVED PEAK", colPk);
-    g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold));
+    g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold));
     g.drawText ("LATENCY  " + String (proc.latencySamples()) + " smp", s.removeFromTop (16), Justification::centredLeft);
 }

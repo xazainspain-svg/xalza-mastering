@@ -1,4 +1,4 @@
-# XAZA Adaptive Tone 1.0.0 (catálogo 024)
+# XAZA Adaptive Tone 1.1.0 (catálogo 024)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XAt1
 
 Modelado tonal amplio (cuerpo, presencia, aire) cuya profundidad sigue el nivel del programa: con **Adapt** al 100 % no toca nada cuando la música está en el nivel de referencia o por encima, y da más cuerpo y aire cuanto más baja está (idea de compensación de sonoridad; la escala de 20 dB es HIPÓTESIS). Con Adapt 0 % es un EQ fijo. Latencia 0, fase mínima.

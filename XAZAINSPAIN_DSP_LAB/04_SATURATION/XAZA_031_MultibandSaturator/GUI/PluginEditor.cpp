@@ -2,70 +2,11 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 // ---------------------------------------------------------------- band display
 namespace
 {
-const Colour bandColours[4] = { Colour (0xff3fa7ff), Colour (0xff2fd67b), Colour (0xffe0b341), Colour (0xffd96bff) };
+const Colour bandColours[4] = { xazaui::serB, xazaui::scr::green, xazaui::serA, xazaui::serC };
 constexpr double fLo = 20.0, fHi = 20000.0;
 }
 
@@ -120,6 +61,7 @@ void BandDisplay::mouseUp (const MouseEvent&)
 void BandDisplay::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     const auto p = proc.readParams();
     auto r = getLocalBounds().toFloat();
     g.setColour (panel); g.fillRoundedRectangle (r, 4.0f);
@@ -145,19 +87,19 @@ void BandDisplay::paint (Graphics& g)
         const float d = drive[(size_t) b];
         const float norm = jlimit (0.0f, 1.0f, (d + 24.0f) / 48.0f);
         auto bar = Rectangle<float> (reg.getCentreX() - 9.0f, meterTop, 18.0f, 56.0f);
-        g.setColour (background); g.fillRect (bar);
+        xazaui::screenFill (g, bar);
         g.setColour (d > 0.0f ? warn : bandColours[b]);
         g.fillRect (bar.withTrimmedTop (bar.getHeight() * (1.0f - norm)));
         g.setColour (dim); g.drawHorizontalLine ((int) (bar.getY() + bar.getHeight() * 0.5f), bar.getX() - 3, bar.getRight() + 3);
-        g.setColour (audible ? text : dim); g.setFont (FontOptions (12.0f, Font::bold));
+        g.setColour (audible ? text : dim); g.setFont (xazaui::uiFont (12.0f, Font::bold));
         g.drawText ("BAND " + String (b + 1), reg.reduced (6.0f, 8.0f).toNearestInt(), Justification::centredTop);
-        g.setFont (FontOptions (11.0f));
+        g.setFont (xazaui::uiFont (11.0f));
         g.setColour (bandColours[b]);
         const String info = bp.on ? String (bp.driveDb, 1) + " dB " + StringArray { "Soft", "Warm", "Smooth", "Knee", "Hard" }[(int) bp.character] : String ("OFF");
         g.drawText (info, reg.reduced (6.0f, 26.0f).toNearestInt(), Justification::centredTop);
     }
     // grid + crossovers
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (double f : { 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0 })
     {
         const float x = xForFreq (f);
@@ -169,7 +111,7 @@ void BandDisplay::paint (Graphics& g)
     {
         const float x = edges[i + 1];
         g.setColour (i == dragging ? text : green); g.drawLine (x, r.getY() + 4.0f, x, r.getBottom() - 16.0f, 2.0f);
-        g.setColour (text); g.setFont (FontOptions (10.0f, Font::bold));
+        g.setColour (text); g.setFont (xazaui::uiFont (10.0f, Font::bold));
         const double f = xo[(size_t) i];
         g.drawText (f >= 1000.0 ? String (f / 1000.0, 2) + " kHz" : String ((int) std::lround (f)) + " Hz",
                     (int) x - 34, (int) meterTop - 22, 68, 14, Justification::centred);
@@ -183,7 +125,7 @@ MultibandSaturatorEditor::MultibandSaturatorEditor (MultibandSaturatorProcessor&
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (display);
-    display.setTooltip ("Drag a green line to move a crossover. Bars: how hard each band is driven into its curve (yellow = above 0 dBFS).");
+    display.setTooltip ("Drag a vertical line to move a crossover. Bars: how hard each band is driven into its curve (it changes colour above 0 dBFS).");
     for (int b = 0; b < xaza::mbsat::maxBands; ++b)
     {
         auto& u = bands[(size_t) b];
@@ -208,6 +150,7 @@ MultibandSaturatorEditor::MultibandSaturatorEditor (MultibandSaturatorProcessor&
     presets.onChange = [this] { proc.applyFactoryPreset (presets.getSelectedId() - 1); };
     content.addAndMakeVisible (presets);
 
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -227,7 +170,7 @@ void MultibandSaturatorEditor::setupKnob (Knob& k, const String& id, const Strin
     k.slider.setTooltip (tip);
     k.label.setText (name, dontSendNotification);
     k.label.setJustificationType (Justification::centred);
-    k.label.setFont (FontOptions (10.5f, Font::bold));
+    k.label.setFont (xazaui::uiFont (10.5f, Font::bold));
     content.addAndMakeVisible (k.slider);
     content.addAndMakeVisible (k.label);
     k.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, id, k.slider);
@@ -303,6 +246,9 @@ void MultibandSaturatorEditor::resized()
         placeKnob (u.mix, kr.removeFromLeft (kw));
         placeKnob (u.trim, kr);
     }
+    std::vector<Rectangle<int>*> blocks { &meterArea };
+    for (auto& u : bands) { blocks.push_back (&u.area); blocks.push_back (&u.curve); }
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), blocks);
 }
 
 void MultibandSaturatorEditor::timerCallback()
@@ -331,16 +277,10 @@ void MultibandSaturatorEditor::timerCallback()
 void MultibandSaturatorEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA MULTIBAND SATURATOR", 16, 8, 360, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
+    lnf.paintFace (g, content, designW, designH, 360);
+    g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("latency " + String (proc.getLatencySamples()) + " samples", 360, 20, 160, 16, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
 
     const auto p = proc.readParams();
     for (int b = 0; b < xaza::mbsat::maxBands; ++b)
@@ -348,14 +288,14 @@ void MultibandSaturatorEditor::paint (Graphics& g)
         const auto& u = bands[(size_t) b];
         const bool en = b < p.numBands;
         const auto& bp = p.bands[(size_t) b];
-        g.setColour (panel.withAlpha (en ? 1.0f : 0.4f)); g.fillRoundedRectangle (u.area.toFloat(), 4.0f);
-        g.setColour (en ? bandColours[b].withAlpha (0.7f) : panelEdge); g.drawRoundedRectangle (u.area.toFloat(), 4.0f, 1.0f);
-        g.setColour (en ? bandColours[b] : dim); g.setFont (FontOptions (12.0f, Font::bold));
+        { const Graphics::ScopedSaveState save (g); g.setOpacity (1.0f); panelBox (g, u.area); if (! en) { g.setColour (background.withAlpha (0.35f)); g.fillRoundedRectangle (u.area.toFloat(), identity.radius); } }
+        g.setColour (en ? xazaui::onPanel (bandColours[b]) : dim); g.setFont (xazaui::uiFont (12.0f, Font::bold));
         g.drawText ("BAND " + String (b + 1), u.area.getX() + 10, u.area.getY() + 8, 60, 26, Justification::centredLeft);
 
         // transfer curve of the band (input -1..1 -> output), drawn from the same function as the DSP
         auto cr = u.curve.toFloat();
-        g.setColour (background); g.fillRect (cr);
+        XAZA_SCREEN;
+        xazaui::screenFill (g, cr);
         g.setColour (panelEdge); g.drawRect (cr);
         g.drawLine (cr.getX(), cr.getCentreY(), cr.getRight(), cr.getCentreY(), 0.5f);
         g.drawLine (cr.getCentreX(), cr.getY(), cr.getCentreX(), cr.getBottom(), 0.5f);
@@ -372,24 +312,23 @@ void MultibandSaturatorEditor::paint (Graphics& g)
                 if (i == 0) curve.startNewSubPath (pt); else curve.lineTo (pt);
             }
             g.setColour (bp.on ? bandColours[b] : dim); g.strokePath (curve, PathStrokeType (1.8f));
-            g.setColour (dim); g.setFont (FontOptions (9.5f));
+            g.setColour (dim); g.setFont (xazaui::uiFont (9.5f));
             g.drawText (p.levelComp ? "transfer (normalised)" : "transfer", cr.reduced (4).toNearestInt(), Justification::topLeft);
         }
     }
 
     // meters
     auto ma = meterArea.toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (ma, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (ma, 4.0f, 1.0f);
+    panelBox (g, ma);
     auto row = [&] (int i, const String& name, float value)
     {
         auto r = ma.reduced (8.0f, 5.0f).withHeight (20.0f).translated (0, 21.0f * (float) i);
-        g.setColour (dim); g.setFont (FontOptions (10.5f));
+        g.setColour (dim); g.setFont (xazaui::uiFont (10.5f));
         g.drawText (name, r.withWidth (34.0f), Justification::centredLeft);
         g.setColour (text);
         g.drawText (value <= -119.0f ? String ("-inf") : String (value, 1), r.removeFromRight (40.0f), Justification::centredRight);
         auto bar = r.withTrimmedLeft (36.0f).reduced (2.0f, 6.0f);
-        g.setColour (background); g.fillRect (bar);
+        xazaui::screenFill (g, bar);
         g.setColour (value > -0.1f ? warn : green); g.fillRect (bar.withWidth (bar.getWidth() * jlimit (0.0f, 1.0f, (value + 60.0f) / 60.0f)));
     };
     row (0, "IN", inPeak);

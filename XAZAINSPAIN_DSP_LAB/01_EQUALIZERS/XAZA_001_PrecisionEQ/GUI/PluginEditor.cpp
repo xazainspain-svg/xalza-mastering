@@ -3,67 +3,6 @@
 using namespace juce;
 using namespace xaza::eq;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider& slider)
-{
-    const auto accent = xazaui::green.withMultipliedAlpha (slider.isEnabled() ? 1.0f : 0.3f);
-    const auto ink = xazaui::text.withMultipliedAlpha (slider.isEnabled() ? 1.0f : 0.3f);
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (accent); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (ink); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 Colour xazaui::bandColour (int b)
 {
@@ -260,11 +199,12 @@ void EqGraph::mouseWheelMove (const MouseEvent& e, const MouseWheelDetails& w)
 void EqGraph::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     const auto r = getLocalBounds().toFloat();
     g.setColour (panel); g.fillRoundedRectangle (r, 4.0f);
 
     // grid
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (double f : { 30.0, 50.0, 100.0, 200.0, 300.0, 500.0, 1000.0, 2000.0, 3000.0, 5000.0, 10000.0, 20000.0, 30000.0 })
     {
         const float x = xForFreq (f);
@@ -370,12 +310,12 @@ void EqGraph::paint (Graphics& g)
         for (const auto& v : rs.curveDb) deepest = jmin (deepest, v.load());
         if (deepest < -0.05f)   // nothing is drawn while no resonance is being reduced
         {
-            g.setColour (Colour (0xffe0533d).withAlpha (0.35f)); g.fillPath (rp);
-            g.setColour (Colour (0xffe0533d).withAlpha (0.9f)); g.strokePath (rp, PathStrokeType (1.2f));
+            g.setColour (xazaui::serD.withAlpha (0.35f)); g.fillPath (rp);
+            g.setColour (xazaui::serD.withAlpha (0.9f)); g.strokePath (rp, PathStrokeType (1.2f));
         }
     }
     if (anySide) total (4, warn.withAlpha (0.9f), 1.6f);
-    if (anyRight) total (2, Colour (0xff3fb8e8).withAlpha (0.9f), 1.6f);
+    if (anyRight) total (2, xazaui::serB.withAlpha (0.9f), 1.6f);
     total (0, green, 2.4f);
     if (fs * 0.5 < fHi)   // shade above Nyquist
     {
@@ -402,15 +342,15 @@ void EqGraph::paint (Graphics& g)
         const auto box = Rectangle<float> (rad * 2, rad * 2).withCentre (pos);
         g.setColour (on ? c : panel); g.fillEllipse (box);
         g.setColour (b == selected ? text : (on ? background : c.withAlpha (0.6f))); g.drawEllipse (box, 1.5f);
-        g.setColour (on ? background : c.withAlpha (0.8f)); g.setFont (FontOptions (10.0f, Font::bold));
+        g.setColour (on ? background : c.withAlpha (0.8f)); g.setFont (xazaui::uiFont (10.0f, Font::bold));
         g.drawText (String (b + 1), Rectangle<float> (rad * 2, rad * 2).withCentre (pos), Justification::centred);
     }
 
     g.setColour (panelEdge); g.drawRoundedRectangle (r, 4.0f, 1.0f);
-    g.setColour (dim); g.setFont (FontOptions (10.0f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (10.0f));
     String legend = "double-click: add / remove   drag: move (Shift = fine)   wheel: Q   right-click: options   Esc: close   Del: remove";
-    if (anyDyn) legend += "   white: live dynamic curve";
-    if (anyReso) legend += "   red: live resonance reduction";
+    if (anyDyn) legend += "   *live dynamic curve*";
+    if (anyReso) legend += "   *live resonance reduction*";
     bool anyTrack = false;
     for (const auto& band : p.bands) anyTrack = anyTrack || (band.on && band.track);
     if (anyTrack)
@@ -428,21 +368,27 @@ void EqGraph::paint (Graphics& g)
               << (cents >= 0 ? "  +" : "  ") << String (cents) << " ct" << (voiced ? "" : "  (held)");
         }
         else t << "--";
-        g.setColour (voiced ? green : dim); g.setFont (FontOptions (13.0f, Font::bold));
+        g.setColour (voiced ? green : dim); g.setFont (xazaui::uiFont (13.0f, Font::bold));
         g.drawText (t, r.reduced (10.0f, 34.0f).toNearestInt(), Justification::bottomLeft);
     }
-    if (anySide) legend += "   side path (amber)";
-    if (anyRight) legend += "   right path (blue)";
-    g.drawText (legend, r.reduced (8.0f, 4.0f).withTrimmedBottom (14.0f).toNearestInt(), Justification::bottomRight);   // bottom: the band panel owns the top-left corner
+    if (anySide) legend += "   *side path*";
+    if (anyRight) legend += "   *right path*";
+    std::vector<Colour> keys;
+    if (anyDyn) keys.push_back (text);
+    if (anyReso) keys.push_back (xazaui::serD);
+    if (anySide) keys.push_back (warn);
+    if (anyRight) keys.push_back (xazaui::serB);
+    g.setFont (xazaui::uiFont (10.0f));
+    xazaui::keyText (g, legend, r.reduced (8.0f, 4.0f).withTrimmedBottom (14.0f), Justification::bottomRight, keys);   // bottom: the band panel owns the top-left corner
 
     // empty state: say how to start
     bool anyOn = false;
     for (const auto& band : p.bands) anyOn = anyOn || band.on;
     if (! anyOn)
     {
-        g.setColour (text.withAlpha (0.75f)); g.setFont (FontOptions (20.0f, Font::bold));
+        g.setColour (text.withAlpha (0.75f)); g.setFont (xazaui::uiFont (20.0f, Font::bold));
         g.drawText ("Double-click anywhere to add a band", r.withTrimmedBottom (r.getHeight() * 0.35f).toNearestInt(), Justification::centredBottom);
-        g.setColour (dim); g.setFont (FontOptions (13.0f));
+        g.setColour (dim); g.setFont (xazaui::uiFont (13.0f));
         g.drawText ("+ SMOOTH (bottom left) tames resonances over the whole spectrum,  or pick a factory preset", r.withTrimmedTop (r.getHeight() * 0.68f).toNearestInt(), Justification::centredTop);
     }
 
@@ -464,11 +410,11 @@ void EqGraph::paint (Graphics& g)
         auto box = Rectangle<float> (w, h).withPosition (r.getX() + 6.0f, r.getY() + (float) infoTop);   // fixed top-left
         g.setColour (background.withAlpha (0.92f)); g.fillRoundedRectangle (box, 4.0f);
         g.setColour (bandColour (info)); g.drawRoundedRectangle (box, 4.0f, 1.2f);
-        g.setColour (text); g.setFont (FontOptions (12.5f, Font::bold));
+        g.setColour (text); g.setFont (xazaui::uiFont (12.5f, Font::bold));
         g.drawText (t1, box.reduced (8.0f, 4.0f).removeFromTop (16.0f).toNearestInt(), Justification::centredLeft);
         if (t2.isNotEmpty())
         {
-            g.setColour (green); g.setFont (FontOptions (11.0f, Font::bold));
+            g.setColour (green); g.setFont (xazaui::uiFont (11.0f, Font::bold));
             g.drawText (t2, box.reduced (8.0f, 4.0f).removeFromBottom (16.0f).toNearestInt(), Justification::centredLeft);
         }
     }
@@ -582,6 +528,7 @@ PrecisionEqEditor::PrecisionEqEditor (PrecisionEqProcessor& p)
     for (int i = 0; i < fftSize; ++i) window[(size_t) i] = 0.5f - 0.5f * std::cos (MathConstants<float>::twoPi * (float) i / (float) fftSize);
     selectBand (-1);
 
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -601,7 +548,7 @@ void PrecisionEqEditor::setupKnob (Knob& k, const char* name, Component& parent,
     k.slider.setTextBoxStyle (Slider::TextBoxBelow, false, textW, 16);
     k.label.setText (name, dontSendNotification);
     k.label.setJustificationType (Justification::centred);
-    k.label.setFont (FontOptions (10.5f, Font::bold));
+    k.label.setFont (xazaui::uiFont (10.5f, Font::bold));
     parent.addAndMakeVisible (k.slider);
     parent.addAndMakeVisible (k.label);
 }
@@ -754,16 +701,18 @@ void PrecisionEqEditor::resized()
     bar.removeFromRight (6);
     delta.setBounds (bar.removeFromRight (90).withSizeKeepingCentre (90, 26));
     layoutPanel();
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &graphArea, &barArea, &resoArea, &meterArea });
 }
 
 void BandPanel::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     auto r = getLocalBounds().toFloat().reduced (0.5f);
     g.setColour (panel.withAlpha (0.97f)); g.fillRoundedRectangle (r, 6.0f);
     g.setColour (bandColour (band)); g.drawRoundedRectangle (r, 6.0f, 1.5f);
     g.fillEllipse (10.0f, 14.0f, 10.0f, 10.0f);
-    g.setColour (text); g.setFont (FontOptions (12.0f, Font::bold));
+    g.setColour (text); g.setFont (xazaui::uiFont (12.0f, Font::bold));
     g.drawText (title, 24, 8, 60, 26, Justification::centredLeft);
 }
 
@@ -809,7 +758,7 @@ void PrecisionEqEditor::timerCallback()
     outPeak = fall (outPeak, proc.meters().outPeakDb.load());
     if (analyser.getToggleState()) updateAnalyser();
     graph.repaint();
-    repaint (meterArea);
+    repaint (meterArea.transformedBy (content.getTransform()));
     if (proc.getLatencySamples() != shownLatency) { shownLatency = proc.getLatencySamples(); repaint (0, 0, getWidth(), getHeight() / 10); }
     if (selected >= 0)
     {
@@ -827,34 +776,26 @@ void PrecisionEqEditor::timerCallback()
 void PrecisionEqEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA PRECISION EQ", 16, 8, 300, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
-    g.setColour (dim);
+    lnf.paintFace (g, content, designW, designH, 320);
+    g.setColour (faceInk); g.setFont (xazaui::uiFont (12.0f));
     const int lat = proc.getLatencySamples();
     g.drawText (lat == 0 ? String ("MINIMUM PHASE  |  ZERO LATENCY  |  ANALOG-MATCHED")
                          : "MINIMUM PHASE  |  RESONANCE MODE: " + String (1000.0 * lat / jmax (1.0, proc.getSampleRate()), 1) + " ms LATENCY",
                 320, 18, 420, 20, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
 
     auto ba = barArea.toFloat();
-    g.setColour (xazaui::panel); g.fillRoundedRectangle (ba, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (ba, 4.0f, 1.0f);
+    panelBox (g, ba);
     g.drawRoundedRectangle (resoArea.toFloat(), 4.0f, 1.0f);
-    g.setColour (dim); g.setFont (FontOptions (9.5f, Font::bold));
+    g.setColour (dim); g.setFont (xazaui::uiFont (9.5f, Font::bold));
     g.drawText ("GLOBAL  -  APPLIES TO EVERY RESONANCE BAND", resoArea.withTrimmedTop (resoArea.getHeight() - 13), Justification::centred);
 
     // peak meters (in / out)
     auto ma = meterArea.toFloat();
-    g.setColour (xazaui::panel); g.fillRoundedRectangle (ma, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (ma, 4.0f, 1.0f);
+    panelBox (g, ma);
     auto meterBar = [&] (Rectangle<float> r, float db)
     {
-        g.setColour (background); g.fillRect (r);
+        xazaui::screenFill (g, r);
         const float n = jlimit (0.0f, 1.0f, (db + 60.0f) / 60.0f);
         g.setColour (db > -0.1f ? warn : green);
         g.fillRect (r.withTop (r.getBottom() - n * r.getHeight()));
@@ -863,12 +804,12 @@ void PrecisionEqEditor::paint (Graphics& g)
     meterBar (inner.removeFromLeft (inner.getWidth() * 0.5f - 2.0f), inPeak);
     inner.removeFromLeft (4.0f);
     meterBar (inner, outPeak);
-    g.setColour (dim); g.setFont (FontOptions (9.0f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (9.0f));
     g.drawText ("IN OUT", ma.withHeight (18.0f).toNearestInt(), Justification::centred);
     g.drawText (outPeak <= -119.0f ? String ("-inf") : String (outPeak, 1), ma.withTop (ma.getBottom() - 18.0f).toNearestInt(), Justification::centred);
     if (proc.readParams().autoGain)
     {
-        g.setColour (dim); g.setFont (FontOptions (10.0f));
+        g.setColour (dim); g.setFont (xazaui::uiFont (10.0f));
         g.drawText ("auto gain " + String (proc.meters().autoGainDb.load(), 2) + " dB", 640, 38, 200, 14, Justification::centredLeft);
     }
 }

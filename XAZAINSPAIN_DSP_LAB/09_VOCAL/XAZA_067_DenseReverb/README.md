@@ -1,4 +1,4 @@
-# XAZA Dense Reverb 1.0.0 (catálogo 067)
+# XAZA Dense Reverb 1.1.0 (catálogo 067)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XDr1
 
 Reverb algorítmica densa de cola larga: reflexiones tempranas calculadas con un modelo de fuentes imagen (sala rectangular) y cola de 16 líneas con decaimiento en tres bandas. Espacios Studio, Hall, Cathedral y Chamber. Diseño propio; inspiración solo funcional (catálogo 067): no se copia código, afinaciones, aspecto, marca, nombres de modo ni presets de ningún producto.

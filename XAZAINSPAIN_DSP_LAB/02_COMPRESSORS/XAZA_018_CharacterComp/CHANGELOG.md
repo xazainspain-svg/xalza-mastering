@@ -1,4 +1,9 @@
 # CHANGELOG — XAZA Character Comp
 
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: ladrillo y crema con personalidad de pedal clásico. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 — 2026-12-22
 - Primera versión: Input contra umbral fijo, ratios 1:1 … 20:1 y Nuke, ataque y release continuos, armónicos Clean / 2nd / 3rd (4x + ADAA, DC eliminado), detector Normal / HP / Band, Output, Mix, curva, historial y aguja. Tests 6/6, ASan/UBSan limpio, pluginval nivel 10 (Linux) OK.

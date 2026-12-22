@@ -1,4 +1,4 @@
-# XAZA Resonance Suppressor 1.0.0 (catálogo 021)
+# XAZA Resonance Suppressor 1.1.0 (catálogo 021)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XRs1
 
 Supresor dinámico de resonancias: en cada frecuencia compara el nivel con su entorno espectral y recorta solo lo que sobresale, mientras sobresale. Latencia fija de N muestras (1024 a 44,1/48 kHz = 21,3/23,2 ms; 2048 a 88,2/96; 4096 a 176,4/192).

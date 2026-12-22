@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaMasterSuite VERSION 1.0.0 LANGUAGES C CXX)
+project(XazaMasterSuite VERSION 1.1.0 LANGUAGES C CXX)
 
 # XAZA MASTER SUITE (catalogue 076). Modular chain built from the lab's own engines (header-only, sibling folders) + XazaDSP Core (+ JUCE).
 set(CMAKE_CXX_STANDARD 20)
@@ -71,4 +71,6 @@ if(XAZA_MSU_BUILD_PLUGIN)
     target_link_libraries(XazaMasterSuite
         PRIVATE xaza_msu_dsp juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+    include(${XAZA_LAB_ROOT}/00_CORE/ui/XazaUi.cmake)
+    xaza_add_identity(XazaMasterSuite TITLE CinzelDecorative-Bold BODY BarlowSemiCondensed-Medium BOLD BarlowSemiCondensed-Bold)
 endif()

@@ -1,4 +1,4 @@
-# XAZA Transient Shaper 1.0.0 (catálogo 023)
+# XAZA Transient Shaper 1.1.0 (catálogo 023)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XTs1
 
 Modelador de transitorios independiente del nivel, latencia 0: sube o suaviza el ataque y sube o reduce la cola de cada golpe o nota, sin umbral.

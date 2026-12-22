@@ -1,4 +1,4 @@
-# XAZA Loudness Analyzer 1.0.0 (catálogo 058)
+# XAZA Loudness Analyzer 1.1.0 (catálogo 058)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XLa1
 
 Medidor de sonoridad para entrega: ITU-R BS.1770 / EBU R128. El audio pasa sin tocar (bit a bit, latencia 0).

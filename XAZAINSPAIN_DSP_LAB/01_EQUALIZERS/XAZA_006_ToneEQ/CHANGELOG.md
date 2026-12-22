@@ -1,4 +1,9 @@
 # CHANGELOG — XAZA Tone EQ
 
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: nogal, latón y crema como un equipo de alta fidelidad. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 — 2026-12-22
 - Primera versión: 4 bandas, estilos Clean / Broad / Contour, Bell o Shelf en los extremos, rutas Stereo/Mid/Side, auto gain por ruido rosa. Tests 7/7, ASan/UBSan limpio, pluginval nivel 10 (Linux) 4/4.

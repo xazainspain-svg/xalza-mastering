@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaNoteEditor VERSION 1.0.0 LANGUAGES C CXX)
+project(XazaNoteEditor VERSION 1.1.0 LANGUAGES C CXX)
 
 # XAZA NOTE EDITOR (catalogue 062). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)
@@ -64,4 +64,6 @@ if(XAZA_NED_BUILD_PLUGIN)
     target_link_libraries(XazaNoteEditor
         PRIVATE xaza_ned_dsp juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+    include(${XAZA_LAB_ROOT}/00_CORE/ui/XazaUi.cmake)
+    xaza_add_identity(XazaNoteEditor TITLE YesevaOne-Regular BODY ZillaSlab-Medium BOLD ZillaSlab-Bold)
 endif()

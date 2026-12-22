@@ -1,4 +1,4 @@
-# XAZA Audio Repair 1.0.0 (catálogo 065)
+# XAZA Audio Repair 1.1.0 (catálogo 065)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XRp1
 
 Restauración en tiempo real en una cadena de latencia fija: **de-clip**, **de-click**, **de-hum** y **de-noise** (perfil aprendido o adaptativo). Diseño propio; inspiración solo funcional (catálogo 065): no se copia código, aspecto, marca ni presets de ningún producto.

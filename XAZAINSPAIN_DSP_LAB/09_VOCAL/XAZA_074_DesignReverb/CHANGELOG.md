@@ -1,3 +1,8 @@
 # Changelog
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: bauhaus: círculo, cuadrado y triángulo. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 — 2026-12-22
 - Primera versión: curva de decaimiento de 7 controles con ajuste por mínimos cuadrados por línea, FDN 8×8, freeze, EQ de la reverb, 8 presets.

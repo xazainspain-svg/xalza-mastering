@@ -2,69 +2,10 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 namespace
 {
-const juce::Colour loColour (0xffe0b341), erColour (0xff4fb3e8), modColour (0xffb98cf0);
+const juce::Colour loColour (xazaui::serA), erColour (xazaui::serB), modColour (xazaui::serC);
 }
 
 using namespace juce;
@@ -72,19 +13,19 @@ using namespace juce;
 void DecayView::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     const auto all = getLocalBounds().toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (all, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (all, 4.0f, 1.0f);
-    g.setColour (dim); g.setFont (FontOptions (11.0f, Font::bold));
+    screenBox (g, all);
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
     g.drawText ("DECAY TIME (RT60) vs FREQUENCY - predicted from the loop filters", all.reduced (12.0f, 8.0f).removeFromTop (16).toNearestInt(), Justification::centredLeft);
     const auto p = all.reduced (12.0f, 8.0f).withTrimmedTop (22.0f).withTrimmedLeft (40.0f).withTrimmedBottom (14.0f);
-    g.setColour (background); g.fillRect (p);
+    xazaui::screenFill (g, p);
     const auto s = proc.settings();
     const double fs = proc.rate(), fmax = jmin (20000.0, 0.45 * fs), lmin = std::log (20.0), lmax = std::log (fmax);
     const double top = jmax (1.0, std::ceil (s.decaySec * jmax (1.0f, s.bassMult) * 1.25));
     auto xOf = [&] (double hz) { return p.getX() + (float) ((std::log (hz) - lmin) / (lmax - lmin)) * p.getWidth(); };
     auto yOf = [&] (double t) { return p.getBottom() - (float) jlimit (0.0, 1.0, t / top) * p.getHeight(); };
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (double hz : { 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0 })
     {
         if (hz > fmax) continue;
@@ -110,25 +51,25 @@ void DecayView::paint (Graphics& g)
     }
     fill.lineTo (p.getRight(), p.getBottom()); fill.closeSubPath();
     g.setColour (green.withAlpha (0.14f)); g.fillPath (fill);
-    g.setColour (green); g.strokePath (path, PathStrokeType (2.0f));
-    g.setColour (text); g.setFont (FontOptions (13.0f, Font::bold));
+    xazaui::strokeTrace (g, path, green, 2.0f);
+    g.setColour (text); g.setFont (xazaui::uiFont (13.0f, Font::bold));
     g.drawText ("RT60 1 kHz " + String (xaza::crv::ReverbEngine::rt60At (s, 1000.0, fs), 2) + " s", p.reduced (10, 6).removeFromTop (18).toNearestInt(), Justification::topRight);
 }
 
 void EarlyView::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     const auto all = getLocalBounds().toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (all, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (all, 4.0f, 1.0f);
-    g.setColour (dim); g.setFont (FontOptions (11.0f, Font::bold));
+    screenBox (g, all);
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
     g.drawText ("EARLY REFLECTIONS (L up / R down) + LATE ENVELOPE", all.reduced (12.0f, 8.0f).removeFromTop (16).toNearestInt(), Justification::centredLeft);
     const auto p = all.reduced (12.0f, 8.0f).withTrimmedTop (22.0f).withTrimmedLeft (10.0f).withTrimmedBottom (14.0f);
-    g.setColour (background); g.fillRect (p);
+    xazaui::screenFill (g, p);
     const auto s = proc.settings();
     const double span = jmax (150.0, (double) s.predelayMs + 130.0);
     auto xOf = [&] (double ms) { return p.getX() + (float) (ms / span) * p.getWidth(); };
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (double ms = 0; ms <= span; ms += span > 250 ? 50.0 : 25.0)
     {
         const float x = xOf (ms);
@@ -156,7 +97,7 @@ void EarlyView::paint (Graphics& g)
         const float y = cy - (float) jlimit (0.0, 1.0, (db + 60.0) / 60.0) * hh * 0.9f;
         if (! envStarted) { env.startNewSubPath (x, y); envStarted = true; } else env.lineTo (x, y);
     }
-    g.setColour (green); g.strokePath (env, PathStrokeType (1.6f));
+    xazaui::strokeTrace (g, env, green, 1.6f);
     if (s.mode == xaza::crv::Mode::Plate) { g.setColour (dim); g.drawText ("Plate: no discrete early reflections", p.reduced (8).toNearestInt(), Justification::bottomRight); }
 }
 
@@ -185,6 +126,7 @@ ClassicReverbEditor::ClassicReverbEditor (ClassicReverbProcessor& p) : AudioProc
     presets.setTextWhenNothingSelected ("Factory presets");
     presets.onChange = [this] { proc.applyFactoryPreset (presets.getSelectedId() - 1); };
     content.addAndMakeVisible (presets);
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -205,7 +147,7 @@ void ClassicReverbEditor::setupKnob (Knob& k, const char* name, const char* tip,
     k.slider.setColour (Slider::rotarySliderFillColourId, c);
     k.label.setText (name, dontSendNotification);
     k.label.setJustificationType (Justification::centred);
-    k.label.setFont (FontOptions (11.0f, Font::bold));
+    k.label.setFont (xazaui::uiFont (11.0f, Font::bold));
     k.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, paramId, k.slider);
     content.addAndMakeVisible (k.slider);
     content.addAndMakeVisible (k.label);
@@ -217,7 +159,7 @@ void ClassicReverbEditor::setupChoice (Choice& c, const char* name, const char* 
     c.box.setTooltip (tip);
     c.attachment = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.state, paramId, c.box);
     c.label.setText (name, dontSendNotification);
-    c.label.setFont (FontOptions (11.0f, Font::bold));
+    c.label.setFont (xazaui::uiFont (11.0f, Font::bold));
     c.label.setJustificationType (Justification::centredLeft);
     content.addAndMakeVisible (c.box);
     content.addAndMakeVisible (c.label);
@@ -254,6 +196,7 @@ void ClassicReverbEditor::resized()
     row (toneArea, { &bassMult, &highCut, &lowCut });
     row (motionArea, { &modRate, &modDepth, &width });
     row (outArea, { &mix, &output });
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &spaceArea, &toneArea, &motionArea, &outArea });
 }
 
 void ClassicReverbEditor::timerCallback()
@@ -266,24 +209,15 @@ void ClassicReverbEditor::timerCallback()
 void ClassicReverbEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA CLASSIC REVERB", 16, 8, 340, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
+    lnf.paintFace (g, content, designW, designH);
     const std::pair<Rectangle<int>, const char*> groups[] = { { spaceArea, "SPACE" }, { toneArea, "TONE" }, { motionArea, "MOTION / IMAGE" }, { outArea, "OUTPUT" } };
-    const Colour gc[] = { green, loColour, modColour, dim };
     int i = 0;
     for (const auto& [a, name] : groups)
     {
-        g.setColour (panel); g.fillRoundedRectangle (a.toFloat(), 4.0f);
-        g.setColour (gc[i].withAlpha (0.6f)); g.drawRoundedRectangle (a.toFloat(), 4.0f, 1.0f);
-        g.setColour (gc[i]); g.setFont (FontOptions (11.0f, Font::bold));
-        g.drawText (name, a.reduced (10, 6).removeFromTop (14), Justification::centredLeft);
+        panelBox (g, a, name, i);
         ++i;
     }
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("Latency 0  |  peak out " + String (proc.wetLevelDb(), 1) + " dBFS", outArea.reduced (10, 8).removeFromBottom (16), Justification::centredLeft);
 }

@@ -1,5 +1,10 @@
 # CHANGELOG — XAZA PRECISION EQ
 
+## 1.7.0 — 2026-12-22
+- Identidad visual propia: instrumento de laboratorio grafito y verde: el original de la casa. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.6.0 — 2026-12-22
 - Petición del usuario: rango del EQ hasta **40 kHz** (antes 30 kHz). Parámetro Frequency 10 Hz … 40 kHz y gráfico 20 Hz … 40 kHz (marca 30k).
   Por encima de 0,49·fs la frecuencia se limita como antes: a 44,1/48 kHz una banda no pasa de ~21,6/23,5 kHz; los 40 kHz solo son reales a 88,2 kHz o más. La zona por encima de Nyquist sigue sombreada.

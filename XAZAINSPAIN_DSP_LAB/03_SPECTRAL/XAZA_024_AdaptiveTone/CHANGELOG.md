@@ -1,3 +1,8 @@
 # Changelog
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: camaleón: verdes que cambian de un extremo al otro. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 (2026-12-22)
 Primera versión: Body / Presence / Air con frecuencias, profundidad según el nivel (Amount, Adapt, Reference, Speed), Level Comp, mix, delta, vista de curva y nivel, 9 presets.

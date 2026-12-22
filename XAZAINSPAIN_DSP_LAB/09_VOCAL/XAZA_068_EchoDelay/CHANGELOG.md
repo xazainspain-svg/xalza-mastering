@@ -1,3 +1,8 @@
 # Changelog
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: sol retro que se repite en el desierto. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 — 2026-12-22
 - Primera versión: Single/Dual/Ping-Pong, sync, 4 caracteres con ADAA, wow/flutter, ducking, 8 presets.

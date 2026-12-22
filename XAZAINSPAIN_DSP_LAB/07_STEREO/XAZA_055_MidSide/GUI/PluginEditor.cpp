@@ -2,65 +2,6 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 namespace
 {
@@ -89,6 +30,7 @@ void Goniometer::refresh()
 void Goniometer::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     auto r = getLocalBounds().toFloat();
     const auto c = r.getCentre();
     const float rad = std::min (r.getWidth(), r.getHeight()) * 0.5f - 14.0f;
@@ -100,7 +42,7 @@ void Goniometer::paint (Graphics& g)
     const float d = rad * 0.7071f;
     g.drawLine (c.x - d, c.y - d, c.x + d, c.y + d, 0.6f);
     g.drawLine (c.x - d, c.y + d, c.x + d, c.y - d, 0.6f);
-    g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold));
+    g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold));
     g.drawText ("M", Rectangle<float> (20, 12).withCentre ({ c.x, c.y - rad - 8 }), Justification::centred);
     g.drawText ("+S", Rectangle<float> (20, 12).withCentre ({ c.x - rad - 9, c.y }), Justification::centred);
     g.drawText ("-S", Rectangle<float> (20, 12).withCentre ({ c.x + rad + 9, c.y }), Justification::centred);
@@ -169,6 +111,7 @@ MidSideEditor::MidSideEditor (MidSideProcessor& p) : AudioProcessorEditor (p), p
     }
     listen[0].setTooltip ("Normal stereo output."); listen[1].setTooltip ("Listen to the mid only (both speakers)."); listen[2].setTooltip ("Listen to the side only (both speakers).");
 
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -214,6 +157,7 @@ void MidSideEditor::resized()
     const int bw = rb.getWidth() / 5;
     ToggleButton* rt[] = { &swap, &invL, &invR, &inMs, &outMs };
     for (int k = 0; k < 5; ++k) rt[k]->setBounds (Rectangle<int> (rb.getX() + k * bw, rb.getY(), bw, 30).reduced (4, 0));
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &scopeBox, &knobBox, &meterBox, &routeBox });
 }
 
 void MidSideEditor::timerCallback()
@@ -233,23 +177,15 @@ void MidSideEditor::timerCallback()
 void MidSideEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA MID SIDE", 16, 8, 300, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
+    lnf.paintFace (g, content, designW, designH, 240);
+    g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("M/S matrix  |  mono bass  |  0 latency", 240, 20, 260, 16, Justification::centredLeft);
     g.drawText ("LISTEN", listen[0].getX() - 52, 20, 46, 16, Justification::centredRight);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
 
     auto box = [&] (Rectangle<int> a, const char* title)
     {
-        g.setColour (panel); g.fillRoundedRectangle (a.toFloat(), 4.0f);
-        g.setColour (panelEdge); g.drawRoundedRectangle (a.toFloat(), 4.0f, 1.0f);
-        g.setColour (dim); g.setFont (FontOptions (12.0f, Font::bold));
-        g.drawText (title, a.reduced (12, 6).removeFromTop (16), Justification::centredLeft);
+        panelBox (g, a, title);
     };
     box (scopeBox, "GONIOMETER");
     box (knobBox, "MID / SIDE");
@@ -260,17 +196,17 @@ void MidSideEditor::paint (Graphics& g)
     auto corrBar = [&] (Rectangle<int> a, const char* label, float v)
     {
         auto head = a.removeFromTop (14);
-        g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold));
+        g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold));
         g.drawText (label, head, Justification::centredLeft);
-        g.setColour (v < 0.0f ? red : text); g.setFont (FontOptions (11.0f, Font::bold));
+        g.setColour (v < 0.0f ? red : text); g.setFont (xazaui::uiFont (11.0f, Font::bold));
         g.drawText ((v >= 0.0f ? "+" : "") + String (v, 2), head, Justification::centredRight);
         auto bar = a.removeFromTop (12).toFloat();
-        g.setColour (background); g.fillRect (bar);
+        xazaui::screenFill (g, bar);
         const float cx = bar.getCentreX(), x = cx + v * bar.getWidth() * 0.5f;
         g.setColour (v < 0.0f ? red : green);
         g.fillRect (Rectangle<float> (std::min (cx, x), bar.getY(), std::abs (x - cx), bar.getHeight()));
         g.setColour (panelEdge); g.drawVerticalLine ((int) cx, bar.getY(), bar.getBottom());
-        g.setColour (dim); g.setFont (FontOptions (9.0f));
+        g.setColour (dim); g.setFont (xazaui::uiFont (9.0f));
         g.drawText ("-1", bar.withY (bar.getBottom()).withHeight (12), Justification::centredLeft);
         g.drawText ("+1", bar.withY (bar.getBottom()).withHeight (12), Justification::centredRight);
     };
@@ -280,7 +216,7 @@ void MidSideEditor::paint (Graphics& g)
 
     for (size_t k = 0; k < knobs.size(); ++k)
     {
-        g.setColour (knobs[k].s.isEnabled() ? text : dim); g.setFont (FontOptions (11.0f, Font::bold));
+        g.setColour (knobs[k].s.isEnabled() ? text : dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
         g.drawText (knobs[k].name, knobs[k].s.getBounds().withHeight (16).translated (0, -16), Justification::centred);
     }
 
@@ -289,12 +225,12 @@ void MidSideEditor::paint (Graphics& g)
     auto level = [&] (const char* label, float db, Colour c)
     {
         auto row = mb.removeFromTop (40);
-        g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold));
+        g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold));
         g.drawText (label, row.removeFromTop (14), Justification::centredLeft);
-        g.setColour (text); g.setFont (FontOptions (11.0f));
+        g.setColour (text); g.setFont (xazaui::uiFont (11.0f));
         g.drawText (fmtDb (db), row.removeFromTop (14), Justification::centredRight);
         auto bar = row.removeFromTop (8).toFloat();
-        g.setColour (background); g.fillRect (bar);
+        xazaui::screenFill (g, bar);
         const float f = jlimit (0.0f, 1.0f, (db + 60.0f) / 60.0f);
         g.setColour (c); g.fillRect (bar.withWidth (bar.getWidth() * f));
     };
@@ -303,14 +239,14 @@ void MidSideEditor::paint (Graphics& g)
     auto readout = [&] (const char* label, const String& v, Colour c)
     {
         auto row = mb.removeFromTop (34);
-        g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold));
+        g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold));
         g.drawText (label, row.removeFromTop (14), Justification::centredLeft);
-        g.setColour (c); g.setFont (FontOptions (15.0f, Font::bold));
+        g.setColour (c); g.setFont (xazaui::uiFont (15.0f, Font::bold));
         g.drawText (v, row, Justification::centredRight);
     };
     readout ("SIDE / MID", smDb <= -119.0f ? String ("--") : String (smDb, 1) + " dB", text);
     readout ("MONO SUM vs STEREO", String (monoDb, 1) + " dB", monoDb < -3.0f ? warn : text);
     readout ("BALANCE (R-L)", String (bal * 100.0f, 0) + " %", std::abs (bal) > 0.2f ? warn : text);
-    g.setColour (dim); g.setFont (FontOptions (9.5f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (9.5f));
     g.drawFittedText ("Mono sum: 0 dB = identical channels, -3 dB = uncorrelated, very low = out of phase.", mb.removeFromTop (40), Justification::topLeft, 3);
 }

@@ -1,4 +1,4 @@
-# XAZA Precision Comp 1.0.0 (catálogo 015)
+# XAZA Precision Comp 1.1.0 (catálogo 015)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPr1
 
 Compresor de precisión con seis estilos de comportamiento, rango, lookahead, filtros de sidechain con escucha y auto gain. Latencia constante de 10 ms (480 muestras a 48 kHz), sea cual sea el lookahead. Diseño propio: no se copia código, aspecto, nombres de estilos ni presets de ningún producto.

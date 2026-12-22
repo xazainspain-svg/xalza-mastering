@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaPrecisionEQ VERSION 1.6.0 LANGUAGES C CXX)
+project(XazaPrecisionEQ VERSION 1.7.0 LANGUAGES C CXX)
 
 # XAZA PRECISION EQ (catalogue 001). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)
@@ -66,4 +66,6 @@ if(XAZA_EQ_BUILD_PLUGIN)
     target_link_libraries(XazaPrecisionEQ
         PRIVATE xaza_eq_dsp juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+    include(${XAZA_LAB_ROOT}/00_CORE/ui/XazaUi.cmake)
+    xaza_add_identity(XazaPrecisionEQ TITLE BarlowSemiCondensed-Bold BODY BarlowSemiCondensed-Medium BOLD BarlowSemiCondensed-Bold)
 endif()

@@ -1,4 +1,4 @@
-# XAZA Harmonic Generator 1.0.0 (catálogo 029)
+# XAZA Harmonic Generator 1.1.0 (catálogo 029)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XHg1
 
 Generador de armónicos para mastering: añade 2.º, 3.º, 4.º y 5.º armónico con un nivel ajustable para cada uno, medido y exacto en un nivel de referencia. Por debajo de la referencia la distorsión baja con el nivel (como en un circuito real); el resto de la señal pasa intacta. Sobremuestreo 4x sin alias en la banda de audio. Diseño propio: no se copia código, circuito, aspecto, marca ni presets de ningún producto.

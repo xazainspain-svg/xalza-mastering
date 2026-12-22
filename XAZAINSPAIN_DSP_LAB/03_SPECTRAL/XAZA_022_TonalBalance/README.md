@@ -1,4 +1,4 @@
-# XAZA Tonal Balance 1.0.0 (catálogo 022)
+# XAZA Tonal Balance 1.1.0 (catálogo 022)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XTb1
 
 Procesador tonal adaptativo: mide el balance espectral a largo plazo en tercios de octava y lo acerca, despacio y con límites, a una pendiente objetivo. Corrige la forma, no el nivel. Latencia fija N (2048 a 44,1/48 kHz = 46,4/42,7 ms; 4096 a 88,2/96; 8192 a 176,4/192).

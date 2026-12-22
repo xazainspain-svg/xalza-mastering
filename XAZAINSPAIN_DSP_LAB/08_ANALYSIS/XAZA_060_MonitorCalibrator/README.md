@@ -1,4 +1,4 @@
-# XAZA Monitor Calibrator 1.0.0 (catálogo 060)
+# XAZA Monitor Calibrator 1.1.0 (catálogo 060)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XCa1
 
 Corrección de monitores o auriculares a partir de una medición de respuesta en frecuencia. Diseño propio, inspiración solo funcional (catálogo 060): no se copia código, aspecto, marca, curvas ni perfiles de ningún producto. **No mide**: lee una medición hecha con el software de medida del usuario (archivo de texto "Hz dB" por línea).

@@ -1,4 +1,4 @@
-# XAZA Multiband Comp 1.0.0 (catálogo 025)
+# XAZA Multiband Comp 1.1.0 (catálogo 025)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMc1
 
 Compresor multibanda de 2–4 bandas con cruces Linkwitz-Riley de 4.º orden (suma plana), latencia 0.

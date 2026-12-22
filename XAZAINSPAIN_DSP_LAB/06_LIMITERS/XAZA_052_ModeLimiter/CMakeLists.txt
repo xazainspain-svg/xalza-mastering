@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaModeLimiter VERSION 1.0.0 LANGUAGES C CXX)
+project(XazaModeLimiter VERSION 1.1.0 LANGUAGES C CXX)
 
 # XAZA MODE LIMITER (catalogue 052). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)
@@ -64,4 +64,6 @@ if(XAZA_MDL_BUILD_PLUGIN)
     target_link_libraries(XazaModeLimiter
         PRIVATE xaza_mdl_dsp juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+    include(${XAZA_LAB_ROOT}/00_CORE/ui/XazaUi.cmake)
+    xaza_add_identity(XazaModeLimiter TITLE AllertaStencil-Regular BODY SairaCondensed-Medium BOLD SairaCondensed-Bold)
 endif()

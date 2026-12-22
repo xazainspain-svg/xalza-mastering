@@ -2,65 +2,6 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 namespace
 {
@@ -86,13 +27,14 @@ void CompareDisplay::update()
 void CompareDisplay::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     auto r = getLocalBounds().toFloat();
-    g.setColour (background); g.fillRect (r);
+    xazaui::screenFill (g, r);
     auto area = r.withTrimmedLeft (40).withTrimmedRight (6).withTrimmedBottom (18).withTrimmedTop (4);
     diff = area.removeFromBottom (area.getHeight() * 0.28f);
     area.removeFromBottom (8);
     plot = area;
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (double f : { 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0 })
     {
         const float x = xOf (f);
@@ -127,15 +69,15 @@ void CompareDisplay::paint (Graphics& g)
     Path fill (pa); fill.lineTo (plot.getRight(), plot.getBottom()); fill.lineTo (plot.getX(), plot.getBottom()); fill.closeSubPath();
     g.setColour (green.withAlpha (0.12f)); g.fillPath (fill);
     g.setColour (warn.withAlpha (0.95f)); g.strokePath (pb, PathStrokeType (1.6f));
-    g.setColour (green); g.strokePath (pa, PathStrokeType (1.8f));
+    xazaui::strokeTrace (g, pa, green, 1.8f);
     g.restoreState();
     g.saveState(); g.reduceClipRegion (diff.toNearestInt());
     g.setColour (text.withAlpha (0.85f)); g.strokePath (pd, PathStrokeType (1.4f));
     g.restoreState();
-    g.setFont (FontOptions (11.0f, Font::bold));
+    g.setFont (xazaui::uiFont (11.0f, Font::bold));
     g.setColour (green); g.drawText ("A  mix", (int) plot.getX() + 8, (int) plot.getY() + 4, 80, 14, Justification::centredLeft);
     g.setColour (warn); g.drawText ("B  reference (matched)", (int) plot.getX() + 80, (int) plot.getY() + 4, 200, 14, Justification::centredLeft);
-    g.setColour (dim); g.setFont (FontOptions (10.0f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (10.0f));
     g.drawText ("1/6 oct, 600 ms, slope 4.5 dB/oct", plot.reduced (8, 4).toNearestInt(), Justification::topRight);
     g.drawText ("A - B (dB): above 0 = the mix has more", diff.reduced (8, 2).toNearestInt(), Justification::topLeft);
     if (cursorX >= plot.getX() && cursorX <= plot.getRight())
@@ -147,8 +89,8 @@ void CompareDisplay::paint (Graphics& g)
         if (box.getRight() > plot.getRight()) box.setX (cursorX - 180);
         g.setColour (panel.withAlpha (0.92f)); g.fillRoundedRectangle (box, 3); g.setColour (panelEdge); g.drawRoundedRectangle (box, 3, 1);
         auto t = box.reduced (8, 4);
-        g.setColour (text); g.setFont (FontOptions (12.0f, Font::bold)); g.drawText (String (f, f < 100 ? 1 : 0) + " Hz (1/6 oct)", t.removeFromTop (16).toNearestInt(), Justification::centredLeft);
-        g.setFont (FontOptions (11.0f));
+        g.setColour (text); g.setFont (xazaui::uiFont (12.0f, Font::bold)); g.drawText (String (f, f < 100 ? 1 : 0) + " Hz (1/6 oct)", t.removeFromTop (16).toNearestInt(), Justification::centredLeft);
+        g.setFont (xazaui::uiFont (11.0f));
         g.setColour (green); g.drawText ("A " + String (a, 1) + " dB", t.removeFromTop (15).toNearestInt(), Justification::centredLeft);
         g.setColour (warn); g.drawText ("B " + String (b, 1) + " dB   A-B " + String (a - b, 1), t.removeFromTop (15).toNearestInt(), Justification::centredLeft);
     }
@@ -159,7 +101,7 @@ ABCompareEditor::ABCompareEditor (ABCompareProcessor& p) : AudioProcessorEditor 
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (display);
-    display.setTooltip ("Spectrum of the mix (A, green) and of the reference after the level match (B, amber); below, their difference.");
+    display.setTooltip ("Spectrum of the mix (A) and of the reference after the level match (B); below, their difference.");
 
     preset.setTextWhenNothingSelected ("Presets");
     int id = 1; for (const auto& f : ABCompareProcessor::factoryPresets()) preset.addItem (f.name, id++);
@@ -202,6 +144,7 @@ ABCompareEditor::ABCompareEditor (ABCompareProcessor& p) : AudioProcessorEditor 
         content.addAndMakeVisible (kn.s);
     }
 
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -248,6 +191,7 @@ void ABCompareEditor::resized()
     c.removeFromLeft (10);
     for (auto& kn : knobs) { auto col = c.removeFromLeft (120); col.removeFromTop (16); kn.s.setBounds (col); }
     resetButton.setBounds (meterBox.getX() + 14, meterBox.getBottom() - 40, meterBox.getWidth() - 28, 28);
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &meterBox, &ctlBox });
 }
 
 void ABCompareEditor::timerCallback()
@@ -255,31 +199,23 @@ void ABCompareEditor::timerCallback()
     const bool b = proc.state.getRawParameterValue ("listen")->load() > 0.5f;
     aButton.setToggleState (! b, dontSendNotification); bButton.setToggleState (b, dontSendNotification);
     display.update();
-    repaint (meterBox); repaint (0, 0, designW, 56);
+    repaint (meterBox.transformedBy (content.getTransform())); repaint (0, 0, designW, 56);
 }
 
 void ABCompareEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA AB COMPARE", 16, 8, 320, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
+    lnf.paintFace (g, content, designW, designH, 260);
+    g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("A = main input (mix)  |  B = sidechain (reference)  |  latency 0", 260, 12, 420, 14, Justification::centredLeft);
     const bool ref = proc.engine.referencePresent.load();
-    g.setColour (ref ? dim : warn);
+    g.setColour (ref ? faceInk : legible (warn, face, 4.5f));
     g.drawText (ref ? "reference connected" : "no reference: route the reference track to the sidechain input", 260, 28, 460, 14, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
 
     auto box = [&] (Rectangle<int> a, const char* title)
     {
-        g.setColour (panel); g.fillRoundedRectangle (a.toFloat(), 4.0f);
-        g.setColour (panelEdge); g.drawRoundedRectangle (a.toFloat(), 4.0f, 1.0f);
-        g.setColour (dim); g.setFont (FontOptions (12.0f, Font::bold));
-        g.drawText (title, a.reduced (12, 6).removeFromTop (16), Justification::centredLeft);
+        panelBox (g, a, title);
     };
     box (dispBox, "SPECTRUM");
     box (meterBox, "LOUDNESS (UNMATCHED INPUTS)");
@@ -291,12 +227,12 @@ void ABCompareEditor::paint (Graphics& g)
     auto row = [&] (const char* label, String a, String b, bool big)
     {
         auto r = m.removeFromTop (big ? 34 : 26);
-        g.setColour (dim); g.setFont (FontOptions (11.0f, Font::bold)); g.drawText (label, r.removeFromLeft (100), Justification::centredLeft);
-        g.setFont (FontOptions (big ? 20.0f : 15.0f, Font::bold));
+        g.setColour (dim); g.setFont (xazaui::uiFont (11.0f, Font::bold)); g.drawText (label, r.removeFromLeft (100), Justification::centredLeft);
+        g.setFont (xazaui::uiFont (big ? 20.0f : 15.0f, Font::bold));
         g.setColour (green); g.drawText (a, r.removeFromLeft (r.getWidth() / 2), Justification::centredRight);
         g.setColour (warn); g.drawText (b, r, Justification::centredRight);
     };
-    { auto r = m.removeFromTop (18); r.removeFromLeft (100); g.setFont (FontOptions (11.0f, Font::bold)); g.setColour (green); g.drawText ("A", r.removeFromLeft (r.getWidth() / 2), Justification::centredRight); g.setColour (warn); g.drawText ("B", r, Justification::centredRight); }
+    { auto r = m.removeFromTop (18); r.removeFromLeft (100); g.setFont (xazaui::uiFont (11.0f, Font::bold)); g.setColour (green); g.drawText ("A", r.removeFromLeft (r.getWidth() / 2), Justification::centredRight); g.setColour (warn); g.drawText ("B", r, Justification::centredRight); }
     row ("SHORT-TERM", lufs (A.shortTerm.load()), lufs (B.shortTerm.load()), true);
     row ("INTEGRATED", lufs (A.integrated.load()), lufs (B.integrated.load()), true);
     row ("MOMENTARY", lufs (A.momentary.load()), lufs (B.momentary.load()), false);
@@ -305,14 +241,14 @@ void ABCompareEditor::paint (Graphics& g)
     m.removeFromTop (12);
     g.setColour (panelEdge); g.drawHorizontalLine (m.getY(), (float) m.getX(), (float) m.getRight());
     m.removeFromTop (8);
-    g.setColour (dim); g.setFont (FontOptions (11.0f, Font::bold)); g.drawText ("GAIN ON B", m.removeFromTop (16), Justification::centredLeft);
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f, Font::bold)); g.drawText ("GAIN ON B", m.removeFromTop (16), Justification::centredLeft);
     const float gb = proc.engine.gainB.load();
-    g.setColour (text); g.setFont (FontOptions (26.0f, Font::bold));
+    g.setColour (text); g.setFont (xazaui::uiFont (26.0f, Font::bold));
     g.drawText ((gb >= 0 ? "+" : "") + String (gb, 2) + " dB", m.removeFromTop (34), Justification::centredLeft);
-    g.setColour (dim); g.setFont (FontOptions (10.0f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (10.0f));
     g.drawText ("LUFS (BS.1770-4); true peak in dBTP (max since reset)", m.removeFromTop (14), Justification::centredLeft);
 
-    g.setFont (FontOptions (11.0f, Font::bold)); g.setColour (dim.brighter (0.4f));
+    g.setFont (xazaui::uiFont (11.0f, Font::bold)); g.setColour (dim.brighter (0.4f));
     g.drawText ("LEVEL MATCH", match.getBounds().withHeight (16).translated (0, -18), Justification::centredLeft);
     for (auto& kn : knobs) g.drawText (kn.name, kn.s.getBounds().withHeight (16).translated (0, -16).expanded (10, 0), Justification::centred);
 }

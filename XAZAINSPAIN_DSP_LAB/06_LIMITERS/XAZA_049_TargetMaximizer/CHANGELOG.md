@@ -1,3 +1,8 @@
 # Changelog
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: diana: anillos rojo y azul apuntando al LUFS. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 — 2026-12-22
 - Primera versión: limitador de lookahead con 3 estilos (Punch/Clean/Smooth), Auto Gain hacia objetivo LUFS con mantenimiento y Reset, link, Delta, medidor LUFS, 8 presets.

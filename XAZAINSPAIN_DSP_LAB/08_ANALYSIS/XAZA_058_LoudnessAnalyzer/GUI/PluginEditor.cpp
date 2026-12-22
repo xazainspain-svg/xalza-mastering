@@ -2,65 +2,6 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 namespace
 {
@@ -100,6 +41,7 @@ LoudnessAnalyzerEditor::LoudnessAnalyzerEditor (LoudnessAnalyzerProcessor& p) : 
     playAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (proc.state, "resetonplay", resetOnPlay);
     for (auto* c : std::initializer_list<Component*> { &target, &reset, &pause, &resetOnPlay }) content.addAndMakeVisible (*c);
 
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -138,6 +80,7 @@ void LoudnessAnalyzerEditor::resized()
     customLufs.setBounds (custom.removeFromTop (26).withTrimmedLeft (54));
     custom.removeFromTop (4);
     customTp.setBounds (custom.removeFromTop (26).withTrimmedLeft (54));
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &mainArea, &targetArea, &meterArea, &historyArea });
 }
 
 void LoudnessAnalyzerEditor::timerCallback()
@@ -165,27 +108,22 @@ void LoudnessAnalyzerEditor::paint (Graphics& g)
                  TPs = r.truePeakShortDb.load(), secs = r.seconds.load();
     const auto t = proc.currentTarget();
 
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA LOUDNESS ANALYZER", 16, 8, 360, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
+    lnf.paintFace (g, content, designW, designH, 300);
+    g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("BS.1770 / R128  |  0 latency", 300, 20, 200, 16, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
 
-    auto box = [&] (Rectangle<int> a) { g.setColour (panel); g.fillRoundedRectangle (a.toFloat(), 4.0f); g.setColour (panelEdge); g.drawRoundedRectangle (a.toFloat(), 4.0f, 1.0f); };
+    auto box = [&] (Rectangle<int> a) { panelBox (g, a); };
 
     // main readouts
     box (mainArea);
     auto m = mainArea.reduced (14, 10);
-    g.setColour (dim); g.setFont (FontOptions (12.0f, Font::bold));
+    g.setColour (dim); g.setFont (xazaui::uiFont (12.0f, Font::bold));
     g.drawText ("INTEGRATED", m.removeFromTop (16), Justification::centredLeft);
-    g.setColour (I > -199.0 ? text : dim); g.setFont (FontOptions (64.0f, Font::bold));
+    g.setColour (I > -199.0 ? text : dim); g.setFont (xazaui::uiFont (64.0f, Font::bold));
     auto big = m.removeFromTop (70);
     g.drawText (fmt (I, 1), big, Justification::centredLeft);
-    g.setColour (dim); g.setFont (FontOptions (16.0f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (16.0f));
     g.drawText ("LUFS", big.withTrimmedLeft (200), Justification::centredLeft);
     m.removeFromTop (8);
     struct Item { const char* name; String value; Colour c; };
@@ -199,37 +137,37 @@ void LoudnessAnalyzerEditor::paint (Graphics& g)
     {
         auto cell = Rectangle<int> (m.getX() + (k % 3) * cw, m.getY() + (k / 3) * ch, cw - 8, ch - 6);
         g.setColour (background); g.fillRoundedRectangle (cell.toFloat(), 3.0f);
-        g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold));
+        g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold));
         g.drawText (items[k].name, cell.reduced (8, 4), Justification::topLeft);
-        g.setColour (items[k].c); g.setFont (FontOptions (19.0f, Font::bold));
+        g.setColour (items[k].c); g.setFont (xazaui::uiFont (19.0f, Font::bold));
         g.drawText (items[k].value, cell.reduced (8, 4), Justification::bottomLeft);
     }
 
     // target
     box (targetArea);
     auto ta = targetArea.reduced (12, 10);
-    g.setColour (dim); g.setFont (FontOptions (12.0f, Font::bold));
+    g.setColour (dim); g.setFont (xazaui::uiFont (12.0f, Font::bold));
     g.drawText ("TARGET", ta.removeFromTop (16), Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (15.0f, Font::bold));
+    g.setColour (green); g.setFont (xazaui::uiFont (15.0f, Font::bold));
     g.drawText (String (t.name) + ":  " + String (t.lufs, 1) + " LUFS / " + String (t.truePeakDb, 1) + " dBTP", ta.removeFromTop (24), Justification::centredLeft);
     ta.removeFromTop (8);
     const bool have = I > -199.0;
     const double diff = have ? I - t.lufs : 0.0;
     const double gain = xaza::lufs::suggestedGainDb (I, TP, t.lufs, t.truePeakDb);
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("DIFFERENCE TO TARGET", ta.removeFromTop (14), Justification::centredLeft);
-    g.setColour (! have ? dim : std::abs (diff) <= 1.0 ? green : warn); g.setFont (FontOptions (28.0f, Font::bold));
+    g.setColour (! have ? dim : std::abs (diff) <= 1.0 ? green : warn); g.setFont (xazaui::uiFont (28.0f, Font::bold));
     g.drawText (have ? (diff >= 0 ? "+" : "") + String (diff, 1) + " LU" : String ("--"), ta.removeFromTop (34), Justification::centredLeft);
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("GAIN TO TARGET (without limiting)", ta.removeFromTop (14), Justification::centredLeft);
-    g.setColour (have ? text : dim); g.setFont (FontOptions (22.0f, Font::bold));
+    g.setColour (have ? text : dim); g.setFont (xazaui::uiFont (22.0f, Font::bold));
     g.drawText (have ? (gain >= 0 ? "+" : "") + String (gain, 1) + " dB" : String ("--"), ta.removeFromTop (28), Justification::centredLeft);
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f));
     const bool tpOver = TP > t.truePeakDb;
     g.drawText ("TRUE PEAK", ta.removeFromTop (14), Justification::centredLeft);
-    g.setColour (TP <= -199.0 ? dim : tpOver ? red : green); g.setFont (FontOptions (16.0f, Font::bold));
+    g.setColour (TP <= -199.0 ? dim : tpOver ? red : green); g.setFont (xazaui::uiFont (16.0f, Font::bold));
     g.drawText (TP <= -199.0 ? String ("--") : tpOver ? "OVER by " + String (TP - t.truePeakDb, 1) + " dB" : String ("OK"), ta.removeFromTop (22), Justification::centredLeft);
-    g.setColour (dim); g.setFont (FontOptions (10.0f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (10.0f));
     g.drawText ("LUFS", targetArea.getX() + 12, customLufs.getY(), 50, 26, Justification::centredLeft);
     g.drawText ("dBTP", targetArea.getX() + 12, customTp.getY(), 50, 26, Justification::centredLeft);
 
@@ -242,10 +180,10 @@ void LoudnessAnalyzerEditor::paint (Graphics& g)
     {
         const int bw = ma.getWidth() / 3;
         auto b = Rectangle<int> (ma.getX() + k * bw + 8, ma.getY(), bw - 16, ma.getHeight()).toFloat();
-        g.setColour (background); g.fillRect (b);
+        xazaui::screenFill (g, b);
         const float norm = jlimit (0.0f, 1.0f, (float) ((v - vlo) / (vhi - vlo)));
         g.setColour (c); g.fillRect (b.withTrimmedTop (b.getHeight() * (1.0f - norm)));
-        g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold));
+        g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold));
         g.drawText (name, Rectangle<int> ((int) b.getX() - 6, labels.getY(), (int) b.getWidth() + 12, 16), Justification::centred);
         return b;
     };
@@ -262,7 +200,7 @@ void LoudnessAnalyzerEditor::paint (Graphics& g)
     auto ha = historyArea.reduced (40, 12).toFloat().withTrimmedRight (-28.0f);
     const float hlo = -50.0f, hhi = 0.0f;
     auto toY = [&] (double v) { return jmap (jlimit (hlo, hhi, (float) v), hlo, hhi, ha.getBottom(), ha.getY()); };
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (float db = hlo; db <= hhi; db += 10.0f)
     {
         g.setColour (panelEdge); g.drawHorizontalLine ((int) toY (db), ha.getX(), ha.getRight());
@@ -283,9 +221,9 @@ void LoudnessAnalyzerEditor::paint (Graphics& g)
             if (histS[(size_t) i] > -199.0f) { const Point<float> p (xOf (i), toY (histS[(size_t) i])); if (! ss) { ps.startNewSubPath (p); ss = true; } else ps.lineTo (p); }
         }
         g.setColour (dim.withAlpha (0.7f)); g.strokePath (pm, PathStrokeType (1.0f));
-        g.setColour (green); g.strokePath (ps, PathStrokeType (2.0f));
+        xazaui::strokeTrace (g, ps, green, 2.0f);
         g.setColour (dim); g.drawText (String (span / 10) + " s", historyArea.reduced (10, 6), Justification::bottomLeft);
     }
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
-    g.drawText ("HISTORY  short-term (green), momentary (grey), target (dashed)", historyArea.reduced (40, 4), Justification::topLeft);
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f));
+    xazaui::keyText (g, "HISTORY  *short-term*, momentary (thin), target (dashed)", historyArea.reduced (40, 4).toFloat(), Justification::topLeft, { green });
 }

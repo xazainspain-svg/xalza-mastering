@@ -1,4 +1,4 @@
-# XAZA Bucket Delay 1.0.0 (catálogo 073)
+# XAZA Bucket Delay 1.1.0 (catálogo 073)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XBd1
 
 Delay modulado de estilo analógico: el ancho de banda de las repeticiones depende del tiempo de retardo, como en una línea analógica con reloj (más tiempo = más oscuro). Diseño propio; inspiración solo funcional (catálogo 073: delay analógico/modulado). No se copia código, curvas, aspecto, marca ni presets de ningún producto.

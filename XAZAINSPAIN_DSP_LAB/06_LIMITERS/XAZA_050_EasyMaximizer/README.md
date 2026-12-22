@@ -1,4 +1,4 @@
-# XAZA Easy Maximizer 1.0.0 (catálogo 050)
+# XAZA Easy Maximizer 1.1.0 (catálogo 050)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XEm1
 
 Maximizador de un solo mando: **Loudness** fija cuánto más fuerte suena y **Style** elige cómo se consigue. Diseño propio, inspiración solo funcional (catálogo 050): no se copia código, aspecto, marca ni presets de ningún producto.

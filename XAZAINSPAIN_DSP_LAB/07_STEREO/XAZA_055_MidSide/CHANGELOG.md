@@ -1,3 +1,8 @@
 # Changelog
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: mitad negro, mitad blanco. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 (2026-12-22)
 Primera versión: Mid/Side gain, Width, Mono Bass (LR4 con Mid alineado en fase), Balance, Listen Stereo/Mid/Side, Swap/Invert, entrada/salida M/S, goniómetro y medidores de correlación/suma mono, 8 presets.

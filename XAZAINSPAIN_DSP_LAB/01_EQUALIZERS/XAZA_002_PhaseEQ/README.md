@@ -1,4 +1,4 @@
-# XAZA Phase EQ 1.0.0 (catálogo 002)
+# XAZA Phase EQ 1.1.0 (catálogo 002)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPh1
 
 EQ de mastering de 6 bandas con tres comportamientos de fase seleccionables y procesado Mid/Side por banda. Diseño propio: no se copia código, aspecto, marca ni presets de ningún producto (referencia solo funcional, ver RESEARCH.md).

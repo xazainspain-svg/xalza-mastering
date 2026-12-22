@@ -2,65 +2,6 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 
 using namespace juce;
@@ -68,14 +9,14 @@ using namespace juce;
 void CurveView::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     auto b = getLocalBounds().toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (b, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (b, 4.0f, 1.0f);
+    screenBox (g, b);
     const auto r = b.reduced (30.0f, 10.0f).withTrimmedBottom (8.0f);
     const double fLo = 10.0, fHi = 40000.0, range = 18.0;
     auto fx = [&] (double f) { return r.getX() + r.getWidth() * (float) (std::log (f / fLo) / std::log (fHi / fLo)); };
     auto dy = [&] (double db) { return jmap ((float) jlimit (-range, range, db), (float) -range, (float) range, r.getBottom(), r.getY()); };
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (double f : { 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0 })
     {
         g.setColour (panelEdge); g.drawVerticalLine ((int) fx (f), r.getY(), r.getBottom());
@@ -104,10 +45,10 @@ void CurveView::paint (Graphics& g)
         return pa;
     };
     if (p.channels != xaza::stq::Channels::Linked) { g.setColour (warn); g.strokePath (path (1), PathStrokeType (2.0f)); }
-    g.setColour (green); g.strokePath (path (0), PathStrokeType (2.4f));
+    xazaui::strokeTrace (g, path (0), green, 2.4f);
     g.setColour (dim);
-    const char* legend[] = { "set A on both channels", "green: A = left   amber: B = right", "green: A = mid   amber: B = side" };
-    g.drawText (legend[(int) p.channels], r.reduced (6, 2).toNearestInt(), Justification::topRight);
+    const char* legend[] = { "set A on both channels", "*A = left*   *B = right*", "*A = mid*   *B = side*" };
+    xazaui::keyText (g, legend[(int) p.channels], r.reduced (6, 2), Justification::topRight, { green, warn });
 }
 
 StepEqEditor::StepEqEditor (StepEqProcessor& p) : AudioProcessorEditor (p), proc (p)
@@ -122,7 +63,7 @@ StepEqEditor::StepEqEditor (StepEqProcessor& p) : AudioProcessorEditor (p), proc
         k->slider.setTextBoxStyle (Slider::TextBoxBelow, false, 76, 16);
         k->label.setText (names[i], dontSendNotification);
         k->label.setJustificationType (Justification::centred);
-        k->label.setFont (FontOptions (10.0f, Font::bold));
+        k->label.setFont (xazaui::uiFont (10.0f, Font::bold));
         content.addAndMakeVisible (k->slider);
         content.addAndMakeVisible (k->label);
         knobs.push_back (std::move (k));
@@ -130,7 +71,7 @@ StepEqEditor::StepEqEditor (StepEqProcessor& p) : AudioProcessorEditor (p), proc
     output.slider.setTextBoxStyle (Slider::TextBoxBelow, false, 76, 16);
     output.label.setText ("OUTPUT", dontSendNotification);
     output.label.setJustificationType (Justification::centred);
-    output.label.setFont (FontOptions (10.0f, Font::bold));
+    output.label.setFont (xazaui::uiFont (10.0f, Font::bold));
     content.addAndMakeVisible (output.slider); content.addAndMakeVisible (output.label);
     output.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, "output", output.slider);
 
@@ -161,6 +102,7 @@ StepEqEditor::StepEqEditor (StepEqProcessor& p) : AudioProcessorEditor (p), proc
     content.addAndMakeVisible (presets);
     selectSet (0);
 
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -230,6 +172,7 @@ void StepEqEditor::resized()
     const int layout[17][2] = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 1, 2 }, { 2, 0 }, { 2, 1 }, { 2, 2 }, { 3, 0 }, { 3, 1 }, { 3, 2 }, { 4, 0 }, { 4, 1 }, { 4, 2 }, { 5, 0 }, { 5, 1 }, { 5, 2 }, { 6, 0 } };
     for (size_t i = 0; i < knobs.size(); ++i) place (*knobs[i], cell (layout[i][0], layout[i][1]));
     place (output, cell (7, 0));
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 8), { &knobArea });
 }
 
 void StepEqEditor::timerCallback()
@@ -239,28 +182,21 @@ void StepEqEditor::timerCallback()
     inPeak = fall (inPeak, m.inPeakDb.load());
     outPk = fall (outPk, m.outPeakDb.load());
     curve.repaint();
-    repaint (knobArea);
+    repaint (knobArea.transformedBy (content.getTransform()));
 }
 
 void StepEqEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
+    lnf.paintFace (g, content, designW, designH);
 
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA STEP EQ", 16, 8, 340, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
-
-    g.setColour (panel); g.fillRoundedRectangle (knobArea.toFloat(), 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (knobArea.toFloat(), 4.0f, 1.0f);
+    panelBox (g, knobArea.toFloat());
     auto inner = knobArea.reduced (6, 4);
     auto titles = inner.removeFromTop (18);
     const int cw = inner.getWidth() / 8;
     const char* sec[] = { "FILTER", "LOW SHELF", "LOW", "MID", "HIGH", "HIGH SHELF", "FILTER", "OUTPUT" };
-    g.setFont (FontOptions (11.0f, Font::bold));
+    g.setFont (xazaui::uiFont (11.0f, Font::bold));
     for (int c = 0; c < 8; ++c)
     {
         g.setColour (c == 7 ? dim : (selected == 0 ? green : warn));
@@ -274,12 +210,12 @@ void StepEqEditor::paint (Graphics& g)
     auto line = [&] (const String& name, float value)
     {
         auto r = s.removeFromTop (34);
-        g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold)); g.drawText (name, r.removeFromTop (13), Justification::centredLeft);
-        g.setColour (value > -0.1f ? red : text); g.setFont (FontOptions (14.0f, Font::bold));
+        g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold)); g.drawText (name, r.removeFromTop (13), Justification::centredLeft);
+        g.setColour (value > -0.1f ? red : text); g.setFont (xazaui::uiFont (14.0f, Font::bold));
         g.drawText (value <= -119.0f ? String ("-inf") : String (value, 1) + " dBFS", r, Justification::centredLeft);
     };
     line ("IN PEAK", inPeak);
     line ("OUT PEAK", outPk);
-    g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold)); g.drawText ("LATENCY 0", s.removeFromTop (14), Justification::centredLeft);
+    g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold)); g.drawText ("LATENCY 0", s.removeFromTop (14), Justification::centredLeft);
     g.drawText ("EDITING SET " + String (selected == 0 ? "A" : "B"), s.removeFromTop (14), Justification::centredLeft);
 }

@@ -33,6 +33,7 @@ MinVersion=10.0
 [Files]
 ; VST3 bundles are folders: copied to the standard system VST3 location
 Source: "{#Stage}\*"; DestDir: "{commoncf64}\VST3"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\..\00_CORE\ui\fonts\FONT_LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{commoncf64}\VST3\XAZA Precision EQ.vst3"

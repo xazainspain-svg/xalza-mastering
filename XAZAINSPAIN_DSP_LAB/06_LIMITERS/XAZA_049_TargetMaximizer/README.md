@@ -1,4 +1,4 @@
-# XAZA Target Maximizer 1.0.0 (catálogo 049)
+# XAZA Target Maximizer 1.1.0 (catálogo 049)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XTm1
 
 Maximizador de mastering con ganancia automática hacia un objetivo de sonoridad (LUFS a corto plazo) y tres estilos de limitador que se diferencian en el lookahead. Diseño propio, inspiración solo funcional (catálogo 049): no se copia código, aspecto, marca ni presets de ningún producto.

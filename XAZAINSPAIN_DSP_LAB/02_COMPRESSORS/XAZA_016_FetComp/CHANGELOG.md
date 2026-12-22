@@ -1,4 +1,9 @@
 # CHANGELOG — XAZA FET Comp
 
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: amarillo de alta tensión: rápido y sin adornos. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 — 2026-12-22
 - Primera versión: Input contra umbral fijo, ratios 4/8/12/20 y All, ataque 20–800 µs, release 50–1100 ms, Color (tanh 4x + ADAA), Output, Mix, curva, historial y aguja. Tests 6/6, ASan/UBSan limpio, pluginval nivel 10 (Linux) OK.

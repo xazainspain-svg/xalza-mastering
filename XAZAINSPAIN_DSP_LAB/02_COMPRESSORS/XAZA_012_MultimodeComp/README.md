@@ -1,4 +1,4 @@
-# XAZA Multimode Comp 1.0.0 (catálogo 012)
+# XAZA Multimode Comp 1.1.0 (catálogo 012)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMm1
 
 Compresor de mastering y bus con tres modos de suavizado de la ganancia, filtro de sidechain y modos estéreo Link / M-S / Dual. Latencia 0. Diseño propio: no se copia código, aspecto, nombres de modos ni presets de ningún producto.

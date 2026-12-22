@@ -1,4 +1,9 @@
 # CHANGELOG — XAZA Tube Opto Comp
 
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: rejilla caliente con válvulas que se encienden al girar. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 — 2026-12-22
 - Primera versión: Threshold, Ratio, Attack, Release con memoria, SC HPF, Colour, Link / M-S, Output, Mix, curva, historial, aguja y medidor de memoria. Tests 7/7, ASan/UBSan limpio, pluginval nivel 10 (Linux) OK.

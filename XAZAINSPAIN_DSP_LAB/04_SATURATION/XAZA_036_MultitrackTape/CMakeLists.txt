@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaMultitrackTape VERSION 1.0.0 LANGUAGES C CXX)
+project(XazaMultitrackTape VERSION 1.1.0 LANGUAGES C CXX)
 
 # XAZA MULTITRACK TAPE (catalogue 036). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)
@@ -64,4 +64,6 @@ if(XAZA_MTT_BUILD_PLUGIN)
     target_link_libraries(XazaMultitrackTape
         PRIVATE xaza_mtt_dsp juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+    include(${XAZA_LAB_ROOT}/00_CORE/ui/XazaUi.cmake)
+    xaza_add_identity(XazaMultitrackTape TITLE UnicaOne-Regular BODY BarlowSemiCondensed-Medium BOLD BarlowSemiCondensed-Bold)
 endif()

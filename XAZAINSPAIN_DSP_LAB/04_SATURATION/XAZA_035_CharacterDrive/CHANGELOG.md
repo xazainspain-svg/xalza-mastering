@@ -1,4 +1,9 @@
 # CHANGELOG — XAZA Character Drive
 
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: pedal rosa chicle con cuatro personalidades. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 — 2026-12-22
 - Primera versión: 4 estilos con ADAA analítico, drive 0–36 dB, Low/High Cut y Tone posteriores, mix, 8x/4x/2x, latencia 63 @48k. Tests 7/7, ASan/UBSan limpio, pluginval nivel 10 (Linux) 4/4.

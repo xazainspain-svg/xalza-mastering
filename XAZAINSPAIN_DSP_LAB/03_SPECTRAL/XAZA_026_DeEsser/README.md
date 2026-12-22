@@ -1,4 +1,4 @@
-# XAZA De-Esser 1.0.0 (catálogo 026)
+# XAZA De-Esser 1.1.0 (catálogo 026)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XDs1
 
 De-esser con detector de banda, detección relativa (independiente del nivel) o absoluta, tres topologías y lookahead opcional. Latencia 0 (2 ms con Lookahead, informada al host).

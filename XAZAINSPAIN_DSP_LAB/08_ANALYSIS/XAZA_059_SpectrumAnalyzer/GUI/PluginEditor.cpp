@@ -2,65 +2,6 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 namespace
 {
@@ -104,10 +45,11 @@ void SpectrumDisplay::mouseMove (const MouseEvent& e) { cursorX = e.position.x; 
 void SpectrumDisplay::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     auto r = getLocalBounds().toFloat();
-    g.setColour (background); g.fillRect (r);
+    xazaui::screenFill (g, r);
     plot = r.withTrimmedLeft (40).withTrimmedBottom (18).withTrimmedTop (4).withTrimmedRight (6);
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (double f : { 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0 })
     {
         const float x = xOf (f);
@@ -143,10 +85,10 @@ void SpectrumDisplay::paint (Graphics& g)
     Path fill (avg); fill.lineTo (plot.getRight(), plot.getBottom()); fill.lineTo (plot.getX(), plot.getBottom()); fill.closeSubPath();
     g.setGradientFill (ColourGradient (green.withAlpha (0.35f), 0, plot.getY(), green.withAlpha (0.04f), 0, plot.getBottom(), false));
     g.fillPath (fill);
-    g.setColour (green); g.strokePath (avg, PathStrokeType (1.6f));
+    xazaui::strokeTrace (g, avg, green, 1.6f);
     g.restoreState();
 
-    g.setColour (dim); g.setFont (FontOptions (10.0f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (10.0f));
     const double binHz = fs / fftN;
     g.drawText ("FFT " + String (fftN) + "  |  " + String (binHz, 2) + " Hz/bin  |  window " + String (roundToInt (1000.0 * fftN / fs)) + " ms  |  slope "
                 + String (slope, 1) + " dB/oct @ 1 kHz", plot.reduced (8, 4).toNearestInt(), Justification::bottomRight);
@@ -161,9 +103,9 @@ void SpectrumDisplay::paint (Graphics& g)
         auto box = Rectangle<float> (cursorX + 10, plot.getY() + 8, 190, 46);
         if (box.getRight() > plot.getRight()) box.setX (cursorX - 200);
         g.setColour (panel.withAlpha (0.92f)); g.fillRoundedRectangle (box, 3); g.setColour (panelEdge); g.drawRoundedRectangle (box, 3, 1);
-        g.setColour (text); g.setFont (FontOptions (12.0f, Font::bold));
+        g.setColour (text); g.setFont (xazaui::uiFont (12.0f, Font::bold));
         g.drawText (String (ro.freqHz, ro.freqHz < 100 ? 2 : 1) + " Hz   " + noteName (ro.freqHz), box.reduced (8, 4).removeFromTop (18).toNearestInt(), Justification::centredLeft);
-        g.setColour (green); g.setFont (FontOptions (11.0f));
+        g.setColour (green); g.setFont (xazaui::uiFont (11.0f));
         g.drawText ("peak " + String (ro.levelDb, 2) + " dBFS (sine level)", box.reduced (8, 4).withTrimmedTop (20).toNearestInt(), Justification::centredLeft);
     }
 }
@@ -215,6 +157,7 @@ SpectrumAnalyzerEditor::SpectrumAnalyzerEditor (SpectrumAnalyzerProcessor& p) : 
     for (Component* c : { (Component*) &peakHold, (Component*) &longTerm, (Component*) &freeze, (Component*) &resetPeak, (Component*) &resetLong })
         content.addAndMakeVisible (c);
 
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -251,6 +194,7 @@ void SpectrumAnalyzerEditor::resized()
     auto t1 = c.removeFromLeft (130), t2 = c.removeFromLeft (170);
     peakHold.setBounds (t1.removeFromTop (30).reduced (2)); t1.removeFromTop (6); longTerm.setBounds (t1.removeFromTop (30).reduced (2));
     resetPeak.setBounds (t2.removeFromTop (30).reduced (2)); t2.removeFromTop (6); resetLong.setBounds (t2.removeFromTop (30).reduced (2));
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &ctlBox });
 }
 
 void SpectrumAnalyzerEditor::timerCallback()
@@ -264,27 +208,19 @@ void SpectrumAnalyzerEditor::timerCallback()
 void SpectrumAnalyzerEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA SPECTRUM ANALYZER", 16, 8, 320, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
+    lnf.paintFace (g, content, designW, designH, 330);
+    g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("FFT analyser  |  audio passes untouched  |  latency 0", 330, 12, 340, 14, Justification::centredLeft);
     g.drawText ("IN " + (inPk <= -119.0f ? String ("-inf") : String (inPk, 1)) + " dBFS peak", 330, 28, 300, 14, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
 
     auto box = [&] (Rectangle<int> a, const char* title)
     {
-        g.setColour (panel); g.fillRoundedRectangle (a.toFloat(), 4.0f);
-        g.setColour (panelEdge); g.drawRoundedRectangle (a.toFloat(), 4.0f, 1.0f);
-        g.setColour (dim); g.setFont (FontOptions (12.0f, Font::bold));
-        g.drawText (title, a.reduced (12, 6).removeFromTop (16), Justification::centredLeft);
+        panelBox (g, a, title);
     };
     box (dispBox, "SPECTRUM");
     box (ctlBox, "ANALYSIS");
-    g.setFont (FontOptions (11.0f, Font::bold)); g.setColour (dim.brighter (0.4f));
+    g.setFont (xazaui::uiFont (11.0f, Font::bold)); g.setColour (dim.brighter (0.4f));
     for (auto& cb : combos) g.drawText (cb.name, cb.c.getBounds().withHeight (16).translated (0, -18), Justification::centredLeft);
     for (auto& kn : knobs) g.drawText (kn.name, kn.s.getBounds().withHeight (16).translated (0, -16), Justification::centred);
 }

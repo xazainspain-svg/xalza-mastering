@@ -2,70 +2,11 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 namespace
 {
 using namespace xaza::ptc;
-const juce::Colour inColour (0xff8a939b), targetColour (0xffe0b341), vibColour (0xff4fb3e8);
+const juce::Colour inColour (xazaui::serDim), targetColour (xazaui::serA), vibColour (xazaui::serB);
 juce::String noteName (float midi)
 {
     if (midi < 0.0f) return "--";
@@ -79,12 +20,12 @@ using namespace juce;
 void PitchView::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     const auto all = getLocalBounds().toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (all, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (all, 4.0f, 1.0f);
+    screenBox (g, all);
     auto area = all.reduced (12.0f, 8.0f);
     auto title = area.removeFromTop (16);
-    g.setColour (dim); g.setFont (FontOptions (11.0f, Font::bold));
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
     g.drawText ("PITCH (last 4 s)", title.toNearestInt(), Justification::centredLeft);
     const std::pair<Colour, const char*> legend[] = { { inColour, "INPUT" }, { green, "OUTPUT" }, { targetColour, "TARGET" } };
     float lx = title.getRight() - 3 * 90.0f;
@@ -95,7 +36,7 @@ void PitchView::paint (Graphics& g)
         lx += 90.0f;
     }
     auto plot = area.withTrimmedLeft (36.0f).withTrimmedTop (4.0f);
-    g.setColour (background); g.fillRect (plot);
+    xazaui::screenFill (g, plot);
     // follow the voice: centre on the mean output of voiced frames
     float sum = 0; int cnt = 0;
     for (const auto& f : hist) if (f.voiced) { sum += f.outMidi; ++cnt; }
@@ -103,7 +44,7 @@ void PitchView::paint (Graphics& g)
     const float semis = 14.0f;
     auto y = [&] (float m) { return plot.getCentreY() - (m - centre) * plot.getHeight() / semis; };
     const auto mask = proc.currentMask();
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (int m = (int) std::floor (centre - semis / 2) - 1; m <= (int) std::ceil (centre + semis / 2) + 1; ++m)
     {
         const float yc = y ((float) m), h = plot.getHeight() / semis;
@@ -153,6 +94,7 @@ juce::Rectangle<float> keyRect (int i, float w, float h)
 void NoteStrip::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     const auto mask = proc.currentMask();
     for (int i = 0; i < 12; ++i)
     {
@@ -160,7 +102,7 @@ void NoteStrip::paint (Graphics& g)
         const bool on = (mask >> i) & 1;
         g.setColour (on ? (i == current ? green : greenDim) : panel); g.fillRoundedRectangle (r, 3.0f);
         g.setColour (i == current ? green : panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-        g.setColour (on ? text : dim); g.setFont (FontOptions (11.0f, Font::bold));
+        g.setColour (on ? text : dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
         g.drawText (PitchCorrectorProcessor::noteNames()[i], r, Justification::centred);
     }
 }
@@ -214,6 +156,7 @@ PitchCorrectorEditor::PitchCorrectorEditor (PitchCorrectorProcessor& p) : AudioP
     presets.setTextWhenNothingSelected ("Factory presets");
     presets.onChange = [this] { proc.applyFactoryPreset (presets.getSelectedId() - 1); };
     content.addAndMakeVisible (presets);
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -234,7 +177,7 @@ void PitchCorrectorEditor::setupKnob (Knob& k, const char* name, const char* tip
     k.slider.setColour (Slider::rotarySliderFillColourId, c);
     k.label.setText (name, dontSendNotification);
     k.label.setJustificationType (Justification::centred);
-    k.label.setFont (FontOptions (11.0f, Font::bold));
+    k.label.setFont (xazaui::uiFont (11.0f, Font::bold));
     k.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, paramId, k.slider);
     content.addAndMakeVisible (k.slider);
     content.addAndMakeVisible (k.label);
@@ -247,7 +190,7 @@ void PitchCorrectorEditor::setupChoice (Choice& c, const char* name, const char*
     c.attachment = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.state, paramId, c.box);
     c.label.setText (name, dontSendNotification);
     c.label.setJustificationType (Justification::centredLeft);
-    c.label.setFont (FontOptions (11.0f, Font::bold));
+    c.label.setFont (xazaui::uiFont (11.0f, Font::bold));
     content.addAndMakeVisible (c.box);
     content.addAndMakeVisible (c.label);
 }
@@ -302,6 +245,7 @@ void PitchCorrectorEditor::resized()
     auto fl = pp.removeFromBottom (30).reduced (60, 0); formantLock.button.setBounds (fl);
     const int wp = pp.getWidth() / 4;
     place (transpose, pp.removeFromLeft (wp)); place (fine, pp.removeFromLeft (wp)); place (formant, pp.removeFromLeft (wp)); place (throat, pp);
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &tuneArea, &corrArea, &vibArea, &pitchArea, &outArea, &readArea });
 }
 
 void PitchCorrectorEditor::timerCallback()
@@ -310,29 +254,20 @@ void PitchCorrectorEditor::timerCallback()
     const int cur = view.last.voiced && view.last.target >= 0.0f ? ((int) std::lround (view.last.target) % 12 + 12) % 12 : -1;
     if (cur != notes.current) { notes.current = cur; notes.repaint(); }
     view.repaint();
-    repaint (readArea);
+    repaint (readArea.transformedBy (content.getTransform()));
 }
 
 void PitchCorrectorEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA PITCH CORRECTOR", 16, 8, 340, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
+    lnf.paintFace (g, content, designW, designH);
     const std::pair<Rectangle<int>, const char*> groups[] = { { tuneArea, "TUNING" }, { corrArea, "CORRECTION" }, { outArea, "OUTPUT" },
                                                               { vibArea, "VIBRATO" }, { pitchArea, "PITCH / FORMANT" }, { readArea, "NOW" } };
-    const Colour gc[] = { dim, green, dim, vibColour, targetColour, dim };
     int i = 0;
     for (const auto& [a, name] : groups)
     {
-        g.setColour (panel); g.fillRoundedRectangle (a.toFloat(), 4.0f);
-        g.setColour (gc[i].withAlpha (0.6f)); g.drawRoundedRectangle (a.toFloat(), 4.0f, 1.0f);
-        g.setColour (gc[i]); g.setFont (FontOptions (11.0f, Font::bold));
-        g.drawText (name, a.reduced (10, 6).removeFromTop (14), Justification::centredLeft);
+        panelBox (g, a, name, i);
         ++i;
     }
     auto s = readArea.reduced (10, 8); s.removeFromTop (24);
@@ -340,8 +275,8 @@ void PitchCorrectorEditor::paint (Graphics& g)
     auto line = [&] (const String& label, const String& value, Colour c, float size)
     {
         auto r = s.removeFromTop ((int) size + 18);
-        g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold)); g.drawText (label, r.removeFromTop (13), Justification::centredLeft);
-        g.setColour (c); g.setFont (FontOptions (size, Font::bold)); g.drawText (value, r, Justification::centredLeft);
+        g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold)); g.drawText (label, r.removeFromTop (13), Justification::centredLeft);
+        g.setColour (c); g.setFont (xazaui::uiFont (size, Font::bold)); g.drawText (value, r, Justification::centredLeft);
     };
     const bool live = f.voiced && f.inMidi >= 0.0f;
     line ("INPUT", live ? noteName (f.inMidi) : String ("--"), inColour, 24.0f);

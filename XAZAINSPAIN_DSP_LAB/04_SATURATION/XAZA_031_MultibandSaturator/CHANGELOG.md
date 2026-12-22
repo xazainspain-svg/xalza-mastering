@@ -1,3 +1,8 @@
 # Changelog
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: brasa: cada banda se pone al rojo. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 (2026-12-21)
 Primera versión: 2–4 bandas LR4 con compensación de fase, 5 curvas con ADAA, sobremuestreo 2x/4x/8x de latencia constante, Even (pares), compensación de nivel de pequeña señal, mix/trim/solo por banda, mix global y delta, 9 presets. Core 1.2.0 (`MultibandSplitter::setCrossover`).

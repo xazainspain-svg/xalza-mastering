@@ -1,4 +1,4 @@
-# XAZA Mid Side 1.0.0 (catálogo 055)
+# XAZA Mid Side 1.1.0 (catálogo 055)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMd1
 
 Procesador Mid/Side con latencia 0: ganancia de Mid y Side, anchura, graves en mono, balance, escucha M/S, ruteo y medidores de imagen estéreo.

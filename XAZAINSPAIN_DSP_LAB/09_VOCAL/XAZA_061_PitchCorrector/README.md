@@ -1,4 +1,4 @@
-# XAZA Pitch Corrector 1.0.0 (catálogo 061)
+# XAZA Pitch Corrector 1.1.0 (catálogo 061)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPn1
 
 Corrección de afinación de voz en tiempo real (escala, tonalidad o notas MIDI). Diseño propio, inspiración solo funcional (catálogo 061): no se copia código, aspecto, marca, nombres de controles exclusivos ni presets de ningún producto. Motor portado del XAZA TUNE de la colección de mastering XAZA (código propio), sin JUCE.

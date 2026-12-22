@@ -2,70 +2,11 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 namespace
 {
 using namespace xaza::ned;
-const juce::Colour origColour (0xff8a939b), noteColour (0xff4fb3e8), movedColour (0xffe0b341);
+const juce::Colour origColour (xazaui::serDim), noteColour (xazaui::serB), movedColour (xazaui::serA);
 juce::String noteName (float midi)
 {
     static const char* names[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
@@ -115,10 +56,10 @@ void NoteView::fitToTake()
 void NoteView::paint (Graphics& g)
 {
     using namespace xazaui;
+    XAZA_SCREEN;
     const auto all = getLocalBounds().toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (all, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (all, 4.0f, 1.0f);
-    g.setColour (dim); g.setFont (FontOptions (11.0f, Font::bold));
+    screenBox (g, all);
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
     g.drawText ("TAKE", all.reduced (12.0f, 8.0f).removeFromTop (16).toNearestInt(), Justification::centredLeft);
     const std::pair<Colour, const char*> legend[] = { { origColour, "SUNG" }, { green, "EDITED" }, { noteColour, "NOTE" }, { movedColour, "MOVED" } };
     float lx = all.getRight() - 12 - 4 * 80.0f;
@@ -129,8 +70,8 @@ void NoteView::paint (Graphics& g)
         lx += 80.0f;
     }
     const auto p = plotArea();
-    g.setColour (background); g.fillRect (p);
-    g.setFont (FontOptions (10.0f));
+    xazaui::screenFill (g, p);
+    g.setFont (xazaui::uiFont (10.0f));
     for (int m = (int) std::floor (centre - semisVisible / 2) - 1; m <= (int) std::ceil (centre + semisVisible / 2) + 1; ++m)
     {
         const float yc = yOf ((float) m), h = p.getHeight() / semisVisible;
@@ -187,7 +128,7 @@ void NoteView::paint (Graphics& g)
     g.restoreState();
     if (proc.notes.empty())
     {
-        g.setColour (dim); g.setFont (FontOptions (13.0f, Font::bold));
+        g.setColour (dim); g.setFont (xazaui::uiFont (13.0f, Font::bold));
         g.drawText ("No take yet: turn RECORD on, play the vocal in the host, then turn RECORD off. The notes appear here for editing.",
                     p.reduced (30).toNearestInt(), Justification::centred);
     }
@@ -277,7 +218,7 @@ NoteEditorEditor::NoteEditorEditor (NoteEditorProcessor& p) : AudioProcessorEdit
     if (auto* prm = dynamic_cast<AudioParameterChoice*> (proc.state.getParameter ("inputType"))) inputType.addItemList (prm->choices, 1);
     inputType.setTooltip ("Detection range of the voice (and latency).");
     inputTypeAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.state, "inputType", inputType);
-    inputTypeLabel.setText ("INPUT TYPE", dontSendNotification); inputTypeLabel.setFont (FontOptions (11.0f, Font::bold));
+    inputTypeLabel.setText ("INPUT TYPE", dontSendNotification); inputTypeLabel.setFont (xazaui::uiFont (11.0f, Font::bold));
     content.addAndMakeVisible (inputType); content.addAndMakeVisible (inputTypeLabel);
     record.setTooltip ("While on and the host plays, the input is captured (and heard unchanged). Turn off to split the take into notes.");
     recordAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (proc.state, "record", record);
@@ -308,6 +249,7 @@ NoteEditorEditor::NoteEditorEditor (NoteEditorProcessor& p) : AudioProcessorEdit
     presets.setTextWhenNothingSelected ("Factory presets");
     presets.onChange = [this] { proc.applyFactoryPreset (presets.getSelectedId() - 1); };
     content.addAndMakeVisible (presets);
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -336,7 +278,7 @@ void NoteEditorEditor::setupKnob (Knob& k, const char* name, const char* tip, co
     k.slider.setColour (Slider::rotarySliderFillColourId, c);
     k.label.setText (name, dontSendNotification);
     k.label.setJustificationType (Justification::centred);
-    k.label.setFont (FontOptions (11.0f, Font::bold));
+    k.label.setFont (xazaui::uiFont (11.0f, Font::bold));
     k.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, paramId, k.slider);
     content.addAndMakeVisible (k.slider);
     content.addAndMakeVisible (k.label);
@@ -376,41 +318,33 @@ void NoteEditorEditor::resized()
     auto r3 = row(); clearTake.setBounds (r3.removeFromLeft (r3.getWidth() / 2 - 3));
     auto in = infoArea.reduced (10, 8); in.removeFromTop (22);
     inputTypeLabel.setBounds (in.removeFromTop (14)); inputType.setBounds (in.removeFromTop (26).removeFromLeft (180));
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &corrArea, &voiceArea, &takeArea, &infoArea });
 }
 
 void NoteEditorEditor::timerCallback()
 {
     if (view.follow && proc.hostIsPlaying()) view.followPlayhead (proc.playheadSeconds());
     view.repaint();
-    repaint (infoArea);
+    repaint (infoArea.transformedBy (content.getTransform()));
 }
 
 void NoteEditorEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA NOTE EDITOR", 16, 8, 340, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
+    lnf.paintFace (g, content, designW, designH);
     const std::pair<Rectangle<int>, const char*> groups[] = { { corrArea, "CORRECTION (ALL NOTES)" }, { voiceArea, "VOICE / OUTPUT" }, { takeArea, "NOTES" }, { infoArea, "INFO" } };
-    const Colour gc[] = { green, movedColour, noteColour, dim };
     int i = 0;
     for (const auto& [a, name] : groups)
     {
-        g.setColour (panel); g.fillRoundedRectangle (a.toFloat(), 4.0f);
-        g.setColour (gc[i].withAlpha (0.6f)); g.drawRoundedRectangle (a.toFloat(), 4.0f, 1.0f);
-        g.setColour (gc[i]); g.setFont (FontOptions (11.0f, Font::bold));
-        g.drawText (name, a.reduced (10, 6).removeFromTop (14), Justification::centredLeft);
+        panelBox (g, a, name, i);
         ++i;
     }
     auto s = infoArea.reduced (10, 8); s.removeFromTop (22 + 14 + 26 + 8);
     int sel = 0; const Note* one = nullptr;
     for (const auto& n : proc.notes) if (n.selected) { ++sel; one = &n; }
     const auto m = proc.macros();
-    g.setFont (FontOptions (13.0f));
+    g.setFont (xazaui::uiFont (13.0f));
     auto line = [&] (const String& txt, Colour c) { g.setColour (c); g.drawText (txt, s.removeFromTop (20), Justification::centredLeft); };
     line (String ((int) proc.notes.size()) + " notes, take " + String (proc.track().numFrames() * frameSec, 1) + " s, latency " + String (proc.latencySamples()) + " smp", text);
     if (sel == 1 && one != nullptr)

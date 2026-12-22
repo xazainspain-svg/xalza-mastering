@@ -1,4 +1,9 @@
 # CHANGELOG — XAZA Dynamic EQ
 
+## 1.1.0 — 2026-12-22
+- Identidad visual propia: naranja eléctrico que late sobre azul marino. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
+- Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.0.0 — 2026-12-22
 - Primera versión: 6 bandas, campanas/estanterías dinámicas (umbral, ratio, rango ±, ataque, release), ruta Stereo/Mid/Side, curva estática y dinámica, barras de ganancia dinámica. Tests 7/7, ASan/UBSan limpio, pluginval nivel 10 (Linux) 5 de 6 pasadas (ver TEST_REPORT).

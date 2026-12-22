@@ -1,4 +1,4 @@
-# XAZA Vocal Matcher 1.0.0 (catálogo 064)
+# XAZA Vocal Matcher 1.1.0 (catálogo 064)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XVm1
 
 Copia de una voz guía (sidechain) a un doblaje (pista donde va el plugin) tres cosas: el **timing**, la **afinación** y el **contorno de nivel**. Sirve para dobles, coros y ADR. Diseño propio, inspiración solo funcional (catálogo 064): no se copia código, aspecto, marca ni presets de ningún producto. Comparte el motor de timing con 063.

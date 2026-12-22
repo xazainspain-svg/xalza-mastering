@@ -2,65 +2,6 @@
 
 using namespace juce;
 
-namespace xazaui
-{
-LookAndFeel::LookAndFeel()
-{
-    setColour (Slider::textBoxTextColourId, text);
-    setColour (Slider::textBoxOutlineColourId, panelEdge);
-    setColour (Slider::textBoxBackgroundColourId, background);
-    setColour (Slider::textBoxHighlightColourId, greenDim);
-    setColour (TextEditor::backgroundColourId, background);
-    setColour (TextEditor::outlineColourId, panelEdge);
-    setColour (TextEditor::focusedOutlineColourId, green);
-    setColour (Label::textColourId, dim);
-    setColour (ComboBox::backgroundColourId, panel);
-    setColour (ComboBox::textColourId, text);
-    setColour (ComboBox::outlineColourId, panelEdge);
-    setColour (ComboBox::arrowColourId, green);
-    setColour (PopupMenu::backgroundColourId, panel);
-    setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, greenDim);
-    setColour (ToggleButton::textColourId, text);
-}
-
-void LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider&)
-{
-    const auto bounds = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
-    const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-    const auto c = bounds.getCentre();
-    const float angle = start + pos * (end - start);
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (panelEdge); g.strokePath (track, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path value; value.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setColour (green); g.strokePath (value, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour (panel.brighter (0.08f)); g.fillEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c));
-    g.setColour (panelEdge); g.drawEllipse (Rectangle<float> (r * 1.3f, r * 1.3f).withCentre (c), 1.0f);
-    const Point<float> tip = c.getPointOnCircumference (r * 0.6f, angle), base = c.getPointOnCircumference (r * 0.25f, angle);
-    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
-}
-
-void LookAndFeel::drawToggleButton (Graphics& g, ToggleButton& b, bool highlighted, bool)
-{
-    auto r = b.getLocalBounds().toFloat().reduced (2.0f);
-    const bool on = b.getToggleState();
-    g.setColour (on ? greenDim : panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (on ? green : (highlighted ? dim : panelEdge)); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    g.setColour (on ? text : dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText (b.getButtonText(), r, Justification::centred);
-}
-
-void LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
-{
-    auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (1.0f);
-    g.setColour (panel); g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-    Path arrow; const float ax = (float) w - 12.0f, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 4, ay - 2, ax + 4, ay - 2, ax, ay + 3);
-    g.setColour (green); g.fillPath (arrow);
-}
-} // namespace xazaui
 
 TruePeakLimiterEditor::TruePeakLimiterEditor (TruePeakLimiterProcessor& p) : AudioProcessorEditor (p), proc (p)
 {
@@ -83,6 +24,7 @@ TruePeakLimiterEditor::TruePeakLimiterEditor (TruePeakLimiterProcessor& p) : Aud
     presets.onChange = [this] { proc.applyFactoryPreset (presets.getSelectedId() - 1); };
     content.addAndMakeVisible (presets);
 
+    content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -102,7 +44,7 @@ void TruePeakLimiterEditor::setupKnob (Knob& k, const char* id, const char* name
     k.slider.setTooltip (tip);
     k.label.setText (name, dontSendNotification);
     k.label.setJustificationType (Justification::centred);
-    k.label.setFont (FontOptions (11.0f, Font::bold));
+    k.label.setFont (xazaui::uiFont (11.0f, Font::bold));
     content.addAndMakeVisible (k.slider);
     content.addAndMakeVisible (k.label);
     k.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, id, k.slider);
@@ -152,6 +94,7 @@ void TruePeakLimiterEditor::resized()
     meterArea = right.reduced (4, 4);
 
     historyArea = body.reduced (12, 0);
+    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &historyArea, &meterArea });
 }
 
 void TruePeakLimiterEditor::timerCallback()
@@ -177,32 +120,27 @@ void TruePeakLimiterEditor::timerCallback()
 void TruePeakLimiterEditor::paint (Graphics& g)
 {
     using namespace xazaui;
-    g.fillAll (background);
     g.addTransform (content.getTransform());
-
-    g.setColour (text); g.setFont (FontOptions (19.0f, Font::bold));
-    g.drawText ("XAZA TRUE PEAK LIMITER", 16, 8, 340, 24, Justification::centredLeft);
-    g.setColour (green); g.setFont (FontOptions (10.0f));
-    g.drawText ("XAZAINSPAIN AUDIO TECHNOLOGIES", 16, 30, 300, 14, Justification::centredLeft);
+    lnf.paintFace (g, content, designW, designH, 360);
     const double latMs = 1000.0 * proc.latencySamples() / jmax (1.0, proc.getSampleRate());
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
+    g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("latency " + String (latMs, 1) + " ms", 360, 20, 200, 16, Justification::centredLeft);
-    g.setColour (panelEdge); g.drawHorizontalLine (56, 0.0f, (float) designW);
 
     // history: driven input peak (grey), output true peak (green), gain reduction (red, from the top)
     auto ha = historyArea.toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (ha, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (ha, 4.0f, 1.0f);
+    const float ceil = proc.state.getRawParameterValue ("ceiling")->load();
+    {
+    XAZA_SCREEN;
+    screenBox (g, ha);
     auto hi = ha.reduced (10.0f, 22.0f);
     const float topDb = 6.0f, botDb = -36.0f;
     auto yOf = [&] (float db) { return jmap (jlimit (botDb, topDb, db), topDb, botDb, hi.getY(), hi.getBottom()); };
-    g.setFont (FontOptions (10.0f));
+    g.setFont (xazaui::uiFont (10.0f));
     for (float db = 0.0f; db >= botDb; db -= 6.0f)
     {
         g.setColour (panelEdge); g.drawHorizontalLine ((int) yOf (db), hi.getX(), hi.getRight());
         g.setColour (dim.withAlpha (0.7f)); g.drawText (String ((int) db), (int) hi.getRight() - 28, (int) yOf (db) - 12, 26, 11, Justification::centredRight);
     }
-    const float ceil = proc.state.getRawParameterValue ("ceiling")->load();
     const float xStep = hi.getWidth() / (float) (hist.size() - 1);
     Path inPath, outPath;
     inPath.startNewSubPath (hi.getX(), hi.getBottom());
@@ -214,7 +152,7 @@ void TruePeakLimiterEditor::paint (Graphics& g)
     }
     inPath.lineTo (hi.getRight(), hi.getBottom()); inPath.closeSubPath();
     g.setColour (dim.withAlpha (0.25f)); g.fillPath (inPath);
-    g.setColour (green); g.strokePath (outPath, PathStrokeType (1.6f));
+    xazaui::strokeTrace (g, outPath, green, 1.6f);
     // gain reduction bars hang from the top edge: 0..12 dB over the upper 45 % of the display
     const float grH = hi.getHeight() * 0.45f;
     for (size_t i = 0; i < hist.size(); ++i)
@@ -226,29 +164,29 @@ void TruePeakLimiterEditor::paint (Graphics& g)
     }
     g.setColour (warn.withAlpha (0.8f));
     g.drawHorizontalLine ((int) yOf (ceil), hi.getX(), hi.getRight());
-    g.setColour (dim); g.setFont (FontOptions (11.0f));
-    g.drawText ("IN (grey)   OUT TRUE PEAK (green)   GAIN REDUCTION (red, 0..12 dB)", ha.reduced (10, 4).toNearestInt(), Justification::bottomLeft);
+    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f));
+    xazaui::keyText (g, "IN   *OUT TRUE PEAK*   *GAIN REDUCTION (0..12 dB)*", ha.reduced (10, 4), Justification::bottomLeft, { green, red });
     g.setColour (warn); g.drawText ("ceiling " + String (ceil, 1) + " dBTP", ha.reduced (10, 4).toNearestInt(), Justification::bottomRight);
 
     // big gain-reduction readout
-    g.setColour (text); g.setFont (FontOptions (22.0f, Font::bold));
+    g.setColour (text); g.setFont (xazaui::uiFont (22.0f, Font::bold));
     g.drawText (String (gr, 1) + " dB", ha.reduced (12, 26).toNearestInt(), Justification::topLeft);
-    g.setColour (dim); g.setFont (FontOptions (10.0f));
+    g.setColour (dim); g.setFont (xazaui::uiFont (10.0f));
     g.drawText ("GR  (max " + String (grHold, 1) + ")", ha.reduced (12, 52).toNearestInt(), Justification::topLeft);
+    }
 
     // meters
     auto ma = meterArea.toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (ma, 4.0f);
-    g.setColour (panelEdge); g.drawRoundedRectangle (ma, 4.0f, 1.0f);
+    panelBox (g, ma);
     auto row = [&] (int i, const String& name, float value, const String& unit, float norm, Colour c)
     {
         auto r = ma.reduced (10.0f, 6.0f).withHeight (21.0f).translated (0, 22.0f * (float) i);
-        g.setColour (dim); g.setFont (FontOptions (11.0f));
+        g.setColour (dim); g.setFont (xazaui::uiFont (11.0f));
         g.drawText (name, r.withWidth (78.0f), Justification::centredLeft);
         g.setColour (text);
         g.drawText (value <= -119.0f ? String ("-inf") : String (value, 1) + unit, r.removeFromRight (66.0f), Justification::centredRight);
         auto bar = r.withTrimmedLeft (80.0f).reduced (2.0f, 7.0f);
-        g.setColour (background); g.fillRect (bar);
+        xazaui::screenFill (g, bar);
         g.setColour (c); g.fillRect (bar.withWidth (bar.getWidth() * jlimit (0.0f, 1.0f, norm)));
     };
     row (0, "IN PEAK", inPeak, " dB", (inPeak + 48.0f) / 54.0f, green);

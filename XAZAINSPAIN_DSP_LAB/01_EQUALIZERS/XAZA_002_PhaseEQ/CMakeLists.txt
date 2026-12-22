@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaPhaseEQ VERSION 1.0.0 LANGUAGES C CXX)
+project(XazaPhaseEQ VERSION 1.1.0 LANGUAGES C CXX)
 
 # XAZA PHASE EQ (catalogue 002). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)
@@ -70,4 +70,6 @@ if(XAZA_PHQ_BUILD_PLUGIN)
     target_link_libraries(XazaPhaseEQ
         PRIVATE xaza_phq_dsp juce::juce_audio_utils juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+    include(${XAZA_LAB_ROOT}/00_CORE/ui/XazaUi.cmake)
+    xaza_add_identity(XazaPhaseEQ TITLE Michroma-Regular BODY BarlowSemiCondensed-Medium BOLD BarlowSemiCondensed-Bold)
 endif()
