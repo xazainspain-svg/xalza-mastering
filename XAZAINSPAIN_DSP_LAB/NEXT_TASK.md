@@ -1,9 +1,9 @@
 # Next task
 
-**058 — Analizador LUFS** (08_ANALYSIS).
+**055 — Procesador Mid/Side** (07_STEREO).
 
 Scope for v1.0 (propuesta):
-- Medidor BS.1770-5 / EBU R128 del Core: momentáneo, corto plazo, integrado (con compuerta), LRA, true peak 4x+, PLR, historial, objetivos por plataforma.
-- Tests: señales de conformidad EBU Tech 3341/3342 (generadas), independencia de bloque, reset.
+- Codificación M/S exacta, ganancia M y S, anchura, mono-maker por debajo de una frecuencia (LR4 con suma plana), balance, rotación/ángulo, inversión de polaridad, correlación y goniómetro.
+- Tests: reconstrucción bit a bit con todo neutro, mono-maker (S = 0 bajo el corte, suma plana), anchura, correlación medida, independencia de bloque.
 
 Abierto: pruebas en DAW (K-001); fase lineal 001 (K-008); latencia 045 (K-013); THD 011 pico (K-015); CPU 8x de 031 (K-016).

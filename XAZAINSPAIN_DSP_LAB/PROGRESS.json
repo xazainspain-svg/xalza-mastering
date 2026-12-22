@@ -59,11 +59,20 @@
     },
     {
       "id": "058",
-      "name": "Analizador LUFS",
-      "path": "08_ANALYSIS",
+      "name": "XAZA Loudness Analyzer",
+      "path": "08_ANALYSIS/XAZA_058_LoudnessAnalyzer",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 9 cases passing (EBU Tech 3341/3342); ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "055",
+      "name": "Procesador Mid/Side",
+      "path": "07_STEREO",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "70 catalogue items (see MASTER_PLAN.md)"
+  "not_started": "69 catalogue items (see MASTER_PLAN.md)"
 }

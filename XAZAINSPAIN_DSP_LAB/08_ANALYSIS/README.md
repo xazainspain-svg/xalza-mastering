@@ -1,2 +1,2 @@
 # 08_ANALYSIS
-Sin proyectos todavía. Ver MASTER_PLAN.md para el orden de desarrollo.
+- `XAZA_058_LoudnessAnalyzer/` — XAZA Loudness Analyzer 1.0.0.

@@ -93,3 +93,7 @@ module,version,metric,condition,value,unit,source,machine
 031 Multiband Saturator,1.0.0,alias,15 kHz -6 dBFS Hard 18 dB 2x/4x/8x,-23.9/-65.1/-72.5,dBc,Tests/EngineTests.cpp,Linux
 031 Multiband Saturator,1.0.0,alias,5 kHz -6 dBFS Soft 12 dB 2x/4x/8x,-98.9/-147.6/-146.6,dBc,Tests/EngineTests.cpp,Linux
 031 Multiband Saturator,1.0.0,cpu,48000 Hz 3 bands 2x/4x/8x,5.55/8.01/18.83,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+058 Loudness Analyzer,1.0.0,ebu3341,cases 1-5 max error 44.1/48/96 kHz,0.031,LU,Tests/EngineTests.cpp,Linux
+058 Loudness Analyzer,1.0.0,ebu3342,cases 1-4 LRA error,0.000,LU,Tests/EngineTests.cpp,Linux
+058 Loudness Analyzer,1.0.0,true_peak,EBU 3341 cases 15-18 + 0 dBTP error,0.000,dB,Tests/EngineTests.cpp,Linux
+058 Loudness Analyzer,1.0.0,cpu,48000 Hz,0.45,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)

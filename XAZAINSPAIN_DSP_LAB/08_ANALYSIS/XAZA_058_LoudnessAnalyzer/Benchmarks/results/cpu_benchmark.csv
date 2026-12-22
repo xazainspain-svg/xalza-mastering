@@ -1,0 +1,5 @@
+sample_rate,ns_per_stereo_frame,percent_of_one_core,true_peak_factor
+44100,135.1,0.60,8
+48000,93.4,0.45,4
+96000,76.2,0.73,2
+192000,43.6,0.84,1

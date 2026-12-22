@@ -36,6 +36,8 @@ jobs:
           cmake --build build-tc --config Release --target XazaTransparentComp_VST3 --parallel 4
           cmake -S XAZAINSPAIN_DSP_LAB/04_SATURATION/XAZA_031_MultibandSaturator -B build-ms -DXAZA_MBSAT_BUILD_TESTS=OFF
           cmake --build build-ms --config Release --target XazaMultibandSaturator_VST3 --parallel 4
+          cmake -S XAZAINSPAIN_DSP_LAB/08_ANALYSIS/XAZA_058_LoudnessAnalyzer -B build-lu -DXAZA_LUFS_BUILD_TESTS=OFF
+          cmake --build build-lu --config Release --target XazaLoudnessAnalyzer_VST3 --parallel 4
       - name: Package
         run: |
           mkdir -p dist
@@ -44,8 +46,9 @@ jobs:
           TL=$(find build-tpl -name "XAZA True Peak Limiter.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           TC=$(find build-tc -name "XAZA Transparent Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           MS=$(find build-ms -name "XAZA Multiband Saturator.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
-          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"; echo "Comp: $TC"; echo "Sat: $MS"
-          cp -R "$EQ" "$CL" "$TL" "$TC" "$MS" dist/
+          LU=$(find build-lu -name "XAZA Loudness Analyzer.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
+          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"; echo "Comp: $TC"; echo "Sat: $MS"; echo "Loudness: $LU"
+          cp -R "$EQ" "$CL" "$TL" "$TC" "$MS" "$LU" dist/
           find dist -maxdepth 4
           SHA=$(git rev-parse --short HEAD)
           (cd dist && 7z a -tzip "../XAZA-Lab-Windows-VST3-$SHA.zip" . > /dev/null)
