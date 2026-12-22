@@ -1,6 +1,6 @@
 {
   "lab": "XAZAINSPAIN DSP LAB",
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "catalogue_size": 76,
   "modules": [
     {
@@ -122,11 +122,20 @@
     },
     {
       "id": "027",
-      "name": "Ducking espectral por sidechain",
+      "name": "XAZA Spectral Ducker",
+      "path": "03_SPECTRAL/XAZA_027_SpectralDucker",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "024",
+      "name": "Modelado tonal adaptativo",
       "path": "03_SPECTRAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "63 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "62 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }

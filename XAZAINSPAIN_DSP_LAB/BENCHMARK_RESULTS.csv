@@ -118,3 +118,7 @@ module,version,metric,condition,value,unit,source,machine
 026 De-Esser,1.0.0,split_voice,voice <1 kHz during bursts,-0.003,dB,Tests/EngineTests.cpp,Linux
 026 De-Esser,1.0.0,relative_level_independence,reduction difference -30 vs -6 dBFS,0.000000,dB,Tests/EngineTests.cpp,Linux
 026 De-Esser,1.0.0,cpu,48000 Hz split lookahead,0.63,% of one core,Benchmarks/results/deess_bench.csv,Xeon 2.1 GHz container (Linux)
+027 Spectral Ducker,1.0.0,duck_1k,main at 1 kHz with 1 kHz sidechain -12 dBFS,-10.30,dB,Tests/EngineTests.cpp,Linux
+027 Spectral Ducker,1.0.0,duck_off_band,main at 125 Hz / 8 kHz during ducking,0.00,dB,Tests/EngineTests.cpp,Linux
+027 Spectral Ducker,1.0.0,release,cut 1 s after sidechain stops,0.0000,dB,Tests/EngineTests.cpp,Linux
+027 Spectral Ducker,1.0.0,cpu,48000 Hz stereo main + stereo sidechain,1.61,% of one core,Benchmarks/results/duck_bench.csv,Xeon 2.1 GHz container (Linux)
