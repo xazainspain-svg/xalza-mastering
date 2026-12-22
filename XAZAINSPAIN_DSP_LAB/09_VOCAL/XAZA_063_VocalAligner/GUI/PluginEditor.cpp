@@ -332,7 +332,7 @@ void VocalAlignerEditor::paint (Graphics& g)
     else line (c.empty() ? String ("Guide: no signal on the sidechain (route the guide vocal to it)") : String ("Guide: silent now (take already captured)"), c.empty() ? warn : dim);
     if (c.empty()) line ("No take captured yet", dim);
     else line ("Take " + String ((c.last.load() - c.first.load() + 1) / kFps, 1) + " s (" + String (c.first.load() / kFps, 1) + " - " + String (c.last.load() / kFps, 1) + " s)", text);
-    if (r.valid()) line ("Timing correction: mean " + String (r.meanAbsMs, 1) + " ms, max " + String (r.maxAbsMs, 0) + " ms", text);
+    if (r.valid()) line ("Timing correction: mean " + String (r.meanAbsMs, 1) + " ms, max " + String (roundToInt (r.maxAbsMs)) + " ms", text);
     line ("Latency " + String (proc.latencySamples()) + " samples (compensated by the host)", dim);
     if (proc.isCapturing()) line ("CAPTURING: play the section in the host", red);
 }

@@ -2,3 +2,4 @@
 - `XAZA_061_PitchCorrector/` — XAZA Pitch Corrector 1.0.0.
 - `XAZA_062_NoteEditor/` — XAZA Note Editor 1.0.0.
 - `XAZA_063_VocalAligner/` — XAZA Vocal Aligner 1.0.0.
+- `XAZA_064_VocalMatcher/` — XAZA Vocal Matcher 1.0.0.

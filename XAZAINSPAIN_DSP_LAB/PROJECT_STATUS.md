@@ -66,6 +66,7 @@
 | 061 XAZA Pitch Corrector | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass (detector ≤0.013 ct 82–880 Hz; correction to the scale +0.08 ct, level ±0.09 dB; retune 0/100 ms; transpose ≤0.08 ct; formant lock/shift/throat within 1 %; latency 1200 @48k, noise null −149 dB, in-tune voice −76.6 dB; hard tune ±0.27 ct; MIDI exact; created vibrato ±49 ct; block-size independent), ASan/UBSan clean; CPU 3.2 % @48k; pluginval strictness 10: 4 of 4 serial (K-030) |
 | 062 XAZA Note Editor | 1.0.0 | Implemented, Linux-validated | 4 engine/model tests pass (segmentation 3/3 notes, centres ≤0.03 st; centre/drift macros, drift 0.280 → 0.006 st with vibrato kept; capture and unedited playback = exact delayed input; edited notes 69.016/73.795 vs 69/73.808; block-size 4.8e-6), ASan/UBSan clean; CPU 1.9 % @48k; pluginval strictness 10: 7 of 7 |
 | 063 XAZA Vocal Aligner | 1.0.0 | Implemented, Linux-validated | 4 engine tests pass (onset error 76 → 5.4 ms mean / 14 ms max, ends 2.6 / 6 ms; pitch kept ≤ 8.4 ct; identical/0 %/stopped = exact delayed input; constant 80 ms lag → 0.00 ms; block-size identical), ASan/UBSan clean; CPU ~1 % @48k; pluginval strictness 10 SUCCESS |
+| 064 XAZA Vocal Matcher | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (timing 76 → 5.6 ms; pitch 48.5 → 3.5 ct mean / 10 ct max; syllable level spread 6.35 → 0.14 dB; nulls exact; block-size identical), ASan/UBSan clean; CPU ~2.5 % @48k; pluginval strictness 10 SUCCESS |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms
