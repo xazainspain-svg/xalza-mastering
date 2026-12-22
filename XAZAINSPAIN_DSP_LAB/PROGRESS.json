@@ -392,7 +392,16 @@
     },
     {
       "id": "035",
-      "name": "Saturation (catálogo 035)",
+      "name": "XAZA Character Drive",
+      "path": "04_SATURATION/XAZA_035_CharacterDrive",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 7 cases (17 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "036",
+      "name": "Saturation (catálogo 036)",
       "path": "04_SATURATION",
       "version": null,
       "status": "next"
