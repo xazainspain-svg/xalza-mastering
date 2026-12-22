@@ -455,11 +455,20 @@
     },
     {
       "id": "043",
-      "name": "Clipping (catálogo 043)",
+      "name": "XAZA Multiband Clip",
+      "path": "05_CLIPPERS/XAZA_043_MultibandClip",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "044",
+      "name": "Clipping (catálogo 044)",
       "path": "05_CLIPPERS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "33 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "32 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }

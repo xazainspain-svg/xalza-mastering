@@ -73,3 +73,4 @@
 | D-069 | 2026-12-22 | Códigos de plugin únicos comprobados en CI (check_plugin_codes.py); 007 → XPa1, 019 → XMa1 | K-025 |
 | D-070 | 2026-12-22 | Curve Clip (041): cuatro curvas con antiderivada exacta, tres caminos de sobremuestreo preparados con latencia común (relleno), solo el activo procesa; Delta y Gain Match como herramientas de comparación | Ficha funcional 041 |
 | D-071 | 2026-12-22 | Morph Clip (042): morph = mezcla tanh/duro (antiderivada exacta) en lugar de una familia de exponente variable sin antiderivada cerrada; Stereo o Mid/Side con techo sobre M y S | Ficha funcional 042 |
+| D-072 | 2026-12-22 | Multiband Clip (043): reparto LR4 y recortes a la tasa sobremuestreada (un solo sobremuestreador, sin deformación bilineal de los cruces), banda dividida por su drive tras el recorte, recorte final activo por defecto (la suma de bandas puede superar el techo) | Ficha funcional 043 |
