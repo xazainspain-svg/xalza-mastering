@@ -284,3 +284,5 @@ module,version,metric,condition,value,unit,source,machine
 052 Mode Limiter,1.0.0,cpu,48000 Hz stereo,1.891,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
 060 Monitor Calibrator,1.0.0,flatness,synthetic room +8@80 -5@3k corrected 40 Hz-16 kHz min/lin,0.04/0.10,dB,Tests/EngineTests.cpp,Linux
 060 Monitor Calibrator,1.0.0,cpu,48000 Hz stereo minimum phase,0.767,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+061 Pitch Corrector,1.0.0,accuracy,correction to A4 from +35/-40/+18 ct (retune 0),0.08,ct,Tests/EngineTests.cpp,Linux
+061 Pitch Corrector,1.0.0,cpu,48000 Hz stereo,3.178,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)

@@ -545,11 +545,20 @@
     },
     {
       "id": "061",
-      "name": "Corrección de afinación (catálogo 061)",
-      "path": "09_VOCAL_FX",
+      "name": "XAZA Pitch Corrector",
+      "path": "09_VOCAL/XAZA_061_PitchCorrector",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 9 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 serial (parallel cold-open crashes in pluginval's Linux run loop, K-030)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "062",
+      "name": "Edición de afinación por notas (catálogo 062)",
+      "path": "09_VOCAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "23 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "22 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }

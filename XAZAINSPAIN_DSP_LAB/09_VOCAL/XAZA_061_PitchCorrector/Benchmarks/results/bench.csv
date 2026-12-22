@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+correct,44100,521.1,2.298
+correct,48000,547.2,2.626
+correct,96000,485.2,4.658
+correct,192000,547.5,10.512
+correct+transpose5,44100,528.6,2.331
+correct+transpose5,48000,546.3,2.622
+correct+transpose5,96000,485.0,4.656
+correct+transpose5,192000,537.4,10.318
