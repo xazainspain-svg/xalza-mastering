@@ -268,3 +268,5 @@ module,version,metric,condition,value,unit,source,machine
 043 Multiband Clip,1.0.0,cpu,48000 Hz stereo 8x three bands,7.170,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
 044 Zero Clip,1.0.0,alias,15 kHz -6 dBFS Hard input +12 Off/2x/4x/8x,-13.2/-36.1/-45.3/-56.4,dBc,Tests/EngineTests.cpp,Linux
 044 Zero Clip,1.0.0,cpu,48000 Hz stereo Off/8x,0.366/2.504,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+046 Multiband Limiter,1.0.0,ceiling,noise +18 dB ceiling -1,-1.000000,dBFS sample peak,Tests/EngineTests.cpp,Linux
+046 Multiband Limiter,1.0.0,cpu,48000 Hz stereo 4 bands,1.070,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
