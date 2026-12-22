@@ -221,11 +221,20 @@
     },
     {
       "id": "019",
-      "name": "Compresor de mastering pico/RMS (catálogo 019)",
+      "name": "XAZA Master Comp",
+      "path": "02_COMPRESSORS/XAZA_019_MasterComp",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "012",
+      "name": "Compresor de mastering multimodo (catálogo 012)",
       "path": "02_COMPRESSORS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "52 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "51 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }

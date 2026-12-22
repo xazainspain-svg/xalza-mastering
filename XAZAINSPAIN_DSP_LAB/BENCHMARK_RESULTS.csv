@@ -160,3 +160,9 @@ module,version,metric,condition,value,unit,source,machine
 018 Character Comp,1.0.0,alias,worst alias 2nd mode 15 kHz -12 dBFS,-133.2,dBc,Tests/EngineTests.cpp,Linux
 018 Character Comp,1.0.0,latency,constant latency,47,samples,Tests/EngineTests.cpp,Linux
 018 Character Comp,1.0.0,cpu,48000 Hz stereo harmonics on,4.27,% of one core,Benchmarks/results/chr_bench.csv,Xeon 2.1 GHz container (Linux)
+019 Master Comp,1.0.0,static,worst curve error knee 0/6/12/24 dB,0.0000,dB,Tests/EngineTests.cpp,Linux
+019 Master Comp,1.0.0,release,peak path 200 ms end of compression (theory 690.8),690.5,ms,Tests/EngineTests.cpp,Linux
+019 Master Comp,1.0.0,release,RMS path 500 ms end of compression (model 418.6),418.4,ms,Tests/EngineTests.cpp,Linux
+019 Master Comp,1.0.0,crest,deepest gain on sine with clicks crest 6 dB,-3.88,dB,Tests/EngineTests.cpp,Linux
+019 Master Comp,1.0.0,latency,latency,0,samples,Tests/EngineTests.cpp,Linux
+019 Master Comp,1.0.0,cpu,48000 Hz stereo knee 12,0.50,% of one core,Benchmarks/results/mst_bench.csv,Xeon 2.1 GHz container (Linux)
