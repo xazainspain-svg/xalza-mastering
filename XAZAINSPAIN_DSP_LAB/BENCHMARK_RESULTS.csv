@@ -191,3 +191,8 @@ module,version,metric,condition,value,unit,source,machine
 015 Precision Comp,1.0.0,release,Opto 200 ms GR 24->3 dB (formula 1115.9),1115.9,ms,Tests/EngineTests.cpp,Linux
 015 Precision Comp,1.0.0,latency,constant latency,480,samples,Tests/EngineTests.cpp,Linux
 015 Precision Comp,1.0.0,cpu,48000 Hz stereo Bus style lookahead 5 ms filters,0.92,% of one core,Benchmarks/results/prc_bench.csv,Xeon 2.1 GHz container (Linux)
+002 Phase EQ,1.0.0,magnitude,Linear max error vs design 50 Hz-15 kHz,0.0022,dB,Tests/EngineTests.cpp,Linux
+002 Phase EQ,1.0.0,phase,Mixed 100 % max error vs minimum phase from 200 Hz,0.0030,rad,Tests/EngineTests.cpp,Linux
+002 Phase EQ,1.0.0,pre-echo,Linear / Mixed 50 / Mixed 100 bell +12 dB Q6 200 Hz,-3.03/-9.05/-44.61,dB,Tests/EngineTests.cpp,Linux
+002 Phase EQ,1.0.0,latency,Linear/Mixed at 48 kHz,4352,samples,Tests/EngineTests.cpp,Linux
+002 Phase EQ,1.0.0,cpu,48000 Hz stereo linear static / automated,1.58/9.60,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)

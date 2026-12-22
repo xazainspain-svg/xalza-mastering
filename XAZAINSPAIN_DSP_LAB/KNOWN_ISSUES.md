@@ -9,7 +9,7 @@
 | K-005 | Precision Clip | Menor | Latencia de 295 muestras a 48 kHz también en 1x | Abierto — decisión de producto (IMPROVEMENTS I-5) |
 | K-006 | Precision Clip | Menor | Si el host entrega bloques mayores que los anunciados, el búfer del bypass se redimensiona en el hilo de audio | Abierto (no ocurre en hosts conformes) |
 | K-007 | Licencias | Comercial | Vender binarios JUCE cerrados requiere licencia JUCE adecuada; confirmar también la licencia del VST3 SDK incluido | Abierto — antes de vender |
-| K-008 | Precision EQ | Mejora | Sin modo de fase lineal en 1.0.0 | Abierto — IMPROVEMENTS I-3 |
+| K-008 | Precision EQ | Mejora | Sin modo de fase lineal en 1.0.0 | Abierto en 001 — fase lineal/mixta disponible en 002 Phase EQ |
 | K-009 | Precision EQ | Menor | Campanas estrechas > 15 kHz a 44,1 kHz se desvían hasta ~1,3 dB del analógico (bilineal: 7,9 dB) | Abierto — IMPROVEMENTS I-1 |
 | K-010 | Precision EQ | Mejora | Modo espectral tipo supresor de resonancias no implementado; ubicación pendiente de decisión del usuario | Resuelto en 1.2.0 (modo Resonance) |
 | K-012 | Precision EQ | A investigar | pluginval nivel 10 (Linux, Xvfb, con editor) terminó 1 vez con segfault durante "Fuzz parameters" en 1.3.0; 10 repeticiones posteriores (incl. misma semilla, bajo gdb) OK; ASan del motor limpio | Abierto — vigilar en CI Win/mac |
@@ -19,3 +19,4 @@
 | K-015 | Transparent Comp | Menor | Sin sobremuestreo en la etapa de ganancia: con detector pico y ataques rápidos la THD sube (−73,5 dB a 1 kHz, 6 dB GR, 10/150 ms; RMS −117 dB) | Abierto — IMPROVEMENTS |
 | K-016 | Multiband Saturator | Menor | CPU alta con 8x (≈19 % de un núcleo, 3 bandas @48 kHz) por el filtro único de 128 tomas por fase | Abierto — IMPROVEMENTS (multietapa) |
 | K-017 | Multiband Saturator | Menor | 2x: aliasing −24 dBc con tonos agudos fuertes muy saturados (15 kHz, Hard 18 dB); cambiar nº de bandas o carácter no tiene fundido | Abierto — documentado |
+| K-018 | Phase EQ | Menor | Linear/Mixed: el FIR se rediseña en el hilo de audio (≈10–13 % de un núcleo a 48 kHz mientras se automatiza); fase Mixed con error 0,06–0,12 rad por debajo de 120 Hz (ventana de 8192 tomas) | Abierto — IMPROVEMENTS |

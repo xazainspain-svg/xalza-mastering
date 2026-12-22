@@ -31,7 +31,8 @@
 | 013 XAZA Dual Stage Comp | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (delayed bit-exact with stages off / below thresholds, stage and series curves 0.0000 dB vs formula, stage-1 recovery 426 ms after 50 ms vs 2108 ms after 8 s, model within 0.07 dB, stage-2 times within 1 sample / 0.01 ms, Warm/Iron colour with DC < -183 dBFS and alias -132 dBc, M/S leaves the Side unchanged, Mix 0 exact, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
 | 014 XAZA Tube Opto Comp | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (delayed bit-exact with colour 0, curves 0.0000 dB vs formula, release memory 253.7 ms after 0.1 s vs 848.4 ms after 8 s at 200 ms setting, SC HPF, colour scales linearly (6.021 dB at half), DC < -172 dBFS, alias <= -127 dBc, M/S leaves the Side unchanged, Mix 0 exact, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
 | 015 XAZA Precision Comp | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (delayed bit-exact in 6 styles with lookahead 0-10 ms, curves with range and auto gain 0.0000 dB vs formula, lookahead 5 ms starts 240 samples early, SC HPF/LPF and audition (-40.01 dB = filter), release per style equal to formula, link 0/100 %, Mix 0 exact, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
-| Compression family 011-020 | — | Complete | Next family: see `NEXT_TASK.md` |
+| Compression family 011-020 | — | Complete | — |
+| 002 XAZA Phase EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (neutral 1.5e-8 in 3 modes, magnitude vs design 0.0000/0.0022/0.0052 dB, linear phase = pure delay, mixed = blend x minimum phase <= 0.003 rad from 200 Hz, pre-echo -3.03/-9.05/-44.61 dB, M/S exact, block-size independent, latency N/2+N/32), ASan/UBSan clean; pluginval strictness 10 pass |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms

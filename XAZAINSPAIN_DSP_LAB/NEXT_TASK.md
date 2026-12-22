@@ -1,10 +1,10 @@
 # Next task
 
-**002 — EQ con modos de fase** (01_EQUALIZERS), plugin independiente (referencia funcional: catálogo 002; sin copiar código, aspecto, marca ni presets).
+**003 — EQ de mastering de pasos discretos** (01_EQUALIZERS), plugin independiente (referencia funcional: catálogo 003; sin copiar código, aspecto, marca ni presets).
 
-Alcance v1.0 (propuesta): EQ paramétrico de mastering con modos de fase seleccionables: mínima (IIR, latencia 0), lineal (FIR diseñado desde la respuesta de magnitud del conjunto de bandas, latencia fija) y mixta (mínima en graves y lineal arriba o similar); formas de banda (campana, estanterías, pasa-altos/bajos con pendientes), Stereo / M-S, ganancia de salida. Resuelve también la tarea abierta K-008 (fase lineal) con código propio reutilizable por 001.
-Tests: magnitud de cada modo frente al objetivo; fase lineal (retardo de grupo constante = latencia); mínima = 001; pre-eco medido en lineal; latencia exacta; bloques.
+Alcance v1.0 (propuesta): EQ de mastering con frecuencias y ganancias en pasos fijos (recall exacto), bandas paramétricas solapadas de baja/media/alta, shelves y filtros de corte, L/R o M/S enlazado, fase mínima con curvas ajustadas.
+Tests: curva = diseño en cada paso; recall exacto; M/S; bloques.
 
-Después (orden propuesto): EQ 003–010, saturación 029–038, clipping 040–044, limitación 046–052, vocal/efectos 061–075, 076 suite. Consultar siempre CATALOGUE.md para la función de cada número.
+Después: EQ 004–010, saturación 029–038, clipping 040–044, limitación 046–052, vocal/efectos 061–075, 076 suite. Consultar siempre CATALOGUE.md.
 
-Abierto: pruebas en DAW (K-001); fase lineal 001 (K-008); latencia 045 (K-013); THD 011 pico (K-015); CPU 8x de 031 (K-016); 024 profundidad con tablas ISO 226 (HIPÓTESIS actual).
+Abierto: pruebas en DAW (K-001); fase lineal 001 (K-008, 002 ya la tiene como plugin propio); latencia 045 (K-013); THD 011 pico (K-015); CPU 8x de 031 (K-016); 002 rediseño FIR en hilo de audio (9,6 % de un núcleo al automatizar).
