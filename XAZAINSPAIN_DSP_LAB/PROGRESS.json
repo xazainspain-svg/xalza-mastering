@@ -581,11 +581,20 @@
     },
     {
       "id": "065",
-      "name": "Restauración de audio (catálogo 065)",
-      "path": "10_RESTORATION",
+      "name": "XAZA Audio Repair",
+      "path": "09_VOCAL/XAZA_065_AudioRepair",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "066",
+      "name": "Reverb vintage multimodo (catálogo 066)",
+      "path": "09_VOCAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "19 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "18 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }

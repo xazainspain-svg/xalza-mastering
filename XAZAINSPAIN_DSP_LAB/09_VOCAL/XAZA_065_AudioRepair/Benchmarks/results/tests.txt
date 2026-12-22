@@ -1,0 +1,7 @@
+[MEDIDO] all off: residual -300.0 dB; all on, blocks 480 vs 37: max difference 0
+[MEDIDO] de-click: 30 clicks, 30 regions repaired; error -22.9 dB -> -53.4 dB; clean programme: 0 repairs, residual -300.0 dB
+[MEDIDO] de-clip at -1.9 dB below peak (59 samples clipped, 8 runs redrawn): error -39.4 dB -> -59.9 dB
+[MEDIDO] de-hum 50 Hz x6: hum change worst -37.1 dB; programme tones change max 0.019 dB
+[MEDIDO] de-noise (20 dB reduction): noise floor -40.0 -> -58.5 dBFS; programme tones change max 0.05 dB; error vs clean -17.6 -> -25.2 dB
+[MEDIDO] adaptive de-noise: noise floor -40.0 -> -51.0 dBFS; error vs clean during music -18.3 -> -20.3 dB; tones change max 0.99 dB
+All tests passed (15 assertions in 6 test cases)

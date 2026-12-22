@@ -292,3 +292,11 @@ module,version,metric,condition,value,unit,source,machine
 063 Vocal Aligner,1.0.0,cpu,48000 Hz stereo playback with shifting map,1.012,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
 064 Vocal Matcher,1.0.0,accuracy,pitch vs guide after matching (10 syllables) mean/max,3.5/10,cents,Tests/EngineTests.cpp,Linux
 064 Vocal Matcher,1.0.0,cpu,48000 Hz stereo playback time+pitch+level,2.481,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,44100 Hz all_modules stereo,3.991,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,44100 Hz denoise_only stereo,2.377,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,48000 Hz all_modules stereo,4.346,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,48000 Hz denoise_only stereo,2.530,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,96000 Hz all_modules stereo,9.947,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,96000 Hz denoise_only stereo,5.764,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,192000 Hz all_modules stereo,24.579,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,192000 Hz denoise_only stereo,11.098,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
