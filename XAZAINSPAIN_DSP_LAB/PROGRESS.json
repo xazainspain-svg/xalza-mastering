@@ -527,11 +527,20 @@
     },
     {
       "id": "052",
-      "name": "Limitación (catálogo 052)",
-      "path": "06_LIMITERS",
+      "name": "XAZA Mode Limiter",
+      "path": "06_LIMITERS/XAZA_052_ModeLimiter",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "060",
+      "name": "Análisis/calibración (catálogo 060)",
+      "path": "08_ANALYSIS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "25 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "24 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }

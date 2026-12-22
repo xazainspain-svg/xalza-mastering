@@ -280,3 +280,5 @@ module,version,metric,condition,value,unit,source,machine
 050 Easy Maximizer,1.0.0,cpu,48000 Hz stereo,0.435,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
 051 Finish Limiter,1.0.0,noise,16-bit TPDF dither on silence,-96.35,dBFS RMS,Tests/EngineTests.cpp,Linux
 051 Finish Limiter,1.0.0,cpu,48000 Hz stereo,0.816,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+052 Mode Limiter,1.0.0,truepeak,fs/4 sine 45 deg +12 into -1 ISP off/on (8x),+2.10/-0.91,dBTP,Tests/EngineTests.cpp,Linux
+052 Mode Limiter,1.0.0,cpu,48000 Hz stereo,1.891,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
