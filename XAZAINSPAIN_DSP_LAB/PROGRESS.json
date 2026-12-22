@@ -428,11 +428,20 @@
     },
     {
       "id": "040",
-      "name": "Clipping (catálogo 040)",
+      "name": "XAZA Knee Clip",
+      "path": "05_CLIPPERS/XAZA_040_KneeClip",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 8 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "041",
+      "name": "Clipping (catálogo 041)",
       "path": "05_CLIPPERS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "36 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "35 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
