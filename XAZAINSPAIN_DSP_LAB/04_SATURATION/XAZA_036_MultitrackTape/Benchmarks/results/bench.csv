@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+tape_15ips,44100,1256.9,5.543
+tape_15ips,48000,1193.8,5.730
+tape_15ips,96000,496.9,4.771
+tape_15ips,192000,319.0,6.125
+automated,44100,1088.4,4.799
+automated,48000,1089.0,5.227
+automated,96000,503.8,4.836
+automated,192000,314.6,6.040

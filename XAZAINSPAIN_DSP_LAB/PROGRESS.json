@@ -401,7 +401,16 @@
     },
     {
       "id": "036",
-      "name": "Saturation (catálogo 036)",
+      "name": "XAZA Multitrack Tape",
+      "path": "04_SATURATION/XAZA_036_MultitrackTape",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 7 cases (9 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "037",
+      "name": "Saturation (catálogo 037)",
       "path": "04_SATURATION",
       "version": null,
       "status": "next"

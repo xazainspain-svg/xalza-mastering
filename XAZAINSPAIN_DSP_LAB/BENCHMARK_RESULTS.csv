@@ -243,3 +243,6 @@ module,version,metric,condition,value,unit,source,machine
 035 Character Drive,1.0.0,response,small-signal vs predicted filters 4 styles,0.0042,dB max,Tests/EngineTests.cpp,Linux
 035 Character Drive,1.0.0,alias,15 kHz -6 dBFS drive +12 worst style,-120.0,dBc,Tests/EngineTests.cpp,Linux
 035 Character Drive,1.0.0,cpu,48000 Hz stereo 8x diode + filters,8.224,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+036 Multitrack Tape,1.0.0,response,small-signal vs predicted 6 settings,0.0053,dB max,Tests/EngineTests.cpp,Linux
+036 Multitrack Tape,1.0.0,alias,15 kHz -3 dBFS input +12 (30 ips),-102.8,dBc,Tests/EngineTests.cpp,Linux
+036 Multitrack Tape,1.0.0,cpu,48000 Hz stereo 8x 15 ips,5.730,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
