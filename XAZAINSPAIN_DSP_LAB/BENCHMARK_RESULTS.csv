@@ -114,3 +114,7 @@ module,version,metric,condition,value,unit,source,machine
 022 Tonal Balance,1.0.0,tilt_correction,white noise slope 100 Hz-10 kHz with target 0 amount 100%,0.11,dB/oct,Tests/EngineTests.cpp,Linux
 022 Tonal Balance,1.0.0,on_target,largest correction on a signal already on target,0.27,dB,Tests/EngineTests.cpp,Linux
 022 Tonal Balance,1.0.0,cpu,48000 Hz,1.55,% of one core,Benchmarks/results/tonal_bench.csv,Xeon 2.1 GHz container (Linux)
+026 De-Esser,1.0.0,split_sibilance,synthetic 6-9 kHz bursts range 12 dB,-4.16,dB,Tests/EngineTests.cpp,Linux
+026 De-Esser,1.0.0,split_voice,voice <1 kHz during bursts,-0.003,dB,Tests/EngineTests.cpp,Linux
+026 De-Esser,1.0.0,relative_level_independence,reduction difference -30 vs -6 dBFS,0.000000,dB,Tests/EngineTests.cpp,Linux
+026 De-Esser,1.0.0,cpu,48000 Hz split lookahead,0.63,% of one core,Benchmarks/results/deess_bench.csv,Xeon 2.1 GHz container (Linux)

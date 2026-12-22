@@ -113,11 +113,20 @@
     },
     {
       "id": "026",
-      "name": "De-esser",
+      "name": "XAZA De-Esser",
+      "path": "03_SPECTRAL/XAZA_026_DeEsser",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "027",
+      "name": "Ducking espectral por sidechain",
       "path": "03_SPECTRAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "64 catalogue items (see MASTER_PLAN.md)"
+  "not_started": "63 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
