@@ -258,3 +258,6 @@ module,version,metric,condition,value,unit,source,machine
 040 Knee Clip,1.0.0,peak,guard off 1 kHz +18 into -6 dBFS,-4.5932,dBFS sample peak,Tests/EngineTests.cpp,Linux
 040 Knee Clip,1.0.0,alias,15 kHz -6 dBFS input +12 knee 50%,-97.2,dBc,Tests/EngineTests.cpp,Linux
 040 Knee Clip,1.0.0,cpu,48000 Hz stereo 8x,4.166,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+041 Curve Clip,1.0.0,alias,15 kHz -6 dBFS Hard +12 4x/8x/16x,-75.5/-81.6/-118.3,dBc,Tests/EngineTests.cpp,Linux
+041 Curve Clip,1.0.0,match,gain match -40 dBFS input +12 tanh,-40.0034,dBFS,Tests/EngineTests.cpp,Linux
+041 Curve Clip,1.0.0,cpu,48000 Hz stereo 8x,4.860,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)

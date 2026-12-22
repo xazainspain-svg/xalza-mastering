@@ -122,6 +122,8 @@ jobs:
           cmake --build build-bde --config Release --target XazaBandEnhancer_VST3 --parallel 4
           cmake -S XAZAINSPAIN_DSP_LAB/05_CLIPPERS/XAZA_040_KneeClip -B build-knc -DXAZA_KNC_BUILD_TESTS=OFF
           cmake --build build-knc --config Release --target XazaKneeClip_VST3 --parallel 4
+          cmake -S XAZAINSPAIN_DSP_LAB/05_CLIPPERS/XAZA_041_CurveClip -B build-cvc -DXAZA_CVC_BUILD_TESTS=OFF
+          cmake --build build-cvc --config Release --target XazaCurveClip_VST3 --parallel 4
       - name: Package
         run: |
           mkdir -p dist
@@ -164,6 +166,7 @@ jobs:
           LCV=$(find build-lcv -name "XAZA Loudness Curve.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           BDE=$(find build-bde -name "XAZA Band Enhancer.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           KNC=$(find build-knc -name "XAZA Knee Clip.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
+          CVC=$(find build-cvc -name "XAZA Curve Clip.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           OC=$(find build-oc -name "XAZA Opto Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           FC=$(find build-fc -name "XAZA FET Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           BC=$(find build-bc -name "XAZA Bus Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
@@ -172,8 +175,8 @@ jobs:
           MI=$(find build-mi -name "XAZA Multiband Imager.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           MC=$(find build-mc -name "XAZA Multiband Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           MD=$(find build-md -name "XAZA Mid Side.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
-          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"; echo "Comp: $TC"; echo "Sat: $MS"; echo "Loudness: $LU"; echo "MidSide: $MD"; echo "MBComp: $MC"; echo "Transient: $TS"; echo "Reso: $RS"; echo "Tonal: $TB"; echo "DeEss: $DS"; echo "Ducker: $SD"; echo "Tone: $AT"; echo "BassStereo: $BS"; echo "Widener: $SW"; echo "Imager: $MI"; echo "Spectrum: $SA"; echo "ABCompare: $AB"; echo "BusComp: $BC"; echo "FetComp: $FC"; echo "OptoComp: $OC"; echo "CharacterComp: $CC"; echo "MasterComp: $MST"; echo "MultimodeComp: $MMC"; echo "DualStageComp: $DST"; echo "TubeOptoComp: $TUB"; echo "PrecisionComp: $PRC"; echo "PhaseEQ: $PHQ"; echo "StepEQ: $STQ"; echo "DynamicEQ: $DYQ"; echo "PrototypeEQ: $PTE"; echo "ToneEQ: $TNE"; echo "ParallelEQ: $PRL"; echo "ProgramEQ: $PGM"; echo "AirEQ: $AIR"; echo "ParallelDynEQ: $PDE"; echo "HarmonicGen: $HGN"; echo "TubeStageMS: $TVM"; echo "TwinDrive: $TWD"; echo "TapeStage: $TPS"; echo "IronStage: $IRN"; echo "CharacterDrive: $CHD"; echo "MultitrackTape: $MTT"; echo "LoudnessCurve: $LCV"; echo "BandEnhancer: $BDE"; echo "KneeClip: $KNC"
-          cp -R "$EQ" "$CL" "$TL" "$TC" "$MS" "$LU" "$MD" "$MC" "$TS" "$RS" "$TB" "$DS" "$SD" "$AT" "$BS" "$SW" "$MI" "$SA" "$AB" "$BC" "$FC" "$OC" "$CC" "$MST" "$MMC" "$DST" "$TUB" "$PRC" "$PHQ" "$STQ" "$DYQ" "$PTE" "$TNE" "$PRL" "$PGM" "$AIR" "$PDE" "$HGN" "$TVM" "$TWD" "$TPS" "$IRN" "$CHD" "$MTT" "$LCV" "$BDE" "$KNC" dist/
+          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"; echo "Comp: $TC"; echo "Sat: $MS"; echo "Loudness: $LU"; echo "MidSide: $MD"; echo "MBComp: $MC"; echo "Transient: $TS"; echo "Reso: $RS"; echo "Tonal: $TB"; echo "DeEss: $DS"; echo "Ducker: $SD"; echo "Tone: $AT"; echo "BassStereo: $BS"; echo "Widener: $SW"; echo "Imager: $MI"; echo "Spectrum: $SA"; echo "ABCompare: $AB"; echo "BusComp: $BC"; echo "FetComp: $FC"; echo "OptoComp: $OC"; echo "CharacterComp: $CC"; echo "MasterComp: $MST"; echo "MultimodeComp: $MMC"; echo "DualStageComp: $DST"; echo "TubeOptoComp: $TUB"; echo "PrecisionComp: $PRC"; echo "PhaseEQ: $PHQ"; echo "StepEQ: $STQ"; echo "DynamicEQ: $DYQ"; echo "PrototypeEQ: $PTE"; echo "ToneEQ: $TNE"; echo "ParallelEQ: $PRL"; echo "ProgramEQ: $PGM"; echo "AirEQ: $AIR"; echo "ParallelDynEQ: $PDE"; echo "HarmonicGen: $HGN"; echo "TubeStageMS: $TVM"; echo "TwinDrive: $TWD"; echo "TapeStage: $TPS"; echo "IronStage: $IRN"; echo "CharacterDrive: $CHD"; echo "MultitrackTape: $MTT"; echo "LoudnessCurve: $LCV"; echo "BandEnhancer: $BDE"; echo "KneeClip: $KNC"; echo "CurveClip: $CVC"
+          cp -R "$EQ" "$CL" "$TL" "$TC" "$MS" "$LU" "$MD" "$MC" "$TS" "$RS" "$TB" "$DS" "$SD" "$AT" "$BS" "$SW" "$MI" "$SA" "$AB" "$BC" "$FC" "$OC" "$CC" "$MST" "$MMC" "$DST" "$TUB" "$PRC" "$PHQ" "$STQ" "$DYQ" "$PTE" "$TNE" "$PRL" "$PGM" "$AIR" "$PDE" "$HGN" "$TVM" "$TWD" "$TPS" "$IRN" "$CHD" "$MTT" "$LCV" "$BDE" "$KNC" "$CVC" dist/
           find dist -maxdepth 4
           SHA=$(git rev-parse --short HEAD)
           (cd dist && 7z a -tzip "../XAZA-Lab-Windows-VST3-$SHA.zip" . > /dev/null)

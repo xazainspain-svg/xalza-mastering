@@ -437,11 +437,20 @@
     },
     {
       "id": "041",
-      "name": "Clipping (catálogo 041)",
+      "name": "XAZA Curve Clip",
+      "path": "05_CLIPPERS/XAZA_041_CurveClip",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "042",
+      "name": "Clipping (catálogo 042)",
       "path": "05_CLIPPERS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "35 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "34 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
