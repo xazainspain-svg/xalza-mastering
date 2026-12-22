@@ -491,11 +491,20 @@
     },
     {
       "id": "048",
-      "name": "Limitación (catálogo 048)",
+      "name": "XAZA Band Maximizer",
+      "path": "06_LIMITERS/XAZA_048_BandMaximizer",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "049",
+      "name": "Limitación (catálogo 049)",
       "path": "06_LIMITERS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "29 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "28 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
