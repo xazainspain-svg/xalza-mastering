@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 000 XazaDSP Core | 1.1.0 | Implemented | `00_CORE/tests` 19 cases pass (Linux GCC), ASan/UBSan clean |
 | 039 XAZA Precision Clip | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass; pluginval 1.0.4 strictness 10 pass (44.1/48/96 kHz, GUI under Xvfb); `Benchmarks/results/` |
-| 001 XAZA Precision EQ | 1.5.0 | Implemented (24 bands, dynamic + resonance modes, harmonic tracking), Linux-validated | 20 engine tests pass; pluginval 1.0.4 strictness 10 pass; ASan/UBSan clean; `Benchmarks/results/` |
+| 001 XAZA Precision EQ | 1.6.0 | Implemented (24 bands, 10 Hz-40 kHz, fixed band panel, dynamic + resonance modes, harmonic tracking), Linux-validated | 20 engine tests pass; pluginval 1.0.4 strictness 10 pass; ASan/UBSan clean; `Benchmarks/results/` |
 | 045 XAZA True Peak Limiter | 1.0.0 | Implemented, Linux-validated | 8 engine tests pass, ASan/UBSan clean (TP worst 0.068 dB under the ceiling vs 16x reference); pluginval strictness 10 pass; `Benchmarks/results/` |
 | 011 XAZA Transparent Comp | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass, ASan/UBSan clean (static curve ≤ 0.049 dB from theory, latency 0); pluginval strictness 10 pass; `Benchmarks/results/` |
 | 031 XAZA Multiband Saturator | 1.0.0 | Implemented, Linux-validated | 10 engine tests pass, ASan/UBSan clean (flat sum ±0.0000 dB, constant latency 127 @48k); pluginval strictness 10 pass; `Benchmarks/results/` |
@@ -20,7 +20,8 @@
 | 053 XAZA Bass Stereo | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (flat mid/side 0.00000 dB at 100 %, side −48 dB at 20 Hz with band 1 mono at 80 Hz, mid untouched, correlation meters exact), ASan/UBSan clean; pluginval strictness 10 pass |
 | 054 XAZA Stereo Widener | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (mono sum error −142.5 dB in every mode, bit-exact neutral, correlation vs amount equal to theory ±0.002, low cut −70 dB at 40 Hz), ASan/UBSan clean; pluginval strictness 10 pass |
 | 056 XAZA Multiband Imager | 1.0.0 | Implemented, Linux-validated | 4 engine tests pass (neutral flat 0.00000 dB, mono-sum magnitude 0.00000 dB at maximum settings, bands independent, band correlation = theory), ASan/UBSan clean; pluginval strictness 10 pass |
-| 059 Spectrum analyzer | — | Next | `NEXT_TASK.md` |
+| 059 XAZA Spectrum Analyzer | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (pass-through bit exact, sine level -6.021 dB on/off bin for FFT 4096-32768, pink flat 0.21 dB spread with 3 dB/oct), ASan/UBSan clean; pluginval strictness 10 pass |
+| 057 A/B comparator | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms

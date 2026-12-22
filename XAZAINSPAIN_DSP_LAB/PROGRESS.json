@@ -25,8 +25,8 @@
       "id": "001",
       "name": "XAZA Precision EQ",
       "path": "01_EQUALIZERS/XAZA_001_PrecisionEQ",
-      "version": "1.5.1",
-      "status": "implemented (24 bands, per-band dynamic and resonance modes, harmonic tracking), validated on Linux; Windows/macOS via CI; DAW test and linear phase pending",
+      "version": "1.6.0",
+      "status": "implemented (24 bands, 10 Hz-40 kHz, fixed band panel, per-band dynamic and resonance modes, harmonic tracking), validated on Linux; Windows/macOS via CI; DAW test and linear phase pending",
       "tests": "Catch2 20 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
     },
@@ -167,11 +167,20 @@
     },
     {
       "id": "059",
-      "name": "Analizador de espectro (catálogo 059)",
+      "name": "XAZA Spectrum Analyzer",
+      "path": "08_ANALYSIS/XAZA_059_SpectrumAnalyzer",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "057",
+      "name": "Comparador A/B (catálogo 057)",
       "path": "08_ANALYSIS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "58 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "57 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }

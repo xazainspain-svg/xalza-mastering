@@ -135,3 +135,7 @@ module,version,metric,condition,value,unit,source,machine
 056 Multiband Imager,1.0.0,mono_sum_max,mono-sum magnitude deviation at maximum settings,0.00000,dB,Tests/EngineTests.cpp,Linux
 056 Multiband Imager,1.0.0,band1_mono_25hz,side at 25 Hz with Low width 0 %,-54.52,dB,Tests/EngineTests.cpp,Linux
 056 Multiband Imager,1.0.0,cpu,48000 Hz stereo,0.40,% of one core,Benchmarks/results/mbi_bench.csv,Xeon 2.1 GHz container (Linux)
+059 Spectrum Analyzer,1.0.0,sine_readout,sine 0.5 amplitude between bins (FFT 4096-32768),-6.021,dB,Tests/EngineTests.cpp,Linux
+059 Spectrum Analyzer,1.0.0,pink_flatness,pink noise 50 Hz-15 kHz 1/3 oct slope 3 dB/oct spread,0.21,dB,Tests/EngineTests.cpp,Linux
+059 Spectrum Analyzer,1.0.0,cpu_audio,48000 Hz stereo,0.016,% of one core,Benchmarks/results/spec_bench.csv,Xeon 2.1 GHz container (Linux)
+059 Spectrum Analyzer,1.0.0,cpu_ui,FFT 8192 analysis + 30 fps curve,0.404,% of one core,Benchmarks/results/spec_bench.csv,Xeon 2.1 GHz container (Linux)
