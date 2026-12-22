@@ -21,8 +21,8 @@ std::vector<float> programme (double seconds, double level = 0.25)
         double v = 0;
         for (int k = 0; k < 3; ++k)
         {
-            const double env = 0.6 + 0.4 * std::sin (2 * M_PI * (0.3 + 0.2 * k) * t);
-            for (int h = 1; h <= 6; ++h) v += env * std::sin (2 * M_PI * h * f[k] * t + k) / (h * 3.0);
+            const double env = 0.6 + 0.4 * std::sin (2 * xaza::dsp::pi * (0.3 + 0.2 * k) * t);
+            for (int h = 1; h <= 6; ++h) v += env * std::sin (2 * xaza::dsp::pi * h * f[k] * t + k) / (h * 3.0);
         }
         x[i] = (float) (level * v);
     }
@@ -52,7 +52,7 @@ double errDb (const std::vector<float>& y, const std::vector<float>& ref, double
 double toneDb (const std::vector<float>& x, double hz, double a, double b)
 {
     double re = 0, im = 0; int n = 0;
-    for (size_t i = (size_t) (a * fs); i < (size_t) (b * fs); ++i, ++n) { re += x[i] * std::cos (2 * M_PI * hz * (double) i / fs); im += x[i] * std::sin (2 * M_PI * hz * (double) i / fs); }
+    for (size_t i = (size_t) (a * fs); i < (size_t) (b * fs); ++i, ++n) { re += x[i] * std::cos (2 * xaza::dsp::pi * hz * (double) i / fs); im += x[i] * std::sin (2 * xaza::dsp::pi * hz * (double) i / fs); }
     return 20 * std::log10 (2 * std::sqrt (re * re + im * im) / n + 1e-15);
 }
 } // namespace
@@ -115,7 +115,7 @@ TEST_CASE ("de-hum removes 50 Hz and harmonics, programme kept", "[dehum]")
     auto x = clean;
     for (size_t i = 0; i < x.size(); ++i)
     {
-        double h = 0; for (int k = 1; k <= 6; ++k) h += std::sin (2 * M_PI * 50.0 * k * (double) i / fs + k) / k;
+        double h = 0; for (int k = 1; k <= 6; ++k) h += std::sin (2 * xaza::dsp::pi * 50.0 * k * (double) i / fs + k) / k;
         x[i] += (float) (0.03 * h);
     }
     RepairEngine e; e.prepare (fs, 1);

@@ -15,7 +15,7 @@ int main()
     {
         const int block = 512, n = (int) (20.0 * fs) / block * block;
         std::vector<float> x ((size_t) n);
-        for (int i = 0; i < n; ++i) x[(size_t) i] = 0.3f * (float) std::sin (2 * M_PI * 220.0 * i / fs) + nd (rng) + (i % 4801 == 0 ? 0.5f : 0.0f);
+        for (int i = 0; i < n; ++i) x[(size_t) i] = 0.3f * (float) std::sin (2 * xaza::dsp::pi * 220.0 * i / fs) + nd (rng) + (i % 4801 == 0 ? 0.5f : 0.0f);
         for (int mode = 0; mode < 2; ++mode)
         {
             RepairEngine e; e.prepare (fs, 2);

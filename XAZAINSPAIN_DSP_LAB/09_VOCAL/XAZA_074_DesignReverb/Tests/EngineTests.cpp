@@ -32,7 +32,7 @@ IR impulse (Settings s, double seconds, int block = 512, bool unitWet = true)
 /** 2nd-order band-pass (RBJ, 0 dB peak), applied twice (4th order). */
 std::vector<double> band (const std::vector<float>& x, double fc, double q)
 {
-    const double w = 2 * M_PI * fc / fs, al = std::sin (w) / (2 * q), a0 = 1 + al;
+    const double w = 2 * xaza::dsp::pi * fc / fs, al = std::sin (w) / (2 * q), a0 = 1 + al;
     const double b0 = al / a0, b2 = -al / a0, a1 = -2 * std::cos (w) / a0, a2 = (1 - al) / a0;
     std::vector<double> y (x.begin(), x.end());
     for (int pass = 0; pass < 2; ++pass)
@@ -77,13 +77,13 @@ Settings curve (int which)
     squared 4th-order band response, each frequency decaying with the target RT(f) (white impulse spectrum). */
 double predictedBandRt (const Settings& s, double fc, double q)
 {
-    const double w0 = 2 * M_PI * fc / fs, al = std::sin (w0) / (2 * q), a0 = 1 + al;
+    const double w0 = 2 * xaza::dsp::pi * fc / fs, al = std::sin (w0) / (2 * q), a0 = 1 + al;
     const double b0 = al / a0, b2 = -al / a0, a1 = -2 * std::cos (w0) / a0, a2 = (1 - al) / a0;
     std::vector<double> wt, rt;
     for (int i = 0; i <= 2000; ++i)
     {
         const double hz = 20.0 * std::pow (1000.0, i / 2000.0); if (hz > 0.49 * fs) break;
-        const double w = 2 * M_PI * hz / fs;
+        const double w = 2 * xaza::dsp::pi * hz / fs;
         const std::complex<double> z = std::polar (1.0, -w), num = b0 + b2 * z * z, den = 1.0 + a1 * z + a2 * z * z;
         const double m2 = std::norm (num / den);
         wt.push_back (m2 * m2 * hz);   // squared magnitude of two passes, x hz for the log-spaced grid

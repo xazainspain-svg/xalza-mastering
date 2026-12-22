@@ -114,7 +114,7 @@ TEST_CASE ("loop filters shape each repeat as predicted", "[filters]")
         {
             // a 40 ms burst at -40 dBFS (small signal: curve is linear)
             std::vector<float> x ((size_t) (0.4 * fs), 0.0f);
-            for (size_t i = 0; i < (size_t) (0.04 * fs); ++i) x[i] = 0.01f * (float) std::sin (2 * M_PI * hz * i / fs);
+            for (size_t i = 0; i < (size_t) (0.04 * fs); ++i) x[i] = 0.01f * (float) std::sin (2 * xaza::dsp::pi * hz * i / fs);
             const auto o = run (s, x, x);
             auto rms = [&] (const std::vector<float>& v, double t0) { return std::sqrt (energy (v, (size_t) ((t0 + 0.01) * fs), (size_t) ((t0 + 0.03) * fs)) / (0.02 * fs)); };
             const double in = rms (x, 0.0);
@@ -137,7 +137,7 @@ TEST_CASE ("wow sets the pitch deviation of the echoes", "[wow]")
     {
         Settings s = clean(); s.wow = w; s.timeMsL = 300.0f; s.feedback = 0.0f; s.mix = 1.0f;
         std::vector<float> x ((size_t) (5.0 * fs));
-        for (size_t i = 0; i < x.size(); ++i) x[i] = 0.5f * (float) std::sin (2 * M_PI * 1000.0 * i / fs);
+        for (size_t i = 0; i < x.size(); ++i) x[i] = 0.5f * (float) std::sin (2 * xaza::dsp::pi * 1000.0 * i / fs);
         const auto o = run (s, x, x);
         double prev = -1, fmin = 1e9, fmax = 0;
         for (size_t i = (size_t) (1.0 * fs); i + 1 < o.l.size(); ++i)
@@ -160,7 +160,7 @@ TEST_CASE ("ducking, mix 0, stability and block size", "[basic]")
     {
         Settings s = clean(); s.timeMsL = 100.0f; s.feedback = 0.0f; s.mix = 1.0f;
         std::vector<float> x ((size_t) (1.0 * fs));
-        for (size_t i = 0; i < x.size(); ++i) x[i] = (float) std::sin (2 * M_PI * 500.0 * i / fs);
+        for (size_t i = 0; i < x.size(); ++i) x[i] = (float) std::sin (2 * xaza::dsp::pi * 500.0 * i / fs);
         const auto a = run (s, x, x);
         s.ducking = 0.5f;
         const auto b = run (s, x, x);
