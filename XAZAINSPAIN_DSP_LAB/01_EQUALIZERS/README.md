@@ -2,3 +2,4 @@
 - `XAZA_001_PrecisionEQ/` — XAZA Precision EQ 1.0.0 (paramétrico 8 bandas, fase mínima, analog-matched).
 - `XAZA_002_PhaseEQ/` — XAZA Phase EQ 1.0.0 (6 bandas, fase mínima / lineal / mixta con Blend, ruta Stereo/Mid/Side por banda).
 - `XAZA_003_StepEQ/` — XAZA Step EQ 1.0.0 (controles por pasos ISO 266 / 0,5 dB, juegos A/B Linked/Dual/M-S, Q constante o proporcional).
+- `XAZA_004_DynamicEQ/` — XAZA Dynamic EQ 1.0.0 (6 bandas, campanas/estanterías dinámicas con recorte o realce, ruta Stereo/Mid/Side).

@@ -200,3 +200,7 @@ module,version,metric,condition,value,unit,source,machine
 003 Step EQ,1.0.0,steps,105 mid bell steps gain at centre error,0.000000,dB,Tests/EngineTests.cpp,Linux
 003 Step EQ,1.0.0,qlaw,half-gain width +12 dB constant / proportional,1.389/0.715,oct,Tests/EngineTests.cpp,Linux
 003 Step EQ,1.0.0,cpu,48000 Hz stereo linked 7 sections,0.13,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+004 Dynamic EQ,1.0.0,dynamic,max |steady gain - formula| (5 cases),0.036,dB,Tests/EngineTests.cpp,Linux
+004 Dynamic EQ,1.0.0,static,processed vs design 5 bands,0.00000,dB,Tests/EngineTests.cpp,Linux
+004 Dynamic EQ,1.0.0,timing,attack 10 ms / release 200 ms measured,10.67/217.3,ms,Tests/EngineTests.cpp,Linux
+004 Dynamic EQ,1.0.0,cpu,48000 Hz stereo 6 bands 3 dynamic,0.92,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)

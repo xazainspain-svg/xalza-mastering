@@ -34,6 +34,7 @@
 | Compression family 011-020 | — | Complete | — |
 | 002 XAZA Phase EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (neutral 1.5e-8 in 3 modes, magnitude vs design 0.0000/0.0022/0.0052 dB, linear phase = pure delay, mixed = blend x minimum phase <= 0.003 rad from 200 Hz, pre-echo -3.03/-9.05/-44.61 dB, M/S exact, block-size independent, latency N/2+N/32), ASan/UBSan clean; pluginval strictness 10 pass |
 | 003 XAZA Step EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (bit-exact flat in Linked/Dual/MS, processed curve = design 0.00000 dB, 105 bell steps exact at centre, proportional Q 0.715 vs 1.389 oct at +12 dB, filters -3.01 dB and 12.03 dB/oct, Dual/MS bit-exact on the flat set, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
+| 004 XAZA Dynamic EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (bit-exact flat and below threshold, static curve 0.00000 dB, dynamic gain vs formula within 0.036 dB for cut and boost, out-of-band tone 0.000 dB, attack 10.67 ms / release 217 ms, Side band exact, block-size independent), ASan/UBSan clean; pluginval strictness 10: 8 of 9 runs (K-019) |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms

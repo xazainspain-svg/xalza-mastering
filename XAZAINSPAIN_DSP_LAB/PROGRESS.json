@@ -284,11 +284,20 @@
     },
     {
       "id": "004",
-      "name": "EQ de mastering con bandas dinámicas (catálogo 004)",
+      "name": "XAZA Dynamic EQ",
+      "path": "01_EQUALIZERS/XAZA_004_DynamicEQ",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10: 8 of 9 runs passing (K-019)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "005",
+      "name": "EQ de mastering (catálogo 005)",
       "path": "01_EQUALIZERS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "45 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "44 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
