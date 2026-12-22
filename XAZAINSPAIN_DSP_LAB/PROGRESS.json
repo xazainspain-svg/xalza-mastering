@@ -158,11 +158,20 @@
     },
     {
       "id": "056",
-      "name": "Imagen estéreo multibanda (catálogo 056)",
-      "path": "07_STEREO",
+      "name": "XAZA Multiband Imager",
+      "path": "07_STEREO/XAZA_056_MultibandImager",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 4 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "059",
+      "name": "Analizador de espectro (catálogo 059)",
+      "path": "08_ANALYSIS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "59 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "58 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }

@@ -132,3 +132,6 @@ module,version,metric,condition,value,unit,source,machine
 054 Stereo Widener,1.0.0,mono_sum_error,worst |L+R out - L+R in| / peak,-142.5,dB,Tests/EngineTests.cpp,Linux
 054 Stereo Widener,1.0.0,corr_amount100,output correlation mono white noise (Haas),0.0995,,Tests/EngineTests.cpp,Linux
 054 Stereo Widener,1.0.0,cpu,48000 Hz stereo,0.18,% of one core,Benchmarks/results/wide_bench.csv,Xeon 2.1 GHz container (Linux)
+056 Multiband Imager,1.0.0,mono_sum_max,mono-sum magnitude deviation at maximum settings,0.00000,dB,Tests/EngineTests.cpp,Linux
+056 Multiband Imager,1.0.0,band1_mono_25hz,side at 25 Hz with Low width 0 %,-54.52,dB,Tests/EngineTests.cpp,Linux
+056 Multiband Imager,1.0.0,cpu,48000 Hz stereo,0.40,% of one core,Benchmarks/results/mbi_bench.csv,Xeon 2.1 GHz container (Linux)

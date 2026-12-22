@@ -19,7 +19,8 @@
 | 024 XAZA Adaptive Tone | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (bit-exact neutral, applied = displayed curve < 0.01 dB, depth vs level exact to 0.05 dB, Level Comp pink noise −0.00 dB), ASan/UBSan clean; pluginval strictness 10 pass |
 | 053 XAZA Bass Stereo | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (flat mid/side 0.00000 dB at 100 %, side −48 dB at 20 Hz with band 1 mono at 80 Hz, mid untouched, correlation meters exact), ASan/UBSan clean; pluginval strictness 10 pass |
 | 054 XAZA Stereo Widener | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (mono sum error −142.5 dB in every mode, bit-exact neutral, correlation vs amount equal to theory ±0.002, low cut −70 dB at 40 Hz), ASan/UBSan clean; pluginval strictness 10 pass |
-| 056 Multiband imager | — | Next | `NEXT_TASK.md` |
+| 056 XAZA Multiband Imager | 1.0.0 | Implemented, Linux-validated | 4 engine tests pass (neutral flat 0.00000 dB, mono-sum magnitude 0.00000 dB at maximum settings, bands independent, band correlation = theory), ASan/UBSan clean; pluginval strictness 10 pass |
+| 059 Spectrum analyzer | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms
