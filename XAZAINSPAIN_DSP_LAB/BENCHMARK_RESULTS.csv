@@ -166,3 +166,8 @@ module,version,metric,condition,value,unit,source,machine
 019 Master Comp,1.0.0,crest,deepest gain on sine with clicks crest 6 dB,-3.88,dB,Tests/EngineTests.cpp,Linux
 019 Master Comp,1.0.0,latency,latency,0,samples,Tests/EngineTests.cpp,Linux
 019 Master Comp,1.0.0,cpu,48000 Hz stereo knee 12,0.50,% of one core,Benchmarks/results/mst_bench.csv,Xeon 2.1 GHz container (Linux)
+012 Multimode Comp,1.0.0,static,worst curve error all modes,0.0000,dB,Tests/EngineTests.cpp,Linux
+012 Multimode Comp,1.0.0,release,Program 200 ms GR 24->3 dB (formula 765.9),765.9,ms,Tests/EngineTests.cpp,Linux
+012 Multimode Comp,1.0.0,thd,50 Hz -6 dBFS att 1 rel 30 Smooth (Clean -30.7),-37.7,dB,Tests/EngineTests.cpp,Linux
+012 Multimode Comp,1.0.0,latency,latency,0,samples,Tests/EngineTests.cpp,Linux
+012 Multimode Comp,1.0.0,cpu,48000 Hz stereo Smooth M/S SC HPF,0.75,% of one core,Benchmarks/results/mmc_bench.csv,Xeon 2.1 GHz container (Linux)
