@@ -9,3 +9,4 @@
 - `XAZA_068_EchoDelay/` — XAZA Echo Delay 1.0.0.
 - `XAZA_069_DetuneWidener/` — XAZA Detune Widener 1.0.0.
 - `XAZA_070_PlateReverb/` — XAZA Plate Reverb 1.0.0.
+- `XAZA_071_VintageVerb/` — XAZA Vintage Verb 1.0.0.
