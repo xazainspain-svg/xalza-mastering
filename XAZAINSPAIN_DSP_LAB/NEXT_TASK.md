@@ -1,6 +1,6 @@
 # Next task
 
-**075 — Excitador de agudos / aire (catálogo 075)**, plugin independiente (consultar CATALOGUE.md para la función; sin copiar código, aspecto, marca ni presets).
+**076 — Suite modular de mastering (catálogo 076)**, plugin independiente (consultar CATALOGUE.md para la función; sin copiar código, aspecto, marca ni presets).
 
 Después (medición 057–060 completa; limitación 045–052 completa; clipping 039–044 completo; saturación 029–038 completa), efectos, 076 suite. Consultar siempre CATALOGUE.md.
 

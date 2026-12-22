@@ -13,3 +13,4 @@
 - `XAZA_072_VocalLeveler/` — XAZA Vocal Leveler 1.0.0.
 - `XAZA_073_BucketDelay/` — XAZA Bucket Delay 1.0.0.
 - `XAZA_074_DesignReverb/` — XAZA Design Reverb 1.0.0.
+- `XAZA_075_AirExciter/` — XAZA Air Exciter 1.0.0.

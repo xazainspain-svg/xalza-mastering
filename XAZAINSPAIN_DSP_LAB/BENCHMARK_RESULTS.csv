@@ -364,3 +364,7 @@ module,version,metric,condition,value,unit,source,machine
 074 Design Reverb,1.0.0,cpu,96000 Hz large stereo,5.579,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
 074 Design Reverb,1.0.0,cpu,192000 Hz small stereo,11.054,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
 074 Design Reverb,1.0.0,cpu,192000 Hz large stereo,11.231,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+075 Air Exciter,1.0.0,cpu,44100 Hz stereo harmonics 50%,0.696,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+075 Air Exciter,1.0.0,cpu,48000 Hz stereo harmonics 50%,0.705,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+075 Air Exciter,1.0.0,cpu,96000 Hz stereo harmonics 50%,1.426,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+075 Air Exciter,1.0.0,cpu,192000 Hz stereo harmonics 50%,2.846,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)

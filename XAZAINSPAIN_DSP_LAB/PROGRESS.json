@@ -671,11 +671,20 @@
     },
     {
       "id": "075",
-      "name": "Excitador de agudos / aire (catálogo 075)",
+      "name": "XAZA Air Exciter",
+      "path": "09_VOCAL/XAZA_075_AirExciter",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "076",
+      "name": "Suite modular de mastering (catálogo 076)",
       "path": "09_VOCAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "9 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "8 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
