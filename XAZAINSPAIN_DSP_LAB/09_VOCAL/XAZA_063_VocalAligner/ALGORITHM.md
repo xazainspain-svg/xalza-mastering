@@ -1,0 +1,5 @@
+# Algoritmo — XAZA Vocal Aligner
+
+- **Captura**: guía (sidechain) y doblaje (entrada) en mono, ventana Hann de ~20 ms, 16 bandas logarítmicas 100 Hz–7 kHz, 100 marcos/s indexados por el tiempo del host (cuantizados a 0,5 dB).
+- **Alineación** (hilo de mensajes): niveles relativos al marco más fuerte de cada toma (suelo −60 dB, independiente del nivel); DTW con banda ±Max Shift, distancia = media de |Δ dB| por banda, penalización de 1 dB por paso no diagonal, inicio y final abiertos. Desplazamiento por marco de la guía = media del camino; en silencios de la guía (< −40 dB) interpolación lineal; suavizado triangular (Smoothing), límite ±Max Shift y pendiente mínima 0,2 (mapa monótono). Fundido a 0 en 100 ms fuera de la toma.
+- **Reproducción**: WSOLA en tiempo real sobre la entrada en directo (ventana Hann ~21 ms, salto ½, búsqueda ±¼ ventana por correlación normalizada con la continuación natural; coste de búsqueda constante con la frecuencia de muestreo). Latencia = Max Shift + 1,25 ventanas. Donde el desplazamiento es 0 la salida es la entrada retardada exacta (sin ventanas).

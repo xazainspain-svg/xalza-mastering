@@ -563,11 +563,20 @@
     },
     {
       "id": "063",
-      "name": "Alineación de tomas vocales (catálogo 063)",
+      "name": "XAZA Vocal Aligner",
+      "path": "09_VOCAL/XAZA_063_VocalAligner",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 4 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "064",
+      "name": "Edición/alineación avanzada de voces (catálogo 064)",
       "path": "09_VOCAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "21 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "20 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
