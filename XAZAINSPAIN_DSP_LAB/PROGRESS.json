@@ -464,11 +464,20 @@
     },
     {
       "id": "044",
-      "name": "Clipping (catálogo 044)",
-      "path": "05_CLIPPERS",
+      "name": "XAZA Zero Clip",
+      "path": "05_CLIPPERS/XAZA_044_ZeroClip",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10: 5 of 5 runs passing",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "046",
+      "name": "Limitación (catálogo 046)",
+      "path": "06_LIMITERS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "32 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "31 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
