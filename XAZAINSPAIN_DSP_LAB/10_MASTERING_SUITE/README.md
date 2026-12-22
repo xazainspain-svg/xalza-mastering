@@ -1,2 +1,2 @@
 # 10_MASTERING_SUITE
-Sin proyectos todavía. Ver MASTER_PLAN.md para el orden de desarrollo.
+- `XAZA_076_MasterSuite/` — XAZA Master Suite 1.0.0 (cadena modular con los motores 006/011/025/032/056/045 + medidor 058).

@@ -1,7 +1,6 @@
 # Next task
 
-**076 — Suite modular de mastering (catálogo 076)**, plugin independiente (consultar CATALOGUE.md para la función; sin copiar código, aspecto, marca ni presets).
-
-Después (medición 057–060 completa; limitación 045–052 completa; clipping 039–044 completo; saturación 029–038 completa), efectos, 076 suite. Consultar siempre CATALOGUE.md.
-
-Abierto: pruebas en DAW (K-001); fase lineal 001 (K-008); latencia 045 (K-013); THD 011 pico (K-015); CPU 8x de 031 (K-016); 002 rediseño FIR en hilo de audio (K-018); pluginval intermitente 004/010 (K-019, K-020); alias 030 con drives extremos (K-021); alias del recorte final 043 (K-026); picos sobre el techo con oversampling en 044 (K-027); pluginval Linux en frío en paralelo 060/061 (K-030).
+**Catálogo 001–076 completo** (028 cubierto por 021). Pendiente:
+1. Instalador Windows final con todos los plugins (lab-windows-beta tras el push de 073–076).
+2. Prueba en DAW del usuario y correcciones que salgan de ella.
+3. Antes de vender: revisar la licencia de JUCE y firmar los instaladores.

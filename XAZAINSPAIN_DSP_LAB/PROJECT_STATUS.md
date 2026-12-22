@@ -78,6 +78,7 @@
 | 073 XAZA Bucket Delay | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (first echo = filtered model within 1.1e-8; -6.02 dB at f_c = 0.2 N/T for 100/300/900 ms; feedback ratio 0.0000 dB; ping-pong exact; modulation 5/25 cents measured +5.08/-5.06, +25.26/-25.73; 120 % feedback bounded; mix 0 exact; blocks identical), ASan/UBSan clean; CPU 0.6-1.1 % @48k; latency 0; pluginval strictness 10 SUCCESS |
 | 074 XAZA Design Reverb | 1.0.0 | Implemented, Linux-validated | 4 engine tests pass (per-line fit within 0.001 % at the 10 octave centres, loop gain <= -0.306 dB; measured octave RT60 within 5.9 % of the band prediction for 4 curves; freeze -0.12 dB over 9 s; 80 s RT stable; predelay sample-exact; mix 0 exact; corr 0.027; kurtosis <= 3.41; width 0 mono; blocks identical), ASan/UBSan clean; CPU ~2.8 % @48k; latency 0; pluginval strictness 10 SUCCESS |
 | 075 | XAZA Air Exciter | 1.0.0 | hecho: tests 4/4, ASan, pluginval L10 | 0,71 % @48k |
+| 076 | XAZA Master Suite | 1.0.0 | hecho: tests 5/5, ASan, pluginval L10 | 15,9 % @48k |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms
