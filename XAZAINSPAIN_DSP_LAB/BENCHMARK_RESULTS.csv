@@ -234,3 +234,6 @@ module,version,metric,condition,value,unit,source,machine
 032 Twin Drive,1.0.0,formula,small-signal H2/H3 vs series,0.003,dB max,Tests/EngineTests.cpp,Linux
 032 Twin Drive,1.0.0,alias,15 kHz -3 dBFS drives +12/+12,-119.8,dBc,Tests/EngineTests.cpp,Linux
 032 Twin Drive,1.0.0,cpu,48000 Hz stereo 8x both generators,12.256,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+033 Tape Stage,1.0.0,response,small-signal vs predicted 6 settings,0.0052,dB max,Tests/EngineTests.cpp,Linux
+033 Tape Stage,1.0.0,alias,15 kHz -3 dBFS input +12,-119.4,dBc,Tests/EngineTests.cpp,Linux
+033 Tape Stage,1.0.0,cpu,48000 Hz stereo 8x 15 ips,5.652,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
