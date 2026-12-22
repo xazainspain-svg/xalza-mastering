@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 
@@ -65,6 +66,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;   // laid out at the design size, scaled as a whole
     xazaui::Visualizer<ParallelEqProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<ParallelEqProcessor, xazaui::Assistant> assist { proc };
     CurveView curve { proc };
     std::array<Column, xaza::prl::numBands> cols;
     Knob output, hpFreq, lpFreq;
@@ -75,6 +77,6 @@ private:
     float inPeak = -120.0f, outPk = -120.0f;
 
     static constexpr int designW = 960, designH = 580;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<ParallelEqProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParallelEqEditor)
 };

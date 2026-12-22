@@ -102,6 +102,7 @@ DetuneWidenerEditor::DetuneWidenerEditor (DetuneWidenerProcessor& p) : AudioProc
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (voiceView);
     content.addAndMakeVisible (focusView);
     setupChoice (style, "STYLE", "Fixed: one voice per side. Spread: two voices per side (full and half detune, later in time). Drift: detune moves slowly between 40 % and 160 %.", "style");
@@ -158,6 +159,7 @@ void DetuneWidenerEditor::setupChoice (Choice& c, const char* name, const char* 
 void DetuneWidenerEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (200));
@@ -183,6 +185,7 @@ void DetuneWidenerEditor::resized()
     row (imageArea, { &width, &mix });
     row (outArea, { &output });
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &voiceArea, &imageArea, &outArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void DetuneWidenerEditor::timerCallback()

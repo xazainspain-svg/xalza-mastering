@@ -118,6 +118,7 @@ BucketDelayEditor::BucketDelayEditor (BucketDelayProcessor& p) : AudioProcessorE
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (echoView);
     content.addAndMakeVisible (toneView);
     setupChoice (mode, "MODE", "Single: one echo per channel. Dual: separate L and R times. Ping-Pong: mono input, echoes alternate L/R.", "mode");
@@ -185,6 +186,7 @@ void BucketDelayEditor::setupChoice (Choice& c, const char* name, const char* ti
 void BucketDelayEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (200));
@@ -221,6 +223,7 @@ void BucketDelayEditor::resized()
     row (motionArea, { &modRate, &modDepth, &width }, 0);
     row (outArea, { &mix, &output }, 0);
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &timeArea, &loopArea, &motionArea, &outArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void BucketDelayEditor::timerCallback()

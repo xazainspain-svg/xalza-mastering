@@ -8,6 +8,7 @@ OptoCompEditor::OptoCompEditor (OptoCompProcessor& p) : AudioProcessorEditor (p)
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     setupKnob (peakred, "peakred", "PEAK REDUCTION", "How much the leveller works (lowers the threshold from 0 to -40 dBFS).");
     setupKnob (gain, "gain", "GAIN", "Gain after compression.");
     setupKnob (schpf, "schpf", "SC HPF", "High-pass on the detector only: bass no longer drives the compression. The audio is not filtered.");
@@ -65,6 +66,7 @@ void OptoCompEditor::setupChoice (Choice& c, const char* id, const char* tip)
 void OptoCompEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -90,6 +92,7 @@ void OptoCompEditor::resized()
     body.removeFromTop (10);
     meterArea = body;
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void OptoCompEditor::timerCallback()

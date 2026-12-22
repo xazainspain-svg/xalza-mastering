@@ -8,6 +8,7 @@ VocalLevelerEditor::VocalLevelerEditor (VocalLevelerProcessor& p) : AudioProcess
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     setupKnob (gate, "gate", "GATE", "Downward expander: below this RMS level the gain falls 3 dB per dB (max 40 dB). Fully left = off.");
     setupKnob (comp, "comp", "COMPRESSION", "One control: lowers the threshold (0 to -36 dBFS RMS) and raises the ratio (1:1 to 6:1).");
     setupKnob (ceiling, "ceiling", "CEILING", "Look-ahead peak ceiling (2 ms): the sample peak never exceeds this value.");
@@ -67,6 +68,7 @@ void VocalLevelerEditor::setupChoice (Choice& c, const char* id, const char* tip
 void VocalLevelerEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -94,6 +96,7 @@ void VocalLevelerEditor::resized()
     body.removeFromTop (10);
     meterArea = body;
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void VocalLevelerEditor::timerCallback()

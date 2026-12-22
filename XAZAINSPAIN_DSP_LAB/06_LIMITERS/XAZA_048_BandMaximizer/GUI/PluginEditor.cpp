@@ -80,6 +80,7 @@ BandMaximizerEditor::BandMaximizerEditor (BandMaximizerProcessor& p) : AudioProc
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     setupKnob (input, "INPUT", "Gain into the maximizer (0-24 dB).", "input", xazaui::dim);
     setupKnob (spectral, "SPECTRAL", "How much of the limiting happens in six bands before the final limiter. 0 = broadband limiting only; higher = a loud band no longer pulls the others down (less pumping and modulation).", "spectral", xazaui::onPanel (harmEven));
@@ -125,6 +126,7 @@ void BandMaximizerEditor::setupKnob (Knob& k, const char* name, const char* tip,
 void BandMaximizerEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
@@ -152,6 +154,7 @@ void BandMaximizerEditor::resized()
         place (ceiling, row.removeFromLeft (row.getWidth() / 2)); place (link, row);
     }
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &harmArea, &shapeArea, &sideArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void BandMaximizerEditor::timerCallback()

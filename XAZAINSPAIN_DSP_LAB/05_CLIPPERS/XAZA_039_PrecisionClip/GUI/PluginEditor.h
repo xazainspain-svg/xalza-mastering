@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 class PrecisionClipEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -41,6 +42,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::Component content;   // laid out at the design size, scaled as a whole
     xazaui::Visualizer<PrecisionClipProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<PrecisionClipProcessor, xazaui::Assistant> assist { proc };
     Knob input, ceiling, knee, asym, output, mix;
     Toggle adaa, delta, match, guard;
     Choice curve, os, stereo;
@@ -50,6 +52,6 @@ private:
     std::array<float, PrecisionClipProcessor::historySize> hist {};
 
     static constexpr int designW = 900, designH = 470;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<PrecisionClipProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PrecisionClipEditor)
 };

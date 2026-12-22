@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 #include <array>
 
 
@@ -41,6 +42,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     xazaui::Visualizer<TubeStageProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<TubeStageProcessor, xazaui::Assistant> assist { proc };
     CurveView curve { proc };
     Knob triode, bias, pentode, mixMid, mixSide, output;
     juce::ComboBox mode;
@@ -51,6 +53,6 @@ private:
     float inPeak = -120.0f, outPk = -120.0f;
 
     static constexpr int designW = 960, designH = 540;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<TubeStageProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TubeStageEditor)
 };

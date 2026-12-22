@@ -55,6 +55,7 @@ BassStereoEditor::BassStereoEditor (BassStereoProcessor& p) : AudioProcessorEdit
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (display);
     display.setTooltip ("Per band: stereo width (bar; below 100 % narrower, above wider than the source), measured correlation (marker, -1 left .. +1 right) and side/mid level of the output.");
 
@@ -99,6 +100,7 @@ BassStereoEditor::~BassStereoEditor()
 void BassStereoEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (220));
@@ -123,6 +125,7 @@ void BassStereoEditor::resized()
     row (widthBox, { 3, 4, 5, 6 });
     row (outBox, { 7 });
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &xoBox, &widthBox, &outBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void BassStereoEditor::timerCallback()

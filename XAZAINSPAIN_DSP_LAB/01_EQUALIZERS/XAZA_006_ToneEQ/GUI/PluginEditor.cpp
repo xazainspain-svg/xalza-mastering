@@ -133,6 +133,7 @@ ToneEqEditor::ToneEqEditor (ToneEqProcessor& p) : AudioProcessorEditor (p), proc
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     for (int b = 0; b < numBands; ++b)
     {
@@ -197,6 +198,7 @@ void ToneEqEditor::setupKnob (Knob& k, const char* name, const char* tip, const 
 void ToneEqEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
@@ -240,6 +242,7 @@ void ToneEqEditor::resized()
     std::vector<Rectangle<int>*> blocks { &sideArea };
     for (auto& u : cols) { blocks.push_back (&u.area); }
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), blocks);
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void ToneEqEditor::timerCallback()

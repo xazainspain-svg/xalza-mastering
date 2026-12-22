@@ -204,6 +204,7 @@ PhaseEqEditor::PhaseEqEditor (PhaseEqProcessor& p) : AudioProcessorEditor (p), p
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     curve.onSelect = [this] (int b) { selectBand (b); };
     setupKnob (freq, "FREQ", "Band frequency (10 Hz to 30 kHz).");
@@ -288,6 +289,7 @@ void PhaseEqEditor::selectBand (int b)
 void PhaseEqEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -336,6 +338,7 @@ void PhaseEqEditor::resized()
     placeKnob (gain, st.removeFromLeft (kw).reduced (6, 0));
     placeKnob (q, st.reduced (6, 0));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &sideArea, &stripArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void PhaseEqEditor::timerCallback()

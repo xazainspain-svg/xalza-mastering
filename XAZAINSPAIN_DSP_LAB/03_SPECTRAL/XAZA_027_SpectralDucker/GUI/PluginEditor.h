@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 /** Per 1/3 octave: main level (grey), sidechain level (green) and the cut applied to the main signal (amber, from the top). */
@@ -35,6 +36,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     xazaui::Visualizer<SpectralDuckerProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<SpectralDuckerProcessor, xazaui::Assistant> assist { proc };
     DuckDisplay display;
     juce::ComboBox preset;
     std::array<Knob, 10> knobs;   // amount, threshold, range, attack, release, resolution, low, high, mix, output
@@ -44,6 +46,6 @@ private:
     float inPk = -120, outPk = -120, scPk = -120;
 
     static constexpr int designW = 1000, designH = 600;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<SpectralDuckerProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SpectralDuckerEditor)
 };

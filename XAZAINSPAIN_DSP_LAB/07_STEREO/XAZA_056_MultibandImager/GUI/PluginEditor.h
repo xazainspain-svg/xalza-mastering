@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 /** Frequency strip split at the crossovers: per band the width (bar), widening (hatched) and measured correlation;
@@ -32,6 +33,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     xazaui::Visualizer<MultibandImagerProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<MultibandImagerProcessor, xazaui::Assistant> assist { proc };
     ImageDisplay display;
     juce::ComboBox preset;
     std::array<Knob, 13> knobs;   // f1, f2, f3, w1, a1, w2, a2, w3, a3, w4, a4, size, output
@@ -39,6 +41,6 @@ private:
     float inPk = -120, outPk = -120;
 
     static constexpr int designW = 1040, designH = 620;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<MultibandImagerProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultibandImagerEditor)
 };

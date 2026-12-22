@@ -93,6 +93,7 @@ MultibandLimiterEditor::MultibandLimiterEditor (MultibandLimiterProcessor& p) : 
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     const char* bn[] = { "LOW", "LO-MID", "HI-MID", "HIGH" };
     const Colour bc[] = { xazaui::onPanel (harmEven), xazaui::green, xazaui::onPanel (harmOdd), xazaui::serC };
@@ -143,6 +144,7 @@ void MultibandLimiterEditor::setupKnob (Knob& k, const char* name, const char* t
 void MultibandLimiterEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
@@ -174,6 +176,7 @@ void MultibandLimiterEditor::resized()
         place (link, s.removeFromTop (96).reduced (30, 0));
     }
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &harmArea, &shapeArea, &sideArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void MultibandLimiterEditor::timerCallback()

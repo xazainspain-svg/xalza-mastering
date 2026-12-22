@@ -57,6 +57,7 @@ DeEsserEditor::DeEsserEditor (DeEsserProcessor& p) : AudioProcessorEditor (p), p
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (history);
     history.setTooltip ("Last 2 seconds: detector level (line), threshold (horizontal line) and the reduction applied (from the top).");
 
@@ -116,6 +117,7 @@ DeEsserEditor::~DeEsserEditor()
 void DeEsserEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (190));
@@ -145,6 +147,7 @@ void DeEsserEditor::resized()
     for (int k = 3; k < 6; ++k) place (k, yb.removeFromLeft (dw).reduced (3, 2));
     place (6, outBox.reduced (10).withTrimmedTop (50).reduced (3, 2));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &detBox, &dynBox, &outBox, &histBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void DeEsserEditor::timerCallback()

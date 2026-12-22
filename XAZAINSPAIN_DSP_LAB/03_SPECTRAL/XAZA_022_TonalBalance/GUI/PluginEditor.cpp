@@ -70,6 +70,7 @@ TonalBalanceEditor::TonalBalanceEditor (TonalBalanceProcessor& p) : AudioProcess
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (display);
     display.setTooltip ("Bars: how far each 1/3 octave of the long-term spectrum is from the target. Straight line: target tilt. Curve: correction applied now (dB).");
 
@@ -124,6 +125,7 @@ TonalBalanceEditor::~TonalBalanceEditor()
 void TonalBalanceEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (200));
@@ -154,6 +156,7 @@ void TonalBalanceEditor::resized()
     row (rangeBox, { 6, 7, 8 });
     row (outBox, { 9, 10 });
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &mainBox, &timeBox, &rangeBox, &outBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void TonalBalanceEditor::timerCallback()

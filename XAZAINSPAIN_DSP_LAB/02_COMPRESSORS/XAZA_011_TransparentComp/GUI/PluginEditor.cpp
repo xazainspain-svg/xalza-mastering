@@ -8,6 +8,7 @@ TransparentCompEditor::TransparentCompEditor (TransparentCompProcessor& p) : Aud
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     setupKnob (threshold, "threshold", "THRESHOLD", "Level where compression starts.");
     setupKnob (ratio, "ratio", "RATIO", "How much the level above the threshold is reduced (2:1 = half).");
     setupKnob (knee, "knee", "KNEE", "Width of the soft transition around the threshold. Wider = gentler.");
@@ -76,6 +77,7 @@ void TransparentCompEditor::setupChoice (Choice& c, const char* id, const char* 
 void TransparentCompEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -105,6 +107,7 @@ void TransparentCompEditor::resized()
     body.removeFromTop (6);
     meterArea = body;
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void TransparentCompEditor::timerCallback()

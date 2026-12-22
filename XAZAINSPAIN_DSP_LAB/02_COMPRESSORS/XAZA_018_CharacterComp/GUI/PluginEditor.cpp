@@ -8,6 +8,7 @@ CharacterCompEditor::CharacterCompEditor (CharacterCompProcessor& p) : AudioProc
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     setupKnob (input, "input", "INPUT", "Drives the signal into the fixed threshold (-18 dBFS): more input, more compression.");
     setupKnob (ratio, "ratio", "RATIO", "1:1 (no compression, harmonics only), 2, 3, 4, 6, 10, 20 or Nuke (infinite, hard knee).");
     setupKnob (attack, "attack", "ATTACK", "0.05 to 30 ms.");
@@ -68,6 +69,7 @@ void CharacterCompEditor::setupChoice (Choice& c, const char* id, const char* ti
 void CharacterCompEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -95,6 +97,7 @@ void CharacterCompEditor::resized()
     body.removeFromTop (10);
     meterArea = body;
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void CharacterCompEditor::timerCallback()

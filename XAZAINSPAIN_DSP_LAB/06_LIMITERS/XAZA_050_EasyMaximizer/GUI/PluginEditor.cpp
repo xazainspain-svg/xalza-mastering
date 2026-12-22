@@ -84,6 +84,7 @@ EasyMaximizerEditor::EasyMaximizerEditor (EasyMaximizerProcessor& p) : AudioProc
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     setupKnob (loudness, "LOUDNESS", "How much louder: 0-100 % = 0-15 dB into the limiter. With Wide, also up to +3 dB of side.", "loudness", xazaui::onPanel (harmEven));
     setupKnob (ceiling, "CEILING", "Output ceiling: every sample stays at or below it (sample peak; use 045 for true peak).", "ceiling", xazaui::green);
@@ -131,6 +132,7 @@ void EasyMaximizerEditor::setupKnob (Knob& k, const char* name, const char* tip,
 void EasyMaximizerEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
@@ -157,6 +159,7 @@ void EasyMaximizerEditor::resized()
         place (ceiling, row.withSizeKeepingCentre (row.getWidth() / 2, row.getHeight()));
     }
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &harmArea, &shapeArea, &sideArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void EasyMaximizerEditor::timerCallback()

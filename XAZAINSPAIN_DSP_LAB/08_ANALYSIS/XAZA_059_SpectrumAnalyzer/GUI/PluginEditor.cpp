@@ -115,6 +115,7 @@ SpectrumAnalyzerEditor::SpectrumAnalyzerEditor (SpectrumAnalyzerProcessor& p) : 
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (display);
     display.setTooltip ("Move the mouse for the nearest peak (frequency, note, sine level). Double-click resets the peak hold.");
 
@@ -176,6 +177,7 @@ SpectrumAnalyzerEditor::~SpectrumAnalyzerEditor()
 void SpectrumAnalyzerEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (220));
@@ -196,6 +198,7 @@ void SpectrumAnalyzerEditor::resized()
     peakHold.setBounds (t1.removeFromTop (30).reduced (2)); t1.removeFromTop (6); longTerm.setBounds (t1.removeFromTop (30).reduced (2));
     resetPeak.setBounds (t2.removeFromTop (30).reduced (2)); t2.removeFromTop (6); resetLong.setBounds (t2.removeFromTop (30).reduced (2));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &ctlBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void SpectrumAnalyzerEditor::timerCallback()

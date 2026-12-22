@@ -8,6 +8,7 @@ TruePeakLimiterEditor::TruePeakLimiterEditor (TruePeakLimiterProcessor& p) : Aud
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     setupKnob (input, "input", "INPUT", "Gain into the limiter. More input = louder output, more gain reduction.");
     setupKnob (ceiling, "ceiling", "CEILING", "Maximum output level in true peak (dBTP), including the peaks between samples.");
     setupKnob (release, "release", "RELEASE", "How fast the gain recovers after a peak. Short = louder and denser, long = smoother.");
@@ -71,6 +72,7 @@ void TruePeakLimiterEditor::setupChoice (Choice& c, const char* id, const char* 
 void TruePeakLimiterEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -96,6 +98,7 @@ void TruePeakLimiterEditor::resized()
 
     historyArea = body.reduced (12, 0);
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &historyArea, &meterArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void TruePeakLimiterEditor::timerCallback()

@@ -8,6 +8,7 @@ PrecisionClipEditor::PrecisionClipEditor (PrecisionClipProcessor& p) : AudioProc
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     setupKnob (input, "input", "INPUT");
     setupKnob (ceiling, "ceiling", "CEILING");
     setupKnob (knee, "knee", "KNEE");
@@ -70,6 +71,7 @@ void PrecisionClipEditor::setupChoice (Choice& c, const char* id)
 void PrecisionClipEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -105,6 +107,7 @@ void PrecisionClipEditor::resized()
     body.removeFromTop (8);
     historyArea = body;
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void PrecisionClipEditor::timerCallback()

@@ -17,6 +17,7 @@ LoudnessAnalyzerEditor::LoudnessAnalyzerEditor (LoudnessAnalyzerProcessor& p) : 
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     if (auto* c = dynamic_cast<AudioParameterChoice*> (proc.state.getParameter ("target"))) target.addItemList (c->choices, 1);
     target.setTooltip ("Delivery target. Streaming values are the platforms' published normalisation levels (they can change); EBU R128 and ATSC A/85 are broadcast standards.");
     targetAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.state, "target", target);
@@ -59,6 +60,7 @@ LoudnessAnalyzerEditor::~LoudnessAnalyzerEditor()
 void LoudnessAnalyzerEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     resetOnPlay.setBounds (header.removeFromRight (124));
@@ -82,6 +84,7 @@ void LoudnessAnalyzerEditor::resized()
     custom.removeFromTop (4);
     customTp.setBounds (custom.removeFromTop (26).withTrimmedLeft (54));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &mainArea, &targetArea, &meterArea, &historyArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void LoudnessAnalyzerEditor::timerCallback()

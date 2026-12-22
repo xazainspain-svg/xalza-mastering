@@ -8,6 +8,7 @@ MasterCompEditor::MasterCompEditor (MasterCompProcessor& p) : AudioProcessorEdit
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     setupKnob (threshold, "threshold", "THRESHOLD", "Detector level where compression starts.");
     setupKnob (ratio, "ratio", "RATIO", "1:1 to 20:1.");
     setupKnob (knee, "knee", "KNEE", "Width of the soft knee around the threshold, 0 (hard) to 24 dB.");
@@ -70,6 +71,7 @@ void MasterCompEditor::setupChoice (Choice& c, const char* id, const char* tip)
 void MasterCompEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -93,6 +95,7 @@ void MasterCompEditor::resized()
     body.removeFromTop (10);
     meterArea = body;
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void MasterCompEditor::timerCallback()

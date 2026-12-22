@@ -81,6 +81,7 @@ AirExciterEditor::AirExciterEditor (AirExciterProcessor& p) : AudioProcessorEdit
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (display);
     content.addAndMakeVisible (meter);
     display.setTooltip ("Solid line: boost applied now. Dashed: the boost as set, before the dynamic back-off.");
@@ -125,6 +126,7 @@ AirExciterEditor::~AirExciterEditor()
 void AirExciterEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (200));
@@ -150,6 +152,7 @@ void AirExciterEditor::resized()
     row (adaptBox, { 4, 5 });
     row (outBox, { 6, 7, 8 });
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &meterBox, &toneBox, &adaptBox, &outBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void AirExciterEditor::timerCallback()

@@ -85,6 +85,7 @@ AdaptiveToneEditor::AdaptiveToneEditor (AdaptiveToneProcessor& p) : AudioProcess
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (display);
     content.addAndMakeVisible (meter);
     display.setTooltip ("Solid line: tone shaping applied now. Dashed: the curve at full depth (programme 20 dB below the reference with Adapt 100 %, or any level with Adapt 0).");
@@ -137,6 +138,7 @@ AdaptiveToneEditor::~AdaptiveToneEditor()
 void AdaptiveToneEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (200));
@@ -165,6 +167,7 @@ void AdaptiveToneEditor::resized()
     row (adaptBox, { 6, 7, 8, 9 });
     row (outBox, { 10, 11 });
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &meterBox, &toneBox, &adaptBox, &outBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void AdaptiveToneEditor::timerCallback()

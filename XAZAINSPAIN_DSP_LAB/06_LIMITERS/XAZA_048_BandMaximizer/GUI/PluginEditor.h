@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 #include <array>
 
 
@@ -46,6 +47,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     xazaui::Visualizer<BandMaximizerProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<BandMaximizerProcessor, xazaui::Assistant> assist { proc };
     CurveView curve { proc };
     Knob input, spectral, release, adaptive, ceiling, link;
     juce::ToggleButton delta { "DELTA" };
@@ -55,6 +57,6 @@ private:
     float inPeak = -120.0f, outPk = -120.0f;
 
     static constexpr int designW = 1120, designH = 580;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<BandMaximizerProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BandMaximizerEditor)
 };

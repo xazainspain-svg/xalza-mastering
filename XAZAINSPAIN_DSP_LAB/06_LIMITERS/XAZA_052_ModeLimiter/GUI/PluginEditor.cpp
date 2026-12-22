@@ -84,6 +84,7 @@ ModeLimiterEditor::ModeLimiterEditor (ModeLimiterProcessor& p) : AudioProcessorE
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     setupKnob (input, "INPUT", "Gain into the limiter (0-24 dB).", "input", xazaui::dim);
     setupKnob (release, "RELEASE", "Release of the limiter (5-1000 ms; Aggressive uses half).", "release", xazaui::onPanel (harmOdd));
@@ -136,6 +137,7 @@ void ModeLimiterEditor::setupKnob (Knob& k, const char* name, const char* tip, c
 void ModeLimiterEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
@@ -164,6 +166,7 @@ void ModeLimiterEditor::resized()
         place (ceiling, row.removeFromLeft (row.getWidth() / 2)); place (link, row);
     }
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &harmArea, &shapeArea, &sideArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void ModeLimiterEditor::timerCallback()

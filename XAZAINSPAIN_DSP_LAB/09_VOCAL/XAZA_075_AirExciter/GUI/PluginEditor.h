@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 /** Boost curve: applied now (green) and the set curve before back-off (dashed), 20 Hz .. 20 kHz, -3 .. +15 dB. */
@@ -41,6 +42,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     xazaui::Visualizer<AirExciterProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<AirExciterProcessor, xazaui::Assistant> assist { proc };
     ToneDisplay display;
     LevelMeter meter;
     juce::ComboBox preset;
@@ -49,6 +51,6 @@ private:
     float inPk = -120, outPk = -120;
 
     static constexpr int designW = 1000, designH = 600;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<AirExciterProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AirExciterEditor)
 };

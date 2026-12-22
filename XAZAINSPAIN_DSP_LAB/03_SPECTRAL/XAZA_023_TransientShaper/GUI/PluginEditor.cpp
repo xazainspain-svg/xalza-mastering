@@ -57,6 +57,7 @@ TransientShaperEditor::TransientShaperEditor (TransientShaperProcessor& p) : Aud
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (history);
     history.setTooltip ("Last 2 seconds: detector level (line) and the gain applied (above the centre = boost, below = cut).");
 
@@ -107,6 +108,7 @@ TransientShaperEditor::~TransientShaperEditor()
 void TransientShaperEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (200));
@@ -139,6 +141,7 @@ void TransientShaperEditor::resized()
     place (7, Rectangle<int> (ob.getCentreX(), ob.getY(), ob.getWidth() / 2, oh).reduced (4));
     place (8, Rectangle<int> (ob.getX() + ob.getWidth() / 4, ob.getY() + oh, ob.getWidth() / 2, oh).reduced (4));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &mainBox, &timeBox, &outBox, &histBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void TransientShaperEditor::timerCallback()

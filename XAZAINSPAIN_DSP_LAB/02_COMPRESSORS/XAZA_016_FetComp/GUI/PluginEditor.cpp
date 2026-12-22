@@ -8,6 +8,7 @@ FetCompEditor::FetCompEditor (FetCompProcessor& p) : AudioProcessorEditor (p), p
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     setupKnob (input, "input", "INPUT", "Drives the signal into the fixed threshold (-20 dBFS): more input, more compression.");
     setupKnob (ratio, "ratio", "RATIO", "4, 8, 12 or 20 to 1, or All: ratio 20 with a wide knee and over-compression (loud peaks come out quieter).");
     setupKnob (attack, "attack", "ATTACK", "20 to 800 microseconds. Very fast: even single transients are caught.");
@@ -67,6 +68,7 @@ void FetCompEditor::setupChoice (Choice& c, const char* id, const char* tip)
 void FetCompEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -90,6 +92,7 @@ void FetCompEditor::resized()
     body.removeFromTop (10);
     meterArea = body;
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void FetCompEditor::timerCallback()

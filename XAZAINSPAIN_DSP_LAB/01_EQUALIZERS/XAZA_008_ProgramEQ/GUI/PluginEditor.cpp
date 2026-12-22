@@ -62,6 +62,7 @@ ProgramEqEditor::ProgramEqEditor (ProgramEqProcessor& p) : AudioProcessorEditor 
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     setupKnob (lowFreq, "FREQ", "Low section frequency: 20, 30, 60 or 100 Hz.", "lowFreq", lowColour);
     setupKnob (lowBoost, "BOOST", "Low shelf boost (0-10 = 0 to +13.5 dB).", "lowBoost", lowColour);
@@ -107,6 +108,7 @@ void ProgramEqEditor::setupKnob (Knob& k, const char* name, const char* tip, con
 void ProgramEqEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
@@ -134,6 +136,7 @@ void ProgramEqEditor::resized()
     s.removeFromTop (18);
     place (output, s.removeFromTop (100).reduced (16, 0));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &lowArea, &boostArea, &attenArea, &sideArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void ProgramEqEditor::timerCallback()

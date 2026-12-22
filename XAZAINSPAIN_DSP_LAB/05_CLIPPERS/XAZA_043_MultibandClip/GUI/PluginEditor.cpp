@@ -86,6 +86,7 @@ MultibandClipEditor::MultibandClipEditor (MultibandClipProcessor& p) : AudioProc
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     const char* bn[] = { "LOW", "MID", "HIGH" };
     const Colour bc[] = { xazaui::onPanel (harmEven), xazaui::green, xazaui::onPanel (harmOdd) };
@@ -140,6 +141,7 @@ void MultibandClipEditor::setupKnob (Knob& k, const char* name, const char* tip,
 void MultibandClipEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
@@ -166,6 +168,7 @@ void MultibandClipEditor::resized()
     finalClip.setBounds (s.removeFromTop (26)); s.removeFromTop (6);
     place (finalCeiling, s.removeFromTop (100).reduced (16, 0));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &harmArea, &shapeArea, &sideArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void MultibandClipEditor::timerCallback()

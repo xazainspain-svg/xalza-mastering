@@ -80,6 +80,7 @@ SpectralDuckerEditor::SpectralDuckerEditor (SpectralDuckerProcessor& p) : AudioP
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (display);
     display.setTooltip ("Per 1/3 octave: main signal level (bars), sidechain level (line) and the cut applied to the main signal (0 to -24 dB from the top).");
 
@@ -130,6 +131,7 @@ SpectralDuckerEditor::~SpectralDuckerEditor()
 void SpectralDuckerEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (200));
@@ -158,6 +160,7 @@ void SpectralDuckerEditor::resized()
     row (rangeBox, { 6, 7 });
     row (outBox, { 8, 9 });
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &mainBox, &timeBox, &rangeBox, &outBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void SpectralDuckerEditor::timerCallback()

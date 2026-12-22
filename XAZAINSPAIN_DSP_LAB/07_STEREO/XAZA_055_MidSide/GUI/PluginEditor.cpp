@@ -61,6 +61,7 @@ MidSideEditor::MidSideEditor (MidSideProcessor& p) : AudioProcessorEditor (p), p
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (scope);
 
     preset.setTextWhenNothingSelected ("Presets");
@@ -129,6 +130,7 @@ MidSideEditor::~MidSideEditor()
 void MidSideEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (200));
@@ -159,6 +161,7 @@ void MidSideEditor::resized()
     ToggleButton* rt[] = { &swap, &invL, &invR, &inMs, &outMs };
     for (int k = 0; k < 5; ++k) rt[k]->setBounds (Rectangle<int> (rb.getX() + k * bw, rb.getY(), bw, 30).reduced (4, 0));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &scopeBox, &knobBox, &meterBox, &routeBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void MidSideEditor::timerCallback()

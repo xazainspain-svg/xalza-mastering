@@ -148,6 +148,7 @@ VocalAlignerEditor::VocalAlignerEditor (VocalAlignerProcessor& p) : AudioProcess
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (view);
     setupKnob (amount, "ALIGNMENT", "How much of the timing correction is applied (0 % = dub unchanged).", "amount", xazaui::green);
     setupKnob (smoothing, "SMOOTHING", "Length over which the timing map is smoothed: short = tight, long = natural.", "smoothing", xazaui::green);
@@ -211,6 +212,7 @@ void VocalAlignerEditor::setupKnob (Knob& k, const char* name, const char* tip, 
 void VocalAlignerEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (200));
@@ -237,6 +239,7 @@ void VocalAlignerEditor::resized()
     auto t = takeArea.reduced (10, 8); t.removeFromTop (26);
     realign.setBounds (t.removeFromTop (34)); t.removeFromTop (10); clearTake.setBounds (t.removeFromTop (34));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &alignArea, &outArea, &takeArea, &infoArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void VocalAlignerEditor::timerCallback()

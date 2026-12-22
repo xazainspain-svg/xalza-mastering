@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 #include <array>
 
 
@@ -41,6 +42,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     xazaui::Visualizer<MultibandClipProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<MultibandClipProcessor, xazaui::Assistant> assist { proc };
     CurveView curve { proc };
     std::array<Knob, xaza::mbc::numBands> bandDrive, bandCeil;
     Knob knee, input, xoLow, xoHigh, output, finalCeiling;
@@ -52,6 +54,6 @@ private:
     float inPeak = -120.0f, outPk = -120.0f;
 
     static constexpr int designW = 1120, designH = 580;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<MultibandClipProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultibandClipEditor)
 };
