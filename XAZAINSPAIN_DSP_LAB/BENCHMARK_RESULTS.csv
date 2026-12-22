@@ -142,3 +142,7 @@ module,version,metric,condition,value,unit,source,machine
 057 AB Compare,1.0.0,match_error_short_term,output loudness minus A with short-term match (pink),-0.003,LU,Tests/EngineTests.cpp,Linux
 057 AB Compare,1.0.0,match_error_integrated,output loudness minus A with integrated match (pink),-0.000,LU,Tests/EngineTests.cpp,Linux
 057 AB Compare,1.0.0,cpu,48000 Hz stereo + stereo reference,0.59,% of one core,Benchmarks/results/abc_bench.csv,Xeon 2.1 GHz container (Linux)
+020 Bus Comp,1.0.0,static_error,static curve vs theory (8 cases),0.0000,dB,Tests/EngineTests.cpp,Linux
+020 Bus Comp,1.0.0,auto_release_short,63% recovery after 50 ms burst,150,ms,Tests/EngineTests.cpp,Linux
+020 Bus Comp,1.0.0,auto_release_long,63% recovery after 5 s burst,1500,ms,Tests/EngineTests.cpp,Linux
+020 Bus Comp,1.0.0,cpu,48000 Hz stereo feed-forward,0.27,% of one core,Benchmarks/results/bus_bench.csv,Xeon 2.1 GHz container (Linux)

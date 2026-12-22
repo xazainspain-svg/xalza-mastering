@@ -22,7 +22,8 @@
 | 056 XAZA Multiband Imager | 1.0.0 | Implemented, Linux-validated | 4 engine tests pass (neutral flat 0.00000 dB, mono-sum magnitude 0.00000 dB at maximum settings, bands independent, band correlation = theory), ASan/UBSan clean; pluginval strictness 10 pass |
 | 059 XAZA Spectrum Analyzer | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (pass-through bit exact, sine level -6.021 dB on/off bin for FFT 4096-32768, pink flat 0.21 dB spread with 3 dB/oct), ASan/UBSan clean; pluginval strictness 10 pass |
 | 057 XAZA AB Compare | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (A bit exact, loudness match error -0.003 LU short-term / -0.000 LU integrated, smooth fade, held match in silence, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
-| 020 Bus compressor | — | Next | `NEXT_TASK.md` |
+| 020 XAZA Bus Comp | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (static curve 0.0000 dB vs theory FF and FB, attack/release 63 % times within 5 %, Auto 150 ms vs 1500 ms, bit exact below knee and at Mix 0, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
+| 016 FET compressor | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms
