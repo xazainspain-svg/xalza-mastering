@@ -141,28 +141,34 @@ struct Biquad
 };
 
 // ---- pitch detector ----------------------------------------------------------------------------
-/** YIN (cumulative mean normalised difference) on a ~11 kHz decimated signal for robustness and
-    speed, then the period is refined on the full-rate signal around that estimate (parabolic
-    interpolation), giving sub-cent accuracy on steady tones. Octave errors are suppressed by
-    preferring the previous period when it is (almost) as periodic as the new candidate. */
+/** One pitch estimate. `time` is the sample index the estimate describes (centre of the compared windows). */
+struct PitchEstimate { double time = 0.0; float hz = 0.0f, confidence = 0.0f; bool voiced = false; };
+
+/** Normalised square difference on a ~11 kHz copy with a window that follows the lag, several candidates per
+    frame and a Viterbi search over time (jumping octave or dropping the voice costs more than a slightly worse
+    match), then refinement on the full-rate signal. The decision may wait `lookahead` frames for context. */
 class PitchDetector
 {
 public:
+    static constexpr int maxLookahead = 4;
+
     void prepare (double sampleRate)
     {
         sr = sampleRate;
         decim = detail::jmax (1, (int) (sr / 11000.0));
         srd = sr / decim;
-        const auto tauMaxD = (int) std::ceil (srd / lowestDetectableHz) + 4;
-        dsize = detail::nextPowerOfTwo (tauMaxD * 2 + 64);
+        hopD = detail::jmax (8, (int) std::round (0.0025 * srd));
+        winMin = (int) std::round (0.010 * srd);
+        const auto maxLag = (int) std::ceil (srd / lowestDetectableHz) + 4;
+        const auto span = 3 * maxLag + (maxLookahead + 1) * hopD + 64;
+        dsize = detail::nextPowerOfTwo (span);
+        fsize = detail::nextPowerOfTwo (span * decim);
         dbuf.assign ((size_t) dsize, 0.0f);
-        diff.assign ((size_t) tauMaxD + 8, 0.0f);
-        fsize = detail::nextPowerOfTwo ((tauMaxD * 2 + 64) * decim);
         fbuf.assign ((size_t) fsize, 0.0f);
+        nsdf.assign ((size_t) maxLag + 8, 0.0f);
         aa1.lowPass (sr, detail::jmin (0.42 * srd, 4200.0), 0.5412);
         aa2.lowPass (sr, detail::jmin (0.42 * srd, 4200.0), 1.3066);
-        hp.highPass (sr, 25.0, 0.7071);
-        hopD = detail::jmax (8, (int) std::round (0.0025 * srd));
+        hp.highPass (sr, 40.0, 0.7071);
         setRange (80.0f, 1000.0f);
         reset();
     }
@@ -172,253 +178,258 @@ public:
         std::fill (dbuf.begin(), dbuf.end(), 0.0f);
         std::fill (fbuf.begin(), fbuf.end(), 0.0f);
         aa1.reset(); aa2.reset(); hp.reset();
-        dpos = fpos = 0; phase = 0; hopCount = 0;
-        hz = 0.0f; voiced = false; confidence = 0.0f; prevTau = 0.0f;
-        hist[0] = hist[1] = hist[2] = 0.0f;
-        energy = 0.0f;
+        dpos = fpos = 0; phase = hopCount = 0;
+        for (auto& fr : frames) fr = {};
+        head = 0;
+        level = 0.0f;
+        estimate = {};
     }
 
     void setRange (float fminHz, float fmaxHz) noexcept
     {
         fmin = detail::jmax (lowestDetectableHz, fminHz);
         fmax = fmaxHz;
-        tauMaxD = detail::jmin ((int) diff.size() - 4, (int) std::ceil (srd / fmin) + 2);
-        tauMinD = detail::jmax (2, (int) std::floor (srd / fmax) - 1);
-        window = tauMaxD;
+        lagMax = detail::jmin ((int) nsdf.size() - 4, (int) std::ceil (srd / fmin) + 2);
+        lagMin = detail::jmax (2, (int) std::floor (srd / fmax) - 1);
     }
-
     /** 0 = strict (only very periodic input is corrected) .. 1 = relaxed. */
-    void setTracking (float relaxed01) noexcept { threshold = 0.06f + 0.24f * detail::jlimit (0.0f, 1.0f, relaxed01); }
+    void setTracking (float relaxed01) noexcept { unvoicedScore = 0.90f - 0.40f * detail::jlimit (0.0f, 1.0f, relaxed01); }
+    /** Frames (2.5 ms each) the decision waits for context. */
+    void setLookahead (int f) noexcept { lookahead = detail::jlimit (0, maxLookahead, f); }
 
-    /** Push one sample. Returns true when a new estimate is available (every ~2.5 ms). */
+    /** Push one sample. Returns true when `estimate` was updated (every ~2.5 ms). */
     bool push (float x) noexcept
     {
         const auto y = aa2.process (aa1.process (hp.process (x)));
         fbuf[(size_t) (fpos++ & (fsize - 1))] = y;
-        energy += (y * y - energy) * 0.002f;
         if (++phase < decim) return false;
         phase = 0;
         dbuf[(size_t) (dpos++ & (dsize - 1))] = y;
         if (++hopCount < hopD) return false;
         hopCount = 0;
         analyse();
+        decide();
         return true;
     }
 
-    float hz = 0.0f, confidence = 0.0f;
-    bool voiced = false;
-    /** Samples between the newest input and the centre of the analysed window. */
-    int analysisDelay() const noexcept { return (window + tauMaxD) * decim / 2; }
+    PitchEstimate estimate;
     double getSampleRate() const noexcept { return sr; }
 
 private:
-    float d (int i) const noexcept { return dbuf[(size_t) ((dpos + i) & (dsize - 1))]; }          // i < 0: past
-    float f (int64_t i) const noexcept { return fbuf[(size_t) ((fpos + i) & (fsize - 1))]; }
+    static constexpr int maxCand = 6;
+    struct Candidate { float lag = 0.0f, strength = 0.0f, cost = 0.0f; int back = 0; };
+    struct Frame { std::array<Candidate, maxCand + 1> c {}; int num = 1; int64_t end = 0; };   // c[0] = unvoiced
+
+    float d (int64_t i) const noexcept { return dbuf[(size_t) (i & (dsize - 1))]; }
+    float f (int64_t i) const noexcept { return fbuf[(size_t) (i & (fsize - 1))]; }
+    int windowFor (int lag) const noexcept { return detail::jmax (winMin, lag + lag / 4); }
 
     void analyse() noexcept
     {
-        const auto total = window + tauMaxD;
-        const auto start = -total;
-        // energy gate (about -60 dBFS RMS)
-        if (energy < 1.0e-6f) { setUnvoiced(); return; }
+        const auto& prev = frames[(size_t) head];
+        head = (head + 1) % (int) frames.size();
+        auto& fr = frames[(size_t) head];
+        fr.num = 1;
+        fr.end = fpos;
+        fr.c[0] = { 0.0f, unvoicedScore, 0.0f, 0 };
 
-        diff[0] = 1.0f;
-        float running = 0.0f;
-        for (int tau = 1; tau <= tauMaxD; ++tau)
+        float energy = 0.0f;
+        for (int j = 1; j <= winMin; ++j) energy += d (dpos - j) * d (dpos - j);
+        energy /= (float) winMin;
+        level = detail::jmax (energy, level * 0.9975f);                       // peak level, falls ~4.3 dB/s
+        const bool audible = energy > 1.0e-7f && energy > level * 3.0e-5f;     // -70 dBFS, 45 dB under the phrase
+        if (audible)
         {
-            float acc = 0.0f;
-            for (int j = 0; j < window; ++j)
+            for (int lag = lagMin - 1; lag <= lagMax + 1; ++lag)
             {
-                const auto dd = d (start + j) - d (start + j + tau);
-                acc += dd * dd;
-            }
-            running += acc;
-            diff[(size_t) tau] = running > 0.0f ? acc * (float) tau / running : 1.0f;
-        }
-
-        int best = -1;
-        for (int tau = tauMinD; tau <= tauMaxD; ++tau)
-            if (diff[(size_t) tau] < threshold)
-            {
-                while (tau + 1 <= tauMaxD && diff[(size_t) tau + 1] < diff[(size_t) tau]) ++tau;
-                best = tau;
-                break;
-            }
-        if (best < 0)
-        {
-            float mn = 1.0e9f;
-            for (int tau = tauMinD; tau <= tauMaxD; ++tau)
-                if (diff[(size_t) tau] < mn) { mn = diff[(size_t) tau]; best = tau; }
-            if (mn > threshold * 1.6f) { setUnvoiced(); return; }
-        }
-
-        // octave guard: stay on the previous period if it is nearly as good
-        if (voiced && prevTau > 0.0f)
-        {
-            const auto pt = (int) std::round (prevTau);
-            const auto ratio = (float) best / prevTau;
-            // only guard against sudden sub-octave jumps; a valid shorter period always wins
-            const bool octave = std::abs (ratio - 2.0f) < 0.08f;
-            if (octave && pt >= tauMinD && pt <= tauMaxD - 1)
-            {
-                int t = pt;
-                while (t > tauMinD && diff[(size_t) t - 1] < diff[(size_t) t]) --t;
-                while (t < tauMaxD && diff[(size_t) t + 1] < diff[(size_t) t]) ++t;
-                if (diff[(size_t) t] < diff[(size_t) best] + 0.1f) best = t;
-            }
-        }
-        if (best <= 1 || best >= tauMaxD) { setUnvoiced(); return; }
-
-        // parabolic interpolation on the decimated CMNDF
-        const auto y0 = diff[(size_t) best - 1], y1 = diff[(size_t) best], y2 = diff[(size_t) best + 1];
-        const auto den = y0 - 2.0f * y1 + y2;
-        const auto tauD = (float) best + (std::abs (den) > 1.0e-9f ? 0.5f * (y0 - y2) / den : 0.0f);
-        confidence = detail::jlimit (0.0f, 1.0f, 1.0f - y1);
-
-        // refine at full rate
-        auto tauF = tauD * (float) decim;
-        if (decim > 1)
-        {
-            const auto wF = window * decim;
-            const auto lo = detail::jmax (2, (int) std::floor (tauF) - decim - 1);
-            const auto hi = (int) std::ceil (tauF) + decim + 1;
-            const auto fstart = -(int64_t) (wF + hi + 1);
-            float bestV = 1.0e30f, vm = 0, vp = 0;
-            int bt = -1;
-            float prev = 0.0f, cur = 0.0f;
-            for (int t = lo; t <= hi; ++t)
-            {
-                float acc = 0.0f;
-                for (int j = 0; j < wF; ++j)
+                const auto w = windowFor (lag);
+                float xy = 0.0f, e = 1.0e-12f;
+                for (int j = 1; j <= w; ++j)
                 {
-                    const auto dd = f (fstart + j) - f (fstart + j + t);
-                    acc += dd * dd;
+                    const auto a = d (dpos - j), b = d (dpos - j - lag);
+                    xy += a * b; e += a * a + b * b;
                 }
-                if (acc < bestV) { bestV = acc; bt = t; vm = prev; }
-                if (t == bt + 1) vp = acc;
-                prev = acc;
-                cur = acc;
+                nsdf[(size_t) lag] = 2.0f * xy / e;
             }
-            (void) cur;
-            if (bt > lo && bt < hi)
+            for (int lag = lagMin; lag <= lagMax; ++lag)
             {
-                const auto dn = vm - 2.0f * bestV + vp;
-                tauF = (float) bt + (std::abs (dn) > 1.0e-12f ? 0.5f * (vm - vp) / dn : 0.0f);
+                const auto y0 = nsdf[(size_t) lag - 1], y1 = nsdf[(size_t) lag], y2 = nsdf[(size_t) lag + 1];
+                if (y1 < 0.35f || y1 < y0 || y1 <= y2) continue;
+                const auto den = y0 - 2.0f * y1 + y2;
+                const auto off = den < -1.0e-9f ? 0.5f * (y0 - y2) / den : 0.0f;
+                Candidate k;
+                k.lag = (float) lag + off;
+                // multiples of the period match equally well: prefer the shortest
+                k.strength = y1 - 0.25f * (y0 - y2) * off - 0.025f * std::log2 (k.lag / (float) lagMin);
+                if (fr.num <= maxCand) fr.c[(size_t) fr.num++] = k;
+                else
+                {
+                    int weakest = 1;
+                    for (int i = 2; i <= maxCand; ++i) if (fr.c[(size_t) i].strength < fr.c[(size_t) weakest].strength) weakest = i;
+                    if (k.strength > fr.c[(size_t) weakest].strength) fr.c[(size_t) weakest] = k;
+                }
             }
         }
 
-        const auto newHz = (float) (sr / tauF);
-        if (newHz < fmin * 0.97f || newHz > fmax * 1.03f) { setUnvoiced(); return; }
-        prevTau = tauD;
-
-        // median of 3 (in the log domain) once voiced
-        hist[0] = hist[1]; hist[1] = hist[2]; hist[2] = std::log2 (newHz);
-        if (voicedRun >= 2)
+        // Viterbi step
+        float top = -1.0e9f;
+        for (int i = 0; i < fr.num; ++i)
         {
-            const auto a = hist[0], b = hist[1], c = hist[2];
-            const auto med = std::max (std::min (a, b), std::min (std::max (a, b), c));
-            // only use the median against outliers (> 30 cents); keep full resolution otherwise
-            hz = std::abs (c - med) > 0.025f ? std::exp2 (med) : newHz;
+            auto& c = fr.c[(size_t) i];
+            float best = -1.0e9f;
+            for (int j = 0; j < prev.num; ++j)
+            {
+                const auto& p = prev.c[(size_t) j];
+                float t = p.cost;
+                if ((i == 0) != (j == 0)) t -= 0.25f;
+                else if (i != 0) t -= detail::jmin (1.2f, 1.4f * std::abs (std::log2 (c.lag / p.lag)));
+                if (t > best) { best = t; c.back = j; }
+            }
+            c.cost = best + c.strength;
+            top = detail::jmax (top, c.cost);
         }
-        else
-            hz = newHz;
-        ++voicedRun;
-        voiced = true;
+        for (int i = 0; i < fr.num; ++i) fr.c[(size_t) i].cost -= top;
     }
 
-    void setUnvoiced() noexcept { voiced = false; voicedRun = 0; confidence = 0.0f; prevTau = 0.0f; }
+    void decide() noexcept
+    {
+        int idx = 0, at = head;
+        for (int i = 1; i < frames[(size_t) at].num; ++i)
+            if (frames[(size_t) at].c[(size_t) i].cost > frames[(size_t) at].c[(size_t) idx].cost) idx = i;
+        for (int k = 0; k < lookahead; ++k)
+        {
+            idx = frames[(size_t) at].c[(size_t) idx].back;
+            at = (at + (int) frames.size() - 1) % (int) frames.size();
+        }
+        const auto& fr = frames[(size_t) at];
+        const auto& c = fr.c[(size_t) idx];
+        estimate.voiced = idx != 0;
+        if (! estimate.voiced)
+        {
+            estimate.time = (double) fr.end - 0.5 * winMin * decim;
+            estimate.confidence = 0.0f;
+            return;
+        }
+        const auto lag = refine (c.lag * (float) decim, fr.end);
+        estimate.hz = detail::jlimit (fmin * 0.95f, fmax * 1.05f, (float) (sr / lag));
+        estimate.confidence = detail::jlimit (0.0f, 1.0f, c.strength);
+        estimate.time = (double) fr.end - 0.5 * (windowFor ((int) c.lag) * decim + lag);
+    }
+
+    double refine (float lag0, int64_t end) const noexcept
+    {
+        if (decim == 1) return lag0;
+        const auto w = windowFor ((int) (lag0 / (float) decim)) * decim;
+        const auto lo = detail::jmax (2, (int) std::floor (lag0) - decim), hi = (int) std::ceil (lag0) + decim;
+        std::array<float, 64> v {};
+        int best = -1;
+        for (int t = lo; t <= hi && t - lo < (int) v.size(); ++t)
+        {
+            float xy = 0.0f, e = 1.0e-12f;
+            for (int j = 1; j <= w; ++j)
+            {
+                const auto a = f (end - j), b = f (end - j - t);
+                xy += (a - b) * (a - b); e += a * a + b * b;
+            }
+            v[(size_t) (t - lo)] = xy / e;
+            if (best < 0 || v[(size_t) (t - lo)] < v[(size_t) best]) best = t - lo;
+        }
+        if (best <= 0 || best >= hi - lo) return lag0;
+        const auto y0 = v[(size_t) best - 1], y1 = v[(size_t) best], y2 = v[(size_t) best + 1], den = y0 - 2.0f * y1 + y2;
+        return lo + best + (den > 1.0e-12f ? 0.5 * (double) (y0 - y2) / den : 0.0);
+    }
 
     double sr = 48000.0, srd = 12000.0;
-    int decim = 4, dsize = 0, fsize = 0, hopD = 30, phase = 0, hopCount = 0;
-    int tauMaxD = 150, tauMinD = 8, window = 150, voicedRun = 0;
+    int decim = 4, dsize = 0, fsize = 0, hopD = 30, winMin = 120, phase = 0, hopCount = 0, lagMin = 8, lagMax = 150;
+    int lookahead = 0, head = 0;
     int64_t dpos = 0, fpos = 0;
-    float fmin = 80.0f, fmax = 1000.0f, threshold = 0.15f, prevTau = 0.0f, energy = 0.0f;
-    float hist[3] {};
-    std::vector<float> dbuf, fbuf, diff;
+    float fmin = 80.0f, fmax = 1000.0f, unvoicedScore = 0.7f, level = 0.0f;
+    std::array<Frame, maxLookahead + 2> frames {};
+    std::vector<float> dbuf, fbuf, nsdf;
     Biquad aa1, aa2, hp;
 };
 
-// ---- graph (offline-style) track ---------------------------------------------------------------
-/** Pitch captured along the host timeline at 100 frames/s, plus the user's per-frame shift.
-    Written by the audio thread (capture), edited by the UI; plain atomics, no locks. */
-class GraphTrack
+// ---- key detector ------------------------------------------------------------------------------
+/** Listens to the held notes and proposes the key: duration histogram against major / minor key profiles. */
+class KeyDetector
 {
 public:
-    static constexpr int framesPerSecond = 100;
-    static constexpr int capacity = framesPerSecond * 60 * 20;   // 20 minutes
+    struct Result { int key = -1, scale = 1; float certainty = 0.0f; };   // key -1 = not enough singing yet
 
-    GraphTrack() : det (new std::atomic<float>[capacity]), shift (new std::atomic<float>[capacity]) { clearAll(); }
+    void reset() noexcept { hist.fill (0.0f); seconds = 0.0f; count = 0; last = kNoPitch; publish ({}); }
 
-    void clearAll() noexcept
+    void push (bool voiced, float midi, float dt) noexcept
     {
-        for (int i = 0; i < capacity; ++i) { det[i].store (kNoPitch); shift[i].store (0.0f); }
-        used.store (0);
-    }
-    void clearEdits() noexcept { for (int i = 0; i < capacity; ++i) shift[i].store (0.0f); }
-
-    static int frameOf (double seconds) noexcept { return (int) std::floor (seconds * framesPerSecond); }
-    bool valid (int f) const noexcept { return f >= 0 && f < capacity; }
-
-    void capture (int f, float midi) noexcept
-    {
-        if (! valid (f)) return;
-        det[f].store (midi, std::memory_order_relaxed);
-        if (f + 1 > used.load (std::memory_order_relaxed)) used.store (f + 1, std::memory_order_relaxed);
-    }
-    float detected (int f) const noexcept { return valid (f) ? det[f].load (std::memory_order_relaxed) : kNoPitch; }
-    float edit (int f) const noexcept     { return valid (f) ? shift[f].load (std::memory_order_relaxed) : 0.0f; }
-    void setEdit (int f, float semis) noexcept { if (valid (f)) shift[f].store (semis, std::memory_order_relaxed); }
-    int numFrames() const noexcept { return used.load (std::memory_order_relaxed); }
-
-    std::vector<uint8_t> toBlock() const
-    {
-        const auto n = numFrames();
-        std::vector<uint8_t> mb ((size_t) n * 8 + 4, 0);
-        auto* p = reinterpret_cast<char*> (mb.data());
-        std::memcpy (p, &n, 4);
-        for (int i = 0; i < n; ++i)
+        const bool steady = voiced && last != kNoPitch && std::abs (midi - last) < 0.12f;
+        last = voiced ? midi : kNoPitch;
+        if (steady)
         {
-            const float a = det[i].load(), b = shift[i].load();
-            std::memcpy (p + 4 + i * 8, &a, 4);
-            std::memcpy (p + 8 + i * 8, &b, 4);
+            const auto lower = std::floor (midi), frac = midi - lower;
+            const auto pc = ((int) lower % 12 + 12) % 12;
+            hist[(size_t) pc] += dt * (1.0f - frac);
+            hist[(size_t) ((pc + 1) % 12)] += dt * frac;
+            seconds += dt;
         }
-        return mb;
-    }
-    void fromBlock (const void* data, size_t bytes) noexcept
-    {
-        clearAll();
-        if (bytes < 4) return;
-        int n = 0;
-        std::memcpy (&n, data, 4);
-        n = detail::jlimit (0, detail::jmin (capacity, (int) ((bytes - 4) / 8)), n);
-        const auto* p = static_cast<const char*> (data);
-        for (int i = 0; i < n; ++i)
+        if (++count >= 100)
         {
-            float a, b;
-            std::memcpy (&a, p + 4 + i * 8, 4);
-            std::memcpy (&b, p + 8 + i * 8, 4);
-            det[i].store (std::isfinite (a) ? a : kNoPitch);
-            shift[i].store (std::isfinite (b) ? detail::jlimit (-36.0f, 36.0f, b) : 0.0f);
+            count = 0;
+            for (auto& h : hist) h *= 0.996f;          // forgets a previous song in about a minute
+            if (seconds > 3.0f) evaluate();
         }
-        used.store (n);
+    }
+
+    Result get() const noexcept
+    {
+        const auto v = packed.load (std::memory_order_relaxed);
+        return v < 0 ? Result {} : Result { v & 15, (v >> 4) & 3, (float) (v >> 8) / 1000.0f };
     }
 
 private:
-    std::unique_ptr<std::atomic<float>[]> det, shift;
-    std::atomic<int> used { 0 };
+    void publish (Result r) noexcept { packed.store (r.key < 0 ? -1 : r.key | (r.scale << 4) | ((int) (r.certainty * 1000.0f) << 8), std::memory_order_relaxed); }
+
+    void evaluate() noexcept
+    {
+        static constexpr float major[12] { 6.35f, 2.23f, 3.48f, 2.33f, 4.38f, 4.09f, 2.52f, 5.19f, 2.39f, 3.66f, 2.29f, 2.88f };
+        static constexpr float minor[12] { 6.33f, 2.68f, 3.52f, 5.38f, 2.60f, 3.53f, 2.54f, 4.75f, 3.98f, 2.69f, 3.34f, 3.17f };
+        float mh = 0.0f; for (auto h : hist) mh += h / 12.0f;
+        float best = -2.0f, second = -2.0f; Result r;
+        for (int scale = 1; scale <= 2; ++scale)
+        {
+            const auto* p = scale == 1 ? major : minor;
+            float mp = 0.0f; for (int i = 0; i < 12; ++i) mp += p[i] / 12.0f;
+            for (int k = 0; k < 12; ++k)
+            {
+                float xy = 0.0f, xx = 1.0e-9f, yy = 1.0e-9f;
+                for (int i = 0; i < 12; ++i)
+                {
+                    const auto a = hist[(size_t) ((i + k) % 12)] - mh, b = p[i] - mp;
+                    xy += a * b; xx += a * a; yy += b * b;
+                }
+                const auto corr = xy / std::sqrt (xx * yy);
+                if (corr > best) { second = best; best = corr; r.key = k; r.scale = scale; }
+                else if (corr > second) second = corr;
+            }
+        }
+        r.certainty = detail::jlimit (0.0f, 1.0f, best) * detail::jlimit (0.3f, 1.0f, (best - second) * 8.0f);
+        publish (r);
+    }
+
+    std::array<float, 12> hist {};
+    float seconds = 0.0f, last = kNoPitch;
+    int count = 0;
+    std::atomic<int> packed { -1 };
 };
 
 // ---- correction controller ---------------------------------------------------------------------
 struct Settings
 {
-    int key = 0, scale = 0, inputType = 1, mode = 0 /*0 auto, 1 graph*/, midiMode = 0, vibShape = 0;
+    int key = 0, scale = 0, inputType = 1, midiMode = 0, vibShape = 0;
     uint16_t customMask = 0x0fff;
     float a4 = 440.0f, retuneMs = 20.0f, humanize = 0.0f, flex = 0.0f, tracking = 0.5f;
     float naturalVib = 1.0f, vibRate = 5.5f, vibDepthCents = 0.0f, vibDelayMs = 300.0f, vibOnsetMs = 400.0f,
           vibVariation = 0.0f, vibAmp = 0.0f;
     float transpose = 0.0f, fineCents = 0.0f, formantSemis = 0.0f, throat = 1.0f;
-    bool hardTune = false, formantPreserve = true, capture = false;
-    float straighten = 0.0f;
+    bool hardTune = false, formantPreserve = true, liveMode = false;
 };
 
 /** What the UI shows for one control tick. */
@@ -435,89 +446,71 @@ public:
     void reset()
     {
         c = 0.0f; target = kNoPitch; hold = 0.0f; wasVoiced = false;
-        trend1 = trend2 = 0.0f; vibPhase = 0.0f; noteTime = 0.0f; rnd = 0x1234567u; varRate = varDepth = 0.0f;
-        shiftSemis = 0.0f; amp = 1.0f;
+        trend1 = trend2 = centre = 0.0f; vibPhase = 0.0f; noteTime = 0.0f; rnd = 0x1234567u; varRate = varDepth = 0.0f;
+        shiftSemis = correction = beyond = 0.0f; gap = 1.0f; resume = kNoPitch; amp = 1.0f;
     }
 
     /** midi notes currently held (for MIDI target mode). */
     std::array<bool, 128>* held = nullptr;
-    GraphTrack* graph = nullptr;
 
     float shiftSemis = 0.0f;   // total pitch shift to apply to voiced input
+    float correction = 0.0f;   // the part of it that is tuning (without transpose)
     float amp = 1.0f;          // created-vibrato amplitude modulation
     DisplayFrame frame;
 
-    void update (const Settings& s, bool voiced, float hz, bool hostPlaying, double hostSeconds) noexcept
+    void update (const Settings& s, bool voiced, float hz) noexcept
     {
         frame = {};
-        const auto graphFrame = hostPlaying ? GraphTrack::frameOf (hostSeconds) : -1;
         if (! voiced || hz <= 0.0f)
         {
-            if (wasVoiced) { target = kNoPitch; }
+            if (target != kNoPitch) { resume = target; gap = 0.0f; }
+            gap += dt;
+            target = kNoPitch;
             wasVoiced = false;
-            shiftSemis = 0.0f;
+            shiftSemis = correction = c = 0.0f;
             amp = 1.0f;
-            c = 0.0f;
             return;
         }
 
         const auto midiIn = hzToMidi (hz, s.a4);
-        if (s.capture && graph != nullptr && graphFrame >= 0) graph->capture (graphFrame, midiIn);
-
-        // slow pitch trend (2-pole, ~3 Hz) separates natural vibrato from the melody
         const auto onset = ! wasVoiced;
+        // slow pitch trend (2-pole, ~3 Hz) separates natural vibrato from the melody
         const auto kT = 1.0f - std::exp (-dt * (float) detail::twoPi * 3.0f);
-        if (onset) { trend1 = trend2 = midiIn; hold = 0.0f; noteTime = 0.0f; c = 0.0f; vibPhase = 0.0f; }
+        if (onset) { trend1 = trend2 = midiIn; hold = noteTime = beyond = vibPhase = 0.0f; centre = midiIn; }
         trend1 += (midiIn - trend1) * kT;
         trend2 += (trend1 - trend2) * kT;
-        const auto vib = midiIn - trend2;
-        const auto natural = s.hardTune ? 0.0f : (s.naturalVib - 1.0f) * vib;
+        const auto natural = s.hardTune ? 0.0f : (s.naturalVib - 1.0f) * (midiIn - trend2);
         const auto shaped = midiIn + natural;      // pitch curve with natural vibrato rescaled
 
-        float corr = 0.0f;
-        bool graphEdit = false;
-        if (s.mode == 1)
+        const auto t = chooseTarget (s, midiIn);
+        if (t != target) { if (target != kNoPitch) noteTime = 0.0f; target = t; hold = 0.0f; centre = shaped; }
+        hold += dt;
+        noteTime += dt;
+
+        if (target != kNoPitch)
         {
-            // graph mode: the user's edit for this frame (relative shift), nothing automatic
-            if (graph != nullptr && graphFrame >= 0) { corr = graph->edit (graphFrame); graphEdit = true; }
-            target = kNoPitch;
-            c = corr;
+            // centre of the note: mean since it started, then over the last 180 ms (one vibrato cycle)
+            centre += (shaped - centre) * detail::jmax (dt / 0.18f, dt / (hold + dt));
+            const auto keep = s.hardTune ? 0.0f : s.humanize;                 // share of the singer's own movement that stays
+            auto desired = target - (shaped + keep * (centre - shaped));
+            if (! s.hardTune && s.flex > 0.0f)
+            {
+                // flex: correct only when the singer is near the note; leave expressive deviations
+                const auto zone = detail::jmap (s.flex, 100.0f, 8.0f);
+                desired *= 1.0f / (1.0f + std::pow (std::abs (desired) * 100.0f / zone, 4.0f));
+            }
+            const auto tauMs = s.hardTune ? 0.0f : s.retuneMs;
+            if (tauMs <= 0.5f) c = desired;
+            else if (onset) c = desired * std::exp (-tauMs / 60.0f);   // a new note has no pitch before it to glide from
+            else c += (desired - c) * (1.0f - std::exp (-dt * 1000.0f / tauMs));
         }
         else
-        {
-            const auto t = chooseTarget (s, midiIn);
-            if (t != target) { if (target != kNoPitch) noteTime = 0.0f; target = t; hold = 0.0f; }
-            hold += dt;
-            noteTime += dt;
-
-            if (target != kNoPitch)
-            {
-                auto desired = target - shaped;
-                if (! s.hardTune && s.flex > 0.0f)
-                {
-                    // flex: correct only when the singer is near the note; leave expressive deviations
-                    const auto zone = detail::jmap (s.flex, 100.0f, 8.0f);
-                    const auto devC = std::abs (desired) * 100.0f;
-                    desired *= 1.0f / (1.0f + std::pow (devC / zone, 4.0f));
-                }
-                float tauMs = s.hardTune ? 0.0f : s.retuneMs;
-                if (! s.hardTune && s.humanize > 0.0f)
-                {
-                    const auto sustain = detail::jlimit (0.0f, 1.0f, (hold - 0.12f) / 0.25f);
-                    tauMs += s.humanize * sustain * (150.0f + 2.0f * s.retuneMs);
-                }
-                if (tauMs <= 0.5f) c = desired;
-                else c += (desired - c) * (1.0f - std::exp (-dt * 1000.0f / tauMs));
-            }
-            else
-                c += (0.0f - c) * 0.2f;
-            corr = c;
-        }
+            c += (0.0f - c) * 0.2f;
 
         // created vibrato
         float created = 0.0f;
         amp = 1.0f;
-        if (s.vibDepthCents > 0.0f && ! graphEdit)
+        if (s.vibDepthCents > 0.0f)
         {
             // variation: slow random walk of rate and depth
             varRate += (nextRandom() * 2.0f - 1.0f) * 0.15f - varRate * 0.02f;
@@ -541,18 +534,36 @@ public:
         }
 
         const auto transpose = s.transpose + s.fineCents * 0.01f;
-        shiftSemis = detail::jlimit (-36.0f, 36.0f, (s.mode == 1 ? corr : natural + corr) + created + transpose);
+        shiftSemis = detail::jlimit (-36.0f, 36.0f, natural + c + created + transpose);
+        correction = shiftSemis - transpose;
         wasVoiced = true;
 
         frame.voiced = true;
         frame.inMidi = midiIn;
         frame.outMidi = midiIn + shiftSemis;
         frame.target = target;
-        frame.correctionCents = (shiftSemis - transpose) * 100.0f;
+        frame.correctionCents = correction * 100.0f;
     }
 
 private:
-    float chooseTarget (const Settings& s, float midi) const noexcept
+    float chooseTarget (const Settings& s, float midi) noexcept
+    {
+        const auto nearest = nearestNote (s, midi);
+        // a consonant in the middle of a note must not make it land on the neighbour
+        if (target == kNoPitch && gap < 0.15f && std::abs (resume - midi) < 0.75f && allowed (s, resume)) return resume;
+        if (target == kNoPitch || nearest == kNoPitch || nearest == target || ! allowed (s, target)) { beyond = 0.0f; return nearest; }
+        // Leaving a note: at once when the voice is practically on the next one, otherwise when the centre of the
+        // note (vibrato averaged out) has crossed the midpoint. Wide vibrato no longer flips the target.
+        auto past = [&] (float m) { return std::abs (target - m) - std::abs (nearest - m); };   // 0 at the midpoint
+        beyond += dt;
+        if (past (midi) < 0.8f && (beyond < 0.02f || past (centre) < 0.12f)) return target;
+        beyond = 0.0f;
+        return nearest;
+    }
+
+    bool allowed (const Settings& s, float note) const noexcept { return nearestNote (s, note) == note; }
+
+    float nearestNote (const Settings& s, float midi) const noexcept
     {
         uint16_t mask = scaleMaskAbsolute (s.scale, s.key, s.customMask);
         bool anyHeld = false;
@@ -565,9 +576,7 @@ private:
                     if ((*held)[(size_t) n])
                     {
                         const auto d = std::abs ((float) n - midi);
-                        // hysteresis toward the current target
-                        const auto dd = (float) n == target ? d - 0.15f : d;
-                        if (dd < bd) { bd = dd; best = (float) n; }
+                        if (d < bd) { bd = d; best = (float) n; }
                     }
                 if (best != kNoPitch) return best;
             }
@@ -586,8 +595,7 @@ private:
         {
             if (n < 0 || n > 127) continue;
             if (! (mask & (1u << (n % 12)))) continue;
-            auto d = std::abs ((float) n - midi);
-            if (! s.hardTune && (float) n == target) d -= 0.12f;   // note hysteresis
+            const auto d = std::abs ((float) n - midi);
             if (d < bd) { bd = d; best = (float) n; }
         }
         return best;
@@ -595,15 +603,74 @@ private:
 
     float nextRandom() noexcept { rnd = rnd * 1664525u + 1013904223u; return (float) (rnd >> 8) / 16777216.0f; }
 
-    float dt = 0.0025f, c = 0.0f, target = kNoPitch, hold = 0.0f, trend1 = 0.0f, trend2 = 0.0f;
-    float vibPhase = 0.0f, noteTime = 0.0f, varRate = 0.0f, varDepth = 0.0f;
+    float dt = 0.0025f, c = 0.0f, target = kNoPitch, hold = 0.0f, trend1 = 0.0f, trend2 = 0.0f, centre = 0.0f;
+    float beyond = 0.0f, gap = 1.0f, resume = kNoPitch, vibPhase = 0.0f, noteTime = 0.0f, varRate = 0.0f, varDepth = 0.0f;
     uint32_t rnd = 0x1234567u;
     bool wasVoiced = false;
 };
 
+// ---- resampling kernel -------------------------------------------------------------------------
+/** 32-tap windowed sinc, linearly interpolated between 256 phases. Phase 0 is an exact copy of the sample.
+    Extra tables with a lower cut-off avoid aliasing when the spectrum is moved up (formant shift). */
+class SincReader
+{
+public:
+    static constexpr int taps = 32, half = taps / 2, phases = 256, tables = 7;   // cut-off 2^(-t/6)
+
+    void prepare()
+    {
+        if (! h.empty()) return;
+        h.assign ((size_t) (tables * (phases + 1) * taps), 0.0f);
+        for (int t = 0; t < tables; ++t)
+        {
+            const auto fc = std::exp2 (-t / 6.0);
+            for (int p = 0; p <= phases; ++p)
+            {
+                auto* r = h.data() + (size_t) ((t * (phases + 1) + p) * taps);
+                double sum = 0.0;
+                for (int i = 0; i < taps; ++i)
+                {
+                    const auto x = (double) (i - half + 1) - (double) p / phases, u = x / half;
+                    const auto sinc = std::abs (x) < 1.0e-9 ? fc : std::sin (detail::pi * fc * x) / (detail::pi * x);
+                    const auto w = std::abs (u) >= 1.0 ? 0.0 : bessel (7.0 * std::sqrt (1.0 - u * u)) / bessel (7.0);
+                    r[i] = (float) (sinc * w);
+                    sum += sinc * w;
+                }
+                for (int i = 0; i < taps; ++i) r[i] = (float) (r[i] / sum);
+            }
+        }
+    }
+
+    float read (const float* ring, int mask, double pos, int table) const noexcept
+    {
+        const auto fl = std::floor (pos);
+        const auto ip = (int64_t) fl;
+        const auto ph = (pos - fl) * phases;
+        const auto p = (int) ph;
+        const auto a = (float) (ph - p);
+        const auto* r0 = h.data() + (size_t) ((table * (phases + 1) + p) * taps);
+        const auto* r1 = r0 + taps;
+        float acc = 0.0f;
+        for (int i = 0; i < taps; ++i)
+            acc += (r0[i] + a * (r1[i] - r0[i])) * ring[(size_t) ((ip + i - half + 1) & mask)];
+        return acc;
+    }
+    static int tableFor (float rate) noexcept { return rate <= 1.07f ? 0 : detail::jlimit (0, tables - 1, (int) std::ceil (6.0f * std::log2 (rate) - 0.01f)); }
+
+private:
+    static double bessel (double x) noexcept { double s = 1.0, t = 1.0; for (int k = 1; k < 30; ++k) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; } return s; }
+    std::vector<float> h;
+};
+
 // ---- engine ------------------------------------------------------------------------------------
-/** Detector + controller + PSOLA shifter. Mono analysis, all channels shifted with the same
-    pitch marks (keeps the stereo image coherent). Fixed latency = 2 * Tmax. */
+/** Detector + controller + shifter. Mono analysis; every channel is read from the same positions (keeps the
+    stereo image). The shifter is a read pointer that runs at the wanted speed:
+      - Tuning (up to about a semitone): the voice is read continuously, slightly faster or slower. When the pointer
+        has drifted half a period it crossfades to the matching point one period away. Nothing else touches the
+        sound, so breath and consonants stay intact.
+      - Transpose / formant: once per output period the pointer is re-placed on the next glottal period, so pitch
+        (how often) and formants (reading speed) are independent.
+    Both are the same code: the re-placing distance T (1 - speed / ratio) is zero in the first case. */
 class TuneEngine
 {
 public:
@@ -614,57 +681,36 @@ public:
         sr = sampleRate;
         channels = detail::jlimit (1, maxChannels, numChannels);
         detector.prepare (sr);
+        sinc.prepare();
         const auto tmaxAlloc = (int) std::ceil (sr / lowestDetectableHz) + 8;
-        size = detail::nextPowerOfTwo (tmaxAlloc * 6 + 16);
-        for (int c = 0; c < maxChannels; ++c)
-        {
-            in[(size_t) c].assign ((size_t) size, 0.0f);
-            acc[(size_t) c].assign ((size_t) size, 0.0f);
-        }
+        size = detail::nextPowerOfTwo (tmaxAlloc * 6 + 256);
+        for (auto& b : in) b.assign ((size_t) size, 0.0f);
         controller.prepare (0.0025);
-        controller.graph = &graph;
         controller.held = &held;
         held.fill (false);
-        configure (settings.inputType);
+        configure();
         reset();
-    }
-
-    /** Input type decides detection range and latency. Safe on the audio thread (no allocation). */
-    void configure (int inputType)
-    {
-        currentType = detail::jlimit (0, (int) inputTypes.size() - 1, inputType);
-        const auto& t = inputTypes[(size_t) currentType];
-        detector.setRange (t.fmin, t.fmax);
-        tmax = (int) std::ceil (sr / t.fmin);
-        latency = 2 * tmax;
-        tUnvoiced = (double) tmax * 0.4;
     }
 
     void reset()
     {
-        for (int c = 0; c < maxChannels; ++c)
-        {
-            std::fill (in[(size_t) c].begin(), in[(size_t) c].end(), 0.0f);
-            std::fill (acc[(size_t) c].begin(), acc[(size_t) c].end(), 0.0f);
-        }
+        for (auto& b : in) std::fill (b.begin(), b.end(), 0.0f);
         detector.reset();
         controller.reset();
+        keyDetector.reset();
         n = 0;
-        nextA = 0.0;
-        nextS = 0.0;
-        marksCount = 0;
-        markHead = 0;
-        lastHz = 0.0f; unvoicedFor = 1.0; lastGrainVoiced = false;
-        curT = tUnvoiced; curR = 1.0f; curF = 1.0f; curAmp = 1.0f; curVoiced = false;
+        restart();
+        lastHz = 0.0f; unvoicedFor = 1.0f; leapFor = 0;
+        inPower = outPower = 0.0; levelGain = 1.0f;
     }
 
     int getLatency() const noexcept { return latency; }
     int getInputType() const noexcept { return currentType; }
 
     Settings settings;
-    GraphTrack graph;
     std::array<bool, 128> held {};
     PitchDetector detector;
+    KeyDetector keyDetector;
     Controller controller;
 
     /** Display frames for the UI (lock-free single producer / single consumer). */
@@ -672,14 +718,11 @@ public:
     detail::Fifo fifo { fifoSize };
     std::array<DisplayFrame, fifoSize> fifoData;
 
-    /** Host timeline of the first sample in the next process() call. */
-    void setHostPosition (bool playing, double seconds) noexcept { hostPlaying = playing; hostSeconds = seconds; }
-
     void process (float* const* io, int numCh, int numSamples, float mixStart, float mixEnd) noexcept
     {
         numCh = detail::jmin (numCh, channels);
         detector.setTracking (settings.tracking);
-        if (settings.inputType != currentType) { configure (settings.inputType); }
+        if (settings.inputType != currentType || settings.liveMode != currentLive) { configure(); restart(); }
         const auto mask = size - 1;
 
         for (int i = 0; i < numSamples; ++i)
@@ -690,139 +733,242 @@ public:
                 in[(size_t) c][(size_t) (n & mask)] = io[c][i];
                 mono += io[c][i];
             }
-            mono /= (float) numCh;
+            ++n;
+            if (detector.push (mono / (float) numCh)) newEstimate();
 
-            if (detector.push (mono))
-            {
-                const auto delay = detector.analysisDelay();
-                const auto secs = hostSeconds + (double) (i - delay) / sr;
-                // hangover: short dropouts inside a note keep the last pitch (no scoops / clicks)
-                auto v = detector.voiced;
-                if (v) unvoicedFor = 0.0;
-                else if ((unvoicedFor += 0.0025) < 0.03 && lastHz > 0.0f) v = true;
-                if (detector.voiced) lastHz = detector.hz;
-                controller.update (settings, v, v ? lastHz : 0.0f, hostPlaying, secs);
-                curVoiced = controller.frame.voiced;
-                if (curVoiced)
-                {
-                    curT = sr / lastHz;
-                    curR = std::exp2 (controller.shiftSemis / 12.0f);
-                    auto f = std::exp2 (settings.formantSemis / 12.0f) / detail::jmax (0.3f, settings.throat);
-                    if (! settings.formantPreserve) f *= curR;
-                    curF = detail::jlimit (0.5f, 2.0f, f);
-                    curAmp = controller.amp;
-                }
-                else
-                {
-                    curT = tUnvoiced; curR = 1.0f; curF = 1.0f; curAmp = 1.0f;
-                }
-                pushDisplay (controller.frame);
-            }
-
-            const auto P = (double) (n - tmax);
-            while (nextA <= P)
-            {
-                addMark ({ nextA, curT, curR, curF, curAmp, curVoiced });
-                nextA += detail::jmax (8.0, curT);
-            }
-            // one sample behind the mark frontier so the mark a grain belongs to always exists
-            while (nextS <= P - 1.0 && marksCount > 0)
-                synthesise();
-
-            // emit
-            const auto x = (n - latency) & mask;
+            const auto x = n - 1 - latency;
+            advance (x);
             const auto mix = mixStart + (mixEnd - mixStart) * (float) i / (float) numSamples;
             for (int c = 0; c < numCh; ++c)
             {
-                auto& a = acc[(size_t) c][(size_t) x];
-                const auto dry = in[(size_t) c][(size_t) x];
-                const auto wet = a;
-                io[c][i] = wet * mix + dry * (1.0f - mix);
-                a = 0.0f;
+                const auto dry = in[(size_t) c][(size_t) (x & mask)];
+                const auto wet = render (in[(size_t) c].data(), mask, x);
+                if (c == 0) balance (dry, wet);
+                io[c][i] = wet * levelGain * mix + dry * (1.0f - mix);
             }
-            ++n;
         }
-        hostSeconds += numSamples / sr;
     }
 
 private:
-    struct Mark { double pos, T; float r, f, amp; bool voiced; };
+    /** What the shifter should do at one moment of the input. */
+    struct Plan { double time = -1.0e9, period = 240.0; float follow = 0.0f, extra = 0.0f, formant = 0.0f, amp = 1.0f; bool voiced = false; };
 
-    void addMark (const Mark& m) noexcept
+    /** Voice type and latency mode decide the detection range and the latency. No allocation. */
+    void configure() noexcept
     {
-        marks[(size_t) markHead] = m;
-        markHead = (markHead + 1) % (int) marks.size();
-        marksCount = detail::jmin (marksCount + 1, (int) marks.size());
+        currentType = detail::jlimit (0, (int) inputTypes.size() - 1, settings.inputType);
+        settings.inputType = currentType;
+        currentLive = settings.liveMode;
+        const auto& t = inputTypes[(size_t) currentType];
+        detector.setRange (t.fmin, t.fmax);
+        detector.setLookahead (currentLive ? 0 : 3);
+        const auto tmax = (int) std::ceil (sr / t.fmin);
+        latency = currentLive ? (int) std::ceil (0.62 * tmax) + SincReader::half + 8 : 2 * tmax;
+        restPeriod = 0.005 * sr;
     }
 
-    const Mark& nearestMark (double s) const noexcept
+    void restart() noexcept
     {
-        int bestIdx = (markHead - 1 + (int) marks.size()) % (int) marks.size();
-        double bd = 1.0e18;
-        for (int k = 1; k <= marksCount; ++k)
+        plans.fill ({});
+        planHead = 0; planRead = 0;
+        now = {};
+        now.period = restPeriod;
+        const auto x = (double) (n - latency);
+        posA = posB = x - 1.0; segStart = x - 1.0; segLen = 1.0e-3; reachA = reachB = 1.0; gainA = gainB = 1.0f;
+        speed = 1.0; table = 0; wasVoiced = false;
+    }
+
+    void newEstimate() noexcept
+    {
+        const auto& e = detector.estimate;
+        // short dropouts inside a note and its fading end keep the last pitch
+        bool v = e.voiced;
+        if (v)
         {
-            const auto idx = (markHead - k + (int) marks.size()) % (int) marks.size();
-            const auto d = std::abs (marks[(size_t) idx].pos - s);
-            if (d < bd) { bd = d; bestIdx = idx; }
-            if (marks[(size_t) idx].pos < s - 4.0 * (double) tmax) break;
+            // a jump of more than a fifth inside a note has to be confirmed by the next estimates
+            const bool leap = unvoicedFor < 0.03f && lastHz > 0.0f && std::abs (std::log2 (e.hz / lastHz)) > 0.6f;
+            if (! leap || ++leapFor > 3) { lastHz = e.hz; leapFor = 0; }
+            unvoicedFor = 0.0f;
         }
-        return marks[(size_t) bestIdx];
-    }
+        else if ((unvoicedFor += 0.0025f) < 0.03f && lastHz > 0.0f) v = true;
+        controller.update (settings, v, v ? lastHz : 0.0f);
+        keyDetector.push (e.voiced, e.voiced ? hzToMidi (e.hz, settings.a4) : kNoPitch, 0.0025f);
 
-    void synthesise() noexcept
-    {
-        const auto& m = nearestMark (nextS);
-        double s = nextS;
-        const bool unityish = std::abs (m.r - 1.0f) < 0.0015f && std::abs (m.f - 1.0f) < 0.0015f;
-        if (! m.voiced || ! lastGrainVoiced)
-            s = m.pos;                       // unvoiced / note onset: time-aligned with the input
-        lastGrainVoiced = m.voiced;
-        const auto tSyn = m.T / (double) m.r;
-        // grain half-length: one analysis period (formant-scaled), never longer than the synthesis
-        // period when raising pitch (keeps one glottal pulse per grain), with enough overlap
-        const auto cap = (double) tmax * detail::jmin (1.0, 1.0 / (double) m.f) - 2.0;
-        const auto R = detail::jlimit (4.0, detail::jmax (4.0, cap), detail::jmax (0.6 * tSyn, detail::jmin (tSyn, m.T / (double) m.f)));
-        // energy compensation: overlapping grains add coherently, gaps lose power
-        const auto g = R >= tSyn ? tSyn / R : std::sqrt (tSyn / R);
-        addGrain (s, m.pos, R, (double) m.f, (float) (m.amp * g));
-
-        auto next = s + tSyn;
-        if (m.voiced && unityish)
+        const auto& last = plans[(size_t) planHead];
+        Plan p;
+        p.time = detail::jmax (e.time, last.time + 1.0);
+        p.voiced = v;
+        p.formant = std::log2 (std::exp2 (settings.formantSemis / 12.0f) / detail::jmax (0.3f, settings.throat));
+        if (v)
         {
-            // drift back into alignment with the analysis marks (keeps dry/wet phase-coherent)
-            const auto delta = (m.pos + m.T) - next;   // where the following analysis mark will be
-            next += detail::jlimit (-0.001 * m.T, 0.001 * m.T, delta * 0.05);
+            const auto total = controller.shiftSemis / 12.0f;
+            // tuning moves the formants by an inaudible few percent; anything larger keeps them in place
+            p.follow = settings.formantPreserve ? detail::jlimit (-1.0f / 12.0f, 1.0f / 12.0f, controller.correction / 12.0f) : total;
+            p.extra = total - p.follow;
+            p.period = sr / lastHz;
+            p.amp = controller.amp;
         }
-        nextS = next;
+        else
+        {
+            p.follow = last.follow * 0.6f;       // glide back to the original speed
+            if (std::abs (p.follow) < 1.0e-4f) p.follow = 0.0f;
+            p.period = restPeriod;
+        }
+        planHead = (planHead + 1) % (int) plans.size();
+        plans[(size_t) planHead] = p;
+        pushDisplay (controller.frame);
     }
 
-    void addGrain (double s, double a, double R, double f, float amp) noexcept
+    /** Interpolated plan for output sample x (kept in `now`). */
+    void readPlan (double x) noexcept
+    {
+        const auto count = (int) plans.size();
+        while (planRead != planHead && plans[(size_t) ((planRead + 1) % count)].time <= x) planRead = (planRead + 1) % count;
+        const auto& a = plans[(size_t) planRead];
+        now = a;
+        if (planRead == planHead) return;
+        const auto& b = plans[(size_t) ((planRead + 1) % count)];
+        if (a.voiced != b.voiced) { if (x > 0.5 * (a.time + b.time)) now = b; return; }
+        const auto t = (float) detail::jlimit (0.0, 1.0, (x - a.time) / (b.time - a.time));
+        now.follow += t * (b.follow - a.follow);
+        now.extra += t * (b.extra - a.extra);
+        now.formant += t * (b.formant - a.formant);
+        now.amp += t * (b.amp - a.amp);
+        now.period += (double) t * (b.period - a.period);
+    }
+
+    void advance (int64_t x) noexcept
+    {
+        readPlan ((double) x);
+        const auto shapeFormant = now.voiced ? now.formant : 0.0f;
+        speed = (double) std::exp2 (now.follow + shapeFormant);
+        if ((double) x >= segStart + segLen) nextSegment ((double) x);
+        else { posA += lastSpeed; posB += lastSpeed; }
+        if (! now.voiced || (std::abs (now.follow) < 2.0e-4f && std::abs (now.extra) < 1.0e-4f && std::abs (now.formant) < 1.0e-4f))
+        {
+            // nothing to shift: drift back onto the untouched signal, then stay exactly on it
+            const auto lag = (double) x - posB;
+            if (std::abs (lag) < 0.005) { posA += lag; posB += lag; speed = 1.0; }
+            else speed += detail::jlimit (-1.0, 1.0, lag) * (now.voiced ? 0.0008 : 0.01);
+        }
+        lastSpeed = speed;
+    }
+
+    void nextSegment (double x) noexcept
+    {
+        const auto late = x - (segStart + segLen);          // sub-sample remainder
+        posA = posB + lastSpeed;                              // the incoming reader becomes the current one
+        reachA = reachB; gainA = gainB;
+        segStart = x - late;
+        table = SincReader::tableFor ((float) speed);
+
+        const auto T = now.period, ratio = (double) std::exp2 (now.follow + now.extra);
+        const auto newest = (double) (n - SincReader::half - 2);
+        const bool psola = now.voiced && (std::abs (now.extra) > 1.0e-3f || std::abs (now.formant) > 1.0e-3f);
+        segLen = now.voiced ? detail::jmax (8.0, T / ratio) : restPeriod;
+        reachB = segLen; gainB = 1.0f;
+        if (! wasVoiced && ! now.voiced) { posB = posA; wasVoiced = false; return; }
+
+        // where the current reader would be at the end of the segment, and where the next period is
+        const auto here = posA - speed * late;                // position at segStart
+        auto arrive = psola ? here + T : here + speed * segLen;
+        const auto end = segStart + segLen;
+        double jump = 0.0;
+        if (now.voiced)
+        {
+            const auto off = (end - arrive) / T;
+            if (std::abs (off) > 0.55) jump = std::round (off) * T;
+            while (arrive + jump > newest) jump -= T;
+        }
+        if (psola && ! wasVoiced) arrive += glottalOffset (arrive + jump, T, newest);
+        if (now.voiced && (psola || jump != 0.0) && wasVoiced)
+        {
+            const auto centre = psola ? here : arrive;
+            arrive = arrive + jump + bestMatch (centre, arrive + jump, T, newest);
+            if (psola) arrive += detail::jlimit (-0.002 * T, 0.002 * T, 0.05 * glottalOffset (arrive, T, newest));
+            jump = 0.0;
+        }
+        posB = arrive + jump - speed * segLen + speed * late;
+        if (psola)
+        {
+            // one glottal pulse per output period: the window never reaches the neighbouring pulse
+            const auto reach = T / (double) speed;
+            reachB = detail::jmax (0.6 * segLen, detail::jmin (segLen, reach));
+        }
+        wasVoiced = now.voiced;
+    }
+
+    /** Small shift around `there` that makes one period look most like the one around `from`. */
+    double bestMatch (double from, double there, double T, double newest) const noexcept
     {
         const auto mask = size - 1;
-        const auto x0 = (int64_t) std::ceil (s - R), x1 = (int64_t) std::floor (s + R);
-        const auto invR = detail::pi / R;
-        for (auto x = x0; x <= x1; ++x)
+        const auto& b = in[0];
+        const auto step = detail::jmax (1, (int) (sr / 48000.0 + 0.5));      // coarse search at high sample rates
+        const auto range = detail::jmax (2, (int) (0.08 * T)), len = (int) T;
+        const auto a0 = (int64_t) std::floor (from) - len / 2;
+        const auto fr = from - std::floor (from);
+        const auto b0 = (int64_t) std::floor (there - fr + 0.5) - len / 2;
+        if ((double) (b0 + len + range + 2) > newest || (double) (a0 + len) > newest) return 0.0;
+        float best = -2.0f; int at = 0;
+        auto corr = [&] (int s)
         {
-            const auto k = (double) x - s;
-            const auto w = (float) (0.5 + 0.5 * std::cos (k * invR));
-            if (w <= 0.0f) continue;
-            const auto pos = a + k * f;
-            const auto ip = (int64_t) std::floor (pos);
-            const auto fr = (float) (pos - (double) ip);
-            const auto xi = (size_t) (x & mask);
-            for (int c = 0; c < channels; ++c)
+            float xy = 0.0f, e = 1.0e-12f;
+            for (int i = 0; i < len; i += step)
             {
-                const auto& b = in[(size_t) c];
-                const auto ym1 = b[(size_t) ((ip - 1) & mask)], y0 = b[(size_t) (ip & mask)],
-                           y1 = b[(size_t) ((ip + 1) & mask)], y2 = b[(size_t) ((ip + 2) & mask)];
-                // 4-point Hermite
-                const auto c1 = 0.5f * (y1 - ym1);
-                const auto c2 = ym1 - 2.5f * y0 + 2.0f * y1 - 0.5f * y2;
-                const auto c3 = 0.5f * (y2 - ym1) + 1.5f * (y0 - y1);
-                const auto v = ((c3 * fr + c2) * fr + c1) * fr + y0;
-                acc[(size_t) c][xi] += w * amp * v;
+                const auto u = b[(size_t) ((a0 + i) & mask)], v = b[(size_t) ((b0 + s + i) & mask)];
+                xy += u * v; e += u * u + v * v;
             }
+            return 2.0f * xy / e;
+        };
+        for (int s = -range; s <= range; s += step) { const auto c = corr (s); if (c > best) { best = c; at = s; } }
+        if (step > 1)
+            for (int s = at - step + 1, last = at + step; s < last; ++s) { const auto c = corr (s); if (c > best) { best = c; at = s; } }
+        if (best < 0.3f) return 0.0;
+        const auto y0 = corr (at - 1), y2 = corr (at + 1), den = y0 - 2.0f * best + y2;
+        const auto frac = den < -1.0e-9f ? detail::jlimit (-0.5f, 0.5f, 0.5f * (y0 - y2) / den) : 0.0f;
+        return (double) (b0 + at + len / 2) + fr + (double) frac - there;
+    }
+
+    /** Distance from `p` to the strongest point (glottal pulse) of the period around it. */
+    double glottalOffset (double p, double T, double newest) const noexcept
+    {
+        const auto mask = size - 1;
+        const auto& b = in[0];
+        const auto h = (int) (0.5 * T), w = detail::jmax (2, (int) (0.0004 * sr));
+        const auto c = (int64_t) std::floor (p);
+        if ((double) (c + h + w) > newest) return 0.0;
+        float acc = 0.0f, best = -1.0f; int at = 0;
+        for (int i = -h - w; i <= h + w; ++i)
+        {
+            const auto v = b[(size_t) ((c + i) & mask)], o = b[(size_t) ((c + i - 2 * w - 1) & mask)];
+            acc += v * v;
+            if (i - 2 * w - 1 >= -h - w) acc -= o * o;
+            if (i >= -h + w && acc > best) { best = acc; at = i - w; }
         }
+        return at;
+    }
+
+    float render (const float* ring, int mask, int64_t x) const noexcept
+    {
+        if (posA == posB && reachB >= segLen && reachA >= segLen) return sinc.read (ring, mask, posA, table) * now.amp;
+        const auto u = (double) x - segStart, v = segLen - u;
+        const auto wa = u >= reachA ? 0.0 : 0.5 + 0.5 * std::cos (detail::pi * u / reachA);
+        const auto wb = v >= reachB ? 0.0 : 0.5 + 0.5 * std::cos (detail::pi * v / reachB);
+        float y = 0.0f;
+        if (wa > 0.0) y += (float) wa * gainA * sinc.read (ring, mask, posA, table);
+        if (wb > 0.0) y += (float) wb * gainB * sinc.read (ring, mask, posB, table);
+        return y * now.amp;
+    }
+
+    /** Transposing changes the number of pulses per second; keep the loudness of the input. */
+    void balance (float dry, float wet) noexcept
+    {
+        const auto k = 1.0 / (0.05 * sr);
+        inPower += ((double) dry * dry - inPower) * k;
+        outPower += ((double) wet * wet - outPower) * k;
+        const bool active = now.voiced && (std::abs (now.extra) > 1.0e-3f || std::abs (now.formant) > 1.0e-3f) && inPower > 1.0e-7;
+        const auto want = active ? (float) std::sqrt (detail::jlimit (0.3, 3.0, inPower / (outPower + 1.0e-12))) : 1.0f;
+        levelGain += (want - levelGain) * (float) k;
     }
 
     void pushDisplay (const DisplayFrame& f) noexcept
@@ -834,16 +980,23 @@ private:
         fifo.finishedWrite (n1 + n2);
     }
 
-    double sr = 48000.0, nextA = 0.0, nextS = 0.0, tUnvoiced = 240.0, curT = 240.0;
-    double hostSeconds = 0.0, unvoicedFor = 1.0;
-    float lastHz = 0.0f;
-    bool hostPlaying = false;
-    int channels = 2, size = 0, tmax = 600, latency = 1200, currentType = 1;
+    double sr = 48000.0, restPeriod = 240.0;
+    int channels = 2, size = 0, latency = 1200, currentType = 1;
+    bool currentLive = false;
     int64_t n = 0;
-    float curR = 1.0f, curF = 1.0f, curAmp = 1.0f;
-    bool curVoiced = false, lastGrainVoiced = false;
-    std::array<std::vector<float>, maxChannels> in, acc;
-    std::array<Mark, 64> marks {};
-    int markHead = 0, marksCount = 0;
+    std::array<std::vector<float>, maxChannels> in;
+    SincReader sinc;
+
+    std::array<Plan, 64> plans {};
+    int planHead = 0, planRead = 0;
+    Plan now;
+    float lastHz = 0.0f, unvoicedFor = 1.0f;
+    int leapFor = 0;
+
+    double posA = 0.0, posB = 0.0, segStart = 0.0, segLen = 1.0, reachA = 1.0, reachB = 1.0, speed = 1.0, lastSpeed = 1.0;
+    float gainA = 1.0f, gainB = 1.0f, levelGain = 1.0f;
+    int table = 0;
+    bool wasVoiced = false;
+    double inPower = 0.0, outPower = 0.0;
 };
 } // namespace xaza::ptc

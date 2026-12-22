@@ -1,4 +1,12 @@
 # Changelog
+## 2.0.0 — 2026-12-22
+- Detector nuevo: corregidos los saltos de octava (hasta el 11 % de los marcos en 1.1.0).
+- Afinado sin pérdida de agudos ni de nivel; transposición con nivel constante.
+- Humanize conserva el vibrato; la nota objetivo ya no salta con el vibrato.
+- Nuevo: modo Live, detección de tonalidad, círculo cromático, historial grande con notas objetivo.
+- Los presets ya no cambian tonalidad ni escala. Identificadores de parámetros sin cambios; se añade `live`.
+- El sonido cambia respecto a 1.1.0 en sesiones guardadas.
+
 ## 1.1.0 — 2026-12-22
 - Identidad visual propia: voz pop: magenta y cian que encajan nota a nota. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
 - Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.

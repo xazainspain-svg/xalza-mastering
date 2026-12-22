@@ -1,6 +1,8 @@
-# Algoritmo — XAZA Pitch Corrector
-
-- **Detector** (PitchDetector): YIN (diferencia acumulada normalizada) sobre copia diezmada a ~11 kHz con antialias, umbral según Tracking, guarda de octava, interpolación parabólica y refinado a tasa completa; mediana de 3 en log contra valores atípicos; puerta de energía ≈ −60 dBFS RMS; un análisis cada 2,5 ms.
-- **Control** (Controller), cada 2,5 ms: tendencia lenta (2 polos ~3 Hz) separa melodía y vibrato natural (escalado por Natural Vibrato); nota objetivo = nota de la escala (o MIDI) más cercana con histéresis; Retune = constante de tiempo hacia el objetivo, Humanize la alarga en notas largas, Flex no corrige desviaciones expresivas grandes; Hard Tune salta; vibrato creado con retardo, aparición y forma. Desplazamiento total = corrección + vibrato + Transpose + Fine (límite ±36 st).
-- **Desplazador** (TuneEngine): PSOLA síncrono con el tono. Marcas de análisis cada periodo detectado; granos Hann de medio ancho ≈ un periodo (escalado por el formante), recolocados al periodo de síntesis T/r; lectura Hermite de 4 puntos con factor f (Formant Lock: f = formante/garganta; sin Lock f·r). Compensación de energía por solapamiento; realineación lenta con las marcas en notas afinadas (Mix sin peine). Latencia fija = 2 × periodo máximo del tipo de entrada.
-- Sin reservas de memoria tras prepare. Fifo sin bloqueo para la pantalla.
+# Algoritmo — XAZA Pitch Corrector 2.0
+- **Detector** (PitchDetector): diferencia cuadrática normalizada (NSDF) sobre copia a ~11 kHz; hasta 6 candidatos por marco y camino de mínimo coste en el tiempo (Viterbi) con coste de salto de octava y de sonoridad; adelanto de 3 marcos en Studio, 0 en Live; refinado a tasa completa. Un análisis cada 2,5 ms.
+- **Tonalidad** (KeyDetector): histograma de notas sostenidas contra perfiles de Krumhansl; olvida en ~1 min.
+- **Control** (Controller): la nota objetivo se decide por el centro de la nota, no por el tono instantáneo, para que el vibrato no la haga saltar; cambia al instante solo si el tono pasa claramente a otra nota; tras huecos < 150 ms retoma la anterior. Humanize pasa de corregir el tono instantáneo a corregir el centro. Retune = constante de tiempo; el arranque de nota parte ya corregido. Los saltos > 0,6 octavas dentro de una nota se confirman con 4 estimaciones.
+- **Afinado ≤ 1 st** (TuneEngine): puntero de lectura continuo con sinc de 32 puntos (7 cortes antialias) y empalmes de un periodo buscados por parecido de onda.
+- **Transpose / Formant**: recolocación síncrona con el tono, envolvente bloqueada o desplazada, nivel igualado.
+- **Latencia** fija por tipo de voz: 2 periodos máximos en Studio (con mínimo para el adelanto); 0,62 periodos + 24 muestras en Live.
+- Sin reservas de memoria tras prepare.

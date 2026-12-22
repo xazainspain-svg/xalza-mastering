@@ -1,0 +1,51 @@
+name: lab-pitch-corrector-windows
+
+# Quick Windows build of XAZA Pitch Corrector alone: tests, pluginval, installer, private pre-release.
+on:
+  push:
+    branches: [claude/project-thread-ya27jr]
+    paths: ['XAZAINSPAIN_DSP_LAB/09_VOCAL/XAZA_061_PitchCorrector/**', 'XAZAINSPAIN_DSP_LAB/14_BUILD_SYSTEM/windows/pitch_corrector.iss', '.github/workflows/lab-pitch-corrector-windows.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: lab-pitch-corrector-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -S XAZAINSPAIN_DSP_LAB/09_VOCAL/XAZA_061_PitchCorrector -B build-ptc
+          cmake --build build-ptc --config Release --parallel 4
+      - name: Engine tests
+        run: ctest --test-dir build-ptc -C Release --output-on-failure
+      - name: pluginval (strictness 10)
+        run: |
+          VST3=$(find build-ptc -name "XAZA Pitch Corrector.vst3" -maxdepth 5 -type d | head -1)
+          mkdir -p dist && cp -R "$VST3" dist/
+          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          7z x -y pv.zip > /dev/null
+          ./pluginval.exe --strictness-level 10 --skip-gui-tests --validate "$VST3"
+      - name: Installer (.exe)
+        run: |
+          V=$(sed -n 's/^project(.* VERSION \([0-9.]*\).*/\1/p' XAZAINSPAIN_DSP_LAB/09_VOCAL/XAZA_061_PitchCorrector/CMakeLists.txt)
+          choco install innosetup --no-progress -y > /dev/null
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" -DAppVersion="$V" -DStage="$(cd dist && pwd -W)" -DOutDir="$(pwd -W)" XAZAINSPAIN_DSP_LAB/14_BUILD_SYSTEM/windows/pitch_corrector.iss
+          echo "V=$V" >> "$GITHUB_ENV"
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          gh release create "pitch-corrector-$V-$SHA" XAZA-Pitch-Corrector-*.exe --repo "${{ github.repository }}" --prerelease \
+            --target "${{ github.sha }}" --title "XAZA Pitch Corrector $V ($SHA, Windows VST3)" --notes "Unsigned test build. Internal testing only."

@@ -2,20 +2,28 @@
 
 using namespace juce;
 
-
 namespace
 {
 using namespace xaza::ptc;
-const juce::Colour inColour (xazaui::serDim), targetColour (xazaui::serA), vibColour (xazaui::serB);
-juce::String noteName (float midi)
+const Colour inColour (xazaui::serDim), targetColour (xazaui::serA), vibColour (xazaui::serB);
+
+String noteName (float midi)
 {
     if (midi < 0.0f) return "--";
     const int n = (int) std::lround (midi);
-    return PitchCorrectorProcessor::noteNames()[((n % 12) + 12) % 12] + juce::String (n / 12 - 1);
+    return PitchCorrectorProcessor::noteNames()[n % 12] + String (n / 12 - 1);
 }
+bool inMask (uint16_t mask, int midi) { return ((mask >> (((midi % 12) + 12) % 12)) & 1) != 0; }
+bool singing (const DisplayFrame& f) { return f.voiced && f.inMidi >= 0.0f; }
 }
 
-using namespace juce;
+// ---- pitch history -----------------------------------------------------------------------------
+void PitchView::push (const DisplayFrame& f)
+{
+    hist[(size_t) pos] = f;
+    pos = (pos + 1) % histLen;
+    last = f;
+}
 
 void PitchView::paint (Graphics& g)
 {
@@ -24,139 +32,205 @@ void PitchView::paint (Graphics& g)
     const auto all = getLocalBounds().toFloat();
     screenBox (g, all);
     auto area = all.reduced (12.0f, 8.0f);
-    auto title = area.removeFromTop (16);
-    g.setColour (dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
-    g.drawText ("PITCH (last 4 s)", title.toNearestInt(), Justification::centredLeft);
-    const std::pair<Colour, const char*> legend[] = { { inColour, "INPUT" }, { green, "OUTPUT" }, { targetColour, "TARGET" } };
-    float lx = title.getRight() - 3 * 90.0f;
-    for (const auto& [col, name] : legend)
+    const auto title = area.removeFromTop (18.0f);
+    g.setFont (uiFont (12.0f, Font::bold));
+    keyText (g, "*SUNG*     *CORRECTED*     *TARGET NOTE*", title, Justification::centredRight, { inColour, green, targetColour });
+    g.setColour (dim);
+    g.drawText ("LAST 4 SECONDS", title, Justification::centredLeft);
+    auto plot = area.withTrimmedLeft (38.0f).withTrimmedTop (4.0f);
+    screenFill (g, plot);
+
+    // follow the voice: keep the whole phrase in view, move slowly
+    float lo = 1000.0f, hi = -1000.0f;
+    for (const auto& f : hist) if (singing (f)) { lo = jmin (lo, f.outMidi); hi = jmax (hi, f.outMidi); }
+    if (hi >= lo)
     {
-        g.setColour (col); g.fillRect (lx, title.getCentreY() - 1.0f, 14.0f, 3.0f);
-        g.setColour (dim); g.drawText (name, (int) lx + 18, (int) title.getY(), 70, 16, Justification::centredLeft);
-        lx += 90.0f;
+        centre += 0.12f * (0.5f * (lo + hi) - centre);
+        span += 0.12f * (jlimit (12.0f, 30.0f, hi - lo + 5.0f) - span);
     }
-    auto plot = area.withTrimmedLeft (36.0f).withTrimmedTop (4.0f);
-    xazaui::screenFill (g, plot);
-    // follow the voice: centre on the mean output of voiced frames
-    float sum = 0; int cnt = 0;
-    for (const auto& f : hist) if (f.voiced) { sum += f.outMidi; ++cnt; }
-    if (cnt > 20) centre += 0.15f * (sum / cnt - centre);
-    const float semis = 14.0f;
-    auto y = [&] (float m) { return plot.getCentreY() - (m - centre) * plot.getHeight() / semis; };
+    const float row = plot.getHeight() / span;
+    auto y = [&] (float m) { return plot.getCentreY() - (m - centre) * row; };
     const auto mask = proc.currentMask();
-    g.setFont (xazaui::uiFont (10.0f));
-    for (int m = (int) std::floor (centre - semis / 2) - 1; m <= (int) std::ceil (centre + semis / 2) + 1; ++m)
+    const int first = (int) std::floor (centre - span / 2) - 1, lastRow = (int) std::ceil (centre + span / 2) + 1;
+    g.setFont (uiFont (jlimit (9.0f, 12.5f, row * 0.8f), Font::bold));
+    for (int m = first; m <= lastRow; ++m)
     {
-        const float yc = y ((float) m), h = plot.getHeight() / semis;
-        if (yc < plot.getY() - h || yc > plot.getBottom() + h) continue;
-        const bool inScale = (mask >> (((m % 12) + 12) % 12)) & 1;
-        if (inScale) { g.setColour (panel.withAlpha (0.55f)); g.fillRect (Rectangle<float> (plot.getX(), yc - h * 0.5f, plot.getWidth(), h).getIntersection (plot)); }
-        g.setColour (panelEdge); g.drawHorizontalLine ((int) (yc + h * 0.5f), plot.getX(), plot.getRight());
-        if (yc > plot.getY() + 4 && yc < plot.getBottom() - 4)
+        const auto r = Rectangle<float> (plot.getX(), y ((float) m) - row * 0.5f, plot.getWidth(), row).getIntersection (plot);
+        if (r.isEmpty()) continue;
+        const bool on = inMask (mask, m);
+        if (on) { g.setColour (text.withAlpha (0.05f)); g.fillRect (r.reduced (0.0f, 0.5f)); }
+        if (m % 12 == 0) { g.setColour (panelEdge.brighter (0.2f)); g.fillRect (plot.getX(), r.getBottom() - 0.5f, plot.getWidth(), 1.0f); }
+        if (y ((float) m) > plot.getY() + 5.0f && y ((float) m) < plot.getBottom() - 5.0f && (on || row > 13.0f))
         {
-            g.setColour (inScale ? text.withAlpha (0.8f) : dim.withAlpha (0.5f));
-            g.drawText (noteName ((float) m), (int) plot.getX() - 36, (int) yc - 6, 32, 12, Justification::centredRight);
+            g.setColour (on ? text : dim.withAlpha (0.45f));
+            g.drawText (noteName ((float) m), Rectangle<float> (plot.getX() - 40.0f, y ((float) m) - 7.0f, 34.0f, 14.0f), Justification::centredRight);
         }
     }
-    g.saveState(); g.reduceClipRegion (plot.toNearestInt());
-    auto trace = [&] (auto get, Colour col, float w)
+
+    const Graphics::ScopedSaveState clip (g);
+    g.reduceClipRegion (plot.toNearestInt());
+    auto x = [&] (int i) { return plot.getX() + plot.getWidth() * (float) i / (float) (histLen - 1); };
+    auto at = [&] (int i) -> const DisplayFrame& { return hist[(size_t) ((pos + i) % histLen)]; };
+
+    // target notes: one block per held note
+    for (int i = 0; i < histLen;)
     {
-        Path p; bool started = false;
-        for (int i = 0; i < histLen; ++i)
+        const auto& f = at (i);
+        int e = i + 1;
+        while (e < histLen && at (e).target == f.target && at (e).voiced == f.voiced) ++e;
+        if (singing (f) && f.target >= 0.0f)
         {
-            const auto& f = hist[(size_t) ((pos + i) % histLen)];
-            const float v = get (f);
-            if (! f.voiced || v < 0.0f) { started = false; continue; }
-            const float x = plot.getX() + plot.getWidth() * (float) i / (float) (histLen - 1);
-            if (! started) { p.startNewSubPath (x, y (v)); started = true; } else p.lineTo (x, y (v));
+            const auto r = Rectangle<float> (x (i), y (f.target) - row * 0.42f, jmax (2.0f, x (jmin (e, histLen - 1)) - x (i)), row * 0.84f);
+            g.setColour (targetColour.withAlpha (0.22f)); g.fillRoundedRectangle (r, 4.0f);
+            g.setColour (targetColour.withAlpha (0.65f)); g.drawRoundedRectangle (r.reduced (0.6f), 4.0f, 1.2f);
         }
-        g.setColour (col); g.strokePath (p, PathStrokeType (w));
+        i = e;
+    }
+    auto trace = [&] (float DisplayFrame::* value)
+    {
+        Path p;
+        bool open = false; float before = 0.0f;
+        for (int i = 0; i < histLen; i += 2)
+        {
+            const auto& f = at (i);
+            const float v = f.*value;
+            if (! singing (f)) { open = false; continue; }
+            if (open && std::abs (v - before) < 3.0f) p.lineTo (x (i), y (v)); else p.startNewSubPath (x (i), y (v));
+            open = true; before = v;
+        }
+        return p;
     };
-    trace ([] (const DisplayFrame& f) { return f.target; }, targetColour.withAlpha (0.5f), 5.0f);
-    trace ([] (const DisplayFrame& f) { return f.inMidi; }, inColour, 1.4f);
-    trace ([] (const DisplayFrame& f) { return f.outMidi; }, green, 2.0f);
-    g.restoreState();
+    g.setColour (inColour); g.strokePath (trace (&DisplayFrame::inMidi), PathStrokeType (1.5f));
+    strokeTrace (g, trace (&DisplayFrame::outMidi), green, 2.4f);
 }
 
-namespace
-{
-/** Key rectangle of pitch class i: white keys share the lower row, black keys sit between them in the upper row. */
-juce::Rectangle<float> keyRect (int i, float w, float h)
-{
-    static const int whiteIndex[12] = { 0, -1, 1, -1, 2, 3, -1, 4, -1, 5, -1, 6 };
-    const float kw = w / 7.0f;
-    if (whiteIndex[i] >= 0) return { whiteIndex[i] * kw, h * 0.5f, kw, h * 0.5f };
-    const int left = whiteIndex[i - 1];
-    return { (left + 0.5f) * kw + kw * 0.1f, 0.0f, kw * 0.8f, h * 0.5f };
-}
-}
-
-void NoteStrip::paint (Graphics& g)
+// ---- chromatic circle --------------------------------------------------------------------------
+void NoteWheel::paint (Graphics& g)
 {
     using namespace xazaui;
     XAZA_SCREEN;
+    screenBox (g, getLocalBounds().toFloat());
+    const auto c = getLocalBounds().toFloat().getCentre();
+    const float R = radius() - 6.0f, step = MathConstants<float>::twoPi / 12.0f;
     const auto mask = proc.currentMask();
+    const bool on = singing (frame);
+    const int target = on && frame.target >= 0.0f ? (int) std::lround (frame.target) % 12 : -1;
     for (int i = 0; i < 12; ++i)
     {
-        auto r = keyRect (i, (float) getWidth(), (float) getHeight()).reduced (2.0f);
-        const bool on = (mask >> i) & 1;
-        g.setColour (on ? (i == current ? green : greenDim) : panel); g.fillRoundedRectangle (r, 3.0f);
-        g.setColour (i == current ? green : panelEdge); g.drawRoundedRectangle (r, 3.0f, 1.0f);
-        g.setColour (on ? text : dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
-        g.drawText (PitchCorrectorProcessor::noteNames()[i], r, Justification::centred);
+        const float a = step * (float) i;
+        Path p;
+        p.addPieSegment (disc (c, R), a - step * 0.5f + 0.025f, a + step * 0.5f - 0.025f, 0.74f);
+        const bool lit = inMask (mask, i), hit = i == target;
+        g.setColour (hit ? targetColour : lit ? green.withAlpha (0.42f) : text.withAlpha (0.06f));
+        g.fillPath (p);
+        g.setColour (hit ? inkOn (targetColour) : lit ? text : dim.withAlpha (0.7f));
+        g.setFont (uiFont (14.0f, Font::bold));
+        g.drawText (PitchCorrectorProcessor::noteNames()[i], Rectangle<float> (34, 18).withCentre (c.getPointOnCircumference (R * 0.87f, a)), Justification::centred);
     }
+    const float rail = R * 0.66f;
+    g.setColour (text.withAlpha (0.12f)); g.drawEllipse (disc (c, rail), 1.0f);
+    if (on)
+    {
+        auto angle = [&] (float m) { return step * std::fmod (m, 12.0f); };
+        const float a0 = angle (frame.inMidi), move = jlimit (-6.0f, 6.0f, frame.outMidi - frame.inMidi) * step;
+        Path arc; arc.addCentredArc (c.x, c.y, rail, rail, 0.0f, a0, a0 + move, true);
+        g.setColour (green.withAlpha (0.8f)); g.strokePath (arc, PathStrokeType (4.0f, PathStrokeType::curved, PathStrokeType::rounded));
+        g.setColour (inColour); g.drawLine ({ c.getPointOnCircumference (rail * 0.80f, a0), c.getPointOnCircumference (rail * 1.08f, a0) }, 2.5f);
+        g.setColour (green); g.fillEllipse (disc (c.getPointOnCircumference (rail, a0 + move), 7.0f));
+    }
+    auto line = [&] (const String& s, float dy, float size, Colour col)
+    {
+        g.setColour (col); g.setFont (uiFont (size, Font::bold));
+        g.drawText (s, Rectangle<float> (R * 1.1f, size + 4.0f).withCentre (c.translated (0.0f, dy)), Justification::centred);
+    };
+    line (on ? noteName (frame.target >= 0.0f ? frame.target : frame.inMidi) : String ("--"), -10.0f, 44.0f, on ? targetColour : dim);
+    if (on && frame.target >= 0.0f)
+    {
+        const int off = roundToInt ((frame.inMidi - frame.target) * 100.0f);
+        line ("sung " + String (off > 0 ? "+" : "") + String (off) + " ct", 22.0f, 13.0f, text);
+    }
+    else line (on ? "no target" : "no voice", 22.0f, 13.0f, dim);
 }
 
-void NoteStrip::mouseDown (const MouseEvent& e)
+void NoteWheel::mouseDown (const MouseEvent& e)
 {
-    int i = -1;
-    for (int k = 0; k < 12 && i < 0; ++k)
-        if (keyRect (k, (float) getWidth(), (float) getHeight()).contains (e.position)) i = k;
-    if (i < 0) return;
+    const auto c = getLocalBounds().toFloat().getCentre();
+    const float d = c.getDistanceFrom (e.position), R = radius();
+    if (d < R * 0.68f || d > R) return;
+    const int i = (roundToInt (c.getAngleToPoint (e.position) / (MathConstants<float>::twoPi / 12.0f)) % 12 + 12) % 12;
     const auto mask = proc.currentMask();
-    auto set = [this] (const String& id, float v) { if (auto* p = proc.state.getParameter (id)) p->setValueNotifyingHost (p->convertTo0to1 (v)); };
-    for (int k = 0; k < 12; ++k) set ("n" + String (k), ((mask >> k) & 1) ? 1.0f : 0.0f);   // start from the scale shown
-    set ("n" + String (i), ((mask >> i) & 1) ? 0.0f : 1.0f);
+    auto set = [this] (const String& id, float v)
+    {
+        if (auto* p = proc.state.getParameter (id)) { p->beginChangeGesture(); p->setValueNotifyingHost (p->convertTo0to1 (v)); p->endChangeGesture(); }
+    };
+    for (int k = 0; k < 12; ++k) set ("n" + String (k), inMask (mask, k) != (k == i) ? 1.0f : 0.0f);   // start from the scale shown
     set ("scale", (float) customScale);
     repaint();
 }
 
+// ---- editor ------------------------------------------------------------------------------------
 PitchCorrectorEditor::PitchCorrectorEditor (PitchCorrectorProcessor& p) : AudioProcessorEditor (p), proc (p)
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (view);
-    content.addAndMakeVisible (notes);
-    notes.setTooltip ("Notes of the scale. Click a note to remove or add it (switches the scale to Custom).");
-    setupChoice (inputType, "INPUT TYPE", "Detection range of the voice. Lower ranges need more latency (2 periods of the lowest note).", "inputType");
-    setupChoice (key, "KEY", "Key of the scale.", "key");
-    setupChoice (scale, "SCALE", "Notes the voice is corrected to. Chromatic = every semitone.", "scale");
-    setupChoice (midiMode, "MIDI TARGET", "Target Notes: nearest held MIDI note class. Target Exact: the held note in its own octave.", "midiMode");
-    setupKnob (a4, "A4", "Reference tuning.", "a4", xazaui::dim);
-    setupKnob (retune, "RETUNE", "How fast the pitch moves to the target note (0 ms = instant, robotic).", "retune", xazaui::green);
-    setupKnob (humanize, "HUMANIZE", "Long notes are corrected slowly, short notes fast.", "humanize", xazaui::green);
+    content.addAndMakeVisible (wheel);
+    wheel.setTooltip ("Lit notes are in the scale. Click a note to add or remove it (the scale becomes Custom).");
+    setupChoice (key, "KEY", "Key of the song.", "key");
+    setupChoice (scale, "SCALE", "Notes the voice is tuned to. Chromatic = every semitone.", "scale");
+    setupChoice (inputType, "VOICE", "Range of the voice. The right one tracks best; lower ranges need more latency.", "inputType");
+    setupChoice (midiMode, "MIDI", "Target Notes: the nearest held MIDI note, any octave. Target Exact: the held note in its own octave.", "midiMode");
+    setupToggle (live, "LIVE", "Low latency for recording or singing through the plug-in. Off = most accurate, for mixing.", "live");
+    useKey.setTooltip ("Key heard in the singing. Click to use it.");
+    useKey.onClick = [this]
+    {
+        const auto k = proc.detectedKey();
+        if (k.key >= 0) { setParam ("key", (float) k.key); setParam ("scale", (float) k.scale); }
+    };
+    content.addAndMakeVisible (useKey);
+
+    setupKnob (retune, "RETUNE", "Time to reach the note. 0 ms = instant, robotic. 10-30 ms = pop. 50 ms and more = natural.", "retune", xazaui::green);
+    setupKnob (humanize, "HUMANIZE", "Tunes the centre of each note and keeps the singer's own vibrato and small bends.", "humanize", xazaui::green);
     setupKnob (flex, "FLEX", "Leaves expressive bends that are far from the note alone.", "flex", xazaui::green);
-    setupKnob (tracking, "TRACKING", "Detector strictness: low = only clear pitch, high = also rough or breathy sounds.", "tracking", xazaui::dim);
-    setupToggle (hard, "HARD TUNE", "Jumps straight to the note, ignoring retune (effect sound).", "hard");
-    setupKnob (natVib, "NAT. VIBRATO", "Scales the singer's own vibrato (0 % removes it, 100 % keeps it).", "natVib", vibColour);
-    setupChoice (vibShape, "SHAPE", "Shape of the created vibrato.", "vibShape");
-    setupKnob (vibRate, "RATE", "Created vibrato rate.", "vibRate", vibColour);
-    setupKnob (vibDepth, "DEPTH", "Created vibrato depth.", "vibDepth", vibColour);
-    setupKnob (vibDelay, "DELAY", "Time from the note start to the created vibrato.", "vibDelay", vibColour);
-    setupKnob (vibOnset, "ONSET", "Fade-in time of the created vibrato.", "vibOnset", vibColour);
+    setupToggle (hard, "HARD TUNE", "Jumps straight to the note, ignoring Retune and Humanize (effect sound).", "hard");
+
+    setupKnob (natVib, "SINGER'S", "Scales the singer's own vibrato before tuning (0 % removes it, 100 % leaves it).", "natVib", vibColour);
+    setupKnob (vibDepth, "ADD DEPTH", "Depth of the added vibrato (0 = none).", "vibDepth", vibColour);
+    setupKnob (vibRate, "RATE", "Speed of the added vibrato.", "vibRate", vibColour);
+    setupKnob (vibDelay, "DELAY", "Time from the start of the note to the added vibrato.", "vibDelay", vibColour);
+    setupKnob (vibOnset, "FADE IN", "Fade-in time of the added vibrato.", "vibOnset", vibColour);
+    setupChoice (vibShape, "SHAPE", "Shape of the added vibrato.", "vibShape");
     setupKnob (transpose, "TRANSPOSE", "Pitch shift in semitones.", "transpose", targetColour);
     setupKnob (fine, "FINE", "Fine pitch shift in cents.", "fine", targetColour);
-    setupKnob (formant, "FORMANT", "Moves the vocal tract resonances (voice character) independently of pitch.", "formant", targetColour);
+    setupKnob (formant, "FORMANT", "Voice character, independent of pitch (down = bigger, up = smaller).", "formant", targetColour);
     setupKnob (throat, "THROAT", "Simulated vocal tract length (100 % = unchanged).", "throat", targetColour);
-    setupToggle (formantLock, "FORMANT LOCK", "Keeps the formants when the pitch changes (off = chipmunk / giant effect).", "formantPreserve");
+    setupToggle (formantLock, "KEEP TIMBRE", "Keeps the voice character when transposing (off = chipmunk / giant effect).", "formantPreserve");
+    setupKnob (tracking, "TRACKING", "Low = corrects only clear pitch. High = also rough or breathy sounds.", "tracking", xazaui::dim);
+    setupKnob (a4, "A4", "Reference tuning.", "a4", xazaui::dim);
     setupKnob (mix, "MIX", "Corrected / original balance (time-aligned).", "mix", xazaui::green);
     setupKnob (output, "OUTPUT", "Output level.", "output", xazaui::dim);
+
+    const char* tabNames[] = { "VIBRATO", "VOICE", "SETUP" };
+    for (int i = 0; i < numPages; ++i)
+    {
+        auto& t = tabs[(size_t) i];
+        t.setButtonText (tabNames[i]);
+        t.onClick = [this, i] { setPage (i); };
+        content.addAndMakeVisible (t);
+    }
     int id = 1;
     for (const auto& fp : PitchCorrectorProcessor::factoryPresets()) presets.addItem (fp.name, id++);
     presets.setTextWhenNothingSelected ("Factory presets");
+    presets.setTooltip ("Presets change the correction, never the key, the scale or the voice.");
     presets.onChange = [this] { proc.applyFactoryPreset (presets.getSelectedId() - 1); };
     content.addAndMakeVisible (presets);
+    latency.setJustificationType (Justification::centredRight);
+    latency.setFont (xazaui::uiFont (12.0f, Font::bold));
+    latency.setColour (Label::textColourId, xazaui::faceInk);
+    content.addAndMakeVisible (latency);
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
+    setPage (vibratoPage);
+    updateKeyButton();
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
@@ -170,14 +244,19 @@ PitchCorrectorEditor::~PitchCorrectorEditor()
     setLookAndFeel (nullptr);
 }
 
+void PitchCorrectorEditor::setParam (const String& id, float value)
+{
+    if (auto* p = proc.state.getParameter (id)) { p->beginChangeGesture(); p->setValueNotifyingHost (p->convertTo0to1 (value)); p->endChangeGesture(); }
+}
+
 void PitchCorrectorEditor::setupKnob (Knob& k, const char* name, const char* tip, const String& paramId, Colour c)
 {
-    k.slider.setTextBoxStyle (Slider::TextBoxBelow, false, 70, 18);
+    k.slider.setTextBoxStyle (Slider::TextBoxBelow, false, 74, 20);
     k.slider.setTooltip (tip);
     k.slider.setColour (Slider::rotarySliderFillColourId, c);
     k.label.setText (name, dontSendNotification);
     k.label.setJustificationType (Justification::centred);
-    k.label.setFont (xazaui::uiFont (11.0f, Font::bold));
+    k.label.setFont (xazaui::uiFont (12.0f, Font::bold));
     k.attachment = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (proc.state, paramId, k.slider);
     content.addAndMakeVisible (k.slider);
     content.addAndMakeVisible (k.label);
@@ -190,7 +269,7 @@ void PitchCorrectorEditor::setupChoice (Choice& c, const char* name, const char*
     c.attachment = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.state, paramId, c.box);
     c.label.setText (name, dontSendNotification);
     c.label.setJustificationType (Justification::centredLeft);
-    c.label.setFont (xazaui::uiFont (11.0f, Font::bold));
+    c.label.setFont (xazaui::uiFont (12.0f, Font::bold));
     content.addAndMakeVisible (c.box);
     content.addAndMakeVisible (c.label);
 }
@@ -203,58 +282,104 @@ void PitchCorrectorEditor::setupToggle (Toggle& t, const char* name, const char*
     content.addAndMakeVisible (t.button);
 }
 
+void PitchCorrectorEditor::setPage (int newPage)
+{
+    page = newPage;
+    for (int i = 0; i < numPages; ++i) tabs[(size_t) i].setToggleState (i == page, dontSendNotification);
+    auto show = [] (bool on, std::initializer_list<Component*> list) { for (auto* c : list) c->setVisible (on); };
+    show (page == vibratoPage, { &natVib.slider, &natVib.label, &vibDepth.slider, &vibDepth.label, &vibRate.slider, &vibRate.label, &vibDelay.slider, &vibDelay.label,
+                                 &vibOnset.slider, &vibOnset.label, &vibShape.box, &vibShape.label });
+    show (page == voicePage, { &transpose.slider, &transpose.label, &fine.slider, &fine.label, &formant.slider, &formant.label, &throat.slider, &throat.label, &formantLock.button });
+    show (page == setupPage, { &tracking.slider, &tracking.label, &a4.slider, &a4.label });
+}
+
 void PitchCorrectorEditor::resized()
 {
     content.setBounds (0, 0, designW, designH);
     content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
-    presets.setBounds (header.removeFromRight (200));
-    auto body = Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10);
-    tuneArea = body.removeFromLeft (220);
-    body.removeFromLeft (12);
-    auto bottom = body.removeFromBottom (300);
-    body.removeFromBottom (8);
-    readArea = body.removeFromRight (150);
-    body.removeFromRight (8);
+    presets.setBounds (header.removeFromRight (210));
+    header.removeFromRight (14);
+    live.button.setBounds (header.removeFromRight (84));
+    latency.setBounds (header.removeFromRight (100));
+
+    auto body = Rectangle<int> (0, 58, designW, designH - 58).reduced (16, 0).withTrimmedBottom (14);
+    auto bottom = body.removeFromBottom (236);
+    body.removeFromBottom (10);
+    songArea = body.removeFromLeft (196);
+    body.removeFromLeft (10);
+    wheel.setBounds (body.removeFromRight (300));
+    body.removeFromRight (10);
     view.setBounds (body);
-    auto row1 = bottom.removeFromTop (146); bottom.removeFromTop (8);
-    corrArea = row1.removeFromLeft (row1.getWidth() * 5 / 9); row1.removeFromLeft (10); outArea = row1;
-    vibArea = bottom.removeFromLeft (bottom.getWidth() * 5 / 9); bottom.removeFromLeft (10); pitchArea = bottom;
 
-    auto place = [] (Knob& k, Rectangle<int> r) { r = r.reduced (2, 0); k.label.setBounds (r.removeFromTop (14)); k.slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, juce::jmin (70, r.getWidth()), 18); k.slider.setBounds (r); };
-    auto t = tuneArea.reduced (10, 8); t.removeFromTop (22);
-    for (auto* c : { &inputType, &key, &scale, &midiMode })
-    {
-        c->label.setBounds (t.removeFromTop (14)); c->box.setBounds (t.removeFromTop (26)); t.removeFromTop (8);
-    }
-    notes.setBounds (t.removeFromTop (74).withHeight (70));
-    t.removeFromTop (6);
-    place (a4, t.removeFromTop (110).withSizeKeepingCentre (110, 110));
+    auto s = songArea.reduced (14, 8);
+    s.removeFromTop (24);
+    auto combo = [&] (Choice& c) { c.label.setBounds (s.removeFromTop (16)); c.box.setBounds (s.removeFromTop (32)); s.removeFromTop (12); };
+    combo (key);
+    combo (scale);
+    useKey.setBounds (s.removeFromTop (46));
+    s.removeFromTop (22);
+    combo (inputType);
+    combo (midiMode);
 
-    auto a = corrArea.reduced (6, 6); a.removeFromTop (18);
-    auto ht = a.removeFromRight (110).reduced (4, 0); ht.removeFromTop (44); hard.button.setBounds (ht.removeFromTop (30));
-    const int w = a.getWidth() / 4;
-    place (retune, a.removeFromLeft (w)); place (humanize, a.removeFromLeft (w)); place (flex, a.removeFromLeft (w)); place (tracking, a);
-    auto o = outArea.reduced (6, 6); o.removeFromTop (18);
-    place (mix, o.removeFromLeft (o.getWidth() / 2)); place (output, o);
-    auto v = vibArea.reduced (6, 6); v.removeFromTop (18);
-    auto vs = v.removeFromRight (100).reduced (4, 0); vs.removeFromTop (30); vibShape.label.setBounds (vs.removeFromTop (14)); vibShape.box.setBounds (vs.removeFromTop (26));
-    const int wv = v.getWidth() / 5;
-    place (natVib, v.removeFromLeft (wv)); place (vibRate, v.removeFromLeft (wv)); place (vibDepth, v.removeFromLeft (wv)); place (vibDelay, v.removeFromLeft (wv)); place (vibOnset, v);
-    auto pp = pitchArea.reduced (6, 6); pp.removeFromTop (18);
-    auto fl = pp.removeFromBottom (30).reduced (60, 0); formantLock.button.setBounds (fl);
-    const int wp = pp.getWidth() / 4;
-    place (transpose, pp.removeFromLeft (wp)); place (fine, pp.removeFromLeft (wp)); place (formant, pp.removeFromLeft (wp)); place (throat, pp);
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &tuneArea, &corrArea, &vibArea, &pitchArea, &outArea, &readArea });
+    auto place = [] (Knob& k, Rectangle<int> r) { k.label.setBounds (r.removeFromTop (18)); k.slider.setBounds (r); };
+    tuneArea = bottom.removeFromLeft (506);
+    bottom.removeFromLeft (10);
+    outArea = bottom.removeFromRight (134);
+    bottom.removeFromRight (10);
+    pageArea = bottom;
+
+    auto t = tuneArea.reduced (12, 8);
+    t.removeFromTop (18);
+    place (retune, t.removeFromLeft (200));
+    t.removeFromLeft (8);
+    hard.button.setBounds (t.removeFromBottom (44).reduced (6, 2));
+    t.removeFromBottom (6);
+    place (humanize, t.removeFromLeft (t.getWidth() / 2));
+    place (flex, t);
+
+    auto q = pageArea.reduced (12, 8);
+    auto tabRow = q.removeFromTop (30);
+    for (auto& b : tabs) { b.setBounds (tabRow.removeFromLeft (108)); tabRow.removeFromLeft (6); }
+    q.removeFromTop (12);
+    const int w = q.getWidth() / 5;
+    auto v = q;
+    auto shape = v.removeFromBottom (34);
+    vibShape.label.setBounds (shape.removeFromLeft (60)); vibShape.box.setBounds (shape.removeFromLeft (150));
+    v.removeFromBottom (4);
+    for (auto* k : { &natVib, &vibDepth, &vibRate, &vibDelay, &vibOnset }) place (*k, v.removeFromLeft (w));
+    v = q;
+    formantLock.button.setBounds (v.removeFromBottom (34).withWidth (210));
+    v.removeFromBottom (4);
+    for (auto* k : { &transpose, &fine, &formant, &throat }) place (*k, v.removeFromLeft (q.getWidth() / 4));
+    v = q.withTrimmedBottom (38);
+    place (tracking, v.removeFromLeft (w)); place (a4, v.removeFromLeft (w));
+
+    auto o = outArea.reduced (10, 8);
+    o.removeFromTop (18);
+    place (mix, o.removeFromTop (o.getHeight() / 2));
+    place (output, o);
+}
+
+void PitchCorrectorEditor::updateKeyButton()
+{
+    const auto k = proc.detectedKey();
+    const auto name = k.key < 0 ? String() : PitchCorrectorProcessor::noteNames()[k.key] + (k.scale == 1 ? " major" : " minor");
+    const bool inUse = k.key >= 0 && key.box.getSelectedItemIndex() == k.key && scale.box.getSelectedItemIndex() == k.scale;
+    useKey.setEnabled (k.key >= 0 && ! inUse);
+    useKey.setButtonText (k.key < 0 ? String ("Listening for the key...") : inUse ? name + " is the key heard" : "Heard " + name + ": use it");
 }
 
 void PitchCorrectorEditor::timerCallback()
 {
     proc.popFrames ([this] (const DisplayFrame& f) { view.push (f); });
-    const int cur = view.last.voiced && view.last.target >= 0.0f ? ((int) std::lround (view.last.target) % 12 + 12) % 12 : -1;
-    if (cur != notes.current) { notes.current = cur; notes.repaint(); }
+    wheel.show (view.last);
     view.repaint();
-    repaint (readArea.transformedBy (content.getTransform()));
+    updateKeyButton();
+    const auto rate = proc.getSampleRate();
+    latency.setText (rate > 0.0 ? String (proc.latencySamples() * 1000.0 / rate, 1) + " ms" : String(), dontSendNotification);
+    const bool free = ! hard.button.getToggleState();
+    for (auto* k : { &retune, &humanize, &flex }) if (k->slider.isEnabled() != free) k->slider.setEnabled (free);
 }
 
 void PitchCorrectorEditor::paint (Graphics& g)
@@ -262,26 +387,8 @@ void PitchCorrectorEditor::paint (Graphics& g)
     using namespace xazaui;
     g.addTransform (content.getTransform());
     lnf.paintFace (g, content, designW, designH);
-    const std::pair<Rectangle<int>, const char*> groups[] = { { tuneArea, "TUNING" }, { corrArea, "CORRECTION" }, { outArea, "OUTPUT" },
-                                                              { vibArea, "VIBRATO" }, { pitchArea, "PITCH / FORMANT" }, { readArea, "NOW" } };
-    int i = 0;
-    for (const auto& [a, name] : groups)
-    {
-        panelBox (g, a, name, i);
-        ++i;
-    }
-    auto s = readArea.reduced (10, 8); s.removeFromTop (24);
-    const auto& f = view.last;
-    auto line = [&] (const String& label, const String& value, Colour c, float size)
-    {
-        auto r = s.removeFromTop ((int) size + 18);
-        g.setColour (dim); g.setFont (xazaui::uiFont (10.0f, Font::bold)); g.drawText (label, r.removeFromTop (13), Justification::centredLeft);
-        g.setColour (c); g.setFont (xazaui::uiFont (size, Font::bold)); g.drawText (value, r, Justification::centredLeft);
-    };
-    const bool live = f.voiced && f.inMidi >= 0.0f;
-    line ("INPUT", live ? noteName (f.inMidi) : String ("--"), inColour, 24.0f);
-    line ("DEVIATION", live ? String (roundToInt ((f.inMidi - std::round (f.inMidi)) * 100.0f)) + " ct" : String ("--"), text, 16.0f);
-    line ("TARGET", live && f.target >= 0.0f ? noteName (f.target) : String ("--"), targetColour, 24.0f);
-    line ("CORRECTION", live ? String (roundToInt (f.correctionCents)) + " ct" : String ("--"), green, 16.0f);
-    line ("LATENCY", String (proc.latencySamples()) + " smp", text, 14.0f);
+    panelBox (g, songArea, "SONG", 0);
+    panelBox (g, tuneArea, "CORRECTION", 1);
+    panelBox (g, pageArea, {}, 2);
+    panelBox (g, outArea, "OUTPUT", 3);
 }

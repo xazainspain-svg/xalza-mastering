@@ -5,36 +5,37 @@
 #include "XazaSkin.h"
 #include <array>
 
-
-
-/** Pitch history: input (dim), corrected output (green) and target notes, scrolling, with the scale notes shaded. */
+/** Pitch history on a piano roll: sung pitch, corrected pitch and the target notes as blocks. */
 class PitchView : public juce::Component
 {
 public:
     explicit PitchView (PitchCorrectorProcessor& p) : proc (p) {}
     void paint (juce::Graphics&) override;
-    void push (const xaza::ptc::DisplayFrame& f) { hist[(size_t) pos] = f; pos = (pos + 1) % histLen; last = f; }
+    void push (const xaza::ptc::DisplayFrame& f);
     xaza::ptc::DisplayFrame last;
 
 private:
     static constexpr int histLen = 1600;   // 4 s at 400 frames/s
     std::array<xaza::ptc::DisplayFrame, histLen> hist {};
     int pos = 0;
-    float centre = 64.0f;
+    float centre = 62.0f, span = 16.0f;
     PitchCorrectorProcessor& proc;
 };
 
-/** 12 note buttons: shows the active scale; a click edits the note and switches the scale to Custom. */
-class NoteStrip : public juce::Component, public juce::SettableTooltipClient
+/** Chromatic circle: the 12 notes (lit = in the scale; click to add or remove one), a hand for the sung pitch,
+    a dot for the corrected one, and the note with its deviation in the middle. */
+class NoteWheel : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    explicit NoteStrip (PitchCorrectorProcessor& p) : proc (p) {}
+    explicit NoteWheel (PitchCorrectorProcessor& p) : proc (p) {}
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
-    int current = -1;
+    void show (const xaza::ptc::DisplayFrame& f) { frame = f; repaint(); }
 
 private:
+    float radius() const { return 0.5f * (float) juce::jmin (getWidth(), getHeight()) - 4.0f; }
     PitchCorrectorProcessor& proc;
+    xaza::ptc::DisplayFrame frame;
 };
 
 class PitchCorrectorEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -46,6 +47,8 @@ public:
     void resized() override;
 
 private:
+    enum Page { vibratoPage, voicePage, setupPage, numPages };
+
     void timerCallback() override;
     struct Knob
     {
@@ -67,18 +70,25 @@ private:
     void setupKnob (Knob&, const char* name, const char* tip, const juce::String& paramId, juce::Colour c);
     void setupChoice (Choice&, const char* name, const char* tip, const juce::String& paramId);
     void setupToggle (Toggle&, const char* name, const char* tip, const juce::String& paramId);
+    void setPage (int);
+    void updateKeyButton();
+    void setParam (const juce::String& id, float value);
 
     PitchCorrectorProcessor& proc;
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     PitchView view { proc };
-    NoteStrip notes { proc };
+    NoteWheel wheel { proc };
     Knob retune, humanize, flex, tracking, a4, natVib, vibRate, vibDepth, vibDelay, vibOnset, transpose, fine, formant, throat, mix, output;
     Choice inputType, key, scale, midiMode, vibShape;
-    Toggle hard, formantLock;
+    Toggle hard, formantLock, live;
+    juce::TextButton useKey;
+    std::array<juce::TextButton, numPages> tabs;
     juce::ComboBox presets;
-    juce::Rectangle<int> tuneArea, corrArea, vibArea, pitchArea, outArea, readArea;
+    juce::Label latency;
+    juce::Rectangle<int> songArea, tuneArea, pageArea, outArea;
+    int page = vibratoPage;
 
     static constexpr int designW = 1240, designH = 720;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PitchCorrectorEditor)
