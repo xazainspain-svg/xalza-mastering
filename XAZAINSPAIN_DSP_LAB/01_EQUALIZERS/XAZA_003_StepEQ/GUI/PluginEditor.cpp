@@ -55,6 +55,7 @@ StepEqEditor::StepEqEditor (StepEqProcessor& p) : AudioProcessorEditor (p), proc
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (curve);
     const char* names[] = { "HIGH-PASS", "FREQ", "GAIN", "SHAPE", "FREQ", "GAIN", "BANDWIDTH", "FREQ", "GAIN", "BANDWIDTH", "FREQ", "GAIN", "BANDWIDTH", "FREQ", "GAIN", "SHAPE", "LOW-PASS" };
     for (size_t i = 0; i < StepEqProcessor::setControls().size(); ++i)
@@ -104,9 +105,9 @@ StepEqEditor::StepEqEditor (StepEqProcessor& p) : AudioProcessorEditor (p), proc
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -143,8 +144,8 @@ void StepEqEditor::copySet()
 
 void StepEqEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 13);
     presets.setBounds (header.removeFromRight (190));
@@ -172,7 +173,7 @@ void StepEqEditor::resized()
     const int layout[17][2] = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 1, 2 }, { 2, 0 }, { 2, 1 }, { 2, 2 }, { 3, 0 }, { 3, 1 }, { 3, 2 }, { 4, 0 }, { 4, 1 }, { 4, 2 }, { 5, 0 }, { 5, 1 }, { 5, 2 }, { 6, 0 } };
     for (size_t i = 0; i < knobs.size(); ++i) place (*knobs[i], cell (layout[i][0], layout[i][1]));
     place (output, cell (7, 0));
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 8), { &knobArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 8), { &knobArea });
 }
 
 void StepEqEditor::timerCallback()
@@ -189,7 +190,7 @@ void StepEqEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH);
+    lnf.paintFace (g, content, fullW, fullH);
 
     panelBox (g, knobArea.toFloat());
     auto inner = knobArea.reduced (6, 4);

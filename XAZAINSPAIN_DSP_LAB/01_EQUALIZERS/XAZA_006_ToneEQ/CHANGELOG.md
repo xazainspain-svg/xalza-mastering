@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Tone EQ
 
+## 1.2.0 — 2026-12-22
+- Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «TUNING GLASS: POINTERS AT THE CENTRE OF THE TONE, *BEFORE* AND *AFTER*».
+- Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.
+
 ## 1.1.0 — 2026-12-22
 - Identidad visual propia: nogal, latón y crema como un equipo de alta fidelidad. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
 - Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.

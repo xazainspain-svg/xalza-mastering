@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 class DualStageCompEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -41,6 +41,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;   // laid out at the design size, scaled as a whole
+    xazaui::Visualizer<DualStageCompProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     Knob s1Thr, s2Thr, s2Ratio, s2Att, s2Rel, output, mix;
     Toggle s1On, s2On;
     Choice colour, stereo;
@@ -54,5 +55,6 @@ private:
     std::array<Point3, DualStageCompProcessor::historySize> hist {};
 
     static constexpr int designW = 960, designH = 520;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DualStageCompEditor)
 };

@@ -54,6 +54,7 @@ void LoudnessAnalyzerProcessor::prepareToPlay (double sampleRate, int)
 
 void LoudnessAnalyzerProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
 {
+    const xazaui::VisualTap::Block visualBlock (visualTap, buffer);
     const int n = buffer.getNumSamples(), chans = jmin (2, getTotalNumInputChannels());
     for (int c = getTotalNumInputChannels(); c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, n);
     if (n == 0 || chans == 0) return;

@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 /** Frequency strip: band regions, draggable crossovers, per-band gain-reduction meters. */
@@ -61,6 +61,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;   // laid out at the design size, scaled as a whole
+    xazaui::Visualizer<MultibandCompProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     BandDisplay display { proc };
     std::array<BandUi, xaza::mbcomp::maxBands> bands;
     Knob knee, detector, link, mix, output;
@@ -72,5 +73,6 @@ private:
     int shownBands = -1;
 
     static constexpr int designW = 1000, designH = 580;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultibandCompEditor)
 };

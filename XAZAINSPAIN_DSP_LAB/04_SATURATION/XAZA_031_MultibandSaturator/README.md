@@ -1,4 +1,4 @@
-# XAZA Multiband Saturator 1.1.0 (catálogo 031)
+# XAZA Multiband Saturator 1.2.0 (catálogo 031)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMs1
 
 Saturación armónica por bandas para mezcla y máster: divide la señal en 2–4 bandas Linkwitz-Riley de 4.º orden (suma plana), satura cada banda con su propia curva, drive, armónicos pares y mezcla, con sobremuestreo y antialiasing ADAA.

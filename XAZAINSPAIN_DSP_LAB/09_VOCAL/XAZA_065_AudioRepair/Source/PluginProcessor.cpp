@@ -81,6 +81,7 @@ void AudioRepairProcessor::prepareToPlay (double sampleRate, int samplesPerBlock
 
 void AudioRepairProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
 {
+    const xazaui::VisualTap::Block visualBlock (visualTap, buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
     const int chans = jmin (2, getTotalNumOutputChannels(), buffer.getNumChannels());

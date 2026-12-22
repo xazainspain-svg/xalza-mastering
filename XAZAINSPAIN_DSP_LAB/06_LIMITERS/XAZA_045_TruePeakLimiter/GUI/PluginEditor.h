@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 class TruePeakLimiterEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -41,6 +41,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;   // laid out at the design size, scaled as a whole
+    xazaui::Visualizer<TruePeakLimiterProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     Knob input, ceiling, release, adaptive, lookahead, link;
     Toggle delta, match;
     Choice os;
@@ -52,5 +53,6 @@ private:
     std::array<Point3, TruePeakLimiterProcessor::historySize> hist {};
 
     static constexpr int designW = 920, designH = 480;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TruePeakLimiterEditor)
 };

@@ -1,4 +1,4 @@
-# XAZA Transparent Comp 1.1.0 (catálogo 011)
+# XAZA Transparent Comp 1.2.0 (catálogo 011)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XTc1
 
 Compresor feed-forward de latencia cero pensado para "pegar" mezclas y másteres sin colorear: curva estática exacta con rodilla suave, detector pico↔RMS, release automático dependiente del programa, filtro paso alto en la cadena lateral y modo Mid/Side.

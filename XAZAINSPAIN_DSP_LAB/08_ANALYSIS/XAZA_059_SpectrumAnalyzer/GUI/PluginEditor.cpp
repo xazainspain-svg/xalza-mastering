@@ -114,6 +114,7 @@ SpectrumAnalyzerEditor::SpectrumAnalyzerEditor (SpectrumAnalyzerProcessor& p) : 
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (display);
     display.setTooltip ("Move the mouse for the nearest peak (frequency, note, sine level). Double-click resets the peak hold.");
 
@@ -159,9 +160,9 @@ SpectrumAnalyzerEditor::SpectrumAnalyzerEditor (SpectrumAnalyzerProcessor& p) : 
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     display.update (false);
     startTimerHz (30);
 }
@@ -174,8 +175,8 @@ SpectrumAnalyzerEditor::~SpectrumAnalyzerEditor()
 
 void SpectrumAnalyzerEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (220));
     header.removeFromRight (12);
@@ -194,7 +195,7 @@ void SpectrumAnalyzerEditor::resized()
     auto t1 = c.removeFromLeft (130), t2 = c.removeFromLeft (170);
     peakHold.setBounds (t1.removeFromTop (30).reduced (2)); t1.removeFromTop (6); longTerm.setBounds (t1.removeFromTop (30).reduced (2));
     resetPeak.setBounds (t2.removeFromTop (30).reduced (2)); t2.removeFromTop (6); resetLong.setBounds (t2.removeFromTop (30).reduced (2));
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &ctlBox });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &ctlBox });
 }
 
 void SpectrumAnalyzerEditor::timerCallback()
@@ -202,14 +203,14 @@ void SpectrumAnalyzerEditor::timerCallback()
     const float v = proc.engine.inputPeakDb.load();
     inPk = v >= inPk ? v : jmax (v, inPk - 1.5f);
     display.update (freeze.getToggleState());
-    repaint (0, 0, designW, 56);
+    repaint (0, 0, fullW, 56);
 }
 
 void SpectrumAnalyzerEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 330);
+    lnf.paintFace (g, content, fullW, fullH, 330);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("FFT analyser  |  audio passes untouched  |  latency 0", 330, 12, 340, 14, Justification::centredLeft);
     g.drawText ("IN " + (inPk <= -119.0f ? String ("-inf") : String (inPk, 1)) + " dBFS peak", 330, 28, 300, 14, Justification::centredLeft);

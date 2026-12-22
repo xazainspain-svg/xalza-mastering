@@ -54,6 +54,7 @@ BassStereoEditor::BassStereoEditor (BassStereoProcessor& p) : AudioProcessorEdit
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (display);
     display.setTooltip ("Per band: stereo width (bar; below 100 % narrower, above wider than the source), measured correlation (marker, -1 left .. +1 right) and side/mid level of the output.");
 
@@ -83,9 +84,9 @@ BassStereoEditor::BassStereoEditor (BassStereoProcessor& p) : AudioProcessorEdit
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -97,8 +98,8 @@ BassStereoEditor::~BassStereoEditor()
 
 void BassStereoEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (220));
     header.removeFromRight (10);
@@ -121,7 +122,7 @@ void BassStereoEditor::resized()
     row (xoBox, { 0, 1, 2 });
     row (widthBox, { 3, 4, 5, 6 });
     row (outBox, { 7 });
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &xoBox, &widthBox, &outBox });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &xoBox, &widthBox, &outBox });
 }
 
 void BassStereoEditor::timerCallback()
@@ -130,14 +131,14 @@ void BassStereoEditor::timerCallback()
     inPk = fall (inPk, proc.engine.inputPeakDb.load());
     outPk = fall (outPk, proc.engine.outputPeakDb.load());
     display.repaint();
-    repaint (0, 0, designW, 56);
+    repaint (0, 0, fullW, 56);
 }
 
 void BassStereoEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 300);
+    lnf.paintFace (g, content, fullW, fullH, 300);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("stereo width per band  |  latency 0", 300, 12, 300, 14, Justification::centredLeft);
     auto pk = [] (float v) { return v <= -119.0f ? String ("-inf") : String (v, 1); };

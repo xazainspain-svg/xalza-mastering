@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <xazadsp/XazaDSP.h>
 #include "BucketDelayEngine.h"
+#include "XazaVisualTap.h"
 
 class BucketDelayProcessor : public juce::AudioProcessor
 {
@@ -40,6 +41,7 @@ public:
     void applyFactoryPreset (int index);
 
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
     xaza::bbd::Settings settings() const;
     double rate() const { return preparedRate; }
     float wetLevelDb() const { return wetLevel.load(); }

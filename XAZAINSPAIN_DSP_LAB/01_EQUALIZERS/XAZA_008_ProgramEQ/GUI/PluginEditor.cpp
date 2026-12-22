@@ -61,6 +61,7 @@ ProgramEqEditor::ProgramEqEditor (ProgramEqProcessor& p) : AudioProcessorEditor 
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (curve);
     setupKnob (lowFreq, "FREQ", "Low section frequency: 20, 30, 60 or 100 Hz.", "lowFreq", lowColour);
     setupKnob (lowBoost, "BOOST", "Low shelf boost (0-10 = 0 to +13.5 dB).", "lowBoost", lowColour);
@@ -78,9 +79,9 @@ ProgramEqEditor::ProgramEqEditor (ProgramEqProcessor& p) : AudioProcessorEditor 
     content.addAndMakeVisible (presets);
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -105,8 +106,8 @@ void ProgramEqEditor::setupKnob (Knob& k, const char* name, const char* tip, con
 
 void ProgramEqEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
     auto body = Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10);
@@ -132,7 +133,7 @@ void ProgramEqEditor::resized()
     auto s = sideArea.reduced (10, 8);
     s.removeFromTop (18);
     place (output, s.removeFromTop (100).reduced (16, 0));
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &lowArea, &boostArea, &attenArea, &sideArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &lowArea, &boostArea, &attenArea, &sideArea });
 }
 
 void ProgramEqEditor::timerCallback()
@@ -149,7 +150,7 @@ void ProgramEqEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH);
+    lnf.paintFace (g, content, fullW, fullH);
     const std::pair<Rectangle<int>, const char*> groups[] = { { lowArea, "LOW" }, { boostArea, "HIGH BOOST" }, { attenArea, "HIGH ATTEN" }, { sideArea, "OUTPUT" } };
     int i = 0;
     for (const auto& [a, name] : groups)

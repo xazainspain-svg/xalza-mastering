@@ -7,6 +7,7 @@ MasterCompEditor::MasterCompEditor (MasterCompProcessor& p) : AudioProcessorEdit
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     setupKnob (threshold, "threshold", "THRESHOLD", "Detector level where compression starts.");
     setupKnob (ratio, "ratio", "RATIO", "1:1 to 20:1.");
     setupKnob (knee, "knee", "KNEE", "Width of the soft knee around the threshold, 0 (hard) to 24 dB.");
@@ -25,9 +26,9 @@ MasterCompEditor::MasterCompEditor (MasterCompProcessor& p) : AudioProcessorEdit
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -68,8 +69,8 @@ void MasterCompEditor::setupChoice (Choice& c, const char* id, const char* tip)
 
 void MasterCompEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (210));
@@ -91,7 +92,7 @@ void MasterCompEditor::resized()
     }
     body.removeFromTop (10);
     meterArea = body;
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
 }
 
 void MasterCompEditor::timerCallback()
@@ -118,7 +119,7 @@ void MasterCompEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 360);
+    lnf.paintFace (g, content, fullW, fullH, 360);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("zero latency, peak + RMS detectors", 360, 20, 260, 16, Justification::centredLeft);
 

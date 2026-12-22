@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 /** Scrolling view (last 2 s): detector band level (grey, relative or absolute) and the reduction applied (amber). */
@@ -34,6 +34,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
+    xazaui::Visualizer<DeEsserProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     ReductionHistory history;
     juce::ComboBox preset, mode, detect;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> modeAtt, detectAtt;
@@ -44,5 +45,6 @@ private:
     float inPk = -120, outPk = -120, red = 0;
 
     static constexpr int designW = 940, designH = 580;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DeEsserEditor)
 };

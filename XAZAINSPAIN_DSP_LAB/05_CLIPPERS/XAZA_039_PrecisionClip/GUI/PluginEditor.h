@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 class PrecisionClipEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -40,6 +40,7 @@ private:
     PrecisionClipProcessor& proc;
     xazaui::LookAndFeel lnf;
     juce::Component content;   // laid out at the design size, scaled as a whole
+    xazaui::Visualizer<PrecisionClipProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     Knob input, ceiling, knee, asym, output, mix;
     Toggle adaa, delta, match, guard;
     Choice curve, os, stereo;
@@ -49,5 +50,6 @@ private:
     std::array<float, PrecisionClipProcessor::historySize> hist {};
 
     static constexpr int designW = 900, designH = 470;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PrecisionClipEditor)
 };

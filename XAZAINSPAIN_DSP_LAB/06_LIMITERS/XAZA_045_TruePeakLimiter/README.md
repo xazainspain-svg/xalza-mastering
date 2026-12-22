@@ -1,4 +1,4 @@
-# XAZA True Peak Limiter 1.1.0 (catálogo 045)
+# XAZA True Peak Limiter 1.2.0 (catálogo 045)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XTp1
 
 Limitador de picos con lookahead y techo garantizado en **true peak** (incluye los picos entre muestras), para la última etapa de un máster.

@@ -2,6 +2,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "BassStereoEngine.h"
+#include "XazaVisualTap.h"
 
 class BassStereoProcessor : public juce::AudioProcessor
 {
@@ -42,6 +43,7 @@ public:
     xaza::bst::Params readParams() const;
 
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
     xaza::bst::Engine engine;
 
 private:

@@ -101,6 +101,7 @@ PlateReverbEditor::PlateReverbEditor (PlateReverbProcessor& p) : AudioProcessorE
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (decayView);
     content.addAndMakeVisible (earlyView);
     setupChoice (plate, "PLATE", "Large: longer tank, slower modal density. Small: shorter tank, tighter and brighter.", "plate");
@@ -122,9 +123,9 @@ PlateReverbEditor::PlateReverbEditor (PlateReverbProcessor& p) : AudioProcessorE
     content.addAndMakeVisible (presets);
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (20);
 }
 
@@ -161,8 +162,8 @@ void PlateReverbEditor::setupChoice (Choice& c, const char* name, const char* ti
 
 void PlateReverbEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (200));
     header.removeFromRight (20);
@@ -188,7 +189,7 @@ void PlateReverbEditor::resized()
     row (toneArea, { &bass, &damping, &dampFreq });
     row (motionArea, { &modulation, &width });
     row (outArea, { &mix, &output });
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &spaceArea, &toneArea, &motionArea, &outArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &spaceArea, &toneArea, &motionArea, &outArea });
 }
 
 void PlateReverbEditor::timerCallback()
@@ -202,7 +203,7 @@ void PlateReverbEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH);
+    lnf.paintFace (g, content, fullW, fullH);
     const std::pair<Rectangle<int>, const char*> groups[] = { { spaceArea, "PLATE" }, { toneArea, "DAMPER" }, { motionArea, "MOTION / IMAGE" }, { outArea, "OUTPUT" } };
     int i = 0;
     for (const auto& [a, name] : groups)

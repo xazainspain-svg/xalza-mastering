@@ -124,6 +124,7 @@ MultibandSaturatorEditor::MultibandSaturatorEditor (MultibandSaturatorProcessor&
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (display);
     display.setTooltip ("Drag a vertical line to move a crossover. Bars: how hard each band is driven into its curve (it changes colour above 0 dBFS).");
     for (int b = 0; b < xaza::mbsat::maxBands; ++b)
@@ -152,9 +153,9 @@ MultibandSaturatorEditor::MultibandSaturatorEditor (MultibandSaturatorProcessor&
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -195,8 +196,8 @@ void MultibandSaturatorEditor::setupChoice (Choice& c, const String& id, const S
 
 void MultibandSaturatorEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 13);
     presets.setBounds (header.removeFromRight (200));
@@ -248,7 +249,7 @@ void MultibandSaturatorEditor::resized()
     }
     std::vector<Rectangle<int>*> blocks { &meterArea };
     for (auto& u : bands) { blocks.push_back (&u.area); blocks.push_back (&u.curve); }
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), blocks);
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), blocks);
 }
 
 void MultibandSaturatorEditor::timerCallback()
@@ -278,7 +279,7 @@ void MultibandSaturatorEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 360);
+    lnf.paintFace (g, content, fullW, fullH, 360);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("latency " + String (proc.getLatencySamples()) + " samples", 360, 20, 160, 16, Justification::centredLeft);
 

@@ -7,6 +7,7 @@ TubeOptoCompEditor::TubeOptoCompEditor (TubeOptoCompProcessor& p) : AudioProcess
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     setupKnob (threshold, "threshold", "THRESHOLD", "RMS level (5 ms) where compression starts; fixed 10 dB soft knee.");
     setupKnob (ratio, "ratio", "RATIO", "1.5:1 to 10:1.");
     setupKnob (attack, "attack", "ATTACK", "Attack time constant.");
@@ -24,9 +25,9 @@ TubeOptoCompEditor::TubeOptoCompEditor (TubeOptoCompProcessor& p) : AudioProcess
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -67,8 +68,8 @@ void TubeOptoCompEditor::setupChoice (Choice& c, const char* id, const char* tip
 
 void TubeOptoCompEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (210));
@@ -97,7 +98,7 @@ void TubeOptoCompEditor::resized()
     }
     body.removeFromTop (10);
     meterArea = body;
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
 }
 
 void TubeOptoCompEditor::timerCallback()
@@ -125,7 +126,7 @@ void TubeOptoCompEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 300);
+    lnf.paintFace (g, content, fullW, fullH, 300);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("latency " + String (proc.latencySamples()) + " samples", 300, 20, 160, 16, Justification::centredLeft);
 

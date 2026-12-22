@@ -1,4 +1,4 @@
-# XAZA Dual Stage Comp 1.1.0 (catálogo 013)
+# XAZA Dual Stage Comp 1.2.0 (catálogo 013)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XDc1
 
 Compresor de mastering de dos etapas en serie con comportamiento distinto y color de salida opcional. Etapa 1 lenta (RMS, recuperación que depende de cuánto duró el nivel alto) y etapa 2 rápida (pico, ratios escalonados). Latencia 47 muestras (constante, comunicada al host). Diseño propio: no se modela ningún circuito ni se copia aspecto, nombres o presets.

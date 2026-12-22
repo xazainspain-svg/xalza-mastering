@@ -16,6 +16,7 @@ LoudnessAnalyzerEditor::LoudnessAnalyzerEditor (LoudnessAnalyzerProcessor& p) : 
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     if (auto* c = dynamic_cast<AudioParameterChoice*> (proc.state.getParameter ("target"))) target.addItemList (c->choices, 1);
     target.setTooltip ("Delivery target. Streaming values are the platforms' published normalisation levels (they can change); EBU R128 and ATSC A/85 are broadcast standards.");
     targetAtt = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.state, "target", target);
@@ -43,9 +44,9 @@ LoudnessAnalyzerEditor::LoudnessAnalyzerEditor (LoudnessAnalyzerProcessor& p) : 
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (20);
 }
 
@@ -57,8 +58,8 @@ LoudnessAnalyzerEditor::~LoudnessAnalyzerEditor()
 
 void LoudnessAnalyzerEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     resetOnPlay.setBounds (header.removeFromRight (124));
     header.removeFromRight (6);
@@ -80,7 +81,7 @@ void LoudnessAnalyzerEditor::resized()
     customLufs.setBounds (custom.removeFromTop (26).withTrimmedLeft (54));
     custom.removeFromTop (4);
     customTp.setBounds (custom.removeFromTop (26).withTrimmedLeft (54));
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &mainArea, &targetArea, &meterArea, &historyArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &mainArea, &targetArea, &meterArea, &historyArea });
 }
 
 void LoudnessAnalyzerEditor::timerCallback()
@@ -109,7 +110,7 @@ void LoudnessAnalyzerEditor::paint (Graphics& g)
     const auto t = proc.currentTarget();
 
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 300);
+    lnf.paintFace (g, content, fullW, fullH, 300);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("BS.1770 / R128  |  0 latency", 300, 20, 200, 16, Justification::centredLeft);
 

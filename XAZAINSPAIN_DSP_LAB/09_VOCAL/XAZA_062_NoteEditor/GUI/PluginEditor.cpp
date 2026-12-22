@@ -208,6 +208,7 @@ NoteEditorEditor::NoteEditorEditor (NoteEditorProcessor& p) : AudioProcessorEdit
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (view);
     setupKnob (centreK, "PITCH CENTRE", "Moves every note that you have not moved toward the nearest semitone (0-100 %).", "centre", xazaui::green);
     setupKnob (driftK, "PITCH DRIFT", "Removes the slow wander of the pitch inside each note (vibrato stays).", "drift", xazaui::green);
@@ -251,9 +252,9 @@ NoteEditorEditor::NoteEditorEditor (NoteEditorProcessor& p) : AudioProcessorEdit
     content.addAndMakeVisible (presets);
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     view.fitToTake();
     startTimerHz (30);
 }
@@ -286,8 +287,8 @@ void NoteEditorEditor::setupKnob (Knob& k, const char* name, const char* tip, co
 
 void NoteEditorEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (200));
     header.removeFromRight (16);
@@ -318,7 +319,7 @@ void NoteEditorEditor::resized()
     auto r3 = row(); clearTake.setBounds (r3.removeFromLeft (r3.getWidth() / 2 - 3));
     auto in = infoArea.reduced (10, 8); in.removeFromTop (22);
     inputTypeLabel.setBounds (in.removeFromTop (14)); inputType.setBounds (in.removeFromTop (26).removeFromLeft (180));
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &corrArea, &voiceArea, &takeArea, &infoArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &corrArea, &voiceArea, &takeArea, &infoArea });
 }
 
 void NoteEditorEditor::timerCallback()
@@ -332,7 +333,7 @@ void NoteEditorEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH);
+    lnf.paintFace (g, content, fullW, fullH);
     const std::pair<Rectangle<int>, const char*> groups[] = { { corrArea, "CORRECTION (ALL NOTES)" }, { voiceArea, "VOICE / OUTPUT" }, { takeArea, "NOTES" }, { infoArea, "INFO" } };
     int i = 0;
     for (const auto& [a, name] : groups)

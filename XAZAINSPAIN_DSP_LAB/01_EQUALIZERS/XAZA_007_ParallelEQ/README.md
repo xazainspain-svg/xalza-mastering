@@ -1,4 +1,4 @@
-# XAZA Parallel EQ 1.1.0 (catálogo 007)
+# XAZA Parallel EQ 1.2.0 (catálogo 007)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPa1
 
 EQ de mastering de 4 bandas conectadas en paralelo, como en una red pasiva: cada banda filtra la entrada y se suma, así que las bandas vecinas se influyen entre sí (dos realces cercanos no se suman como en serie; un realce y un corte en la misma zona se compensan en parte; las estanterías con Q alto tienen joroba y valle). Filtros paso alto y paso bajo de 12 dB/oct. Fase mínima, latencia 0. Diseño propio: no se copia código, aspecto, marca ni presets de ningún producto.

@@ -171,6 +171,7 @@ void PrecisionEqProcessor::prepareToPlay (double sampleRate, int samplesPerBlock
 
 void PrecisionEqProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
 {
+    const xazaui::VisualTap::Block visualBlock (visualTap, buffer);
     const struct Busy { std::atomic<bool>& f; explicit Busy (std::atomic<bool>& x) : f (x) { f = true; } ~Busy() { f = false; } } busy { isProcessing };
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples(), chans = jmin (2, buffer.getNumChannels());

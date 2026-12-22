@@ -1,4 +1,4 @@
-# XAZA Prototype EQ 1.1.0 (catálogo 005)
+# XAZA Prototype EQ 1.2.0 (catálogo 005)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPt1
 
 EQ paramétrico de mastering de 8 bandas en el que los cortes se eligen por prototipo de filtro: Butterworth, Bessel, Chebyshev (0,5 dB) o Linkwitz-Riley, de 6 a 48 dB/oct. Cada banda puede ir a Stereo, Left, Right, Mid o Side. Fase mínima, latencia 0. Diseño propio: no se copia código, aspecto, marca ni presets de ningún producto.

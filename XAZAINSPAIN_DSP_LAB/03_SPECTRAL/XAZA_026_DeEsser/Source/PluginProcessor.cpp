@@ -81,6 +81,7 @@ void DeEsserProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 
 void DeEsserProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
 {
+    const xazaui::VisualTap::Block visualBlock (visualTap, buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples(), chans = jmin (2, buffer.getNumChannels());
     for (int c = getTotalNumInputChannels(); c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, n);

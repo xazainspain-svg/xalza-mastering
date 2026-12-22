@@ -1,4 +1,4 @@
-# XAZA Tape Stage 1.1.0 (catálogo 033)
+# XAZA Tape Stage 1.2.0 (catálogo 033)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XTa1
 
 Etapa de saturación estilo cinta para buses de mezcla y mastering: preénfasis de agudos antes de la curva y su inverso exacto después (los agudos saturan antes que los graves), realce de graves (head bump) y pérdida de agudos según la velocidad, y un control de bias que inclina el brillo. Ganancia de pequeña señal 1: Input decide cuánto se satura, no el volumen. Sobremuestreo 8x (4x a 96 kHz, 2x a 192 kHz) con ADAA. Sin ruido, sin wow/flutter. Diseño propio: no se copia código, circuito, aspecto, marca ni presets de ningún producto.

@@ -2,6 +2,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "AirExciterEngine.h"
+#include "XazaVisualTap.h"
 
 class AirExciterProcessor : public juce::AudioProcessor
 {
@@ -41,6 +42,7 @@ public:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
     xaza::axc::Params readParams() const;
 
     xaza::axc::Engine engine;

@@ -123,6 +123,7 @@ void ParallelDynEqProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
 
 void ParallelDynEqProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
 {
+    const xazaui::VisualTap::Block visualBlock (visualTap, buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples(), chans = jmin (2, getMainBusNumOutputChannels());
     auto scBus = getBusCount (true) > 1 && getBus (true, 1)->isEnabled() ? getBusBuffer (buffer, true, 1) : AudioBuffer<float>();

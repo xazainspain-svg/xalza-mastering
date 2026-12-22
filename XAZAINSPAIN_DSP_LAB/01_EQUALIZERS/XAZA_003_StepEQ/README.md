@@ -1,4 +1,4 @@
-# XAZA Step EQ 1.1.0 (catálogo 003)
+# XAZA Step EQ 1.2.0 (catálogo 003)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XSt1
 
 EQ de mastering con todos los controles por pasos fijos (recall exacto entre sesiones y entre canales): filtro paso alto, estantería grave, tres campanas solapadas (Low / Mid / High), estantería aguda y filtro paso bajo. Dos juegos de ajustes A y B: Linked, Dual L/R o Mid/Side. Fase mínima, latencia 0. Diseño propio: no se copia código, aspecto, marca ni presets de ningún producto.

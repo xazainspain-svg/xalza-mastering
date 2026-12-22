@@ -7,6 +7,7 @@ VocalLevelerEditor::VocalLevelerEditor (VocalLevelerProcessor& p) : AudioProcess
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     setupKnob (gate, "gate", "GATE", "Downward expander: below this RMS level the gain falls 3 dB per dB (max 40 dB). Fully left = off.");
     setupKnob (comp, "comp", "COMPRESSION", "One control: lowers the threshold (0 to -36 dBFS RMS) and raises the ratio (1:1 to 6:1).");
     setupKnob (ceiling, "ceiling", "CEILING", "Look-ahead peak ceiling (2 ms): the sample peak never exceeds this value.");
@@ -22,9 +23,9 @@ VocalLevelerEditor::VocalLevelerEditor (VocalLevelerProcessor& p) : AudioProcess
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -65,8 +66,8 @@ void VocalLevelerEditor::setupChoice (Choice& c, const char* id, const char* tip
 
 void VocalLevelerEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (210));
@@ -92,7 +93,7 @@ void VocalLevelerEditor::resized()
     }
     body.removeFromTop (10);
     meterArea = body;
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
 }
 
 void VocalLevelerEditor::timerCallback()
@@ -121,7 +122,7 @@ void VocalLevelerEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 250);
+    lnf.paintFace (g, content, fullW, fullH, 250);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("gate, comp, ceiling", 250, 20, 110, 16, Justification::centredLeft);
 

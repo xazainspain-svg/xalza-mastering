@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 class OptoCompEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -41,6 +41,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;   // laid out at the design size, scaled as a whole
+    xazaui::Visualizer<OptoCompProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     Knob peakred, gain, schpf, mix;
     Choice mode;
     float needle = 0.0f;   // displayed gain reduction of the needle meter (300 ms integration)
@@ -52,5 +53,6 @@ private:
     std::array<Point3, OptoCompProcessor::historySize> hist {};
 
     static constexpr int designW = 960, designH = 520;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (OptoCompEditor)
 };

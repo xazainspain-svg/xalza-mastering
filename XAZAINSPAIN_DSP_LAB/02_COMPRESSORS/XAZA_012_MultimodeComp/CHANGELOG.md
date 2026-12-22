@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Multimode Comp
 
+## 1.2.0 — 2026-12-22
+- Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «SIX MEASUREMENTS, ONE SHAPE; THE LIT FACE IS THE MODE».
+- Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.
+
 ## 1.1.0 — 2026-12-22
 - Identidad visual propia: hexágono de tres caras, una por modo. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
 - Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.

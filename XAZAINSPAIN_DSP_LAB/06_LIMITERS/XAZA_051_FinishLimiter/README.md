@@ -1,4 +1,4 @@
-# XAZA Finish Limiter 1.1.0 (catálogo 051)
+# XAZA Finish Limiter 1.2.0 (catálogo 051)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XFl1
 
 Limitador de etapa final: Enhance opcional (sube despacio los pasajes flojos para dar densidad), limitador de lookahead de pico de muestra y reducción de palabra de salida con dither TPDF y noise shaping opcional. Diseño propio, inspiración solo funcional (catálogo 051): no se copia código, aspecto, marca ni presets de ningún producto.

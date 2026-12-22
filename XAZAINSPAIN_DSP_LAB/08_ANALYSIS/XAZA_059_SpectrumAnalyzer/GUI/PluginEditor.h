@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 /** Log-frequency spectrum: averaged curve (filled), peak hold, long-term curve, cursor readout.
@@ -49,6 +49,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
+    xazaui::Visualizer<SpectrumAnalyzerProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     SpectrumDisplay display;
     juce::ComboBox preset;
     std::array<Combo, 4> combos;   // fft, smoothing, channel, range
@@ -60,5 +61,6 @@ private:
     float inPk = -120;
 
     static constexpr int designW = 1000, designH = 600;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SpectrumAnalyzerEditor)
 };

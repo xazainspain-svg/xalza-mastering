@@ -1,4 +1,4 @@
-# XAZA Band Maximizer 1.1.0 (catálogo 048)
+# XAZA Band Maximizer 1.2.0 (catálogo 048)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XBm1
 
 Maximizador de sonoridad que limita en seis bandas antes de un limitador final de pico de muestra. Así, un pico fuerte de graves no baja todo el espectro. Diseño propio, inspiración solo funcional (catálogo 048): no se copia código, aspecto, marca ni presets de ningún producto.

@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 
@@ -40,6 +40,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;   // laid out at the design size, scaled as a whole
+    xazaui::Visualizer<StepEqProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     CurveView curve { proc };
     std::vector<std::unique_ptr<Knob>> knobs;   // StepEqProcessor::setControls() order
     Knob output;
@@ -51,5 +52,6 @@ private:
     int selected = 0;
 
     static constexpr int designW = 960, designH = 520;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (StepEqEditor)
 };

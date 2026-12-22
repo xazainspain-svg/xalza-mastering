@@ -3,7 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_dsp/juce_dsp.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 namespace xazaui { juce::Colour bandColour (int band); }
 
@@ -89,6 +89,7 @@ private:
     PrecisionEqProcessor& proc;
     xazaui::LookAndFeel lnf;
     juce::Component content;   // laid out at the design size, scaled as a whole
+    xazaui::Visualizer<PrecisionEqProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     juce::TooltipWindow tooltips { this, 500 };
     EqGraph graph;
     BandPanel panel;
@@ -112,4 +113,5 @@ private:
 
     juce::Rectangle<int> graphArea, barArea, resoArea, meterArea;
     static constexpr int designW = 1180, designH = 640;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
 };

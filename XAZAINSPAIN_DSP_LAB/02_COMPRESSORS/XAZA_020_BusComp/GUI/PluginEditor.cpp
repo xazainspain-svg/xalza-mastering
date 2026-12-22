@@ -7,6 +7,7 @@ BusCompEditor::BusCompEditor (BusCompProcessor& p) : AudioProcessorEditor (p), p
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     setupKnob (threshold, "threshold", "THRESHOLD", "Level where compression starts.");
     setupKnob (ratio, "ratio", "RATIO", "Stepped ratio: 1.5, 2, 4 or 10 to 1 (in Feedback mode the effective ratio is 2 - 1/R).");
     setupKnob (attack, "attack", "ATTACK", "Stepped attack, 0.1 to 30 ms. Slower lets more of the transients through.");
@@ -23,9 +24,9 @@ BusCompEditor::BusCompEditor (BusCompProcessor& p) : AudioProcessorEditor (p), p
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -66,8 +67,8 @@ void BusCompEditor::setupChoice (Choice& c, const char* id, const char* tip)
 
 void BusCompEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (210));
@@ -91,7 +92,7 @@ void BusCompEditor::resized()
     }
     body.removeFromTop (10);
     meterArea = body;
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
 }
 
 void BusCompEditor::timerCallback()
@@ -118,7 +119,7 @@ void BusCompEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 360);
+    lnf.paintFace (g, content, fullW, fullH, 360);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("zero latency", 360, 20, 200, 16, Justification::centredLeft);
 

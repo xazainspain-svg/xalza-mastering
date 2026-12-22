@@ -89,6 +89,7 @@ AudioRepairEditor::AudioRepairEditor (AudioRepairProcessor& p) : AudioProcessorE
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (spectrum);
     setupToggle (declipOn, "DE-CLIP", "Redraws runs of samples stuck at the clip level.", "declip");
     setupKnob (clipLevel, "CLIP LEVEL", "Level at which the recording clipped. Runs of 2 or more samples at or above it are redrawn.", "clipLevel", clipColour);
@@ -121,9 +122,9 @@ AudioRepairEditor::AudioRepairEditor (AudioRepairProcessor& p) : AudioProcessorE
     content.addAndMakeVisible (presets);
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -164,8 +165,8 @@ void AudioRepairEditor::setupChoice (Choice& c, const char* tip, const String& p
 
 void AudioRepairEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (200));
     header.removeFromRight (16);
@@ -193,7 +194,7 @@ void AudioRepairEditor::resized()
         a.removeFromTop (14); clearProfile.setBounds (a.removeFromTop (26).removeFromRight (140));
     }
     { auto a = inner (outArea); place (output, a.removeFromLeft (100).removeFromTop (120)); }
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &clipArea, &clickArea, &humArea, &noiseArea, &outArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &clipArea, &clickArea, &humArea, &noiseArea, &outArea });
 }
 
 void AudioRepairEditor::timerCallback()
@@ -206,7 +207,7 @@ void AudioRepairEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH);
+    lnf.paintFace (g, content, fullW, fullH);
     const std::pair<Rectangle<int>, const char*> groups[] = { { clipArea, "CLIPPING" }, { clickArea, "CLICKS" }, { humArea, "HUM" }, { noiseArea, "NOISE" }, { outArea, "OUTPUT" } };
     int i = 0;
     for (const auto& [a, name] : groups)

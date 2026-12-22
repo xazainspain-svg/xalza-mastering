@@ -103,6 +103,7 @@ MonitorCalibratorEditor::MonitorCalibratorEditor (MonitorCalibratorProcessor& p)
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (curve);
     setupKnob (amount, "AMOUNT", "How much of the correction is applied (0-100 %).", "amount", xazaui::green);
     setupKnob (maxBoost, "MAX BOOST", "Largest boost allowed (dips from room cancellations should not be filled; 0-12 dB).", "maxboost", xazaui::green);
@@ -134,9 +135,9 @@ MonitorCalibratorEditor::MonitorCalibratorEditor (MonitorCalibratorProcessor& p)
     content.addAndMakeVisible (presets);
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     curve.update();
     startTimerHz (30);
 }
@@ -187,8 +188,8 @@ void MonitorCalibratorEditor::setupChoice (Choice& c, const char* name, const ch
 
 void MonitorCalibratorEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (200));
     header.removeFromRight (12);
@@ -219,7 +220,7 @@ void MonitorCalibratorEditor::resized()
     s.removeFromTop (22);
     enabled.setBounds (s.removeFromTop (30)); s.removeFromTop (6);
     safeGain.setBounds (s.removeFromTop (30));
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &shapeArea, &rangeArea, &sideArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &shapeArea, &rangeArea, &sideArea });
 }
 
 void MonitorCalibratorEditor::timerCallback()
@@ -230,14 +231,14 @@ void MonitorCalibratorEditor::timerCallback()
     outPk = fall (outPk, m.outPeakDb.load());
     curve.update();
     repaint (sideArea.transformedBy (content.getTransform()));
-    repaint (0, 0, designW, 56);
+    repaint (0, 0, fullW, 56);
 }
 
 void MonitorCalibratorEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 360);
+    lnf.paintFace (g, content, fullW, fullH, 360);
     const auto name = proc.measurementName();
     g.setColour (name.isEmpty() ? dim : text); g.setFont (xazaui::uiFont (12.0f));
     g.drawText (status.isNotEmpty() ? status : (name.isEmpty() ? String ("No measurement") : "Measurement: " + name), 360, 18, 360, 20, Justification::centredLeft);

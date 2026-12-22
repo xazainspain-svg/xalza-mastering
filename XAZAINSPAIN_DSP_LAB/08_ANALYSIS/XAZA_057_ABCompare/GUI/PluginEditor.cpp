@@ -100,6 +100,7 @@ ABCompareEditor::ABCompareEditor (ABCompareProcessor& p) : AudioProcessorEditor 
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (display);
     display.setTooltip ("Spectrum of the mix (A) and of the reference after the level match (B); below, their difference.");
 
@@ -146,9 +147,9 @@ ABCompareEditor::ABCompareEditor (ABCompareProcessor& p) : AudioProcessorEditor 
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     display.update();
     startTimerHz (30);
 }
@@ -169,8 +170,8 @@ void ABCompareEditor::setListen (int side)
 
 void ABCompareEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (220));
 
@@ -191,7 +192,7 @@ void ABCompareEditor::resized()
     c.removeFromLeft (10);
     for (auto& kn : knobs) { auto col = c.removeFromLeft (120); col.removeFromTop (16); kn.s.setBounds (col); }
     resetButton.setBounds (meterBox.getX() + 14, meterBox.getBottom() - 40, meterBox.getWidth() - 28, 28);
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &meterBox, &ctlBox });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &meterBox, &ctlBox });
 }
 
 void ABCompareEditor::timerCallback()
@@ -199,14 +200,14 @@ void ABCompareEditor::timerCallback()
     const bool b = proc.state.getRawParameterValue ("listen")->load() > 0.5f;
     aButton.setToggleState (! b, dontSendNotification); bButton.setToggleState (b, dontSendNotification);
     display.update();
-    repaint (meterBox.transformedBy (content.getTransform())); repaint (0, 0, designW, 56);
+    repaint (meterBox.transformedBy (content.getTransform())); repaint (0, 0, fullW, 56);
 }
 
 void ABCompareEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 260);
+    lnf.paintFace (g, content, fullW, fullH, 260);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("A = main input (mix)  |  B = sidechain (reference)  |  latency 0", 260, 12, 420, 14, Justification::centredLeft);
     const bool ref = proc.engine.referencePresent.load();

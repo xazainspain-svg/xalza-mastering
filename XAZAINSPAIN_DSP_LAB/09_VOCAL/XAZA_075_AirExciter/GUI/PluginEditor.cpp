@@ -80,6 +80,7 @@ AirExciterEditor::AirExciterEditor (AirExciterProcessor& p) : AudioProcessorEdit
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (display);
     content.addAndMakeVisible (meter);
     display.setTooltip ("Solid line: boost applied now. Dashed: the boost as set, before the dynamic back-off.");
@@ -109,9 +110,9 @@ AirExciterEditor::AirExciterEditor (AirExciterProcessor& p) : AudioProcessorEdit
     }
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -123,8 +124,8 @@ AirExciterEditor::~AirExciterEditor()
 
 void AirExciterEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (200));
 
@@ -148,7 +149,7 @@ void AirExciterEditor::resized()
     row (toneBox, { 0, 1, 2, 3 });
     row (adaptBox, { 4, 5 });
     row (outBox, { 6, 7, 8 });
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &meterBox, &toneBox, &adaptBox, &outBox });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &meterBox, &toneBox, &adaptBox, &outBox });
 }
 
 void AirExciterEditor::timerCallback()
@@ -157,14 +158,14 @@ void AirExciterEditor::timerCallback()
     inPk = fall (inPk, proc.engine.inputPeakDb.load());
     outPk = fall (outPk, proc.engine.outputPeakDb.load());
     display.repaint(); meter.repaint();
-    repaint (0, 0, designW, 56);
+    repaint (0, 0, fullW, 56);
 }
 
 void AirExciterEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 300);
+    lnf.paintFace (g, content, fullW, fullH, 300);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("dynamic high-frequency air  |  latency 0", 300, 12, 300, 14, Justification::centredLeft);
     auto pk = [] (float v) { return v <= -119.0f ? String ("-inf") : String (v, 1); };

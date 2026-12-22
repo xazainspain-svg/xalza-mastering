@@ -78,6 +78,7 @@ MultibandImagerEditor::MultibandImagerEditor (MultibandImagerProcessor& p) : Aud
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (display);
     display.setTooltip ("Per band: width of the existing side (bar; below 100 % narrower, above wider), mono-compatible widening (hatched, on top) and measured correlation. Right: output vector scope.");
 
@@ -104,9 +105,9 @@ MultibandImagerEditor::MultibandImagerEditor (MultibandImagerProcessor& p) : Aud
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -118,8 +119,8 @@ MultibandImagerEditor::~MultibandImagerEditor()
 
 void MultibandImagerEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (230));
 
@@ -140,7 +141,7 @@ void MultibandImagerEditor::resized()
     row (xoBox, { 0, 1, 2 }, 40);
     row (bandBox, { 3, 4, 5, 6, 7, 8, 9, 10 }, 40);
     row (outBox, { 11, 12 }, 40);
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &xoBox, &bandBox, &outBox });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &xoBox, &bandBox, &outBox });
 }
 
 void MultibandImagerEditor::timerCallback()
@@ -149,14 +150,14 @@ void MultibandImagerEditor::timerCallback()
     inPk = fall (inPk, proc.engine.inputPeakDb.load());
     outPk = fall (outPk, proc.engine.outputPeakDb.load());
     display.repaint();
-    repaint (0, 0, designW, 56);
+    repaint (0, 0, fullW, 56);
 }
 
 void MultibandImagerEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 330);
+    lnf.paintFace (g, content, fullW, fullH, 330);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("4-band width + mono-compatible widening  |  latency 0", 330, 12, 340, 14, Justification::centredLeft);
     auto pk = [] (float v) { return v <= -119.0f ? String ("-inf") : String (v, 1); };

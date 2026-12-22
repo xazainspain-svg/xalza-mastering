@@ -79,6 +79,7 @@ ResonanceSuppressorEditor::ResonanceSuppressorEditor (ResonanceSuppressorProcess
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (display);
     display.setTooltip ("Shape at the bottom: input spectrum. From the top: reduction applied right now (line = recent maximum), 0 to -24 dB. Thin line: the largest cut allowed at each frequency (Depth shaped by Low / High / Tilt).");
 
@@ -119,9 +120,9 @@ ResonanceSuppressorEditor::ResonanceSuppressorEditor (ResonanceSuppressorProcess
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -133,8 +134,8 @@ ResonanceSuppressorEditor::~ResonanceSuppressorEditor()
 
 void ResonanceSuppressorEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (200));
     header.removeFromRight (12);
@@ -163,7 +164,7 @@ void ResonanceSuppressorEditor::resized()
     row (timeBox, { 4, 5 });
     row (rangeBox, { 6, 7, 8 });
     row (outBox, { 9, 10 });
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &mainBox, &timeBox, &rangeBox, &outBox });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &mainBox, &timeBox, &rangeBox, &outBox });
 }
 
 void ResonanceSuppressorEditor::timerCallback()
@@ -181,7 +182,7 @@ void ResonanceSuppressorEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 340);
+    lnf.paintFace (g, content, fullW, fullH, 340);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     const double ms = 1000.0 * proc.getLatencySamples() / jmax (1.0, proc.getSampleRate());
     g.drawText ("dynamic spectral  |  latency " + String (proc.getLatencySamples()) + " smp (" + String (ms, 1) + " ms)", 340, 12, 260, 14, Justification::centredLeft);

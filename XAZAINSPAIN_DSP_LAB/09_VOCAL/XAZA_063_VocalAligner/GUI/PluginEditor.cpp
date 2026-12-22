@@ -147,6 +147,7 @@ VocalAlignerEditor::VocalAlignerEditor (VocalAlignerProcessor& p) : AudioProcess
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (view);
     setupKnob (amount, "ALIGNMENT", "How much of the timing correction is applied (0 % = dub unchanged).", "amount", xazaui::green);
     setupKnob (smoothing, "SMOOTHING", "Length over which the timing map is smoothed: short = tight, long = natural.", "smoothing", xazaui::green);
@@ -181,9 +182,9 @@ VocalAlignerEditor::VocalAlignerEditor (VocalAlignerProcessor& p) : AudioProcess
     content.addAndMakeVisible (presets);
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     view.fitToTake();
     startTimerHz (30);
 }
@@ -209,8 +210,8 @@ void VocalAlignerEditor::setupKnob (Knob& k, const char* name, const char* tip, 
 
 void VocalAlignerEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (200));
     header.removeFromRight (16);
@@ -235,7 +236,7 @@ void VocalAlignerEditor::resized()
     auto o = outArea.reduced (6, 6); o.removeFromTop (20); place (output, o);
     auto t = takeArea.reduced (10, 8); t.removeFromTop (26);
     realign.setBounds (t.removeFromTop (34)); t.removeFromTop (10); clearTake.setBounds (t.removeFromTop (34));
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &alignArea, &outArea, &takeArea, &infoArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &alignArea, &outArea, &takeArea, &infoArea });
 }
 
 void VocalAlignerEditor::timerCallback()
@@ -249,7 +250,7 @@ void VocalAlignerEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH);
+    lnf.paintFace (g, content, fullW, fullH);
     const std::pair<Rectangle<int>, const char*> groups[] = { { alignArea, "ALIGNMENT" }, { outArea, "OUTPUT" }, { takeArea, "TAKE" }, { infoArea, "INFO" } };
     int i = 0;
     for (const auto& [a, name] : groups)

@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 
@@ -42,6 +42,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
+    xazaui::Visualizer<ProgramEqProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     CurveView curve { proc };
     Knob lowFreq, lowBoost, lowAtten, highFreq, bandwidth, highBoost, attenFreq, highAtten, output;
     juce::ComboBox presets;
@@ -49,5 +50,6 @@ private:
     float inPeak = -120.0f, outPk = -120.0f;
 
     static constexpr int designW = 960, designH = 540;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ProgramEqEditor)
 };

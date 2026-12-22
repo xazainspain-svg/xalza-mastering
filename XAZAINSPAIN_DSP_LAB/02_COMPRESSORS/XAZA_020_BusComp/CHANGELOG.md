@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Bus Comp
 
+## 1.2.0 — 2026-12-22
+- Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «FIVE LINES, ONE STATION: THE REDUCTION BRINGS THE TRAINS TOGETHER».
+- Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.
+
 ## 1.1.0 — 2026-12-22
 - Identidad visual propia: plano de metro: varias líneas que llegan a una sola. Panel, mandos, medidor, letra, emblema y distribución definidos en `GUI/Identity.h`.
 - Las leyendas de las gráficas llevan el color de su curva en vez de nombrarlo. Repintado parcial correcto con la ventana reescalada.

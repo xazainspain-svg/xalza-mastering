@@ -1,4 +1,4 @@
-# XAZA Bus Comp 1.1.0 (catálogo 020)
+# XAZA Bus Comp 1.2.0 (catálogo 020)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XBc1
 
 Compresor de bus estéreo con controles escalonados, detector enlazado y release automático. Diseño propio: no se modela ningún circuito. Latencia 0.

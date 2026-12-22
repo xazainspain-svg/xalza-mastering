@@ -2,6 +2,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "StereoWidenerEngine.h"
+#include "XazaVisualTap.h"
 
 class StereoWidenerProcessor : public juce::AudioProcessor
 {
@@ -42,6 +43,7 @@ public:
     xaza::wide::Params readParams() const;
 
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
     xaza::wide::Engine engine;
 
 private:

@@ -2,6 +2,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "LoudnessAnalyzerEngine.h"
+#include "XazaVisualTap.h"
 
 class LoudnessAnalyzerProcessor : public juce::AudioProcessor
 {
@@ -35,6 +36,7 @@ public:
 
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
     xaza::lufs::Engine engine;
 
     /** Current delivery target (custom values come from the parameters). */

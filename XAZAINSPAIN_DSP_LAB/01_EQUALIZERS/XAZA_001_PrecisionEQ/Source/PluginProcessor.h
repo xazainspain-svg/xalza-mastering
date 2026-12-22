@@ -2,6 +2,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PrecisionEqEngine.h"
+#include "XazaVisualTap.h"
 
 class PrecisionEqProcessor : public juce::AudioProcessor
 {
@@ -46,6 +47,7 @@ public:
     double currentSampleRate() const { return sampleRateForDisplay.load(); }
 
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
     xaza::eq::Meters& meters() { return engine.meters; }
     const xaza::eq::ResonanceSuppressor& resonance() const noexcept { return engine.reso; }
 

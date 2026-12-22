@@ -4,6 +4,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <xazadsp/XazaDSP.h>
 #include "VocalMatcherEngine.h"
+#include "XazaVisualTap.h"
 
 class VocalMatcherProcessor : public juce::AudioProcessor, private juce::Timer
 {
@@ -41,6 +42,7 @@ public:
     void applyFactoryPreset (int index);
 
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
 
     // ---- message thread ----
     const xaza::vmt::Capture& capture() const { return engine.capture; }

@@ -2,6 +2,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "MidSideEngine.h"
+#include "XazaVisualTap.h"
 
 class MidSideProcessor : public juce::AudioProcessor
 {
@@ -42,6 +43,7 @@ public:
     xaza::ms::Params readParams() const;
 
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
     xaza::ms::Engine engine;
 
 private:

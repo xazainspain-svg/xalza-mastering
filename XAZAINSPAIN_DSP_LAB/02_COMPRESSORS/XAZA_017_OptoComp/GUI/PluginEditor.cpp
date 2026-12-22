@@ -7,6 +7,7 @@ OptoCompEditor::OptoCompEditor (OptoCompProcessor& p) : AudioProcessorEditor (p)
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     setupKnob (peakred, "peakred", "PEAK REDUCTION", "How much the leveller works (lowers the threshold from 0 to -40 dBFS).");
     setupKnob (gain, "gain", "GAIN", "Gain after compression.");
     setupKnob (schpf, "schpf", "SC HPF", "High-pass on the detector only: bass no longer drives the compression. The audio is not filtered.");
@@ -20,9 +21,9 @@ OptoCompEditor::OptoCompEditor (OptoCompProcessor& p) : AudioProcessorEditor (p)
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -63,8 +64,8 @@ void OptoCompEditor::setupChoice (Choice& c, const char* id, const char* tip)
 
 void OptoCompEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (210));
@@ -88,7 +89,7 @@ void OptoCompEditor::resized()
     }
     body.removeFromTop (10);
     meterArea = body;
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
 }
 
 void OptoCompEditor::timerCallback()
@@ -115,7 +116,7 @@ void OptoCompEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 360);
+    lnf.paintFace (g, content, fullW, fullH, 360);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("zero latency, program-dependent release", 360, 20, 200, 16, Justification::centredLeft);
 

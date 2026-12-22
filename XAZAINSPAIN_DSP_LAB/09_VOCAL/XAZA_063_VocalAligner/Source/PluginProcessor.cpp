@@ -98,6 +98,7 @@ void VocalAlignerProcessor::prepareToPlay (double sampleRate, int samplesPerBloc
 
 void VocalAlignerProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
 {
+    const xazaui::VisualTap::Block visualBlock (visualTap, buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
     auto main = getBusBuffer (buffer, false, 0);

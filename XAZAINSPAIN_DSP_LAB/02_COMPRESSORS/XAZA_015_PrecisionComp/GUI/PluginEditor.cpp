@@ -7,6 +7,7 @@ PrecisionCompEditor::PrecisionCompEditor (PrecisionCompProcessor& p) : AudioProc
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     setupKnob (threshold, "threshold", "THRESHOLD", "Detector level where compression starts.");
     setupKnob (ratio, "ratio", "RATIO", "1:1 to 20:1.");
     setupKnob (knee, "knee", "KNEE", "Soft knee width, 0 (hard) to 24 dB.");
@@ -30,9 +31,9 @@ PrecisionCompEditor::PrecisionCompEditor (PrecisionCompProcessor& p) : AudioProc
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -73,8 +74,8 @@ void PrecisionCompEditor::setupChoice (Choice& c, const char* id, const char* ti
 
 void PrecisionCompEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (210));
@@ -107,7 +108,7 @@ void PrecisionCompEditor::resized()
     }
     body.removeFromTop (10);
     meterArea = body;
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
 }
 
 void PrecisionCompEditor::timerCallback()
@@ -134,7 +135,7 @@ void PrecisionCompEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH);
+    lnf.paintFace (g, content, fullW, fullH);
     
 
     // static curve: input dB (x) -> output dB (y), -60 .. +6, with the live detector level

@@ -2,6 +2,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "TransientShaperEngine.h"
+#include "XazaVisualTap.h"
 
 class TransientShaperProcessor : public juce::AudioProcessor
 {
@@ -42,6 +43,7 @@ public:
     xaza::transient::Params readParams() const;
 
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
     xaza::transient::Engine engine;
 
 private:

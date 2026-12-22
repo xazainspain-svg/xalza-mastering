@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 /** Input spectrum (grey), live reduction per frequency (amber, from the top), and the Low..High/tilt region weight (green). */
@@ -33,6 +33,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
+    xazaui::Visualizer<ResonanceSuppressorProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     ReductionDisplay display;
     juce::ComboBox preset, detection;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> detAtt;
@@ -43,5 +44,6 @@ private:
     float inPk = -120, outPk = -120, maxRed = 0;
 
     static constexpr int designW = 1000, designH = 600;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ResonanceSuppressorEditor)
 };

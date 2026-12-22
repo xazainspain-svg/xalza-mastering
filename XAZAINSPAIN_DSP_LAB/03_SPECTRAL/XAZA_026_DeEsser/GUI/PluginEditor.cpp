@@ -56,6 +56,7 @@ DeEsserEditor::DeEsserEditor (DeEsserProcessor& p) : AudioProcessorEditor (p), p
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (history);
     history.setTooltip ("Last 2 seconds: detector level (line), threshold (horizontal line) and the reduction applied (from the top).");
 
@@ -100,9 +101,9 @@ DeEsserEditor::DeEsserEditor (DeEsserProcessor& p) : AudioProcessorEditor (p), p
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -114,8 +115,8 @@ DeEsserEditor::~DeEsserEditor()
 
 void DeEsserEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (190));
     header.removeFromRight (10);
@@ -143,7 +144,7 @@ void DeEsserEditor::resized()
     const int dw = yb.getWidth() / 3;
     for (int k = 3; k < 6; ++k) place (k, yb.removeFromLeft (dw).reduced (3, 2));
     place (6, outBox.reduced (10).withTrimmedTop (50).reduced (3, 2));
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &detBox, &dynBox, &outBox, &histBox });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &detBox, &dynBox, &outBox, &histBox });
 }
 
 void DeEsserEditor::timerCallback()
@@ -164,7 +165,7 @@ void DeEsserEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 260);
+    lnf.paintFace (g, content, fullW, fullH, 260);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("latency " + String (proc.getLatencySamples()) + " smp   |   GR " + String (red, 1) + " dB", 260, 12, 240, 14, Justification::centredLeft);
     auto pk = [] (float v) { return v <= -119.0f ? String ("-inf") : String (v, 1); };

@@ -11,80 +11,89 @@ El dibujo es común; lo que cambia está en `GUI/Identity.h` de cada plugin. El 
 Reglas: ninguna combinación se repite; diseños propios, sin copiar equipos reales; `XAZA_SCREEN;` al principio de un `paint` pasa a los colores de pantalla;
 las leyendas nunca nombran un color, lo llevan puesto (`keyText`).
 
-| N.º | Plugin | Idea |
-|---|---|---|
-| 001 | PRECISION EQ | Instrumento de laboratorio grafito y verde: el original de la casa |
-| 002 | PHASE EQ | Dos ondas en contrafase sobre violeta nocturno |
-| 003 | STEP EQ | Consola esmaltada en menta con mandos a pasos |
-| 004 | DYNAMIC EQ | Naranja eléctrico que late sobre azul marino |
-| 005 | PROTOTYPE EQ | Plano técnico: líneas blancas sobre azul cianotipo |
-| 006 | TONE EQ | Nogal, latón y crema como un equipo de alta fidelidad |
-| 007 | PARALLEL EQ | Coral y petróleo partidos en dos con faders en paralelo |
-| 008 | PROGRAM EQ | Burdeos art déco con aluminio torneado |
-| 009 | AIR EQ | Cielo claro, trazo mínimo y mucho aire |
-| 010 | PARALLEL DYN EQ | Negro tejido con magenta y lima en anillos de LED |
-| 011 | TRANSPARENT COMP | Cristal esmerilado casi invisible |
-| 012 | MULTIMODE COMP | Hexágono de tres caras, una por modo |
-| 013 | DUAL STAGE COMP | Rojo y negro: dos cuerpos de máquina en serie |
-| 014 | TUBE OPTO COMP | Rejilla caliente con válvulas que se encienden al girar |
-| 015 | PRECISION COMP | Acero cepillado de metrología con aguja roja |
-| 016 | FET COMP | Amarillo de alta tensión: rápido y sin adornos |
-| 017 | OPTO COMP | Verde botella martillado, bombilla y aguja crema |
-| 018 | CHARACTER COMP | Ladrillo y crema con personalidad de pedal clásico |
-| 019 | MASTER COMP | Azul medianoche y oro, serifa de sala de mastering |
-| 020 | BUS COMP | Plano de metro: varias líneas que llegan a una sola |
-| 072 | VOCAL LEVELER | Nivel de burbuja: la voz siempre a nivel |
-| 025 | MULTIBAND COMP | Pizarra perforada con arcos por segmentos de cada banda |
-| 021 | RESONANCE SUPPRESSOR | Sónar bajo el mar que localiza y calma resonancias |
-| 022 | TONAL BALANCE | Balanza editorial en lavanda y berenjena |
-| 023 | TRANSIENT SHAPER | Golpe de cómic: rojo, blanco y tinta negra |
-| 024 | ADAPTIVE TONE | Camaleón: verdes que cambian de un extremo al otro |
-| 026 | DE-ESSER | Oliva sinuoso con una serpiente en S |
-| 027 | SPECTRAL DUCKER | Amarillo pato sobre azul estanque |
-| 029 | HARMONIC GENERATOR | Bobina de cobre y plasma violeta |
-| 030 | TUBE STAGE MS | Amplificador de tolex tostado con dos válvulas |
-| 031 | MULTIBAND SATURATOR | Brasa: cada banda se pone al rojo |
-| 032 | TWIN DRIVE | Azul de carreras con doble franja blanca |
-| 033 | TAPE STAGE | Magnetófono setentero: beige, marrón y naranja |
-| 034 | IRON STAGE | Hierro fundido martillado y óxido |
-| 035 | CHARACTER DRIVE | Pedal rosa chicle con cuatro personalidades |
-| 036 | MULTITRACK TAPE | Máquina de 24 pistas en azul acero |
-| 037 | LOUDNESS CURVE | Globo coral que se infla |
-| 038 | BAND ENHANCER | Rótulo de neón en la noche |
-| 039 | PRECISION CLIP | Osciloscopio de fósforo verde |
-| 040 | KNEE CLIP | Mostaza y tinta: una línea que dobla la rodilla |
-| 041 | CURVE CLIP | Plantilla de curvas francesas en papel verde |
-| 042 | MORPH CLIP | Lava líquida que pasa de violeta a naranja |
-| 043 | MULTIBAND CLIP | Tijera de tres cortes, turquesa y naranja |
-| 044 | ZERO CLIP | Blanco y negro absoluto: cero latencia, cero adornos |
-| 045 | TRUE PEAK LIMITER | Cumbre alpina entre azul y nieve |
-| 046 | MULTIBAND LIMITER | Muro de ladrillo de verdad |
-| 047 | STAGE LIMITER | Telón de teatro y luz dorada en dos etapas |
-| 048 | BAND MAXIMIZER | Recreativa de 8 bits: seis columnas al máximo |
-| 049 | TARGET MAXIMIZER | Diana: anillos rojo y azul apuntando al LUFS |
-| 050 | EASY MAXIMIZER | Sol: un solo gesto, amable y enorme |
-| 051 | FINISH LIMITER | Bandera de meta |
-| 052 | MODE LIMITER | Cabina de vuelo verde militar con selector |
-| 053 | BASS STEREO | Cono de subgrave moviéndose en la oscuridad |
-| 054 | STEREO WIDENER | Atardecer panorámico |
-| 055 | MID SIDE | Mitad negro, mitad blanco |
-| 056 | MULTIBAND IMAGER | Prisma que abre la luz en bandas |
-| 057 | AB COMPARE | A azul contra B naranja |
-| 058 | LOUDNESS ANALYZER | Control de emisión con dígitos ámbar |
-| 059 | SPECTRUM ANALYZER | Analizador de banco beige con tubo azul |
-| 060 | MONITOR CALIBRATOR | Micrófono de medida sobre papel milimetrado |
-| 061 | PITCH CORRECTOR | Voz pop: magenta y cian que encajan nota a nota |
-| 062 | NOTE EDITOR | Partitura en tinta azul |
-| 063 | VOCAL ALIGNER | Regla y cinta métrica: todo a la misma línea |
-| 064 | VOCAL MATCHER | Dos perfiles que se miran, rosa y melocotón |
-| 065 | AUDIO REPAIR | Alfombrilla de corte de taller y llave inglesa |
-| 066 | CLASSIC REVERB | Sala de columnas en mármol y oro |
-| 067 | DENSE REVERB | Niebla espesa con curvas de nivel |
-| 068 | ECHO DELAY | Sol retro que se repite en el desierto |
-| 069 | DETUNE WIDENER | Agua doble: aguamarina y lila |
-| 070 | PLATE REVERB | Plancha de acero colgada de sus muelles |
-| 071 | VINTAGE VERB | Digital de los ochenta: rejilla negra y LED rojo |
-| 073 | BUCKET DELAY | Cubos de agua pasando de mano en mano |
-| 074 | DESIGN REVERB | Bauhaus: círculo, cuadrado y triángulo |
-| 075 | AIR EXCITER | Destello de champán rosado |
-| 076 | MASTER SUITE | Negro y platino: la pieza que reúne a todos |
+## Visualizador en directo
+
+Cada plugin tiene además su propia escena animada con el audio real, en `GUI/Visualizer.h` (`stage` = lado, tamaño y leyenda; `Scene::draw` = dibujo).
+
+- `XazaVisualTap.h`: anillo sin bloqueos en el procesador. Una línea al principio de `processBlock` (`VisualTap::Block`) copia entrada y salida, y solo mientras hay un editor abierto. No toca el audio.
+- `XazaVisual.h`: a 30 Hz calcula una vez espectros, formas de onda, historia, golpes, correlación y niveles (`Frame`) y se los da a la escena, junto con el procesador para leer parámetros y medidores.
+- La escena solo lee: nunca escribe parámetros ni bloquea el hilo de audio. La leyenda dice qué se mide; los colores marcados con `*texto*` son los de `Scene::keys()`.
+- Plugin nuevo: escribir su `Visualizer.h`; ninguna escena se repite.
+
+| N.º | Plugin | Idea | Visualizador |
+|---|---|---|---|
+| 001 | PRECISION EQ | Instrumento de laboratorio grafito y verde: el original de la casa | OUTPUT SPECTRUM, LAST 2.5 SECONDS |
+| 002 | PHASE EQ | Dos ondas en contrafase sobre violeta nocturno | INPUT AGAINST OUTPUT IN FOUR REGIONS: A LINE IS IN PHASE, A RING IS TURNED |
+| 003 | STEP EQ | Consola esmaltada en menta con mandos a pasos | PEGBOARD: LIT = OUTPUT, OUTLINED = TAKEN AWAY, SECOND COLOUR = ADDED |
+| 004 | DYNAMIC EQ | Naranja eléctrico que late sobre azul marino | SIX BANDS: SIZE = LEVEL, HEIGHT = GAIN MOVEMENT |
+| 005 | PROTOTYPE EQ | Plano técnico: líneas blancas sobre azul cianotipo | POLAR DRAWING: ANGLE = FREQUENCY, RADIUS = GAIN |
+| 006 | TONE EQ | Nogal, latón y crema como un equipo de alta fidelidad | TUNING GLASS: POINTERS AT THE CENTRE OF THE TONE, BEFORE AND AFTER |
+| 007 | PARALLEL EQ | Coral y petróleo partidos en dos con faders en paralelo | FIVE STREAMS RUN SIDE BY SIDE AND MEET AT THE OUTPUT |
+| 008 | PROGRAM EQ | Burdeos art déco con aluminio torneado | FAN OF THE OUTPUT SPECTRUM, LOW ON THE LEFT, HIGH ON THE RIGHT |
+| 009 | AIR EQ | Cielo claro, trazo mínimo y mucho aire | THE HIGHER THE TREBLE, THE MORE SEEDS TAKE OFF |
+| 010 | PARALLEL DYN EQ | Negro tejido con magenta y lima en anillos de LED | ELASTIC MESH: EVERY BAND PULLS OR PUSHES THE THREADS WHERE IT WORKS |
+| 011 | TRANSPARENT COMP | Cristal esmerilado casi invisible | TWO SHEETS OF GLASS: INPUT BEHIND, OUTPUT IN FRONT |
+| 012 | MULTIMODE COMP | Hexágono de tres caras, una por modo | SIX MEASUREMENTS, ONE SHAPE; THE LIT FACE IS THE MODE |
+| 013 | DUAL STAGE COMP | Rojo y negro: dos cuerpos de máquina en serie | TWO PRESSES IN SERIES: STAGE 1, THEN STAGE 2 |
+| 014 | TUBE OPTO COMP | Rejilla caliente con válvulas que se encienden al girar | THE HEAT OF THE CELL: BRIGHT = REDUCTION, EMBERS = MEMORY |
+| 015 | PRECISION COMP | Acero cepillado de metrología con aguja roja | CALIPER: PEAK-TO-RMS DISTANCE OF THE INPUT AND OF THE OUTPUT |
+| 016 | FET COMP | Amarillo de alta tensión: rápido y sin adornos | EVERY FAST REDUCTION JUMPS THE GAP |
+| 017 | OPTO COMP | Verde botella martillado, bombilla y aguja crema | THE LAMP DRIVES THE CELL; THE CELL TURNS THE LEVEL DOWN |
+| 018 | CHARACTER COMP | Ladrillo y crema con personalidad de pedal clásico | IT SINGS WITH THE OUTPUT AND FROWNS WITH THE REDUCTION |
+| 019 | MASTER COMP | Azul medianoche y oro, serifa de sala de mastering | PENDULUM: SWING = PEAKS OVER RMS, BOB LOWERED BY THE REDUCTION |
+| 020 | BUS COMP | Plano de metro: varias líneas que llegan a una sola | FIVE LINES, ONE STATION: THE REDUCTION BRINGS THE TRAINS TOGETHER |
+| 072 | VOCAL LEVELER | Nivel de burbuja: la voz siempre a nivel | THE BOAT RIDES THE LEVELLED SEA; THE SWELL BEHIND IS THE RAW VOICE |
+| 025 | MULTIBAND COMP | Pizarra perforada con arcos por segmentos de cada banda | ONE SPRING PER BAND: THE WEIGHT IS THE LEVEL, THE SHORTENING IS THE REDUCTION |
+| 021 | RESONANCE SUPPRESSOR | Sónar bajo el mar que localiza y calma resonancias | SWEEP OVER THE SPECTRUM: ECHOES ARE RESONANCES BEING CALMED |
+| 022 | TONAL BALANCE | Balanza editorial en lavanda y berenjena | SCALES: LOW END ON THE LEFT PAN, TREBLE ON THE RIGHT; THE POINTER IS THE TILT OF THE OUTPUT |
+| 023 | TRANSIENT SHAPER | Golpe de cómic: rojo, blanco y tinta negra | EVERY HIT DRAWS ITS OWN BURST: SPIKES = ATTACK, BODY = SUSTAIN |
+| 024 | ADAPTIVE TONE | Camaleón: verdes que cambian de un extremo al otro | SKIN OF SCALES: EACH COLUMN IS A BAND, THE COLOUR TURNS WITH THE CORRECTION |
+| 026 | DE-ESSER | Oliva sinuoso con una serpiente en S | THE SNAKE HISSES WITH THE SIBILANCE AND LIES FLAT WHEN IT IS TAMED |
+| 027 | SPECTRAL DUCKER | Amarillo pato sobre azul estanque | DUCKS ON THE POND: THEY DIVE IN THE BANDS WHERE THE GUIDE SIGNAL ENTERS |
+| 029 | HARMONIC GENERATOR | Bobina de cobre y plasma violeta | FIVE STRINGS: THE FUNDAMENTAL AND THE HARMONICS IT CREATES |
+| 030 | TUBE STAGE MS | Amplificador de tolex tostado con dos válvulas | TWO SPEAKER CONES: THE MID AND THE SIDE PUSH THE AIR |
+| 031 | MULTIBAND SATURATOR | Brasa: cada banda se pone al rojo | ONE FIRE PER BAND: THE DRIVE FEEDS THE FLAMES |
+| 032 | TWIN DRIVE | Azul de carreras con doble franja blanca | TWO CARS ON THE SAME CIRCUIT: EVEN AGAINST ODD HARMONICS |
+| 033 | TAPE STAGE | Magnetófono setentero: beige, marrón y naranja | THE LAST SECONDS, WRITTEN ON THE TAPE BETWEEN THE REELS |
+| 034 | IRON STAGE | Hierro fundido martillado y óxido | IRON FILINGS ALIGN WITH THE FIELD OF THE CORE |
+| 035 | CHARACTER DRIVE | Pedal rosa chicle con cuatro personalidades | BUBBLE GUM: SIZE = OUTPUT, WOBBLE = DISTORTION ADDED |
+| 036 | MULTITRACK TAPE | Máquina de 24 pistas en azul acero | 24 TRACKS OF TAPE RUNNING UNDER THE HEAD |
+| 037 | LOUDNESS CURVE | Globo coral que se infla | THE BALLOON GROWS WITH THE LOUDNESS, THE GAUGE WITH THE PEAKS |
+| 038 | BAND ENHANCER | Rótulo de neón en la noche | CITY AT NIGHT: EACH TOWER IS A REGION, NEON = THE FIVE ENHANCED BANDS |
+| 039 | PRECISION CLIP | Osciloscopio de fósforo verde | PHOSPHOR: INPUT OVER THE OUTPUT; WHAT IS CUT OFF GLOWS |
+| 040 | KNEE CLIP | Mostaza y tinta: una línea que dobla la rodilla | THE KNEE BENDS WHEN THE PEAKS PUSH |
+| 041 | CURVE CLIP | Plantilla de curvas francesas en papel verde | DRAWN WITH CURVE TEMPLATES: ONE FLOWER EVERY HALF SECOND |
+| 042 | MORPH CLIP | Lava líquida que pasa de violeta a naranja | LAVA: DRIVE HEATS IT, MORPH CHANGES ITS SHAPE, LEVEL MAKES IT RISE |
+| 043 | MULTIBAND CLIP | Tijera de tres cortes, turquesa y naranja | THREE RIBBONS, THREE CUTS: THE SCRAPS ARE THE CLIPPED PEAKS |
+| 044 | ZERO CLIP | Blanco y negro absoluto: cero latencia, cero adornos | ZERO OR ONE: BLACK BARS ARE THE WAVE, SOLID BLOCKS ARE CLIPPED SAMPLES |
+| 045 | TRUE PEAK LIMITER | Cumbre alpina entre azul y nieve | PEAKS AS SUMMITS: THE CEILING IS THE LINE NO MOUNTAIN CROSSES |
+| 046 | MULTIBAND LIMITER | Muro de ladrillo de verdad | THE WALL: EACH COURSE IS A BAND; LOOSE BRICKS ARE REDUCTION |
+| 047 | STAGE LIMITER | Telón de teatro y luz dorada en dos etapas | TWO SPOTLIGHTS: STAGE 1 AND STAGE 2 DIM WHAT THEY HOLD BACK |
+| 048 | BAND MAXIMIZER | Recreativa de 8 bits: seis columnas al máximo | INVADERS: SIX BANDS COME DOWN WITH THE REDUCTION, THE CANNON FIRES ON EVERY HIT |
+| 049 | TARGET MAXIMIZER | Diana: anillos rojo y azul apuntando al LUFS | THE ARROW LANDS CLOSER THE NEARER THE LOUDNESS IS TO THE TARGET |
+| 050 | EASY MAXIMIZER | Sol: un solo gesto, amable y enorme | SUNRISE: THE LOUDER THE MIX, THE HIGHER THE SUN; RAYS = SPECTRUM |
+| 051 | FINISH LIMITER | Bandera de meta | THE FLAG WAVES WITH THE OUTPUT, THE LAP TIMES ARE THE LAST PEAKS |
+| 052 | MODE LIMITER | Cabina de vuelo verde militar con selector | FLIGHT DECK: PITCH = LOUDNESS, ROLL = STEREO BALANCE, LEFT TAPE = REDUCTION |
+| 053 | BASS STEREO | Cono de subgrave moviéndose en la oscuridad | TWO SUBWOOFERS: IF THE CONES MOVE TOGETHER, THE BASS IS MONO |
+| 054 | STEREO WIDENER | Atardecer panorámico | SUNSET PANORAMA: THE WIDER THE MIX, THE WIDER THE SKY |
+| 055 | MID SIDE | Mitad negro, mitad blanco | MID AND SIDE IN BALANCE: THE LARGER HALF HAS MORE LEVEL |
+| 056 | MULTIBAND IMAGER | Prisma que abre la luz en bandas | PRISM: ONE BEAM IN, FOUR BANDS OUT, EACH AS WIDE AS IT SOUNDS |
+| 057 | AB COMPARE | A azul contra B naranja | BUTTERFLY: LEFT WING A, RIGHT WING B; EQUAL MIXES MAKE EQUAL WINGS |
+| 058 | LOUDNESS ANALYZER | Control de emisión con dígitos ámbar | LOUDNESS RADAR: ONE TURN IS ONE MINUTE, THE DASHED CIRCLE IS THE TARGET |
+| 059 | SPECTRUM ANALYZER | Analizador de banco beige con tubo azul | HEAT MAP: LOW NOTES BELOW, HIGH NOTES ABOVE, NOW AT THE RIGHT |
+| 060 | MONITOR CALIBRATOR | Micrófono de medida sobre papel milimetrado | FLOOR PLAN: WAVES LEAVE THE SPEAKERS AND MEET AT THE CHAIR |
+| 061 | PITCH CORRECTOR | Voz pop: magenta y cian que encajan nota a nota | (en la pantalla del propio plugin) |
+| 062 | NOTE EDITOR | Partitura en tinta azul | YOUR VOICE WRITTEN ON THE STAVE; THE HARMONY FOLLOWS IN COLOUR |
+| 063 | VOCAL ALIGNER | Regla y cinta métrica: todo a la misma línea | ZIP: THE SLIDER CLOSES BOTH TAKES WHERE THE DUB LANDS ON THE GUIDE |
+| 064 | VOCAL MATCHER | Dos perfiles que se miran, rosa y melocotón | TWO SINGERS FACE TO FACE: THE CLOSER THE MATCH, THE CLOSER THEY STAND |
+| 065 | AUDIO REPAIR | Alfombrilla de corte de taller y llave inglesa | SWEPT AWAY: THE PILE IS WHAT WAS TAKEN OUT OF THE RECORDING |
+| 066 | CLASSIC REVERB | Sala de columnas en mármol y oro | HALL: EACH ARCH IS A MOMENT LATER, LIT BY WHAT WAS SAID THEN |
+| 067 | DENSE REVERB | Niebla espesa con curvas de nivel | FOG: THE DENSER THE REVERB, THE FEWER HILLS YOU SEE |
+| 068 | ECHO DELAY | Sol retro que se repite en el desierto | REPEATED SUNS: ONE FOR EVERY ECHO, AT ITS REAL DISTANCE IN TIME |
+| 069 | DETUNE WIDENER | Agua doble: aguamarina y lila | RIPPLES: TWO DETUNED COPIES OF YOUR VOICE CROSS LIKE WAVES |
+| 070 | PLATE REVERB | Plancha de acero colgada de sus muelles | SAND ON THE PLATE GATHERS WHERE THE STEEL STANDS STILL |
+| 071 | VINTAGE VERB | Digital de los ochenta: rejilla negra y LED rojo | LED WALL: THE TAIL FALLS LINE BY LINE; FEWER BITS, FEWER STEPS |
+| 073 | BUCKET DELAY | Cubos de agua pasando de mano en mano | BUCKET BRIGADE: EVERY BUCKET HANDS ITS WATER TO THE NEXT |
+| 074 | DESIGN REVERB | Bauhaus: círculo, cuadrado y triángulo | CIRCLE = LOW, SQUARE = MID, TRIANGLE = HIGH; THEIR COPIES ARE THE TAIL |
+| 075 | AIR EXCITER | Destello de champán rosado | CHAMPAGNE: SMALL BUBBLES ARE THE HIGH AIR, LARGE ONES THE MID AIR |
+| 076 | MASTER SUITE | Negro y platino: la pieza que reúne a todos | ORBIT: SIX MODULES AROUND THE MASTER, BRIGHTER THE MORE THEY WORK |

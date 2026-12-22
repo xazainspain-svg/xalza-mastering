@@ -1,4 +1,4 @@
-# XAZA FET Comp 1.1.0 (catálogo 016)
+# XAZA FET Comp 1.2.0 (catálogo 016)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XFc1
 
 Compresor rápido de carácter: se empuja la señal con Input contra un umbral fijo (−20 dBFS). Diseño propio: no se modela ningún circuito. Latencia 47 muestras (constante, comunicada al host).

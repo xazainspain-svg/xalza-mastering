@@ -2,6 +2,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "DeEsserEngine.h"
+#include "XazaVisualTap.h"
 
 class DeEsserProcessor : public juce::AudioProcessor
 {
@@ -41,6 +42,7 @@ public:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
     xaza::deess::Params readParams() const;
 
     xaza::deess::Engine engine;

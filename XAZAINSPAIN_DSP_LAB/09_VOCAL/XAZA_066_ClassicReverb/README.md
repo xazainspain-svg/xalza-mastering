@@ -1,4 +1,4 @@
-# XAZA Classic Reverb 1.1.0 (catálogo 066)
+# XAZA Classic Reverb 1.2.0 (catálogo 066)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XCr1
 
 Reverb algorítmica multimodo de carácter clásico: Room, Chamber, Hall, Plate y Ambience, con tres colores de ancho de banda (Clean, Warm, Dark). Diseño propio; inspiración solo funcional (catálogo 066): no se copia código, afinaciones, aspecto, marca ni presets de ningún producto.

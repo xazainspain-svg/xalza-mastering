@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 #include <array>
 
 
@@ -65,6 +65,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
+    xazaui::Visualizer<NoteEditorProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     NoteView view { proc };
     Knob centreK, driftK, formant, throat, mix, output;
     juce::ComboBox inputType;
@@ -77,5 +78,6 @@ private:
     juce::Rectangle<int> corrArea, voiceArea, takeArea, infoArea;
 
     static constexpr int designW = 1240, designH = 720;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (NoteEditorEditor)
 };

@@ -1,4 +1,4 @@
-# XAZA Parallel Dyn EQ 1.1.0 (catálogo 010)
+# XAZA Parallel Dyn EQ 1.2.0 (catálogo 010)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPd1
 
 EQ dinámico construido como red paralela: cada banda es un filtro fijo multiplicado por una ganancia que se suma a la señal, así la ganancia dinámica cambia muestra a muestra sin rediseñar filtros. Cada banda puede detectar sobre la propia señal o sobre la entrada de sidechain externa, se puede escuchar en solo, y hay un compresor de banda ancha a la salida. Fase mínima, latencia 0. Diseño propio: no se copia código, aspecto, marca ni presets de ningún producto.

@@ -2,6 +2,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "MultimodeCompEngine.h"
+#include "XazaVisualTap.h"
 
 class MultimodeCompProcessor : public juce::AudioProcessor
 {
@@ -39,6 +40,7 @@ public:
     void applyFactoryPreset (int index);
 
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
     xaza::mmc::Meters& meters() { return engine.meters; }
     int latencySamples() const { return getLatencySamples(); }
 

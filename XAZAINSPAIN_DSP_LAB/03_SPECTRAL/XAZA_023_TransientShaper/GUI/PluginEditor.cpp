@@ -56,6 +56,7 @@ TransientShaperEditor::TransientShaperEditor (TransientShaperProcessor& p) : Aud
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (history);
     history.setTooltip ("Last 2 seconds: detector level (line) and the gain applied (above the centre = boost, below = cut).");
 
@@ -91,9 +92,9 @@ TransientShaperEditor::TransientShaperEditor (TransientShaperProcessor& p) : Aud
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -105,8 +106,8 @@ TransientShaperEditor::~TransientShaperEditor()
 
 void TransientShaperEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (200));
     header.removeFromRight (12);
@@ -137,7 +138,7 @@ void TransientShaperEditor::resized()
     place (6, Rectangle<int> (ob.getX(), ob.getY(), ob.getWidth() / 2, oh).reduced (4));
     place (7, Rectangle<int> (ob.getCentreX(), ob.getY(), ob.getWidth() / 2, oh).reduced (4));
     place (8, Rectangle<int> (ob.getX() + ob.getWidth() / 4, ob.getY() + oh, ob.getWidth() / 2, oh).reduced (4));
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &mainBox, &timeBox, &outBox, &histBox });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &mainBox, &timeBox, &outBox, &histBox });
 }
 
 void TransientShaperEditor::timerCallback()
@@ -154,7 +155,7 @@ void TransientShaperEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 300);
+    lnf.paintFace (g, content, fullW, fullH, 300);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("level-independent  |  0 latency", 300, 12, 220, 14, Justification::centredLeft);
     auto pk = [] (float v) { return v <= -119.0f ? String ("-inf") : String (v, 1); };

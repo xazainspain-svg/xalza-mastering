@@ -1,4 +1,4 @@
-# XAZA Echo Delay 1.1.0 (catálogo 068)
+# XAZA Echo Delay 1.2.0 (catálogo 068)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XEd1
 
 Delay de eco con carácter: modos Single, Dual y Ping-Pong, sincronía con el tempo del host, bucle de realimentación con cortes de graves/agudos, cuatro caracteres (Clean, Tape, Analog, Lo-Fi), wow y flutter especificados como desviación de tono, deslizamiento de tiempo tipo cabezal y ducking. Diseño propio; inspiración solo funcional (catálogo 068): no se copia código, curvas, aspecto, marca, nombres de modo ni presets de ningún producto.

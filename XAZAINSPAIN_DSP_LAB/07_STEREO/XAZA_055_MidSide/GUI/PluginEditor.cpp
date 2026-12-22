@@ -60,6 +60,7 @@ MidSideEditor::MidSideEditor (MidSideProcessor& p) : AudioProcessorEditor (p), p
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (scope);
 
     preset.setTextWhenNothingSelected ("Presets");
@@ -113,9 +114,9 @@ MidSideEditor::MidSideEditor (MidSideProcessor& p) : AudioProcessorEditor (p), p
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -127,8 +128,8 @@ MidSideEditor::~MidSideEditor()
 
 void MidSideEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (200));
     header.removeFromRight (16);
@@ -157,7 +158,7 @@ void MidSideEditor::resized()
     const int bw = rb.getWidth() / 5;
     ToggleButton* rt[] = { &swap, &invL, &invR, &inMs, &outMs };
     for (int k = 0; k < 5; ++k) rt[k]->setBounds (Rectangle<int> (rb.getX() + k * bw, rb.getY(), bw, 30).reduced (4, 0));
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &scopeBox, &knobBox, &meterBox, &routeBox });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &scopeBox, &knobBox, &meterBox, &routeBox });
 }
 
 void MidSideEditor::timerCallback()
@@ -178,7 +179,7 @@ void MidSideEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 240);
+    lnf.paintFace (g, content, fullW, fullH, 240);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("M/S matrix  |  mono bass  |  0 latency", 240, 20, 260, 16, Justification::centredLeft);
     g.drawText ("LISTEN", listen[0].getX() - 52, 20, 46, 16, Justification::centredRight);

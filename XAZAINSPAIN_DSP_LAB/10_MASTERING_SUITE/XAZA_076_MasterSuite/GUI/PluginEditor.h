@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 /** View of the selected module: EQ curve, compressor transfer curve, or the module's meters. */
@@ -43,6 +43,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
+    xazaui::Visualizer<MasterSuiteProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     ModuleView view;
     OutputMeter meter;
     juce::ComboBox preset;
@@ -60,5 +61,6 @@ private:
     float inPk = -120, outPk = -120;
 
     static constexpr int designW = 1200, designH = 700;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MasterSuiteEditor)
 };

@@ -2,6 +2,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "MultibandSaturatorEngine.h"
+#include "XazaVisualTap.h"
 
 class MultibandSaturatorProcessor : public juce::AudioProcessor
 {
@@ -42,6 +43,7 @@ public:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
     xaza::mbsat::Meters& meters() { return engine.meters; }
     xaza::mbsat::Params readParams() const;
 

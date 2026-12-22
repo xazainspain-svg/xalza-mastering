@@ -7,6 +7,7 @@ TruePeakLimiterEditor::TruePeakLimiterEditor (TruePeakLimiterProcessor& p) : Aud
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     setupKnob (input, "input", "INPUT", "Gain into the limiter. More input = louder output, more gain reduction.");
     setupKnob (ceiling, "ceiling", "CEILING", "Maximum output level in true peak (dBTP), including the peaks between samples.");
     setupKnob (release, "release", "RELEASE", "How fast the gain recovers after a peak. Short = louder and denser, long = smoother.");
@@ -26,9 +27,9 @@ TruePeakLimiterEditor::TruePeakLimiterEditor (TruePeakLimiterProcessor& p) : Aud
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -69,8 +70,8 @@ void TruePeakLimiterEditor::setupChoice (Choice& c, const char* id, const char* 
 
 void TruePeakLimiterEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (210));
@@ -94,7 +95,7 @@ void TruePeakLimiterEditor::resized()
     meterArea = right.reduced (4, 4);
 
     historyArea = body.reduced (12, 0);
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &historyArea, &meterArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &historyArea, &meterArea });
 }
 
 void TruePeakLimiterEditor::timerCallback()
@@ -121,7 +122,7 @@ void TruePeakLimiterEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 360);
+    lnf.paintFace (g, content, fullW, fullH, 360);
     const double latMs = 1000.0 * proc.latencySamples() / jmax (1.0, proc.getSampleRate());
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("latency " + String (latMs, 1) + " ms", 360, 20, 200, 16, Justification::centredLeft);

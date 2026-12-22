@@ -426,6 +426,7 @@ PrecisionEqEditor::PrecisionEqEditor (PrecisionEqProcessor& p)
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (graph);
     content.addChildComponent (panel);
     setWantsKeyboardFocus (true);
@@ -530,9 +531,9 @@ PrecisionEqEditor::PrecisionEqEditor (PrecisionEqProcessor& p)
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -669,8 +670,8 @@ void PrecisionEqEditor::layoutPanel (bool followNode)
 
 void PrecisionEqEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 13);
     presets.setBounds (header.removeFromRight (200));
@@ -701,7 +702,7 @@ void PrecisionEqEditor::resized()
     bar.removeFromRight (6);
     delta.setBounds (bar.removeFromRight (90).withSizeKeepingCentre (90, 26));
     layoutPanel();
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &graphArea, &barArea, &resoArea, &meterArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &graphArea, &barArea, &resoArea, &meterArea });
 }
 
 void BandPanel::paint (Graphics& g)
@@ -777,7 +778,7 @@ void PrecisionEqEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 320);
+    lnf.paintFace (g, content, fullW, fullH, 320);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (12.0f));
     const int lat = proc.getLatencySamples();
     g.drawText (lat == 0 ? String ("MINIMUM PHASE  |  ZERO LATENCY  |  ANALOG-MATCHED")

@@ -2,6 +2,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "TruePeakLimiterEngine.h"
+#include "XazaVisualTap.h"
 
 class TruePeakLimiterProcessor : public juce::AudioProcessor
 {
@@ -39,6 +40,7 @@ public:
     void applyFactoryPreset (int index);
 
     juce::AudioProcessorValueTreeState state;
+    xazaui::VisualTap visualTap;   // input and output for the live scene of the editor
     xaza::tpl::Meters& meters() { return engine.meters; }
     int latencySamples() const { return getLatencySamples(); }
 

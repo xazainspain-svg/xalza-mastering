@@ -7,6 +7,7 @@ CharacterCompEditor::CharacterCompEditor (CharacterCompProcessor& p) : AudioProc
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     setupKnob (input, "input", "INPUT", "Drives the signal into the fixed threshold (-18 dBFS): more input, more compression.");
     setupKnob (ratio, "ratio", "RATIO", "1:1 (no compression, harmonics only), 2, 3, 4, 6, 10, 20 or Nuke (infinite, hard knee).");
     setupKnob (attack, "attack", "ATTACK", "0.05 to 30 ms.");
@@ -23,9 +24,9 @@ CharacterCompEditor::CharacterCompEditor (CharacterCompProcessor& p) : AudioProc
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -66,8 +67,8 @@ void CharacterCompEditor::setupChoice (Choice& c, const char* id, const char* ti
 
 void CharacterCompEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (210));
@@ -93,7 +94,7 @@ void CharacterCompEditor::resized()
     }
     body.removeFromTop (10);
     meterArea = body;
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
 }
 
 void CharacterCompEditor::timerCallback()
@@ -120,7 +121,7 @@ void CharacterCompEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 300);
+    lnf.paintFace (g, content, fullW, fullH, 300);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("latency " + String (proc.latencySamples()) + " samples", 300, 20, 160, 16, Justification::centredLeft);
 

@@ -1,4 +1,4 @@
-# XAZA Note Editor 1.1.0 (catálogo 062)
+# XAZA Note Editor 1.2.0 (catálogo 062)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XNe1
 
 Edición de afinación por notas de una toma de voz monofónica: el plugin graba la toma sobre la línea de tiempo del host, la divide en notas y la reproduce con las notas movidas o corregidas. Diseño propio, inspiración solo funcional (catálogo 062): no se copia código, aspecto, marca ni presets de ningún producto. Motor de tono compartido con 061 (código propio).

@@ -213,6 +213,7 @@ ParallelDynEqEditor::ParallelDynEqEditor (ParallelDynEqProcessor& p) : AudioProc
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (curve);
     curve.onSelect = [this] (int b) { selectBand (b); };
     setupKnob (freq, "FREQ", "Band frequency (10 Hz to 30 kHz).");
@@ -272,9 +273,9 @@ ParallelDynEqEditor::ParallelDynEqEditor (ParallelDynEqProcessor& p) : AudioProc
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -324,8 +325,8 @@ void ParallelDynEqEditor::selectBand (int b)
 
 void ParallelDynEqEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
@@ -388,7 +389,7 @@ void ParallelDynEqEditor::resized()
     placeKnob (cAtt, r2.removeFromLeft (cw).reduced (2, 0)); placeKnob (cRel, r2.reduced (2, 0));
     placeKnob (cMakeup, r3.removeFromLeft (cw).reduced (2, 0));
     grArea = r3.reduced (6, 20);
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &sideArea, &stripArea, &compArea, &grArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &sideArea, &stripArea, &compArea, &grArea });
 }
 
 void ParallelDynEqEditor::timerCallback()
@@ -418,7 +419,7 @@ void ParallelDynEqEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH);
+    lnf.paintFace (g, content, fullW, fullH);
 
     for (auto a : { sideArea, stripArea, compArea })
     {

@@ -99,6 +99,7 @@ void EchoDelayProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 
 void EchoDelayProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
 {
+    const xazaui::VisualTap::Block visualBlock (visualTap, buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
     const int inCh = getTotalNumInputChannels(), outCh = jmin (2, getTotalNumOutputChannels(), buffer.getNumChannels());

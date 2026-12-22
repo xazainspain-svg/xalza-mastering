@@ -132,6 +132,7 @@ ToneEqEditor::ToneEqEditor (ToneEqProcessor& p) : AudioProcessorEditor (p), proc
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (curve);
     for (int b = 0; b < numBands; ++b)
     {
@@ -169,9 +170,9 @@ ToneEqEditor::ToneEqEditor (ToneEqProcessor& p) : AudioProcessorEditor (p), proc
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -195,8 +196,8 @@ void ToneEqEditor::setupKnob (Knob& k, const char* name, const char* tip, const 
 
 void ToneEqEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
 
@@ -238,7 +239,7 @@ void ToneEqEditor::resized()
     placeKnob (output, s.removeFromTop (96).reduced (20, 0));
     std::vector<Rectangle<int>*> blocks { &sideArea };
     for (auto& u : cols) { blocks.push_back (&u.area); }
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), blocks);
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), blocks);
 }
 
 void ToneEqEditor::timerCallback()
@@ -261,7 +262,7 @@ void ToneEqEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH);
+    lnf.paintFace (g, content, fullW, fullH);
 
     for (int b = 0; b < numBands; ++b)
     {

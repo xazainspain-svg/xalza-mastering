@@ -7,6 +7,7 @@ FetCompEditor::FetCompEditor (FetCompProcessor& p) : AudioProcessorEditor (p), p
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     setupKnob (input, "input", "INPUT", "Drives the signal into the fixed threshold (-20 dBFS): more input, more compression.");
     setupKnob (ratio, "ratio", "RATIO", "4, 8, 12 or 20 to 1, or All: ratio 20 with a wide knee and over-compression (loud peaks come out quieter).");
     setupKnob (attack, "attack", "ATTACK", "20 to 800 microseconds. Very fast: even single transients are caught.");
@@ -22,9 +23,9 @@ FetCompEditor::FetCompEditor (FetCompProcessor& p) : AudioProcessorEditor (p), p
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -65,8 +66,8 @@ void FetCompEditor::setupChoice (Choice& c, const char* id, const char* tip)
 
 void FetCompEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (210));
@@ -88,7 +89,7 @@ void FetCompEditor::resized()
     }
     body.removeFromTop (10);
     meterArea = body;
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
 }
 
 void FetCompEditor::timerCallback()
@@ -115,7 +116,7 @@ void FetCompEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH, 360);
+    lnf.paintFace (g, content, fullW, fullH, 360);
     g.setColour (faceInk); g.setFont (xazaui::uiFont (11.0f));
     g.drawText ("latency " + String (proc.latencySamples()) + " samples", 360, 20, 200, 16, Justification::centredLeft);
 

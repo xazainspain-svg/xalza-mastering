@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 /** Tone curve: the shaping applied now (green) and the full-depth curve (dashed), 20 Hz .. 20 kHz, +-12 dB. */
@@ -40,6 +40,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
+    xazaui::Visualizer<AdaptiveToneProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     ToneDisplay display;
     LevelMeter meter;
     juce::ComboBox preset;
@@ -50,5 +51,6 @@ private:
     float inPk = -120, outPk = -120;
 
     static constexpr int designW = 1000, designH = 600;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AdaptiveToneEditor)
 };

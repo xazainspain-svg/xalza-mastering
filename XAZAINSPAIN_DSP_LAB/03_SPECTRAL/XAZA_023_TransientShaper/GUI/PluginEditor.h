@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 
 
 /** Scrolling view: detector level (grey) and applied gain (green boost / amber cut), last 2 s. */
@@ -33,6 +33,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
+    xazaui::Visualizer<TransientShaperProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     GainHistory history;
     juce::ComboBox preset;
     std::array<Knob, 9> knobs;   // attack, sustain, atktime, sustime, range, focus, link, mix, output
@@ -42,5 +43,6 @@ private:
     float inPk = -120, outPk = -120;
 
     static constexpr int designW = 940, designH = 560;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TransientShaperEditor)
 };

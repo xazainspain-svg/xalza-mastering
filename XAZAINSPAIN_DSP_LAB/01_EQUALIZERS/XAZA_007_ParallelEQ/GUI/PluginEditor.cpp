@@ -128,6 +128,7 @@ ParallelEqEditor::ParallelEqEditor (ParallelEqProcessor& p) : AudioProcessorEdit
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
+    content.addAndMakeVisible (visual);
     content.addAndMakeVisible (curve);
     for (int b = 0; b < numBands; ++b)
     {
@@ -157,9 +158,9 @@ ParallelEqEditor::ParallelEqEditor (ParallelEqProcessor& p) : AudioProcessorEdit
 
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
     setResizable (true, true);
-    setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
-    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) designW / designH);
-    setSize (designW, designH);
+    setResizeLimits (fullW * 6 / 10, fullH * 6 / 10, fullW * 2, fullH * 2);
+    if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) fullW / fullH);
+    setSize (fullW, fullH);
     startTimerHz (30);
 }
 
@@ -183,8 +184,8 @@ void ParallelEqEditor::setupKnob (Knob& k, const char* name, const char* tip, co
 
 void ParallelEqEditor::resized()
 {
-    content.setBounds (0, 0, designW, designH);
-    content.setTransform (AffineTransform::scale ((float) getWidth() / designW, (float) getHeight() / designH));
+    content.setBounds (0, 0, fullW, fullH);
+    content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
 
@@ -226,7 +227,7 @@ void ParallelEqEditor::resized()
     placeKnob (output, s.removeFromTop (88).reduced (28, 0));
     std::vector<Rectangle<int>*> blocks { &sideArea };
     for (auto& u : cols) { blocks.push_back (&u.area); }
-    xazaui::arrange (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), blocks);
+    visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), blocks);
 }
 
 void ParallelEqEditor::timerCallback()
@@ -245,7 +246,7 @@ void ParallelEqEditor::paint (Graphics& g)
 {
     using namespace xazaui;
     g.addTransform (content.getTransform());
-    lnf.paintFace (g, content, designW, designH);
+    lnf.paintFace (g, content, fullW, fullH);
 
     for (int b = 0; b < numBands; ++b)
     {

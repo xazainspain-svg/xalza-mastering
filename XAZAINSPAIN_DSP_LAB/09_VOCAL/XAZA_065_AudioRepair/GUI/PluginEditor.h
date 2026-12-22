@@ -2,7 +2,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
-#include "XazaSkin.h"
+#include "Visualizer.h"
 #include <array>
 
 
@@ -55,6 +55,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
+    xazaui::Visualizer<AudioRepairProcessor, xazaui::Scene> visual { proc, xazaui::stage };
     SpectrumView spectrum { proc };
     Knob clipLevel, clickSens, humHarm, reduction, noiseSens, output;
     Toggle declipOn, declickOn, dehumOn, denoiseOn, learn, listen;
@@ -64,5 +65,6 @@ private:
     juce::Rectangle<int> clipArea, clickArea, humArea, noiseArea, outArea;
 
     static constexpr int designW = 1240, designH = 720;
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioRepairEditor)
 };

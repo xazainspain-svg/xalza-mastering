@@ -1,4 +1,4 @@
-# XAZA Air Exciter 1.1.0 (catálogo 075)
+# XAZA Air Exciter 1.2.0 (catálogo 075)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XAx1
 
 Realce de agudos («aire») que se retira solo en los pasajes fuertes y brillantes, más un generador opcional de armónicos a partir del contenido por encima de 3 kHz. Diseño propio, inspiración solo funcional (excitador de altas frecuencias). Latencia 0, fase mínima.
