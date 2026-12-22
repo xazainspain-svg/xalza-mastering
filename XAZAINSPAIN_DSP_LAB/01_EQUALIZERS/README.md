@@ -6,3 +6,4 @@
 - `XAZA_005_PrototypeEQ/` — XAZA Prototype EQ 1.0.0 (8 bandas, cortes Butterworth / Bessel / Chebyshev / Linkwitz-Riley 6–48 dB/oct, rutas Stereo/L/R/M/S).
 - `XAZA_006_ToneEQ/` — XAZA Tone EQ 1.0.0 (4 bandas tonales, estilos Clean/Broad/Contour, auto gain por ruido rosa, rutas Stereo/Mid/Side).
 - `XAZA_007_ParallelEQ/` — XAZA Parallel EQ 1.0.0 (4 bandas en paralelo estilo pasivo con interacción y estanterías resonantes, paso alto / bajo 12 dB/oct).
+- `XAZA_008_ProgramEQ/` — XAZA Program EQ 1.0.0 (EQ de programa con frecuencias por pasos, realce y atenuación de graves simultáneos, realce agudo con ancho, atenuación aguda).

@@ -214,3 +214,6 @@ module,version,metric,condition,value,unit,source,machine
 007 Parallel EQ,1.0.0,interaction,two +6 dB bells parallel vs series at 1131 Hz,7.322/9.490,dB,Tests/EngineTests.cpp,Linux
 007 Parallel EQ,1.0.0,curve,processed vs design 4 bands + filters,0.00000,dB,Tests/EngineTests.cpp,Linux
 007 Parallel EQ,1.0.0,cpu,48000 Hz stereo 4 bands + filters,0.149,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+008 Program EQ,1.0.0,low trick,boost 5 + atten 5 bump / dip,+0.89/-2.89,dB,Tests/EngineTests.cpp,Linux
+008 Program EQ,1.0.0,curve,processed vs design all sections,0.00000,dB,Tests/EngineTests.cpp,Linux
+008 Program EQ,1.0.0,cpu,48000 Hz stereo all sections,0.089,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)

@@ -94,6 +94,8 @@ jobs:
           cmake --build build-tne --config Release --target XazaToneEQ_VST3 --parallel 4
           cmake -S XAZAINSPAIN_DSP_LAB/01_EQUALIZERS/XAZA_007_ParallelEQ -B build-prl -DXAZA_PRL_BUILD_TESTS=OFF
           cmake --build build-prl --config Release --target XazaParallelEQ_VST3 --parallel 4
+          cmake -S XAZAINSPAIN_DSP_LAB/01_EQUALIZERS/XAZA_008_ProgramEQ -B build-pgm -DXAZA_PGM_BUILD_TESTS=OFF
+          cmake --build build-pgm --config Release --target XazaProgramEQ_VST3 --parallel 4
       - name: Package
         run: |
           mkdir -p dist
@@ -123,6 +125,7 @@ jobs:
           PTE=$(find build-pte -name "XAZA Prototype EQ.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           TNE=$(find build-tne -name "XAZA Tone EQ.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           PRL=$(find build-prl -name "XAZA Parallel EQ.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
+          PGM=$(find build-pgm -name "XAZA Program EQ.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           OC=$(find build-oc -name "XAZA Opto Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           FC=$(find build-fc -name "XAZA FET Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           BC=$(find build-bc -name "XAZA Bus Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
@@ -131,8 +134,8 @@ jobs:
           MI=$(find build-mi -name "XAZA Multiband Imager.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           MC=$(find build-mc -name "XAZA Multiband Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           MD=$(find build-md -name "XAZA Mid Side.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
-          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"; echo "Comp: $TC"; echo "Sat: $MS"; echo "Loudness: $LU"; echo "MidSide: $MD"; echo "MBComp: $MC"; echo "Transient: $TS"; echo "Reso: $RS"; echo "Tonal: $TB"; echo "DeEss: $DS"; echo "Ducker: $SD"; echo "Tone: $AT"; echo "BassStereo: $BS"; echo "Widener: $SW"; echo "Imager: $MI"; echo "Spectrum: $SA"; echo "ABCompare: $AB"; echo "BusComp: $BC"; echo "FetComp: $FC"; echo "OptoComp: $OC"; echo "CharacterComp: $CC"; echo "MasterComp: $MST"; echo "MultimodeComp: $MMC"; echo "DualStageComp: $DST"; echo "TubeOptoComp: $TUB"; echo "PrecisionComp: $PRC"; echo "PhaseEQ: $PHQ"; echo "StepEQ: $STQ"; echo "DynamicEQ: $DYQ"; echo "PrototypeEQ: $PTE"; echo "ToneEQ: $TNE"; echo "ParallelEQ: $PRL"
-          cp -R "$EQ" "$CL" "$TL" "$TC" "$MS" "$LU" "$MD" "$MC" "$TS" "$RS" "$TB" "$DS" "$SD" "$AT" "$BS" "$SW" "$MI" "$SA" "$AB" "$BC" "$FC" "$OC" "$CC" "$MST" "$MMC" "$DST" "$TUB" "$PRC" "$PHQ" "$STQ" "$DYQ" "$PTE" "$TNE" "$PRL" dist/
+          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"; echo "Comp: $TC"; echo "Sat: $MS"; echo "Loudness: $LU"; echo "MidSide: $MD"; echo "MBComp: $MC"; echo "Transient: $TS"; echo "Reso: $RS"; echo "Tonal: $TB"; echo "DeEss: $DS"; echo "Ducker: $SD"; echo "Tone: $AT"; echo "BassStereo: $BS"; echo "Widener: $SW"; echo "Imager: $MI"; echo "Spectrum: $SA"; echo "ABCompare: $AB"; echo "BusComp: $BC"; echo "FetComp: $FC"; echo "OptoComp: $OC"; echo "CharacterComp: $CC"; echo "MasterComp: $MST"; echo "MultimodeComp: $MMC"; echo "DualStageComp: $DST"; echo "TubeOptoComp: $TUB"; echo "PrecisionComp: $PRC"; echo "PhaseEQ: $PHQ"; echo "StepEQ: $STQ"; echo "DynamicEQ: $DYQ"; echo "PrototypeEQ: $PTE"; echo "ToneEQ: $TNE"; echo "ParallelEQ: $PRL"; echo "ProgramEQ: $PGM"
+          cp -R "$EQ" "$CL" "$TL" "$TC" "$MS" "$LU" "$MD" "$MC" "$TS" "$RS" "$TB" "$DS" "$SD" "$AT" "$BS" "$SW" "$MI" "$SA" "$AB" "$BC" "$FC" "$OC" "$CC" "$MST" "$MMC" "$DST" "$TUB" "$PRC" "$PHQ" "$STQ" "$DYQ" "$PTE" "$TNE" "$PRL" "$PGM" dist/
           find dist -maxdepth 4
           SHA=$(git rev-parse --short HEAD)
           (cd dist && 7z a -tzip "../XAZA-Lab-Windows-VST3-$SHA.zip" . > /dev/null)
