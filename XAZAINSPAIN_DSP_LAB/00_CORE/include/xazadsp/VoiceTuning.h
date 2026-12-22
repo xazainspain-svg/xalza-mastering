@@ -695,7 +695,10 @@ private:
         sound, so breath and consonants stay intact.
       - Transpose / formant: once per output period the pointer is re-placed on the next glottal period, so pitch
         (how often) and formants (reading speed) are independent.
-    Both are the same code: the re-placing distance T (1 - speed / ratio) is zero in the first case. */
+    Both are the same code: the re-placing distance T (1 - speed / ratio) is zero in the first case.
+      - Causal (monitoring): tuning only, a few samples behind the input. The pointer runs at the wanted speed and,
+        when it catches up with the input or falls a period behind, crosses over to the same point of the
+        previous / next period. Every comparison uses samples that already exist. */
 class Shifter
 {
 public:
@@ -708,8 +711,11 @@ public:
         restPeriod = 0.005 * sr;
     }
 
+    void setCausal (bool shouldBeCausal) noexcept { causal = shouldBeCausal; }
+
     void restart (int64_t firstOutput) noexcept
     {
+        fading = false;
         plans.fill ({});
         planHead = 0; planRead = 0;
         now = {};
@@ -739,6 +745,7 @@ public:
     {
         available = samplesSoFar;
         readPlan ((double) x);
+        if (causal) { advanceCausal ((double) x); return; }
         const auto shapeFormant = now.voiced ? now.formant : 0.0f;
         speed = (double) std::exp2 (now.follow + shapeFormant);
         if ((double) x >= segStart + segLen) nextSegment ((double) x);
@@ -801,6 +808,50 @@ private:
         now.formant += t * (b.formant - a.formant);
         now.amp += t * (b.amp - a.amp);
         now.period += (double) t * (b.period - a.period);
+    }
+
+    void advanceCausal (double x) noexcept
+    {
+        const auto newest = (double) (available - SincReader::half - 2);
+        posA += lastSpeed; posB += lastSpeed;
+        if (fading && x >= segStart + segLen) { fading = false; posA = posB; gainA = 1.0f; }
+        const bool tuned = now.voiced && std::abs (now.follow) >= 2.0e-4f;
+        speed = tuned ? (double) std::exp2 (now.follow) : 1.0;
+        const auto lag = x - posB;
+        if (! fading)
+        {
+            posA = posB; segStart = x; segLen = 1.0; reachA = reachB = 1.0;       // one reader
+            table = SincReader::tableFor ((float) speed);
+            const auto T = now.period;
+            if (! now.voiced && std::abs (lag) > 0.005) fadeTo (x, x, restPeriod);
+            else if (now.voiced)
+            {
+                // while the fade runs the old reader still moves ahead
+                const auto run = detail::jmax (0.0, speed - 1.0) * T;
+                double jump = 0.0;
+                if (posB + run + 1.0 >= newest && speed > 1.0) jump = -T;
+                else if (lag > 1.08 * T && posB + T + run + 1.0 < newest) jump = T;
+                if (jump != 0.0)
+                {
+                    // both windows end in the past
+                    const auto back = 0.5 * T + 0.08 * T + 6.0;
+                    fadeTo (x, posB + jump + bestMatch (posB - back, posB + jump - back, T, newest), T);
+                }
+            }
+        }
+        if (! tuned && ! fading)
+        {
+            // nothing to shift: drift back onto the untouched signal, then stay exactly on it
+            const auto now0 = x - posB;
+            if (std::abs (now0) < 0.005) posA = posB = x;
+            else speed = 1.0 + detail::jlimit (-1.0, 1.0, now0) * 0.0008;
+        }
+        lastSpeed = speed;
+    }
+
+    void fadeTo (double x, double position, double length) noexcept
+    {
+        posB = position; segStart = x; segLen = length; reachA = reachB = length; gainA = gainB = 1.0f; fading = true;
     }
 
     void nextSegment (double x) noexcept
@@ -910,7 +961,7 @@ private:
     double posA = 0.0, posB = 0.0, segStart = 0.0, segLen = 1.0, reachA = 1.0, reachB = 1.0, speed = 1.0, lastSpeed = 1.0;
     float gainA = 1.0f, gainB = 1.0f, levelGain = 1.0f;
     int table = 0;
-    bool wasVoiced = false;
+    bool wasVoiced = false, causal = false, fading = false;
     double inPower = 0.0, outPower = 0.0;
 };
 
@@ -935,6 +986,8 @@ public:
     {
         sr = sampleRate;
         channels = detail::jlimit (1, maxChannels, numChannels);
+        needsWindows = false; currentLive = settings.liveMode;
+        needsWindows = currentLive && transposes();
         detector.prepare (sr);
         sinc.prepare();
         const auto tmaxAlloc = (int) std::ceil (sr / lowestDetectableHz) + 8;
@@ -958,7 +1011,7 @@ public:
         keyDetector.reset();
         n = 0;
         restart();
-        lastHz = 0.0f; unvoicedFor = 1.0f; leapFor = 0; rnd = 0x2468acfu;
+        lastHz = 0.0f; unvoicedFor = 1.0f; leapFor = 0; lastMidi = kNoPitch; slope = 0.0f; rnd = 0x2468acfu;
     }
 
     int getLatency() const noexcept { return latency; }
@@ -981,7 +1034,8 @@ public:
     {
         numCh = detail::jmin (numCh, channels);
         detector.setTracking (settings.tracking);
-        if (settings.inputType != currentType || settings.liveMode != currentLive) { configure(); restart(); }
+        if (settings.inputType != currentType || settings.liveMode != currentLive) { needsWindows = false; configure(); restart(); }
+        if (currentLive && ! needsWindows && transposes()) { needsWindows = true; configure(); restart(); }   // stays so until Live is switched again
         const auto mask = size - 1;
 
         for (int i = 0; i < numSamples; ++i)
@@ -1025,7 +1079,7 @@ private:
         const auto& s = settings.harmony[(size_t) k];
         const bool on = s.interval > 0;
         // a singer never comes in on the same millisecond: 13 and 21 ms behind the lead
-        const auto x = mainX - (int64_t) ((k == 0 ? 0.013 : 0.021) * sr);
+        const auto x = mainX - (int64_t) ((k == 0 ? 0.013 : 0.021) * sr) - harmonyWait;
         if (on && ! h.running) { h.shifter.restart (x); h.gain.fill (0.0f); h.level = 0.0f; h.running = true; }
         if (! h.running) return;
         h.shifter.advance (x, n);
@@ -1046,6 +1100,20 @@ private:
         h.running = audible;
     }
 
+    /** Settings that place whole glottal periods, which takes some look-ahead: transposition, formants, far-away targets. */
+    bool transposes() const noexcept
+    {
+        if (edits != nullptr || settings.midiMode != 0 || settings.transpose != 0.0f || settings.formantSemis != 0.0f || settings.throat != 1.0f
+            || std::abs (settings.fineCents) > 50.0f) return true;
+        const auto mask = scaleMaskAbsolute (settings.scale, settings.key, settings.customMask);
+        if (mask == 0) return false;
+        int gap = 0;                                                             // widest hole of the scale, in semitones
+        for (int i = 0, since = 0; i < 24; ++i) { ++since; if ((mask >> (i % 12)) & 1) { if (i >= 12 || since < 12) gap = detail::jmax (gap, since); since = 0; } }
+        return gap > 4;
+    }
+
+    bool causalLive() const noexcept { return currentLive && ! needsWindows; }
+
     /** Voice type and latency mode decide the detection range and the latency. No allocation. */
     void configure() noexcept
     {
@@ -1056,7 +1124,9 @@ private:
         detector.setRange (t.fmin, t.fmax);
         detector.setLookahead (currentLive ? 0 : 3);
         const auto tmax = (int) std::ceil (sr / t.fmin);
-        latency = currentLive ? (int) std::ceil (0.62 * tmax) + SincReader::half + 8 : 2 * tmax;
+        main.setCausal (causalLive());
+        harmonyWait = causalLive() ? (int) std::ceil (0.62 * tmax) : 0;          // they place whole periods
+        latency = causalLive() ? SincReader::half + 8 : currentLive ? (int) std::ceil (0.62 * tmax) + SincReader::half + 8 : 2 * tmax;
     }
 
     void restart() noexcept
@@ -1098,12 +1168,26 @@ private:
             return;
         }
 
-        controller.update (settings, v, v ? lastHz : 0.0f);
+        auto hz = lastHz;
+        if (causalLive())
+        {
+            // the estimate describes the voice some milliseconds ago: carry its movement on to the present
+            const auto midi = v ? hzToMidi (lastHz, 440.0f) : kNoPitch;
+            const auto step = v && lastMidi != kNoPitch ? midi - lastMidi : 0.0f;
+            slope = std::abs (step) < 1.0f ? slope + (step - slope) * 0.5f : 0.0f;
+            lastMidi = midi;
+            const auto ahead = (float) (((double) n - e.time) / (0.0025 * sr));
+            if (v) hz *= std::exp2 (detail::jlimit (-0.6f, 0.6f, 0.7f * slope * ahead) / 12.0f);
+            if (! v) slope = 0.0f;
+            p.time = (double) n;
+        }
+        controller.update (settings, v, v ? hz : 0.0f);
         const auto total = controller.shiftSemis / 12.0f;
         if (v)
         {
             // tuning moves the formants by an inaudible few percent; anything larger keeps them in place
-            p.follow = settings.formantPreserve ? detail::jlimit (-1.0f / 12.0f, 1.0f / 12.0f, controller.correction / 12.0f) : total;
+            const auto most = settings.classic ? 1.6f / 12.0f : 1.0f / 12.0f;
+            p.follow = causalLive() || ! settings.formantPreserve ? total : detail::jlimit (-most, most, controller.correction / 12.0f);
             p.extra = total - p.follow;
             p.period = sr / lastHz;
             p.amp = controller.amp;
@@ -1146,14 +1230,14 @@ private:
     }
 
     double sr = 48000.0;
-    int channels = 2, size = 0, latency = 1200, currentType = 1;
-    bool currentLive = false;
+    int channels = 2, size = 0, latency = 1200, harmonyWait = 0, currentType = 1;
+    bool currentLive = false, needsWindows = false;
     int64_t n = 0;
     std::array<std::vector<float>, maxChannels> in;
     SincReader sinc;
     Shifter main;
     std::array<Harmony, maxHarmonies> harmonies;
-    float smoothing = 0.01f, lastHz = 0.0f, unvoicedFor = 1.0f;
+    float smoothing = 0.01f, lastHz = 0.0f, unvoicedFor = 1.0f, lastMidi = kNoPitch, slope = 0.0f;
     int leapFor = 0;
     uint32_t rnd = 0x2468acfu;
 };

@@ -413,8 +413,41 @@ TEST_CASE ("live mode: latency and correction")
         const auto e = cents (measureHz (r.out, (int) (0.6 * sr), 4800, sr), 220.0);
         std::printf ("live, %s: latency %.1f ms, error %+.2f ct\n", tn::inputTypes[(size_t) type].name, r.eng.getLatency() * 1000.0 / sr, e);
         CHECK (std::abs (e) < 2.0);
-        if (type < 2) CHECK (r.eng.getLatency() < (int) (0.010 * sr));
+        CHECK (r.eng.getLatency() < (int) (0.001 * sr));
     }
+}
+
+TEST_CASE ("live mode: no clicks, exact when nothing is corrected, same sound at any block size, transposing falls back")
+{
+    std::vector<float> x ((size_t) (3.0 * sr));
+    Voice v (sr);
+    auto sung = [] (double t) { return t < 1.0 ? 57.3 + 0.3 * std::sin (xaza::dsp::twoPi * 5.5 * t) : t < 1.1 ? 57.3 + 29.0 * (t - 1.0) : t < 2.0 ? 60.2 : 55.7; };
+    for (size_t i = 0; i < x.size(); ++i) x[i] = 0.3f * v.next (440.0 * std::exp2 ((sung ((double) i / sr) - 69.0) / 12.0));
+    auto render = [&] (int block, bool correct, float transpose)
+    {
+        tn::TuneEngine e; e.settings.liveMode = true; e.settings.scale = 1; e.settings.retuneMs = 0; e.settings.classic = true; e.settings.transpose = transpose;
+        if (! correct) e.settings.customMask = 0, e.settings.scale = (int) tn::scaleNames().size() - 1;
+        e.prepare (sr, 1);
+        auto y = x;
+        for (size_t i = 0; i < y.size(); i += (size_t) block) { float* p = y.data() + i; e.process (&p, 1, (int) std::min ((size_t) block, y.size() - i), 1.0f, 1.0f); }
+        return std::pair { y, e.getLatency() };
+    };
+    const auto [y, L] = render (480, true, 0.0f);
+    const auto other = render (37, true, 0.0f).first;
+    double diff = 0, in2 = 0, out2 = 0;
+    for (size_t i = 1000; i < x.size(); ++i)
+    {
+        diff = std::max (diff, (double) std::abs (y[i] - other[i]));
+        in2 = std::max (in2, (double) std::abs (x[i] - 2 * x[i - 1] + x[i - 2]));          // a click is a jump of the second difference
+        out2 = std::max (out2, (double) std::abs (y[i] - 2 * y[i - 1] + y[i - 2]));
+    }
+    const auto dry = render (480, false, 0.0f).first;
+    double null = 0; for (size_t i = (size_t) L; i < x.size(); ++i) null = std::max (null, (double) std::abs (dry[i] - x[i - (size_t) L]));
+    const auto e1 = cents (measureHz (y, (int) (1.5 * sr), 4800, sr), 440.0 * std::exp2 (-9.0 / 12.0));
+    const auto up = render (480, true, 5.0f);
+    const auto e2 = cents (measureHz (up.first, (int) (1.5 * sr), 4800, sr), 440.0 * std::exp2 (-4.0 / 12.0));
+    std::printf ("live: latency %d samples, uncorrected vs input %.2g, blocks 480 vs 37 %.2g, sharpest corner in %.3f out %.3f, held note %+.2f ct; +5 st: latency %d, %+.2f ct\n", L, null, diff, in2, out2, e1, up.second, e2);
+    CHECK (null == 0.0); CHECK (diff < 1.0e-6); CHECK (out2 < 1.3 * in2); CHECK (std::abs (e1) < 2.0); CHECK (std::abs (e2) < 2.0); CHECK (up.second > L);
 }
 
 TEST_CASE ("tuning keeps the top end and the level")
