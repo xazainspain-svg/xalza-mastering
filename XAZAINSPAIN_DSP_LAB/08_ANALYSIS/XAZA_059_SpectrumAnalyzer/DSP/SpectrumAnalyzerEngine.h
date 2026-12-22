@@ -11,7 +11,7 @@
 //   curve(f): smoothing 1/b octave = mean power of the bins in [f 2^(-1/2b), f 2^(1/2b)] (linear interpolation between
 //   the two nearest bins when the window holds none); "Off" = maximum of the bins between neighbouring display points
 //   display slope: + slope * log2(f / 1 kHz) dB
-//   peak readout: local maximum near f, quadratic interpolation of the dB values of 3 bins (frequency and level)
+//   peak readout: local maximum near f, Hann two-bin estimator (exact frequency offset and sine level)
 #pragma once
 #include "xazadsp/XazaDSP.h"
 #include <array>

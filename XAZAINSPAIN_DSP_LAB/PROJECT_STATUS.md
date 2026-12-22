@@ -21,7 +21,8 @@
 | 054 XAZA Stereo Widener | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (mono sum error −142.5 dB in every mode, bit-exact neutral, correlation vs amount equal to theory ±0.002, low cut −70 dB at 40 Hz), ASan/UBSan clean; pluginval strictness 10 pass |
 | 056 XAZA Multiband Imager | 1.0.0 | Implemented, Linux-validated | 4 engine tests pass (neutral flat 0.00000 dB, mono-sum magnitude 0.00000 dB at maximum settings, bands independent, band correlation = theory), ASan/UBSan clean; pluginval strictness 10 pass |
 | 059 XAZA Spectrum Analyzer | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (pass-through bit exact, sine level -6.021 dB on/off bin for FFT 4096-32768, pink flat 0.21 dB spread with 3 dB/oct), ASan/UBSan clean; pluginval strictness 10 pass |
-| 057 A/B comparator | — | Next | `NEXT_TASK.md` |
+| 057 XAZA AB Compare | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (A bit exact, loudness match error -0.003 LU short-term / -0.000 LU integrated, smooth fade, held match in silence, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
+| 020 Bus compressor | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms

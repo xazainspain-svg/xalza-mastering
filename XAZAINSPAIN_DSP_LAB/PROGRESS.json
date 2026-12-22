@@ -176,11 +176,20 @@
     },
     {
       "id": "057",
-      "name": "Comparador A/B (catálogo 057)",
-      "path": "08_ANALYSIS",
+      "name": "XAZA AB Compare",
+      "path": "08_ANALYSIS/XAZA_057_ABCompare",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "020",
+      "name": "Compresor de bus (catálogo 020)",
+      "path": "02_COMPRESSORS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "57 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "56 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
