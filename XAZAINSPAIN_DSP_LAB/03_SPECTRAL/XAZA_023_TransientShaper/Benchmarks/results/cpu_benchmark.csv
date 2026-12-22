@@ -1,0 +1,5 @@
+sample_rate,ns_per_stereo_frame,percent_of_one_core
+44100,109.4,0.482
+48000,112.0,0.538
+96000,109.1,1.047
+192000,107.0,2.054

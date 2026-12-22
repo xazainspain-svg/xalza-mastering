@@ -11,7 +11,8 @@
 | 058 XAZA Loudness Analyzer | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass (EBU Tech 3341 #1-5, 9, 12, 15-18; Tech 3342 #1-4), ASan/UBSan clean; pluginval strictness 10 pass |
 | 055 XAZA Mid Side | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass (bit-exact neutral, mono bass LR4 −38.28 dB @ fc/3, mid ±0.0002 dB), ASan/UBSan clean; pluginval strictness 10 pass |
 | 025 XAZA Multiband Comp | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass (flat sum 0.0000 dB, static curve ±0.15 dB, band isolation, M/S), ASan/UBSan clean; pluginval strictness 10 pass |
-| 023 Transient processor | — | Next | `NEXT_TASK.md` |
+| 023 XAZA Transient Shaper | 1.0.0 | Implemented, Linux-validated | 8 engine tests pass (level-independent ±0.0008 dB, steady tone 0.000 dB, bit-exact neutral), ASan/UBSan clean; pluginval strictness 10 pass |
+| 021 Resonance suppressor | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms

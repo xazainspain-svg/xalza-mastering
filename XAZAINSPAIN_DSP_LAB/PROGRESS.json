@@ -86,11 +86,20 @@
     },
     {
       "id": "023",
-      "name": "Procesador de transitorios",
+      "name": "XAZA Transient Shaper",
+      "path": "03_SPECTRAL/XAZA_023_TransientShaper",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 8 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "021",
+      "name": "Supresor de resonancias",
       "path": "03_SPECTRAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "67 catalogue items (see MASTER_PLAN.md)"
+  "not_started": "66 catalogue items (see MASTER_PLAN.md)"
 }

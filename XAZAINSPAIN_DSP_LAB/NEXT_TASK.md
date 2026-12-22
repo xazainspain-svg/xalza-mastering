@@ -1,9 +1,9 @@
 # Next task
 
-**023 — Procesador de transitorios** (03_SPECTRAL).
+**021 — Supresor de resonancias** (03_SPECTRAL), plugin independiente.
 
-Scope for v1.0 (propuesta):
-- Ataque y sustain independientes (detector de envolvente rápida/lenta, independiente del nivel), rango de ganancia, opcional por 2 bandas, link, mix, salida; latencia 0 (o lookahead opcional corto con latencia fija).
-- Tests: ganancia 0 = paso exacto; independencia del nivel de entrada (misma ganancia relativa a −30 y −6 dBFS); ataque realza el inicio de un burst; sustain reduce la cola; independencia de bloque.
+Base: `01_EQUALIZERS/XAZA_001_PrecisionEQ/DSP/ResonanceSuppressor.h` (STFT, ~20 ms) y `xaza::dsp::detectResonances`.
+Scope v1.0 (propuesta): profundidad, nitidez, selectividad, velocidad (ataque/release), rango de frecuencias, modo suave/duro, M/S, delta, mix; latencia fija informada al host.
+Tests: señal sin resonancias casi intacta; resonancia sintética reducida X dB medidos; reconstrucción con profundidad 0; independencia de bloque; latencia exacta.
 
 Abierto: pruebas en DAW (K-001); fase lineal 001 (K-008); latencia 045 (K-013); THD 011 pico (K-015); CPU 8x de 031 (K-016).

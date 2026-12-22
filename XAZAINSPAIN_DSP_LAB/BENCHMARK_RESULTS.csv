@@ -103,3 +103,6 @@ module,version,metric,condition,value,unit,source,machine
 025 Multiband Comp,1.0.0,flat_sum,magnitude deviation without compression 40 Hz-15 kHz,0.0000,dB,Tests/EngineTests.cpp,Linux
 025 Multiband Comp,1.0.0,static_curve,max deviation measured vs theory (thr -24 ratio 10 peak),0.15,dB,Benchmarks/results/static_curves.csv,Linux
 025 Multiband Comp,1.0.0,cpu,48000 Hz 3 bands,1.25,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+023 Transient Shaper,1.0.0,level_independence,gain difference -36 vs -6 dBFS,0.0008,dB,Tests/EngineTests.cpp,Linux
+023 Transient Shaper,1.0.0,steady_tone,gain on a steady 1 kHz tone attack/sustain +100%,0.000,dB,Tests/EngineTests.cpp,Linux
+023 Transient Shaper,1.0.0,cpu,48000 Hz,0.54,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)

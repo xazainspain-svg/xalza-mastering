@@ -30,3 +30,4 @@
 | D-026 | 2026-12-22 | Mid Side: Mono Bass con LR4 en S y el pasa-todo equivalente en M (fase M/S conservada sobre el corte); neutro = paso bit a bit; todos los conmutadores como matrices con rampa de 20 ms | Imagen intacta sobre el corte y sin clics al automatizar |
 | D-027 | 2026-12-22 | Multiband Comp: latencia 0 con LR4 + compensación pasa-todo; mix/delta contra la suma seca de bandas (misma fase); banda Off = sin compresión pero sigue en el divisor | Suma plana medida 0,0000 dB y mezcla paralela sin filtrado en peine |
 | D-028 | 2026-12-22 | Orden: 023 transitorios antes que 021/022 (investigación) | Entregar antes lo que no depende de investigación abierta |
+| D-029 | 2026-12-22 | Transient Shaper: detector con máximo deslizante de 15 ms y envolventes de subida instantánea; ganancia con bajadas inmediatas | Medido: sin ello, tono estable +2,76 dB y realce de sustain +11 dB sobre el inicio siguiente |
