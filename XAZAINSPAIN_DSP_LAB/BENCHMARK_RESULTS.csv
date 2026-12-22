@@ -126,3 +126,6 @@ module,version,metric,condition,value,unit,source,machine
 024 Adaptive Tone,1.0.0,depth_minus28,body gain at -28 dBFS (Adapt 100 %, ref -18, Body +6),3.000,dB,Tests/EngineTests.cpp,Linux
 024 Adaptive Tone,1.0.0,level_comp_pink,pink noise level change (Body/Air +6, comp on),-0.00,dB,Tests/EngineTests.cpp,Linux
 024 Adaptive Tone,1.0.0,cpu,48000 Hz stereo,1.94,% of one core,Benchmarks/results/atone_bench.csv,Xeon 2.1 GHz container (Linux)
+053 Bass Stereo,1.0.0,neutral_flat,mid/side magnitude deviation 20 Hz-15 kHz,0.00000,dB,Tests/EngineTests.cpp,Linux
+053 Bass Stereo,1.0.0,mono_20hz,side at 20 Hz with band 1 at 0 % (f1 80 Hz),-48.20,dB,Tests/EngineTests.cpp,Linux
+053 Bass Stereo,1.0.0,cpu,48000 Hz stereo,0.39,% of one core,Benchmarks/results/bst_bench.csv,Xeon 2.1 GHz container (Linux)

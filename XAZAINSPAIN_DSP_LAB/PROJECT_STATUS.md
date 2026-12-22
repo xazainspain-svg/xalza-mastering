@@ -17,7 +17,8 @@
 | 026 XAZA De-Esser | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (bit-exact idle in 3 modes, Split sibilance −4.16 dB with voice −0.003 dB, relative detection level-independent 0.000000 dB, lookahead 2 ms), ASan/UBSan clean; pluginval strictness 10 pass |
 | 027 XAZA Spectral Ducker | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (no sidechain = delayed input exactly, 1 kHz sidechain cuts main −10.30 dB at 1 kHz with ±0.09 dB elsewhere, amount/range/release exact), ASan/UBSan clean; pluginval strictness 10 pass |
 | 024 XAZA Adaptive Tone | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (bit-exact neutral, applied = displayed curve < 0.01 dB, depth vs level exact to 0.05 dB, Level Comp pink noise −0.00 dB), ASan/UBSan clean; pluginval strictness 10 pass |
-| 053 Stereo imaging | — | Next | `NEXT_TASK.md` |
+| 053 XAZA Bass Stereo | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (flat mid/side 0.00000 dB at 100 %, side −48 dB at 20 Hz with band 1 mono at 80 Hz, mid untouched, correlation meters exact), ASan/UBSan clean; pluginval strictness 10 pass |
+| 054 Stereo widener | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms

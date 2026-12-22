@@ -140,11 +140,20 @@
     },
     {
       "id": "053",
-      "name": "Imagen estéreo (catálogo 053)",
+      "name": "XAZA Bass Stereo",
+      "path": "07_STEREO/XAZA_053_BassStereo",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "054",
+      "name": "Ensanchador estéreo (catálogo 054)",
       "path": "07_STEREO",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "61 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "60 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
