@@ -68,11 +68,20 @@
     },
     {
       "id": "055",
-      "name": "Procesador Mid/Side",
-      "path": "07_STEREO",
+      "name": "XAZA Mid Side",
+      "path": "07_STEREO/XAZA_055_MidSide",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 9 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "025",
+      "name": "Compresor multibanda",
+      "path": "02_COMPRESSORS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "69 catalogue items (see MASTER_PLAN.md)"
+  "not_started": "68 catalogue items (see MASTER_PLAN.md)"
 }

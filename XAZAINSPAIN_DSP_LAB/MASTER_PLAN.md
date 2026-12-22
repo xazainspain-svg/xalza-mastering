@@ -12,7 +12,7 @@ Regla: no se pasa al siguiente plugin con errores críticos abiertos en el anter
 | 5 | XAZA Transparent Comp | 011 (+015) | 02_COMPRESSORS/XAZA_011_TransparentComp | **1.0.0 — validado en Linux; falta prueba en DAW** |
 | 6 | XAZA Multiband Saturator | 031 (+029, 038) | 04_SATURATION/XAZA_031_MultibandSaturator | **1.0.0 — validado en Linux; falta prueba en DAW** |
 | 7 | XAZA Loudness Analyzer | 058 (+057, 059) | 08_ANALYSIS/XAZA_058_LoudnessAnalyzer | **1.0.0 — validado en Linux (EBU 3341/3342); falta prueba en DAW** |
-| 8 | Procesador Mid/Side | 055 (+053, 054, 056) | 07_STEREO | siguiente |
+| 8 | XAZA Mid Side | 055 (+053, 054, 056) | 07_STEREO/XAZA_055_MidSide | **1.0.0 — validado en Linux; falta prueba en DAW** |
 | 9 | Compresor multibanda | 025 (+019) | 02_COMPRESSORS | pendiente |
 | 10 | Supresor de resonancias | 021 (+028) | 03_SPECTRAL | pendiente (proyecto de investigación) |
 | 11 | Procesador tonal adaptativo | 022 | 03_SPECTRAL | pendiente (investigación) |

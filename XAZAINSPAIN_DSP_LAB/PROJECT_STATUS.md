@@ -9,7 +9,8 @@
 | 011 XAZA Transparent Comp | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass, ASan/UBSan clean (static curve ≤ 0.049 dB from theory, latency 0); pluginval strictness 10 pass; `Benchmarks/results/` |
 | 031 XAZA Multiband Saturator | 1.0.0 | Implemented, Linux-validated | 10 engine tests pass, ASan/UBSan clean (flat sum ±0.0000 dB, constant latency 127 @48k); pluginval strictness 10 pass; `Benchmarks/results/` |
 | 058 XAZA Loudness Analyzer | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass (EBU Tech 3341 #1-5, 9, 12, 15-18; Tech 3342 #1-4), ASan/UBSan clean; pluginval strictness 10 pass |
-| 055 Mid/Side processor | — | Next | `NEXT_TASK.md` |
+| 055 XAZA Mid Side | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass (bit-exact neutral, mono bass LR4 −38.28 dB @ fc/3, mid ±0.0002 dB), ASan/UBSan clean; pluginval strictness 10 pass |
+| 025 Multiband compressor | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms

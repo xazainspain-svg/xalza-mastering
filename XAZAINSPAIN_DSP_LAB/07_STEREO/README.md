@@ -1,2 +1,2 @@
 # 07_STEREO
-Sin proyectos todavía. Ver MASTER_PLAN.md para el orden de desarrollo.
+- `XAZA_055_MidSide/` — XAZA Mid Side 1.0.0.

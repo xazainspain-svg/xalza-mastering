@@ -97,3 +97,6 @@ module,version,metric,condition,value,unit,source,machine
 058 Loudness Analyzer,1.0.0,ebu3342,cases 1-4 LRA error,0.000,LU,Tests/EngineTests.cpp,Linux
 058 Loudness Analyzer,1.0.0,true_peak,EBU 3341 cases 15-18 + 0 dBTP error,0.000,dB,Tests/EngineTests.cpp,Linux
 058 Loudness Analyzer,1.0.0,cpu,48000 Hz,0.45,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+055 Mid Side,1.0.0,mono_bass,side attenuation at fc/3 (120 Hz cutoff),-38.28,dB,Tests/EngineTests.cpp,Linux
+055 Mid Side,1.0.0,mono_bass,mid max deviation 10 Hz-20 kHz,0.0002,dB,Benchmarks/results/monobass_response.csv,Linux
+055 Mid Side,1.0.0,cpu,48000 Hz all stages,0.10,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
