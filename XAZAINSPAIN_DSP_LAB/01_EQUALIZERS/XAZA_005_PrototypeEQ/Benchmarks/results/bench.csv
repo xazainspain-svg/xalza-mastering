@@ -1,0 +1,13 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+typical,44100,85.9,0.379
+typical,48000,82.0,0.394
+typical,96000,84.3,0.809
+typical,192000,84.7,1.626
+steep48,44100,109.2,0.481
+steep48,48000,93.8,0.450
+steep48,96000,53.5,0.513
+steep48,192000,52.6,1.011
+steep48_routed,44100,51.4,0.227
+steep48_routed,48000,55.4,0.266
+steep48_routed,96000,52.2,0.501
+steep48_routed,192000,59.7,1.145
