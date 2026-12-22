@@ -626,11 +626,20 @@
     },
     {
       "id": "070",
-      "name": "Reverb de placa (catálogo 070)",
+      "name": "XAZA Plate Reverb",
+      "path": "09_VOCAL/XAZA_070_PlateReverb",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "071",
+      "name": "Reverb digital clásica de estudio (catálogo 071)",
       "path": "09_VOCAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "14 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "13 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }

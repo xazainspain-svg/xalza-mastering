@@ -1,0 +1,14 @@
+[MEDIDO] plate 0 decay 0.6 s: RT60 @1 kHz 0.65 s (+7.6 %)
+[MEDIDO] plate 0 decay 2.0 s: RT60 @1 kHz 2.12 s (+6.2 %)
+[MEDIDO] plate 0 decay 5.0 s: RT60 @1 kHz 5.23 s (+4.6 %)
+[MEDIDO] plate 1 decay 0.6 s: RT60 @1 kHz 0.65 s (+7.9 %)
+[MEDIDO] plate 1 decay 2.0 s: RT60 @1 kHz 2.08 s (+4.2 %)
+[MEDIDO] plate 1 decay 5.0 s: RT60 @1 kHz 5.17 s (+3.4 %)
+[MEDIDO] bass x1.5 damping x0.3: RT60 60 Hz 2.95 (predicted 2.94), 1 kHz 2.14 (2.01), 12 kHz 1.04 (0.95) s
+[MEDIDO] bass x0.5 damping x1.0: RT60 60 Hz 1.07 (predicted 1.06), 1 kHz 2.11 (1.91), 12 kHz 2.09 (1.98) s
+[MEDIDO] predelay 50 ms: first sample at 52.96 ms; envelope within 6 dB of its peak at 70.0 ms
+[MEDIDO] mix 0: max difference to input 0
+[MEDIDO] 8 s decay (bass x1.5, controls at maximum), 30 s full-scale noise: output peak 4.19, finite 1
+[MEDIDO] tail L/R correlation -0.002; worst 20 ms kurtosis after 50 ms 3.97 (Gaussian 3); width 0 max L-R 0
+[MEDIDO] blocks 480 vs 37: max difference 0
+All tests passed (12 assertions in 5 test cases)
