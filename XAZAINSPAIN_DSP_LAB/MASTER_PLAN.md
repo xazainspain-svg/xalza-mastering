@@ -14,8 +14,8 @@ Regla: no se pasa al siguiente plugin con errores críticos abiertos en el anter
 | 7 | XAZA Loudness Analyzer | 058 (+057, 059) | 08_ANALYSIS/XAZA_058_LoudnessAnalyzer | **1.0.0 — validado en Linux (EBU 3341/3342); falta prueba en DAW** |
 | 8 | XAZA Mid Side | 055 (+053, 054, 056) | 07_STEREO/XAZA_055_MidSide | **1.0.0 — validado en Linux; falta prueba en DAW** |
 | 9 | XAZA Multiband Comp | 025 (+019) | 02_COMPRESSORS/XAZA_025_MultibandComp | **1.0.0 — validado en Linux; falta prueba en DAW** |
-| 10 | Supresor de resonancias | 021 (+028) | 03_SPECTRAL | siguiente (base: ResonanceSuppressor de Precision EQ 1.2+) |
-| 11 | Procesador tonal adaptativo | 022 | 03_SPECTRAL | pendiente (investigación) |
+| 10 | XAZA Resonance Suppressor | 021 (+028) | 03_SPECTRAL/XAZA_021_ResonanceSuppressor | **1.0.0 — validado en Linux; falta prueba en DAW** |
+| 11 | Procesador tonal adaptativo | 022 | 03_SPECTRAL | siguiente (investigación) |
 | 12 | XAZA Transient Shaper | 023 | 03_SPECTRAL/XAZA_023_TransientShaper | **1.0.0 — validado en Linux; falta prueba en DAW** (adelantado a 10–11) |
 | 13 | Resto del catálogo (003–009, 012–014, 016–020, 024, 026–027, 029–038, 053–075) | | | pendiente |
 | 14 | Suite integral de mastering | 076 | 10_MASTERING_SUITE | pendiente |

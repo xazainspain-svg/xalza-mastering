@@ -1,9 +1,8 @@
 # Next task
 
-**021 — Supresor de resonancias** (03_SPECTRAL), plugin independiente.
+**022 — Procesador tonal adaptativo** (03_SPECTRAL), plugin independiente.
 
-Base: `01_EQUALIZERS/XAZA_001_PrecisionEQ/DSP/ResonanceSuppressor.h` (STFT, ~20 ms) y `xaza::dsp::detectResonances`.
-Scope v1.0 (propuesta): profundidad, nitidez, selectividad, velocidad (ataque/release), rango de frecuencias, modo suave/duro, M/S, delta, mix; latencia fija informada al host.
-Tests: señal sin resonancias casi intacta; resonancia sintética reducida X dB medidos; reconstrucción con profundidad 0; independencia de bloque; latencia exacta.
+Idea (propuesta, original): ecualización dinámica de banda ancha que acerca el balance tonal promedio a una curva objetivo (rosa con pendiente ajustable, o perfil propio), con tiempos lentos, límites de corte/realce, preservación de transitorios y vista de curva aplicada. Base: STFT/curvas de 021 y LoudnessMeter del Core.
+Tests: señal ya en la curva objetivo casi intacta; desequilibrio sintético corregido X dB medidos; límites respetados; latencia exacta; independencia de bloque.
 
 Abierto: pruebas en DAW (K-001); fase lineal 001 (K-008); latencia 045 (K-013); THD 011 pico (K-015); CPU 8x de 031 (K-016).

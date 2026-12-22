@@ -106,3 +106,7 @@ module,version,metric,condition,value,unit,source,machine
 023 Transient Shaper,1.0.0,level_independence,gain difference -36 vs -6 dBFS,0.0008,dB,Tests/EngineTests.cpp,Linux
 023 Transient Shaper,1.0.0,steady_tone,gain on a steady 1 kHz tone attack/sustain +100%,0.000,dB,Tests/EngineTests.cpp,Linux
 023 Transient Shaper,1.0.0,cpu,48000 Hz,0.54,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+021 Resonance Suppressor,1.0.0,latency,impulse delay at 48 kHz,1024,samples,Tests/EngineTests.cpp,Linux
+021 Resonance Suppressor,1.0.0,resonance_cut,2.5 kHz tone -20 dBFS over noise depth 12 dB,-11.97,dB,Tests/EngineTests.cpp,Linux
+021 Resonance Suppressor,1.0.0,noise_untouched,tilted noise default settings level change,-0.022,dB,Tests/EngineTests.cpp,Linux
+021 Resonance Suppressor,1.0.0,cpu,48000 Hz stereo detection,1.32,% of one core,Benchmarks/results/reso_bench.csv,Xeon 2.1 GHz container (Linux)

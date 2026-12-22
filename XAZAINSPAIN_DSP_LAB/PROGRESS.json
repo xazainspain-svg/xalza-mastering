@@ -95,11 +95,20 @@
     },
     {
       "id": "021",
-      "name": "Supresor de resonancias",
+      "name": "XAZA Resonance Suppressor",
+      "path": "03_SPECTRAL/XAZA_021_ResonanceSuppressor",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "022",
+      "name": "Procesador tonal adaptativo",
       "path": "03_SPECTRAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "66 catalogue items (see MASTER_PLAN.md)"
+  "not_started": "65 catalogue items (see MASTER_PLAN.md)"
 }
