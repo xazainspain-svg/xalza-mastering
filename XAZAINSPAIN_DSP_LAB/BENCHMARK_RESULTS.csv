@@ -208,3 +208,6 @@ module,version,metric,condition,value,unit,source,machine
 005 Prototype EQ,1.0.0,prototypes,Linkwitz-Riley |LP+-HP| max 20 Hz-16 kHz,0.0000,dB,Tests/EngineTests.cpp,Linux
 005 Prototype EQ,1.0.0,curve,processed vs design 8 bands,0.00000,dB,Tests/EngineTests.cpp,Linux
 005 Prototype EQ,1.0.0,cpu,48000 Hz stereo 8 bands 48 dB/oct,0.45,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+006 Tone EQ,1.0.0,autogain,pink noise out-in max (4 settings),0.035,dB,Tests/EngineTests.cpp,Linux
+006 Tone EQ,1.0.0,curve,processed vs design 3 styles,0.00000,dB,Tests/EngineTests.cpp,Linux
+006 Tone EQ,1.0.0,cpu,48000 Hz stereo static / automated,0.10/1.25,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
