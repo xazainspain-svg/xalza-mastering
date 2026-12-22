@@ -24,6 +24,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+      - name: Check unique plug-in codes
+        run: python XAZAINSPAIN_DSP_LAB/14_BUILD_SYSTEM/check_plugin_codes.py
       - name: Build Precision EQ, Precision Clip and True Peak Limiter (VST3, Release)
         run: |
           cmake -S XAZAINSPAIN_DSP_LAB/01_EQUALIZERS/XAZA_001_PrecisionEQ -B build-eq -DXAZA_EQ_BUILD_TESTS=OFF

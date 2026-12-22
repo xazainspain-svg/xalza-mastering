@@ -223,7 +223,7 @@
       "id": "019",
       "name": "XAZA Master Comp",
       "path": "02_COMPRESSORS/XAZA_019_MasterComp",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb)",
       "measurements": "Benchmarks/results/*.csv"
@@ -313,7 +313,7 @@
       "id": "007",
       "name": "XAZA Parallel EQ",
       "path": "01_EQUALIZERS/XAZA_007_ParallelEQ",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases (22 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaMasterComp VERSION 1.0.0 LANGUAGES C CXX)
+project(XazaMasterComp VERSION 1.0.1 LANGUAGES C CXX)
 
 # XAZA MASTER COMP (catalogue 020). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)
@@ -48,7 +48,7 @@ if(XAZA_MST_BUILD_PLUGIN)
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
         BUNDLE_ID com.xazainspain.mastercomp
         PLUGIN_MANUFACTURER_CODE Xazs
-        PLUGIN_CODE XMc1
+        PLUGIN_CODE XMa1
         PRODUCT_NAME "XAZA Master Comp"
         VERSION ${PROJECT_VERSION}
         FORMATS ${formats}

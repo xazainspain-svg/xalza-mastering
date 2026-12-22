@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaParallelEQ VERSION 1.0.0 LANGUAGES C CXX)
+project(XazaParallelEQ VERSION 1.0.1 LANGUAGES C CXX)
 
 # XAZA PARALLEL EQ (catalogue 007). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)
@@ -48,7 +48,7 @@ if(XAZA_PRL_BUILD_PLUGIN)
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
         BUNDLE_ID com.xazainspain.paralleleq
         PLUGIN_MANUFACTURER_CODE Xazs
-        PLUGIN_CODE XPr1
+        PLUGIN_CODE XPa1
         PRODUCT_NAME "XAZA Parallel EQ"
         VERSION ${PROJECT_VERSION}
         FORMATS ${formats}
