@@ -1,7 +1,10 @@
-# XAZA Vocal Matcher 1.2.0 (catálogo 064)
+# XAZA Vocal Matcher 1.3.0 (catálogo 064)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XVm1
 
 Copia de una voz guía (sidechain) a un doblaje (pista donde va el plugin) tres cosas: el **timing**, la **afinación** y el **contorno de nivel**. Sirve para dobles, coros y ADR. Diseño propio, inspiración solo funcional (catálogo 064): no se copia código, aspecto, marca ni presets de ningún producto. Comparte el motor de timing con 063.
+
+## Botón SET UP THE DOUBLE
+Compara tiempo, afinación y nivel del doblaje con la voz principal y decide cuánto copiar. Con la guía en el sidechain: pulsa el botón, dale al play y espera 12 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Uso
 1. Insertar en la pista del doblaje y enviar la guía al sidechain (**Guide**).

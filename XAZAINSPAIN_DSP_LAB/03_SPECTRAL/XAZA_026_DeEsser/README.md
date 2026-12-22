@@ -1,7 +1,10 @@
-# XAZA De-Esser 1.2.0 (catálogo 026)
+# XAZA De-Esser 1.3.0 (catálogo 026)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XDs1
 
 De-esser con detector de banda, detección relativa (independiente del nivel) o absoluta, tres topologías y lookahead opcional. Latencia 0 (2 ms con Lookahead, informada al host).
+
+## Botón CATCH ONLY THE S
+Encuentra la frecuencia de tus eses y baja solo las eses. Pulsa el botón, dale al play y espera 10 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Mode**: Split (recorta solo la banda), Wide (baja toda la señal mientras hay sibilancia), Shelf (estantería suave de primer orden).

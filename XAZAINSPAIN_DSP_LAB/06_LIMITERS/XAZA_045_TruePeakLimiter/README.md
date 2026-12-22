@@ -1,7 +1,10 @@
-# XAZA True Peak Limiter 1.2.0 (catálogo 045)
+# XAZA True Peak Limiter 1.3.0 (catálogo 045)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XTp1
 
 Limitador de picos con lookahead y techo garantizado en **true peak** (incluye los picos entre muestras), para la última etapa de un máster.
+
+## Botón STREAMING MASTER
+Deja el máster a −14 LUFS y −1 dB de pico real para streaming. Pulsa el botón, dale al play y espera 12 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 | Control | Rango | Función |

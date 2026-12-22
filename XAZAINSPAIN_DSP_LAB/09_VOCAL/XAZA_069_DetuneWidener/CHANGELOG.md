@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **DOUBLE, MONO-SAFE**: dobla la voz con el retardo que mejor aguanta en mono. Escucha 6 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «RIPPLES: TWO DETUNED COPIES OF YOUR VOICE CROSS LIKE WAVES».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

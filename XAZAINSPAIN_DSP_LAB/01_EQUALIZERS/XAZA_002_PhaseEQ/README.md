@@ -1,7 +1,10 @@
-# XAZA Phase EQ 1.2.0 (catálogo 002)
+# XAZA Phase EQ 1.3.0 (catálogo 002)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPh1
 
 EQ de mastering de 6 bandas con tres comportamientos de fase seleccionables y procesado Mid/Side por banda. Diseño propio: no se copia código, aspecto, marca ni presets de ningún producto (referencia solo funcional, ver RESEARCH.md).
+
+## Botón CUT THE RUMBLE
+Busca la nota más grave y corta por debajo de ella el ruido que solo gasta volumen. Pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Phase**: Minimum (biquads de magnitud ajustada, latencia 0), Linear (FIR de fase lineal, latencia fija), Mixed (mismo FIR con fase = Blend × fase mínima).

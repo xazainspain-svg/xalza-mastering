@@ -1,7 +1,10 @@
-# XAZA Plate Reverb 1.2.0 (catálogo 070)
+# XAZA Plate Reverb 1.3.0 (catálogo 070)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPl1
 
 Reverb de placa: sin reflexiones tempranas discretas, arranque inmediato y cola brillante y densa, con un "amortiguador" que fija el tiempo de decaimiento por bandas. Placas Large y Small. Diseño propio; inspiración solo funcional (catálogo 070): no se copia código, afinaciones, aspecto, marca ni presets de ningún producto o unidad.
+
+## Botón GONE BY THE NEXT HIT
+Hace que la cola desaparezca antes del siguiente golpe. Pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Plate** (Large/Small), **Decay** (RT60 medio 0,3–8 s), **Predelay** 0–250 ms, **Density** (difusión de entrada), **Low Cut** (paso alto de entrada).

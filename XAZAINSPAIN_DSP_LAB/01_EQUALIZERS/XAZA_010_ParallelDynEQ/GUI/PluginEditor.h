@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 
@@ -60,6 +61,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;   // laid out at the design size, scaled as a whole
     xazaui::Visualizer<ParallelDynEqProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<ParallelDynEqProcessor, xazaui::Assistant> assist { proc };
     CurveView curve { proc };
     Knob freq, gain, q, thr, ratio, range, att, rel, output, cThr, cRatio, cAtt, cRel, cMakeup;
     juce::ToggleButton bandOn { "ON" }, dynOn { "DYNAMIC" }, scOn { "EXT SC" }, soloOn { "SOLO" }, compOn { "COMP ON" };
@@ -73,6 +75,6 @@ private:
     int selected = 0;
 
     static constexpr int designW = 1150, designH = 520;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<ParallelDynEqProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ParallelDynEqEditor)
 };

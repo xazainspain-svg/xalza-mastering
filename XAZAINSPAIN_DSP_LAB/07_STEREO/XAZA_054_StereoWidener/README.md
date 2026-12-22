@@ -1,7 +1,10 @@
-# XAZA Stereo Widener 1.2.0 (catálogo 054)
+# XAZA Stereo Widener 1.3.0 (catálogo 054)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XWd1
 
 Ensanchador estéreo compatible con mono: crea señal de lado a partir de una copia decorrelacionada del centro, limitada a una banda (Low Cut / High Cut). La suma mono L+R es la de la entrada por construcción. Latencia 0.
+
+## Botón WIDE, STILL MONO-SAFE
+Ensancha hasta un ancho sano sin cambiar la suma en mono. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Amount** (0–100 %): nivel del lado generado respecto al centro. **Mode**: Haas (copia retrasada, **Haas Delay** 3–30 ms) o Diffuse (red de 4 pasa-todo, **Diffuse Size** 50–200 %). Cambio de modo con fundido de 20 ms.

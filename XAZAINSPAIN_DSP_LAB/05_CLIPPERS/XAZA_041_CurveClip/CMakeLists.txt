@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaCurveClip VERSION 1.2.0 LANGUAGES C CXX)
+project(XazaCurveClip VERSION 1.3.0 LANGUAGES C CXX)
 
 # XAZA CURVE CLIP (catalogue 041). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)

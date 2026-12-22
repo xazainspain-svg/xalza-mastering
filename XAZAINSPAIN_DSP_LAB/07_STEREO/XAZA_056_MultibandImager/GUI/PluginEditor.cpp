@@ -79,6 +79,7 @@ MultibandImagerEditor::MultibandImagerEditor (MultibandImagerProcessor& p) : Aud
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (display);
     display.setTooltip ("Per band: width of the existing side (bar; below 100 % narrower, above wider), mono-compatible widening (hatched, on top) and measured correlation. Right: output vector scope.");
 
@@ -120,6 +121,7 @@ MultibandImagerEditor::~MultibandImagerEditor()
 void MultibandImagerEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (230));
@@ -142,6 +144,7 @@ void MultibandImagerEditor::resized()
     row (bandBox, { 3, 4, 5, 6, 7, 8, 9, 10 }, 40);
     row (outBox, { 11, 12 }, 40);
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &xoBox, &bandBox, &outBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void MultibandImagerEditor::timerCallback()

@@ -1,7 +1,10 @@
-# XAZA Harmonic Generator 1.2.0 (catálogo 029)
+# XAZA Harmonic Generator 1.3.0 (catálogo 029)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XHg1
 
 Generador de armónicos para mastering: añade 2.º, 3.º, 4.º y 5.º armónico con un nivel ajustable para cada uno, medido y exacto en un nivel de referencia. Por debajo de la referencia la distorsión baja con el nivel (como en un circuito real); el resto de la señal pasa intacta. Sobremuestreo 4x sin alias en la banda de audio. Diseño propio: no se copia código, circuito, aspecto, marca ni presets de ningún producto.
+
+## Botón BASS ON SMALL SPEAKERS
+Hace que el bajo se oiga en el móvil creando sus armónicos. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Drive** −12 … +24 dB: fija la referencia (un seno a −Drive dBFS recibe exactamente los niveles ajustados).

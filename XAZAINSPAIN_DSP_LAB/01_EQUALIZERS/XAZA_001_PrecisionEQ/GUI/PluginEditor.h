@@ -4,6 +4,7 @@
 #include <juce_dsp/juce_dsp.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 namespace xazaui { juce::Colour bandColour (int band); }
 
@@ -90,6 +91,7 @@ private:
     xazaui::LookAndFeel lnf;
     juce::Component content;   // laid out at the design size, scaled as a whole
     xazaui::Visualizer<PrecisionEqProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<PrecisionEqProcessor, xazaui::Assistant> assist { proc };
     juce::TooltipWindow tooltips { this, 500 };
     EqGraph graph;
     BandPanel panel;
@@ -113,5 +115,5 @@ private:
 
     juce::Rectangle<int> graphArea, barArea, resoArea, meterArea;
     static constexpr int designW = 1180, designH = 640;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<PrecisionEqProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
 };

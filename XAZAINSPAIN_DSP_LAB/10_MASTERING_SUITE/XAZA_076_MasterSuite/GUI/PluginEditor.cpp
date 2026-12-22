@@ -130,6 +130,7 @@ MasterSuiteEditor::MasterSuiteEditor (MasterSuiteProcessor& p) : AudioProcessorE
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (view);
     content.addAndMakeVisible (meter);
 
@@ -223,6 +224,7 @@ void MasterSuiteEditor::selectModule (int m)
 void MasterSuiteEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (220));
@@ -263,6 +265,7 @@ void MasterSuiteEditor::resized()
         vis[i]->s.setBounds (c.withSizeKeepingCentre (jmin (c.getWidth(), 110), jmin (c.getHeight(), 120)));
     }
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &chainBox, &moduleBox, &meterBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void MasterSuiteEditor::timerCallback()

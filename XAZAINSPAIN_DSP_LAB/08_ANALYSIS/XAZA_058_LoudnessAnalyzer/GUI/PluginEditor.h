@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 class LoudnessAnalyzerEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -20,6 +21,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     xazaui::Visualizer<LoudnessAnalyzerProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<LoudnessAnalyzerProcessor, xazaui::Assistant> assist { proc };
     juce::ComboBox target;
     juce::Slider customLufs { juce::Slider::LinearHorizontal, juce::Slider::TextBoxRight },
                  customTp { juce::Slider::LinearHorizontal, juce::Slider::TextBoxRight };
@@ -33,6 +35,6 @@ private:
     float tpShortHold = -200.0f;
 
     static constexpr int designW = 980, designH = 580;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<LoudnessAnalyzerProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LoudnessAnalyzerEditor)
 };

@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Harmonic Generator
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **BASS ON SMALL SPEAKERS**: hace que el bajo se oiga en el móvil creando sus armónicos. Escucha 6 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «FIVE STRINGS: THE FUNDAMENTAL AND THE HARMONICS IT CREATES».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

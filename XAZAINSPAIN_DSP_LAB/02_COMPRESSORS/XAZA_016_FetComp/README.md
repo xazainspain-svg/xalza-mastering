@@ -1,7 +1,10 @@
-# XAZA FET Comp 1.2.0 (catálogo 016)
+# XAZA FET Comp 1.3.0 (catálogo 016)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XFc1
 
 Compresor rápido de carácter: se empuja la señal con Input contra un umbral fijo (−20 dBFS). Diseño propio: no se modela ningún circuito. Latencia 47 muestras (constante, comunicada al host).
+
+## Botón KEEP THE SNAP
+Aprieta el cuerpo de la batería y deja pasar el primer instante de cada golpe. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Input** 0 … +36 dB (más Input = más compresión). **Output** −24 … +24 dB.

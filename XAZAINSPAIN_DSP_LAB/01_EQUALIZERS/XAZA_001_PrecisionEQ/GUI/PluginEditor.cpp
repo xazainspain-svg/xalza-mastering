@@ -427,6 +427,7 @@ PrecisionEqEditor::PrecisionEqEditor (PrecisionEqProcessor& p)
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (graph);
     content.addChildComponent (panel);
     setWantsKeyboardFocus (true);
@@ -671,6 +672,7 @@ void PrecisionEqEditor::layoutPanel (bool followNode)
 void PrecisionEqEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 13);
@@ -703,6 +705,7 @@ void PrecisionEqEditor::resized()
     delta.setBounds (bar.removeFromRight (90).withSizeKeepingCentre (90, 26));
     layoutPanel();
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &graphArea, &barArea, &resoArea, &meterArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void BandPanel::paint (Graphics& g)

@@ -7,6 +7,9 @@ monitorización delta, gain match, L/R o M/S, latencia constante y compensada.
 
 ![Interfaz](Documentation/interface.png)
 
+## Botón SHAVE THE PEAKS
+Recorta tanto pico como se puede antes de que se oiga. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
+
 ## Parámetros
 | Parámetro | Rango | Notas |
 |---|---|---|

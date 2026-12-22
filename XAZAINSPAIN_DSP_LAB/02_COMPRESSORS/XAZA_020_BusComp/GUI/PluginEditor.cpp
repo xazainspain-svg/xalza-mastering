@@ -8,6 +8,7 @@ BusCompEditor::BusCompEditor (BusCompProcessor& p) : AudioProcessorEditor (p), p
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     setupKnob (threshold, "threshold", "THRESHOLD", "Level where compression starts.");
     setupKnob (ratio, "ratio", "RATIO", "Stepped ratio: 1.5, 2, 4 or 10 to 1 (in Feedback mode the effective ratio is 2 - 1/R).");
     setupKnob (attack, "attack", "ATTACK", "Stepped attack, 0.1 to 30 ms. Slower lets more of the transients through.");
@@ -68,6 +69,7 @@ void BusCompEditor::setupChoice (Choice& c, const char* id, const char* tip)
 void BusCompEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -93,6 +95,7 @@ void BusCompEditor::resized()
     body.removeFromTop (10);
     meterArea = body;
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void BusCompEditor::timerCallback()

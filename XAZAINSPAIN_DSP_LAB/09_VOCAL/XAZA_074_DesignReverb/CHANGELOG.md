@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **COPY THIS ROOM**: escucha la caída de una sala real y construye la misma reverb. Escucha 12 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «CIRCLE = LOW, SQUARE = MID, TRIANGLE = HIGH; THEIR COPIES ARE THE TAIL».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

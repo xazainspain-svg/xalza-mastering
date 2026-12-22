@@ -125,6 +125,7 @@ MultibandSaturatorEditor::MultibandSaturatorEditor (MultibandSaturatorProcessor&
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (display);
     display.setTooltip ("Drag a vertical line to move a crossover. Bars: how hard each band is driven into its curve (it changes colour above 0 dBFS).");
     for (int b = 0; b < xaza::mbsat::maxBands; ++b)
@@ -197,6 +198,7 @@ void MultibandSaturatorEditor::setupChoice (Choice& c, const String& id, const S
 void MultibandSaturatorEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 13);
@@ -250,6 +252,7 @@ void MultibandSaturatorEditor::resized()
     std::vector<Rectangle<int>*> blocks { &meterArea };
     for (auto& u : bands) { blocks.push_back (&u.area); blocks.push_back (&u.curve); }
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), blocks);
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void MultibandSaturatorEditor::timerCallback()

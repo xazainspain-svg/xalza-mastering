@@ -8,6 +8,7 @@ DualStageCompEditor::DualStageCompEditor (DualStageCompProcessor& p) : AudioProc
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     setupKnob (s1Thr, "s1Threshold", "S1 THRESH", "Stage 1 (slow, RMS, 2:1, 12 dB knee): threshold. Recovery is quick after short peaks and slow after long loud passages.");
     setupKnob (s2Thr, "s2Threshold", "S2 THRESH", "Stage 2 (fast, peak, after stage 1): threshold.");
     setupKnob (s2Ratio, "s2Ratio", "S2 RATIO", "Stage 2 ratio: 1.2, 1.5, 2, 3, 4 or 6 to 1 (3 dB knee).");
@@ -71,6 +72,7 @@ void DualStageCompEditor::setupChoice (Choice& c, const char* id, const char* ti
 void DualStageCompEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -103,6 +105,7 @@ void DualStageCompEditor::resized()
     body.removeFromTop (10);
     meterArea = body;
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &curveArea, &historyArea, &meterArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void DualStageCompEditor::timerCallback()

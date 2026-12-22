@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Opto Comp
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **HOLD EVERY WORD**: mantiene cada palabra de la voz a la misma distancia. Escucha 12 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «THE LAMP DRIVES THE CELL; THE CELL TURNS THE LEVEL DOWN».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

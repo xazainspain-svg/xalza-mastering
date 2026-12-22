@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 #include <array>
 
 
@@ -53,6 +54,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     xazaui::Visualizer<VocalAlignerProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<VocalAlignerProcessor, xazaui::Assistant> assist { proc };
     AlignView view { proc };
     Knob amount, smoothing, output;
     juce::ComboBox maxShift;
@@ -65,6 +67,6 @@ private:
     juce::Rectangle<int> alignArea, outArea, takeArea, infoArea;
 
     static constexpr int designW = 1240, designH = 720;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<VocalAlignerProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VocalAlignerEditor)
 };

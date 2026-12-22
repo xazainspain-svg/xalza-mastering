@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 class VocalLevelerEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -42,6 +43,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;   // laid out at the design size, scaled as a whole
     xazaui::Visualizer<VocalLevelerProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<VocalLevelerProcessor, xazaui::Assistant> assist { proc };
     Knob gate, comp, ceiling, output, schpf;
     Choice release;
     Toggle makeup;
@@ -54,6 +56,6 @@ private:
     std::array<Point3, VocalLevelerProcessor::historySize> hist {};
 
     static constexpr int designW = 960, designH = 520;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<VocalLevelerProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VocalLevelerEditor)
 };

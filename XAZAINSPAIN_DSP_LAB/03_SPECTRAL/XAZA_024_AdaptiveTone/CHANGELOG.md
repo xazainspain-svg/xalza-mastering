@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **FULL AT LOW VOLUME**: compensa graves y aire en las partes suaves para que suenen llenas a bajo volumen. Escucha 12 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «SKIN OF SCALES: EACH COLUMN IS A BAND, THE COLOUR TURNS WITH THE CORRECTION».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

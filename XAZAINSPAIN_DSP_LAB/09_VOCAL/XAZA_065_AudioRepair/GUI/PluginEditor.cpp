@@ -90,6 +90,7 @@ AudioRepairEditor::AudioRepairEditor (AudioRepairProcessor& p) : AudioProcessorE
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (spectrum);
     setupToggle (declipOn, "DE-CLIP", "Redraws runs of samples stuck at the clip level.", "declip");
     setupKnob (clipLevel, "CLIP LEVEL", "Level at which the recording clipped. Runs of 2 or more samples at or above it are redrawn.", "clipLevel", clipColour);
@@ -166,6 +167,7 @@ void AudioRepairEditor::setupChoice (Choice& c, const char* tip, const String& p
 void AudioRepairEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (200));
@@ -195,6 +197,7 @@ void AudioRepairEditor::resized()
     }
     { auto a = inner (outArea); place (output, a.removeFromLeft (100).removeFromTop (120)); }
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &clipArea, &clickArea, &humArea, &noiseArea, &outArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void AudioRepairEditor::timerCallback()

@@ -1,7 +1,10 @@
-# XAZA Classic Reverb 1.2.0 (catálogo 066)
+# XAZA Classic Reverb 1.3.0 (catálogo 066)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XCr1
 
 Reverb algorítmica multimodo de carácter clásico: Room, Chamber, Hall, Plate y Ambience, con tres colores de ancho de banda (Clean, Warm, Dark). Diseño propio; inspiración solo funcional (catálogo 066): no se copia código, afinaciones, aspecto, marca ni presets de ningún producto.
+
+## Botón ROOM IN TIME
+Pone la reverb a tempo: la cola termina justo con el compás. Pulsa el botón, dale al play y espera 10 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Mode**, **Colour**. **Decay** (RT60 0,2–20 s), **Predelay** 0–250 ms, **Size** 50–150 %, **Early/Late**.

@@ -1,7 +1,10 @@
-# XAZA Echo Delay 1.2.0 (catálogo 068)
+# XAZA Echo Delay 1.3.0 (catálogo 068)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XEd1
 
 Delay de eco con carácter: modos Single, Dual y Ping-Pong, sincronía con el tempo del host, bucle de realimentación con cortes de graves/agudos, cuatro caracteres (Clean, Tape, Analog, Lo-Fi), wow y flutter especificados como desviación de tono, deslizamiento de tiempo tipo cabezal y ducking. Diseño propio; inspiración solo funcional (catálogo 068): no se copia código, curvas, aspecto, marca, nombres de modo ni presets de ningún producto.
+
+## Botón LOCK TO THE GROOVE
+Encuentra el tempo y coloca los ecos en él. Pulsa el botón, dale al play y espera 10 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Mode**, **Character**, **Sync** + **Note L/R** (1/64 … 1/1, tresillos y con puntillo) o **Time L/R** libres 1–4000 ms.

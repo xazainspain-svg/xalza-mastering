@@ -1,7 +1,10 @@
-# XAZA Spectrum Analyzer 1.2.0 (catálogo 059)
+# XAZA Spectrum Analyzer 1.3.0 (catálogo 059)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XSa1
 
 Analizador FFT de espectro. El audio pasa sin tocar (salida = entrada bit a bit, latencia 0). El análisis corre en el hilo de la interfaz con las muestras que copia el hilo de audio, así que solo consume CPU con la ventana abierta.
+
+## Botón NAME WHAT I SEE
+Pone nombre y nota a lo que se ve en el espectro. Pulsa el botón, dale al play y espera 10 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **FFT Size** 4096 / 8192 / 16384 / 32768 (ventana Hann, salto N/4). **Average** 0–3000 ms (exponencial). **Smoothing** Off, 1/24, 1/12, 1/6, 1/3, 1 octava (media de potencia). **Slope** 0–6 dB/oct alrededor de 1 kHz. **Channel** Mid, Side, Left, Right, Max L/R. **Range** 60 / 90 / 120 dB.

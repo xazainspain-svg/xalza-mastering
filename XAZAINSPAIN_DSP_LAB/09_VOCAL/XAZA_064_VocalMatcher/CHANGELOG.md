@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **SET UP THE DOUBLE**: compara tiempo, afinación y nivel del doblaje con la voz principal y decide cuánto copiar. Escucha 12 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «TWO SINGERS FACE TO FACE: THE CLOSER THE MATCH, THE CLOSER THEY STAND».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

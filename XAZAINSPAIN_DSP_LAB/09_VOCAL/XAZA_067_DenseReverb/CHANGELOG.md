@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **KEEP THE WORDS CLEAR**: da espacio a la voz sin tapar las sílabas. Escucha 10 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «FOG: THE DENSER THE REVERB, THE FEWER HILLS YOU SEE».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

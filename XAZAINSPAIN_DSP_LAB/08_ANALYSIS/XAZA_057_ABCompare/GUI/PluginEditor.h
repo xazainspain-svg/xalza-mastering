@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 /** Spectrum overlay of A (mix) and B (reference after the match gain), and their difference A - B. */
@@ -40,6 +41,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     xazaui::Visualizer<ABCompareProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<ABCompareProcessor, xazaui::Assistant> assist { proc };
     CompareDisplay display;
     juce::ComboBox preset, match;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> matchAtt;
@@ -50,6 +52,6 @@ private:
     juce::Rectangle<int> dispBox, meterBox, ctlBox;
 
     static constexpr int designW = 1100, designH = 640;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<ABCompareProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ABCompareEditor)
 };

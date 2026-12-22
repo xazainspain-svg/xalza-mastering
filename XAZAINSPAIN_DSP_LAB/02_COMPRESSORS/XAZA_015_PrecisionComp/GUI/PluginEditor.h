@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 class PrecisionCompEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -42,6 +43,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;   // laid out at the design size, scaled as a whole
     xazaui::Visualizer<PrecisionCompProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<PrecisionCompProcessor, xazaui::Assistant> assist { proc };
     Knob threshold, ratio, knee, range, attack, release, lookahead, scHpf, scLpf, link, output, mix;
     Toggle audition, autoGain;
     Choice style;
@@ -54,6 +56,6 @@ private:
     std::array<Point3, PrecisionCompProcessor::historySize> hist {};
 
     static constexpr int designW = 960, designH = 520;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<PrecisionCompProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PrecisionCompEditor)
 };

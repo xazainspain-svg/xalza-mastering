@@ -1,7 +1,10 @@
-# XAZA Curve Clip 1.2.0 (catálogo 041)
+# XAZA Curve Clip 1.3.0 (catálogo 041)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XCv1
 
 Clipper con cuatro curvas (Hard, Cubic, Tanh, Algebraic), calidad de sobremuestreo elegible (4x / 8x / 16x a 44,1–48 kHz) con la misma latencia en las tres, escucha Delta (solo lo que se recorta) y Gain Match (compara el recorte al mismo nivel). ADAA con antiderivadas exactas. Diseño propio, inspiración solo funcional (catálogo 041): no se copia código, aspecto, marca ni presets de ningún producto.
+
+## Botón BEST CURVE FOR THIS
+Prueba las cuatro curvas a igual volumen y deja la más limpia. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Input** 0–24 dB. **Ceiling** −12…0 dBFS. **Curve** Hard / Cubic / Tanh / Algebraic. **Quality** Normal 4x / High 8x / Ultra 16x (la mitad a 88,2–96 kHz).

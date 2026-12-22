@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 /** Goniometer (Lissajous, M up / S sideways) with correlation bar. */
@@ -32,6 +33,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     xazaui::Visualizer<MidSideProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<MidSideProcessor, xazaui::Assistant> assist { proc };
     Goniometer scope;
     juce::ComboBox preset;
     struct Knob { juce::Slider s { juce::Slider::RotaryHorizontalVerticalDrag, juce::Slider::TextBoxBelow }; juce::String name; std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> att; };
@@ -43,6 +45,6 @@ private:
     float corrIn = 0, corrOut = 0, midDb = -120, sideDb = -120, smDb = -120, monoDb = 0, bal = 0;
 
     static constexpr int designW = 980, designH = 560;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<MidSideProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MidSideEditor)
 };

@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 class TransparentCompEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -42,6 +43,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;   // laid out at the design size, scaled as a whole
     xazaui::Visualizer<TransparentCompProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<TransparentCompProcessor, xazaui::Assistant> assist { proc };
     Knob threshold, ratio, knee, attack, release, autorel, detector, schpf, link, makeup, mix, output;
     Toggle automakeup, delta;
     Choice stereo;
@@ -53,6 +55,6 @@ private:
     std::array<Point3, TransparentCompProcessor::historySize> hist {};
 
     static constexpr int designW = 960, designH = 520;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<TransparentCompProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TransparentCompEditor)
 };

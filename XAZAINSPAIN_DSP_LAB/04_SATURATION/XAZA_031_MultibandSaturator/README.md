@@ -1,7 +1,10 @@
-# XAZA Multiband Saturator 1.2.0 (catálogo 031)
+# XAZA Multiband Saturator 1.3.0 (catálogo 031)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMs1
 
 Saturación armónica por bandas para mezcla y máster: divide la señal en 2–4 bandas Linkwitz-Riley de 4.º orden (suma plana), satura cada banda con su propia curva, drive, armónicos pares y mezcla, con sobremuestreo y antialiasing ADAA.
+
+## Botón EVEN HEAT
+Calienta cada banda por igual, para que el bajo no se coma la saturación. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 | Control | Rango | Función |

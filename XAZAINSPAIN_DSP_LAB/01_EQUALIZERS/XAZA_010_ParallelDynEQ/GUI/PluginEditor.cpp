@@ -214,6 +214,7 @@ ParallelDynEqEditor::ParallelDynEqEditor (ParallelDynEqProcessor& p) : AudioProc
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     curve.onSelect = [this] (int b) { selectBand (b); };
     setupKnob (freq, "FREQ", "Band frequency (10 Hz to 30 kHz).");
@@ -326,6 +327,7 @@ void ParallelDynEqEditor::selectBand (int b)
 void ParallelDynEqEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -390,6 +392,7 @@ void ParallelDynEqEditor::resized()
     placeKnob (cMakeup, r3.removeFromLeft (cw).reduced (2, 0));
     grArea = r3.reduced (6, 20);
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &sideArea, &stripArea, &compArea, &grArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void ParallelDynEqEditor::timerCallback()

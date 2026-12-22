@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 /** Measured balance (grey bars), target tilt (green line) and the correction being applied (amber curve), per 1/3 octave. */
@@ -35,6 +36,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     xazaui::Visualizer<TonalBalanceProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<TonalBalanceProcessor, xazaui::Assistant> assist { proc };
     BalanceDisplay display;
     juce::ComboBox preset;
     std::array<Knob, 11> knobs;   // amount, tilt, boost, cut, speed, resolution, low, high, gate, mix, output
@@ -44,6 +46,6 @@ private:
     float inPk = -120, outPk = -120;
 
     static constexpr int designW = 1000, designH = 600;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<TonalBalanceProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TonalBalanceEditor)
 };

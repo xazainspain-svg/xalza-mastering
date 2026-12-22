@@ -69,6 +69,7 @@ AirEqEditor::AirEqEditor (AirEqProcessor& p) : AudioProcessorEditor (p), proc (p
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     const char* names[] = { "SUB 10", "40 Hz", "160 Hz", "650 Hz", "2.5 kHz" };
     const char* tips[] = { "Wide bell at 10 Hz (Q 0.6), +-10 dB: sub-sonic weight or control.", "Wide bell at 40 Hz (Q 0.6), +-10 dB.",
@@ -112,6 +113,7 @@ void AirEqEditor::setupKnob (Knob& k, const char* name, const char* tip, const S
 void AirEqEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
@@ -137,6 +139,7 @@ void AirEqEditor::resized()
     s.removeFromTop (18);
     place (output, s.removeFromTop (100).reduced (16, 0));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &bandArea, &airArea, &sideArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void AirEqEditor::timerCallback()

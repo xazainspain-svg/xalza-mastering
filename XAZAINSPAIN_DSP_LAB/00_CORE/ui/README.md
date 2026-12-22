@@ -97,3 +97,88 @@ Cada plugin tiene además su propia escena animada con el audio real, en `GUI/Vi
 | 074 | DESIGN REVERB | Bauhaus: círculo, cuadrado y triángulo | CIRCLE = LOW, SQUARE = MID, TRIANGLE = HIGH; THEIR COPIES ARE THE TAIL |
 | 075 | AIR EXCITER | Destello de champán rosado | CHAMPAGNE: SMALL BUBBLES ARE THE HIGH AIR, LARGE ONES THE MID AIR |
 | 076 | MASTER SUITE | Negro y platino: la pieza que reúne a todos | ORBIT: SIX MODULES AROUND THE MASTER, BRIGHTER THE MORE THEY WORK |
+
+## Asistentes: un trabajo útil por plugin
+`XazaAssist.h` (sesión, ensayo y barra) + `XazaEar.h` (medidas) + `GUI/Assistant.h` de cada plugin (el trabajo).
+
+1. El botón graba unos segundos de la entrada con `VisualTap::take` (sin reservas ni esperas en el hilo de audio). Empieza cuando llega sonido.
+2. En un hilo aparte, `solve (r)` mide la toma, prueba ajustes con una segunda instancia del procesador (`r.set`, `r.render`, `r.search`, `r.choose`, `r.match`) y devuelve la frase.
+3. En el hilo de mensajes se aplican solo los mandos que cambian, como gestos automatizables. BEFORE / AFTER va y vuelve.
+
+Reglas: un solo trabajo por plugin y ninguno repetido; la frase dice qué se midió y qué cambió, con números reales; si no hay nada que mejorar o falta material, lo dice y no toca nada; a igual volumen siempre que se pueda. Pruebas en `14_BUILD_SYSTEM/assist_tests`.
+
+| N.º | Botón | Para qué sirve |
+|---|---|---|
+| 001 | FIND THE PROBLEMS | Encuentra las resonancias que molestan y las corta con la profundidad justa. |
+| 002 | CUT THE RUMBLE | Busca la nota más grave y corta por debajo de ella el ruido que solo gasta volumen. |
+| 003 | EVEN LEFT AND RIGHT | Mide la diferencia de tono entre izquierda y derecha y las hace coincidir. |
+| 004 | TAME THE LOUD NOTES | Localiza las zonas que saltan en las notas fuertes y las sujeta solo en ese momento. |
+| 005 | FRAME THE SOUND | Encuentra dónde empieza y acaba el sonido y filtra lo que sobra a ambos lados. |
+| 006 | BALANCE THE FOUR ZONES | Acerca graves, medios y agudos al equilibrio de una mezcla terminada. |
+| 007 | FILL THE HOLES | Rellena en paralelo las zonas vacías del sonido. |
+| 008 | ADD WEIGHT, NOT MUD | Da peso a la nota del bajo sin embarrar los medios graves. |
+| 009 | OPEN THE TOP | Abre el aire hasta donde las eses todavía no molestan. |
+| 010 | MAKE ROOM FOR THE VOICE | Hace sitio en la música para la voz, solo mientras canta (con sidechain). |
+| 011 | LEVEL WITHOUT PUMPING | Iguala el nivel sin que se note el bombeo. |
+| 012 | PICK THE MODE | Prueba los tres modos a igual compresión y deja el más natural. |
+| 013 | SHARE THE WORK | Reparte el trabajo entre las dos etapas para que ninguna se fuerce. |
+| 014 | EVEN BASS NOTES | Iguala las notas del bajo sin perder el ataque. |
+| 015 | READ THE SOURCE | Reconoce si suena voz, bajo, batería o mezcla y ajusta el compresor para ello. |
+| 016 | KEEP THE SNAP | Aprieta el cuerpo de la batería y deja pasar el primer instante de cada golpe. |
+| 017 | HOLD EVERY WORD | Mantiene cada palabra de la voz a la misma distancia. |
+| 018 | CRUSH IN PARALLEL | Aplasta una copia y mezcla la cantidad justa para dar cuerpo entre golpes. |
+| 019 | MASTER GLUE | Pega el máster con la compresión mínima que ya se nota. |
+| 020 | BREATHE IN TIME | Mide el tempo y hace que el compresor respire con él. |
+| 021 | FIND THE HARSH ZONE | Encuentra la zona áspera y calma solo lo que silba ahí. |
+| 022 | KEEP MY TONE, FIX THE BUMPS | Respeta tu inclinación de tono y corrige solo los bultos. |
+| 023 | TIGHTEN THE HITS | Mide la separación entre golpes y los hace más secos y definidos. |
+| 024 | FULL AT LOW VOLUME | Compensa graves y aire en las partes suaves para que suenen llenas a bajo volumen. |
+| 025 | SET EVERY BAND | Ajusta de una vez los umbrales y ganancias de todas las bandas. |
+| 026 | CATCH ONLY THE S | Encuentra la frecuencia de tus eses y baja solo las eses. |
+| 027 | FIT THEM TOGETHER | Descubre dónde chocan dos pistas y abre hueco solo ahí (con sidechain). |
+| 029 | BASS ON SMALL SPEAKERS | Hace que el bajo se oiga en el móvil creando sus armónicos. |
+| 030 | WARM CENTRE, CLEAN SIDES | Calienta el centro (voz, bombo, bajo) y deja limpios los lados. |
+| 031 | EVEN HEAT | Calienta cada banda por igual, para que el bajo no se coma la saturación. |
+| 032 | EVEN OR ODD? | Escucha si conviene armónico par o impar y pone la cantidad justa. |
+| 033 | ROUND THE PEAKS | Redondea los picos con la cinta para ganar margen sin limitador. |
+| 034 | THICKEN THE LOWS | Da armónicos propios al grave y elige el núcleo que menos cambia el resto. |
+| 035 | DIRT WITHOUT FIZZ | Busca suciedad de verdad y quita el siseo que deja la distorsión. |
+| 036 | LINE UP THE MACHINE | Alinea el nivel de grabación como en un estudio. |
+| 037 | LOUDER, SAME PEAK | Sube la sonoridad sin subir el pico. |
+| 038 | WAKE THE DULL BANDS | Despierta solo las bandas apagadas. |
+| 039 | SHAVE THE PEAKS | Recorta tanto pico como se puede antes de que se oiga. |
+| 040 | CLIP ONLY THE HITS | Recorta solo las puntas de los golpes. |
+| 041 | BEST CURVE FOR THIS | Prueba las cuatro curvas a igual volumen y deja la más limpia. |
+| 042 | FIND THE SWEET SPOT | Busca el punto entre suave y duro que da más volumen con la misma limpieza. |
+| 043 | LOUD KICK, CLEAN VOICE | Recorta graves y agudos del beat y casi no toca la zona de la voz. |
+| 044 | RECORD HOT, NO OVERS | Prepara la grabación para ir alta sin pasarse, con latencia cero. |
+| 045 | STREAMING MASTER | Deja el máster a −14 LUFS y −1 dB de pico real para streaming. |
+| 046 | STOP THE BASS PUMPING | Sujeta el bajo en su banda para que no hunda toda la mezcla. |
+| 047 | SLOW HAND, FAST HAND | Reparte el límite entre la etapa lenta y la rápida para que suene más limpio. |
+| 048 | LOUD, NOT DULL | Sube el volumen y busca el ajuste que menos cambia el tono. |
+| 049 | HIT THE TARGET | Llega a tu objetivo de LUFS con el estilo que mejor conserva los golpes. |
+| 050 | HOW LOUD CAN IT GO? | Encuentra hasta dónde se puede subir antes de estropear el tema. |
+| 051 | READY TO DELIVER | Deja el archivo listo para MP3 y streaming: sin picos ocultos y con su dither. |
+| 052 | CLUB LOUD | Volumen de club (−8 LUFS) con el modo que más respeta el bombo. |
+| 053 | MONO-SAFE BASS | Comprueba qué pierde el bajo en mono y estrecha solo lo necesario. |
+| 054 | WIDE, STILL MONO-SAFE | Ensancha hasta un ancho sano sin cambiar la suma en mono. |
+| 055 | FIX THE STEREO | Detecta fase invertida y desequilibrio entre canales y lo corrige. |
+| 056 | SOLID LOWS, WIDE HIGHS | Graves firmes en el centro y agudos abiertos, banda por banda. |
+| 057 | WHAT IS DIFFERENT? | Iguala el volumen de las dos mezclas y dice en qué se diferencian. |
+| 058 | WILL IT BE TURNED DOWN? | Dice cuánto bajará cada plataforma tu tema. |
+| 059 | NAME WHAT I SEE | Pone nombre y nota a lo que se ve en el espectro. |
+| 060 | MEASURE MY ROOM | Mide tu sala con un micrófono y carga la corrección de tus altavoces. |
+| 063 | HOW FAR APART ARE THEY? | Mide cuánto se adelanta o retrasa tu toma respecto a la guía y prepara el ajuste. |
+| 064 | SET UP THE DOUBLE | Compara tiempo, afinación y nivel del doblaje con la voz principal y decide cuánto copiar. |
+| 065 | DIAGNOSE THE RECORDING | Diagnostica la grabación (saturación, clics, zumbido, ruido) y activa solo lo necesario. |
+| 066 | ROOM IN TIME | Pone la reverb a tempo: la cola termina justo con el compás. |
+| 067 | KEEP THE WORDS CLEAR | Da espacio a la voz sin tapar las sílabas. |
+| 068 | LOCK TO THE GROOVE | Encuentra el tempo y coloca los ecos en él. |
+| 069 | DOUBLE, MONO-SAFE | Dobla la voz con el retardo que mejor aguanta en mono. |
+| 070 | GONE BY THE NEXT HIT | Hace que la cola desaparezca antes del siguiente golpe. |
+| 071 | BIG HALL, NO MUD | Mantiene el tamaño de la sala y acorta solo los graves que embarran. |
+| 072 | VOICE READY TO MIX | Deja la voz lista para mezclar: puerta, compresión y −18 LUFS. |
+| 073 | ECHO IN THE GAPS | Busca el tiempo de eco que cae en los huecos de la voz. |
+| 074 | COPY THIS ROOM | Escucha la caída de una sala real y construye la misma reverb. |
+| 075 | SHINE, NOT HISS | Da brillo hasta justo antes de que las eses siseen. |
+| 076 | MASTER IT | Hace un primer máster completo: tono, pegada, bajo firme y volumen. |

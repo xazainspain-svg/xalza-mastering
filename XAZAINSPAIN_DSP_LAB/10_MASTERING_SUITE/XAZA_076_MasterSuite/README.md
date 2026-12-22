@@ -1,7 +1,10 @@
-# XAZA Master Suite 1.2.0 (catálogo 076)
+# XAZA Master Suite 1.3.0 (catálogo 076)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMu1
 
 Cadena de mastering modular con arquitectura propia que integra, sin cambios, los motores del laboratorio: EQ (006 Tone EQ), Dynamics (011 Transparent Comp), Multiband (025, 3 bandas), Saturate (032 Twin Drive), Image (056 Multiband Imager) y Limit (045 True Peak Limiter), más el medidor de sonoridad de 058 a la salida. Inspiración solo funcional (suite de mastering integral).
+
+## Botón MASTER IT
+Hace un primer máster completo: tono, pegada, bajo firme y volumen. Pulsa el botón, dale al play y espera 12 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Uso
 - **CHAIN**: seis ranuras eligen el orden (entrada → salida). Un módulo repetido cuenta una vez (primera ranura; las siguientes se marcan «duplicate: ignored»). Los módulos no colocados quedan apagados.

@@ -1,7 +1,10 @@
-# XAZA Transient Shaper 1.2.0 (catálogo 023)
+# XAZA Transient Shaper 1.3.0 (catálogo 023)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XTs1
 
 Modelador de transitorios independiente del nivel, latencia 0: sube o suaviza el ataque y sube o reduce la cola de cada golpe o nota, sin umbral.
+
+## Botón TIGHTEN THE HITS
+Mide la separación entre golpes y los hace más secos y definidos. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Attack** (−100 … +100 %) y **Sustain** (−100 … +100 %).

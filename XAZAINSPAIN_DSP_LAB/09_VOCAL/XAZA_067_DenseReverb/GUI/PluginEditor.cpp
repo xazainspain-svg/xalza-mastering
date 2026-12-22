@@ -114,6 +114,7 @@ DenseReverbEditor::DenseReverbEditor (DenseReverbProcessor& p) : AudioProcessorE
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (decayView);
     content.addAndMakeVisible (earlyView);
     setupChoice (space, "SPACE", "Room model: sets the image-source room dimensions and the delay network lengths.", "space");
@@ -178,6 +179,7 @@ void DenseReverbEditor::setupChoice (Choice& c, const char* name, const char* ti
 void DenseReverbEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (200));
@@ -205,6 +207,7 @@ void DenseReverbEditor::resized()
     row (motionArea, { &modulation, &early, &late, &width });
     row (outArea, { &mix, &output });
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &spaceArea, &toneArea, &motionArea, &outArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void DenseReverbEditor::timerCallback()

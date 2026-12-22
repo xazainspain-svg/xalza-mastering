@@ -1,7 +1,10 @@
-# XAZA Master Comp 1.2.0 (catálogo 019)
+# XAZA Master Comp 1.3.0 (catálogo 019)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMa1
 
 Compresor transparente de mastering con dos detectores: RMS y pico, cada uno con su propio release. El control Crest decide cuánto pesan los picos frente al nivel RMS. Latencia 0. Diseño propio: no se copia código, aspecto ni presets de ningún producto.
+
+## Botón MASTER GLUE
+Pega el máster con la compresión mínima que ya se nota. Pulsa el botón, dale al play y espera 10 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Threshold** −40 … 0 dB, **Ratio** 1:1 … 20:1, **Knee** continuo 0 … 24 dB.

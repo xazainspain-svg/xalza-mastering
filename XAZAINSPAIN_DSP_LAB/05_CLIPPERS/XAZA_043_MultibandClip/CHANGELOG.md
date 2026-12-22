@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **LOUD KICK, CLEAN VOICE**: recorta graves y agudos del beat y casi no toca la zona de la voz. Escucha 6 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «THREE RIBBONS, THREE CUTS: THE SCRAPS ARE THE CLIPPED PEAKS».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

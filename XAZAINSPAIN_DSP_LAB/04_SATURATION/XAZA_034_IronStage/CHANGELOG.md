@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Iron Stage
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **THICKEN THE LOWS**: da armónicos propios al grave y elige el núcleo que menos cambia el resto. Escucha 6 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «IRON FILINGS ALIGN WITH THE FIELD OF THE CORE».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

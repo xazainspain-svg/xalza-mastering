@@ -208,6 +208,7 @@ DynamicEqEditor::DynamicEqEditor (DynamicEqProcessor& p) : AudioProcessorEditor 
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     curve.onSelect = [this] (int b) { selectBand (b); };
     setupKnob (freq, "FREQ", "Band frequency (10 Hz to 30 kHz).");
@@ -301,6 +302,7 @@ void DynamicEqEditor::selectBand (int b)
 void DynamicEqEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
@@ -347,6 +349,7 @@ void DynamicEqEditor::resized()
     const int dw = row2.getWidth() / 5;
     for (auto* k : { &thr, &ratio, &range, &att, &rel }) placeKnob (*k, row2.removeFromLeft (dw).reduced (6, 0));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &sideArea, &stripArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void DynamicEqEditor::timerCallback()

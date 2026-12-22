@@ -1,7 +1,10 @@
-# XAZA Easy Maximizer 1.2.0 (catálogo 050)
+# XAZA Easy Maximizer 1.3.0 (catálogo 050)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XEm1
 
 Maximizador de un solo mando: **Loudness** fija cuánto más fuerte suena y **Style** elige cómo se consigue. Diseño propio, inspiración solo funcional (catálogo 050): no se copia código, aspecto, marca ni presets de ningún producto.
+
+## Botón HOW LOUD CAN IT GO?
+Encuentra hasta dónde se puede subir antes de estropear el tema. Pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Loudness** 0–100 % = 0–15 dB hacia el limitador. **Ceiling** −6…0 dBFS (pico de muestra).

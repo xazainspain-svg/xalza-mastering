@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Spectrum Analyzer
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **NAME WHAT I SEE**: pone nombre y nota a lo que se ve en el espectro. Escucha 10 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «HEAT MAP: LOW NOTES BELOW, HIGH NOTES ABOVE, NOW AT THE RIGHT».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

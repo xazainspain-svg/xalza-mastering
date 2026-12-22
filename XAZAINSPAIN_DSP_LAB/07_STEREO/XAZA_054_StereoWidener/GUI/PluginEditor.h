@@ -3,6 +3,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "Visualizer.h"
+#include "Assistant.h"
 
 
 /** Vector scope of the output (mid up, side across) with input/output correlation bars. */
@@ -31,6 +32,7 @@ private:
     juce::TooltipWindow tooltips { this, 600 };
     juce::Component content;
     xazaui::Visualizer<StereoWidenerProcessor, xazaui::Scene> visual { proc, xazaui::stage };
+    xazaui::AssistBar<StereoWidenerProcessor, xazaui::Assistant> assist { proc };
     ScopeDisplay display;
     juce::ComboBox preset, mode;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> modeAtt;
@@ -39,6 +41,6 @@ private:
     float inPk = -120, outPk = -120, inCorr = 1, outCorr = 1;
 
     static constexpr int designW = 1000, designH = 600;
-    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH();   // with the room of the live scene
+    static constexpr int fullW = designW + xazaui::stage.addW(), fullH = designH + xazaui::stage.addH() + xazaui::AssistBar<StereoWidenerProcessor, xazaui::Assistant>::height;   // with the room of the live scene and the assistant
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (StereoWidenerEditor)
 };

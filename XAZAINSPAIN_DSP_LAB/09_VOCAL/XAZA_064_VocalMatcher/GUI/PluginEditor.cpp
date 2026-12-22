@@ -163,6 +163,7 @@ VocalMatcherEditor::VocalMatcherEditor (VocalMatcherProcessor& p) : AudioProcess
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (view);
     setupKnob (amount, "TIMING", "How much of the guide's timing is applied to the dub (0 % = timing unchanged).", "amount", xazaui::green);
     setupKnob (pitchK, "PITCH", "How much of the guide's pitch is applied to the dub.", "pitch", pitchColour);
@@ -229,6 +230,7 @@ void VocalMatcherEditor::setupKnob (Knob& k, const char* name, const char* tip, 
 void VocalMatcherEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (200));
@@ -255,6 +257,7 @@ void VocalMatcherEditor::resized()
     auto t = takeArea.reduced (10, 8); t.removeFromTop (26);
     realign.setBounds (t.removeFromTop (34)); t.removeFromTop (10); clearTake.setBounds (t.removeFromTop (34));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &alignArea, &outArea, &takeArea, &infoArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void VocalMatcherEditor::timerCallback()

@@ -1,7 +1,10 @@
-# XAZA Multiband Imager 1.2.0 (catálogo 056)
+# XAZA Multiband Imager 1.3.0 (catálogo 056)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMi1
 
 Imagen estéreo en 4 bandas (cortes LR4): en cada banda, **Width** del lado existente (0–200 %) y **Widen**, un ensanchamiento compatible con mono (copia decorrelacionada del centro de esa banda añadida como lado). La magnitud de la suma mono no cambia nunca. Latencia 0.
+
+## Botón SOLID LOWS, WIDE HIGHS
+Graves firmes en el centro y agudos abiertos, banda por banda. Pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Xover 1 / 2 / 3** (40–500 / 150–3000 / 1000–12000 Hz; en orden, ≥ 1/2 octava).

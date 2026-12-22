@@ -76,6 +76,7 @@ TwinDriveEditor::TwinDriveEditor (TwinDriveProcessor& p) : AudioProcessorEditor 
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     setupKnob (evenDrive, "EVEN DRIVE", "Drive of the even generator (-12 to +24 dB). Only even harmonics (2nd, 4th...).", "even", xazaui::onPanel (harmEven));
     setupKnob (evenMix, "EVEN AMOUNT", "Amount of the even harmonics added to the untouched signal.", "evenMix", xazaui::onPanel (harmEven));
@@ -126,6 +127,7 @@ void TwinDriveEditor::setupKnob (Knob& k, const char* name, const char* tip, con
 void TwinDriveEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
@@ -152,6 +154,7 @@ void TwinDriveEditor::resized()
     s.removeFromTop (18);
     place (output, s.removeFromTop (100).reduced (16, 0));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &harmArea, &shapeArea, &sideArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void TwinDriveEditor::timerCallback()

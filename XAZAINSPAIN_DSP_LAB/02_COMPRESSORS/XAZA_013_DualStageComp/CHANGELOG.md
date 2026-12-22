@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Dual Stage Comp
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **SHARE THE WORK**: reparte el trabajo entre las dos etapas para que ninguna se fuerce. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «TWO PRESSES IN SERIES: STAGE 1, THEN STAGE 2».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

@@ -80,6 +80,7 @@ ResonanceSuppressorEditor::ResonanceSuppressorEditor (ResonanceSuppressorProcess
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (display);
     display.setTooltip ("Shape at the bottom: input spectrum. From the top: reduction applied right now (line = recent maximum), 0 to -24 dB. Thin line: the largest cut allowed at each frequency (Depth shaped by Low / High / Tilt).");
 
@@ -135,6 +136,7 @@ ResonanceSuppressorEditor::~ResonanceSuppressorEditor()
 void ResonanceSuppressorEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (200));
@@ -165,6 +167,7 @@ void ResonanceSuppressorEditor::resized()
     row (rangeBox, { 6, 7, 8 });
     row (outBox, { 9, 10 });
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &mainBox, &timeBox, &rangeBox, &outBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void ResonanceSuppressorEditor::timerCallback()

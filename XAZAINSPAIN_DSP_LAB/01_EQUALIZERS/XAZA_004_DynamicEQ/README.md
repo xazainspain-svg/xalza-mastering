@@ -1,7 +1,10 @@
-# XAZA Dynamic EQ 1.2.0 (catálogo 004)
+# XAZA Dynamic EQ 1.3.0 (catálogo 004)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XDq1
 
 EQ de mastering de 6 bandas en el que cada campana o estantería puede ser dinámica: su ganancia se mueve con el nivel de su propia región de frecuencias (recorta cuando esa zona suena fuerte, o la realza). Fase mínima, latencia 0, ruta Stereo / Mid / Side por banda. Diseño propio: no se copia código, aspecto, marca ni presets de ningún producto.
+
+## Botón TAME THE LOUD NOTES
+Localiza las zonas que saltan en las notas fuertes y las sujeta solo en ese momento. Pulsa el botón, dale al play y espera 10 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles por banda
 - **On**, **Type** (Bell, Low Shelf, High Shelf, Low Cut, High Cut), **Route** (Stereo, Mid, Side), **Freq** 10 Hz … 30 kHz, **Gain** ±24 dB (estática), **Q** 0,1 … 30, **Slope** de cortes 12/24/36/48 dB/oct.

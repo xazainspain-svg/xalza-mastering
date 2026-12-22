@@ -76,6 +76,7 @@ ZeroClipEditor::ZeroClipEditor (ZeroClipProcessor& p) : AudioProcessorEditor (p)
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     setupKnob (input, "INPUT", "Gain into the clipper (0-24 dB). Below the ceiling Hard is linear with this gain.", "input", xazaui::onPanel (harmEven));
     setupKnob (ceiling, "CEILING", "Clip level (-12 to 0 dBFS).", "ceiling", xazaui::onPanel (harmEven));
@@ -129,6 +130,7 @@ void ZeroClipEditor::setupKnob (Knob& k, const char* name, const char* tip, cons
 void ZeroClipEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 12);
     presets.setBounds (header.removeFromRight (220));
@@ -155,6 +157,7 @@ void ZeroClipEditor::resized()
     auto s = sideArea.reduced (10, 8);
     s.removeFromTop (18);
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 10), { &harmArea, &shapeArea, &sideArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void ZeroClipEditor::timerCallback()

@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **STREAMING MASTER**: deja el máster a −14 LUFS y −1 dB de pico real para streaming. Escucha 12 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «PEAKS AS SUMMITS: THE CEILING IS THE LINE NO MOUNTAIN CROSSES».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

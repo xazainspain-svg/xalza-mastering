@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA AB Compare
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **WHAT IS DIFFERENT?**: iguala el volumen de las dos mezclas y dice en qué se diferencian. Escucha 12 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «BUTTERFLY: LEFT WING *A*, RIGHT WING *B*; EQUAL MIXES MAKE EQUAL WINGS».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

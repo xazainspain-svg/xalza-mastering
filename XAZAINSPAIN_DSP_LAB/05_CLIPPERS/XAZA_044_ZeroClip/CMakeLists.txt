@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaZeroClip VERSION 1.2.0 LANGUAGES C CXX)
+project(XazaZeroClip VERSION 1.3.0 LANGUAGES C CXX)
 
 # XAZA ZERO CLIP (catalogue 044). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)

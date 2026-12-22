@@ -1,7 +1,10 @@
-# XAZA Tube Stage MS 1.2.0 (catálogo 030)
+# XAZA Tube Stage MS 1.3.0 (catálogo 030)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XTv1
 
 Saturación de dos etapas en serie para mastering, en estéreo o Mid/Side con cantidad independiente para Mid y Side. Etapa 1 "triodo": curva asimétrica (armónicos pares, según Bias). Etapa 2 "pentodo": curva simétrica (armónicos impares). Ganancia de pequeña señal = 1 en cualquier ajuste: el Drive cambia el color, no el volumen de señales débiles. Sobremuestreo 8x (4x a 96 kHz, 2x a 192 kHz) con antialias ADAA. Diseño propio: no se copia código, circuito, aspecto, marca ni presets de ningún producto.
+
+## Botón WARM CENTRE, CLEAN SIDES
+Calienta el centro (voz, bombo, bajo) y deja limpios los lados. Pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Triode** 0–24 dB, **Bias** 0–100 % (0 = simétrico, sin pares), **Pentode** 0–24 dB.

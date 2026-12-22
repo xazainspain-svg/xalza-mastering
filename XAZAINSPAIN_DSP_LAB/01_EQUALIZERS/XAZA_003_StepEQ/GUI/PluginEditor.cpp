@@ -56,6 +56,7 @@ StepEqEditor::StepEqEditor (StepEqProcessor& p) : AudioProcessorEditor (p), proc
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (curve);
     const char* names[] = { "HIGH-PASS", "FREQ", "GAIN", "SHAPE", "FREQ", "GAIN", "BANDWIDTH", "FREQ", "GAIN", "BANDWIDTH", "FREQ", "GAIN", "BANDWIDTH", "FREQ", "GAIN", "SHAPE", "LOW-PASS" };
     for (size_t i = 0; i < StepEqProcessor::setControls().size(); ++i)
@@ -145,6 +146,7 @@ void StepEqEditor::copySet()
 void StepEqEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
 
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 13);
@@ -174,6 +176,7 @@ void StepEqEditor::resized()
     for (size_t i = 0; i < knobs.size(); ++i) place (*knobs[i], cell (layout[i][0], layout[i][1]));
     place (output, cell (7, 0));
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 8), { &knobArea });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void StepEqEditor::timerCallback()

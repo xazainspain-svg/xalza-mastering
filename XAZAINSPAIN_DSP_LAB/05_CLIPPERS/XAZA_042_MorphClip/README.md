@@ -1,7 +1,10 @@
-# XAZA Morph Clip 1.2.0 (catálogo 042)
+# XAZA Morph Clip 1.3.0 (catálogo 042)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMh1
 
 Clipper cuya curva pasa de forma continua de suave (tanh) a dura con un solo control (Morph), en Stereo o Mid/Side, con Gain Match, Delta y Mix. Sobremuestreo 8x (4x a 96 kHz, 2x a 192 kHz) con ADAA y antiderivada exacta. Diseño propio, inspiración solo funcional (catálogo 042): no se copia código, aspecto, marca ni presets de ningún producto.
+
+## Botón FIND THE SWEET SPOT
+Busca el punto entre suave y duro que da más volumen con la misma limpieza. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Drive** 0–24 dB. **Morph** 0 % (tanh) – 100 % (corte duro). **Ceiling** −12…0 dBFS.

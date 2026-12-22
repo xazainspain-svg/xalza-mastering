@@ -1,7 +1,10 @@
-# XAZA Multiband Comp 1.2.0 (catálogo 025)
+# XAZA Multiband Comp 1.3.0 (catálogo 025)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMc1
 
 Compresor multibanda de 2–4 bandas con cruces Linkwitz-Riley de 4.º orden (suma plana), latencia 0.
+
+## Botón SET EVERY BAND
+Ajusta de una vez los umbrales y ganancias de todas las bandas. Pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Bandas** 2/3/4 y cruces arrastrables en la pantalla (20 Hz – 20 kHz, separación mínima 1/3 de octava, cambios suavizados).

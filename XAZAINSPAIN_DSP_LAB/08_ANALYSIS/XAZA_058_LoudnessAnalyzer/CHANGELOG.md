@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **WILL IT BE TURNED DOWN?**: dice cuánto bajará cada plataforma tu tema. Escucha 20 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «LOUDNESS RADAR: ONE TURN IS ONE MINUTE, THE DASHED CIRCLE IS THE TARGET».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

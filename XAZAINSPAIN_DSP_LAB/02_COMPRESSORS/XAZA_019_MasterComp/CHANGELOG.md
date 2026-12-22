@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Master Comp
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **MASTER GLUE**: pega el máster con la compresión mínima que ya se nota. Escucha 10 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «PENDULUM: SWING = PEAKS OVER RMS, BOB LOWERED BY THE REDUCTION».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

@@ -1,7 +1,10 @@
-# XAZA Tube Opto Comp 1.2.0 (catálogo 014)
+# XAZA Tube Opto Comp 1.3.0 (catálogo 014)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XTo1
 
 Compresor óptico suave para mastering con controles continuos, release con memoria (más lento tras pasajes largos comprimidos) y color de etapa de salida ajustable. Latencia 47 muestras (constante, comunicada al host). Diseño propio: no se modela ningún circuito ni célula y no se copia aspecto, nombres ni presets.
+
+## Botón EVEN BASS NOTES
+Iguala las notas del bajo sin perder el ataque. Pulsa el botón, dale al play y espera 10 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Threshold** −40 … 0 dB, **Ratio** 1,5 … 10:1, rodilla fija de 10 dB. Detector RMS de 5 ms.

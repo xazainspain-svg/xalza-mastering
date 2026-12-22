@@ -1,7 +1,10 @@
-# XAZA Spectral Ducker 1.2.0 (catálogo 027)
+# XAZA Spectral Ducker 1.3.0 (catálogo 027)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XSd1
 
 Ducking espectral por sidechain: baja la señal principal solo en las zonas de frecuencia donde el sidechain (p. ej. una voz) tiene energía, para que ambos se oigan sin bajar el nivel de todo. Latencia fija N (1024 a 44,1/48 kHz = 23,2/21,3 ms; 2048 a 88,2/96; 4096 a 176,4/192).
+
+## Botón FIT THEM TOGETHER
+Descubre dónde chocan dos pistas y abre hueco solo ahí (con sidechain). Con la guía en el sidechain: pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Uso
 Inserta el plugin en la pista o bus que debe dejar sitio y envía la otra pista a su entrada **Sidechain** (bus auxiliar del plugin en el DAW). Sin sidechain, la salida es la entrada retrasada, sin cambios.

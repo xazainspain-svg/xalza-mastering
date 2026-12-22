@@ -1,7 +1,10 @@
-# XAZA Vocal Leveler 1.2.0 (catálogo 072)
+# XAZA Vocal Leveler 1.3.0 (catálogo 072)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XVl1
 
 Cadena de voz de un solo gesto: puerta/expansor, compresor de un control con make-up automático y techo de pico con anticipación de 2 ms. Diseño propio; inspiración solo funcional (catálogo 072: compresor/puerta/nivelador de voz de un control). No se copia código, curvas, aspecto, marca ni presets de ningún producto.
+
+## Botón VOICE READY TO MIX
+Deja la voz lista para mezclar: puerta, compresión y −18 LUFS. Pulsa el botón, dale al play y espera 12 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Gate** (−80 = Off … −20 dBFS RMS): por debajo, la ganancia cae 3 dB por dB, máximo 40 dB. Abre en 0,5 ms; cierra tras 50 ms de mantenimiento con constante 80 ms.

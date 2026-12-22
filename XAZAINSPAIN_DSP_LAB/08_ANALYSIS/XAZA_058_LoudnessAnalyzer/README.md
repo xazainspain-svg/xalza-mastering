@@ -1,7 +1,10 @@
-# XAZA Loudness Analyzer 1.2.0 (catálogo 058)
+# XAZA Loudness Analyzer 1.3.0 (catálogo 058)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XLa1
 
 Medidor de sonoridad para entrega: ITU-R BS.1770 / EBU R128. El audio pasa sin tocar (bit a bit, latencia 0).
+
+## Botón WILL IT BE TURNED DOWN?
+Dice cuánto bajará cada plataforma tu tema. Pulsa el botón, dale al play y espera 20 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Lecturas
 Integrado (con compuerta absoluta −70 y relativa −10 LU), momentáneo (400 ms), corto plazo (3 s), máximos de ambos, rango de sonoridad LRA (EBU Tech 3342), true peak máximo (sobremuestreo hasta ≥ 192 kHz: 8x @44,1, 4x @48, 2x @96 kHz), pico de muestra, PLR (true peak − integrado), tiempo medido, historial de M y S (100 ms, hasta 10 min).

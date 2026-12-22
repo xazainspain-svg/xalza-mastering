@@ -101,6 +101,7 @@ ABCompareEditor::ABCompareEditor (ABCompareProcessor& p) : AudioProcessorEditor 
     setLookAndFeel (&lnf);
     addAndMakeVisible (content);
     content.addAndMakeVisible (visual);
+    content.addAndMakeVisible (assist);
     content.addAndMakeVisible (display);
     display.setTooltip ("Spectrum of the mix (A) and of the reference after the level match (B); below, their difference.");
 
@@ -171,6 +172,7 @@ void ABCompareEditor::setListen (int side)
 void ABCompareEditor::resized()
 {
     content.setBounds (0, 0, fullW, fullH);
+    assist.setBounds ({});   // not part of the arrangement
     content.setTransform (AffineTransform::scale ((float) getWidth() / fullW, (float) getHeight() / fullH));
     auto header = Rectangle<int> (0, 0, designW, 56).reduced (16, 14);
     preset.setBounds (header.removeFromRight (220));
@@ -193,6 +195,7 @@ void ABCompareEditor::resized()
     for (auto& kn : knobs) { auto col = c.removeFromLeft (120); col.removeFromTop (16); kn.s.setBounds (col); }
     resetButton.setBounds (meterBox.getX() + 14, meterBox.getBottom() - 40, meterBox.getWidth() - 28, 28);
     visual.place (content, Rectangle<int> (0, 56, designW, designH - 56).reduced (16, 12), { &dispBox, &meterBox, &ctlBox });
+    assist.place (16, fullH - assist.height, fullW - 32);
 }
 
 void ABCompareEditor::timerCallback()
