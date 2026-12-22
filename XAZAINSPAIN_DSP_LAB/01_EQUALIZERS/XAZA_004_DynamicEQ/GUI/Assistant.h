@@ -17,7 +17,7 @@ struct Assistant
         std::sort (z.begin(), z.end(), [] (const Zone& a, const Zone& b) { return a.jump > b.jump; }); String list; int n = 0; std::vector<double> used;
         for (const auto& a : z)
         {
-            bool far = true; for (double u : used) far = far && std::abs (std::log2 (a.hz / u)) > 0.9; if (! far || n == 3) continue; used.push_back (a.hz);
+            bool apart = true; for (double u : used) apart = apart && std::abs (std::log2 (a.hz / u)) > 0.9; if (! apart || n == 3) continue; used.push_back (a.hz);
             const String b = "b" + String (3 + n++);
             for (const auto& [what, v] : { std::pair ("Type", 0.0), std::pair ("Freq", a.hz), std::pair ("Gain", 0.0), std::pair ("Q", 1.3), std::pair ("Route", 0.0), std::pair ("Thr", a.thr), std::pair ("Ratio", 3.0), std::pair ("Range", -std::clamp (a.jump * 0.7, 3.0, 8.0)), std::pair ("Att", a.hz < 250.0 ? 20.0 : 8.0), std::pair ("Rel", 140.0), std::pair ("Dyn", 1.0), std::pair ("On", 1.0) }) r.set (b + what, v);
             list << (n > 1 ? ", " : "") << hzText (a.hz) << " (jumps " << dbText (a.jump, 0) << ")";

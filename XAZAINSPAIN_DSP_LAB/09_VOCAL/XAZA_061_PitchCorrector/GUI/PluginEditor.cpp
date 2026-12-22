@@ -5,7 +5,7 @@ using namespace juce;
 namespace
 {
 using namespace xaza::ptc;
-const Colour inColour (xazaui::serDim), targetColour (xazaui::serA), vibColour (xazaui::serB);
+const Colour inColour (xazaui::serDim), targetColour (xazaui::serA), vibColour (xazaui::serB), harmonyColour (xazaui::serC);
 
 String noteName (float midi)
 {
@@ -34,7 +34,7 @@ void PitchView::paint (Graphics& g)
     auto area = all.reduced (12.0f, 8.0f);
     const auto title = area.removeFromTop (18.0f);
     g.setFont (uiFont (12.0f, Font::bold));
-    keyText (g, "*SUNG*     *CORRECTED*     *TARGET NOTE*", title, Justification::centredRight, { inColour, green, targetColour });
+    keyText (g, "*SUNG*     *CORRECTED*     *TARGET NOTE*     *HARMONY*", title, Justification::centredRight, { inColour, green, targetColour, harmonyColour });
     g.setColour (dim);
     g.drawText ("LAST 4 SECONDS", title, Justification::centredLeft);
     auto plot = area.withTrimmedLeft (38.0f).withTrimmedTop (4.0f);
@@ -42,11 +42,15 @@ void PitchView::paint (Graphics& g)
 
     // follow the voice: keep the whole phrase in view, move slowly
     float lo = 1000.0f, hi = -1000.0f;
-    for (const auto& f : hist) if (singing (f)) { lo = jmin (lo, f.outMidi); hi = jmax (hi, f.outMidi); }
+    for (const auto& f : hist) if (singing (f))
+    {
+        lo = jmin (lo, f.outMidi); hi = jmax (hi, f.outMidi);
+        for (float h : f.harmony) if (h >= 0.0f) { lo = jmin (lo, h); hi = jmax (hi, h); }
+    }
     if (hi >= lo)
     {
         centre += 0.12f * (0.5f * (lo + hi) - centre);
-        span += 0.12f * (jlimit (12.0f, 30.0f, hi - lo + 5.0f) - span);
+        span += 0.12f * (jlimit (12.0f, 36.0f, hi - lo + 5.0f) - span);
     }
     const float row = plot.getHeight() / span;
     auto y = [&] (float m) { return plot.getCentreY() - (m - centre) * row; };
@@ -86,22 +90,24 @@ void PitchView::paint (Graphics& g)
         }
         i = e;
     }
-    auto trace = [&] (float DisplayFrame::* value)
+    auto trace = [&] (auto value)
     {
         Path p;
         bool open = false; float before = 0.0f;
         for (int i = 0; i < histLen; i += 2)
         {
             const auto& f = at (i);
-            const float v = f.*value;
-            if (! singing (f)) { open = false; continue; }
+            const float v = value (f);
+            if (! singing (f) || v < 0.0f) { open = false; continue; }
             if (open && std::abs (v - before) < 3.0f) p.lineTo (x (i), y (v)); else p.startNewSubPath (x (i), y (v));
             open = true; before = v;
         }
         return p;
     };
-    g.setColour (inColour); g.strokePath (trace (&DisplayFrame::inMidi), PathStrokeType (1.5f));
-    strokeTrace (g, trace (&DisplayFrame::outMidi), green, 2.4f);
+    g.setColour (harmonyColour);
+    for (size_t k = 0; k < (size_t) maxHarmonies; ++k) g.strokePath (trace ([k] (const DisplayFrame& f) { return f.harmony[k]; }), PathStrokeType (1.8f));
+    g.setColour (inColour); g.strokePath (trace ([] (const DisplayFrame& f) { return f.inMidi; }), PathStrokeType (1.5f));
+    strokeTrace (g, trace ([] (const DisplayFrame& f) { return f.outMidi; }), green, 2.4f);
 }
 
 // ---- chromatic circle --------------------------------------------------------------------------
@@ -193,6 +199,7 @@ PitchCorrectorEditor::PitchCorrectorEditor (PitchCorrectorProcessor& p) : AudioP
     setupKnob (humanize, "HUMANIZE", "Tunes the centre of each note and keeps the singer's own vibrato and small bends.", "humanize", xazaui::green);
     setupKnob (flex, "FLEX", "Leaves expressive bends that are far from the note alone.", "flex", xazaui::green);
     setupToggle (hard, "HARD TUNE", "Jumps straight to the note, ignoring Retune and Humanize (effect sound).", "hard");
+    setupToggle (classic, "CLASSIC", "Changes note the instant the voice crosses between two notes: more jumps and trills, for the obvious effect. Turn Hard Tune on too. Flex has no effect.", "classic");
 
     setupKnob (natVib, "SINGER'S", "Scales the singer's own vibrato before tuning (0 % removes it, 100 % leaves it).", "natVib", vibColour);
     setupKnob (vibDepth, "ADD DEPTH", "Depth of the added vibrato (0 = none).", "vibDepth", vibColour);
@@ -210,7 +217,19 @@ PitchCorrectorEditor::PitchCorrectorEditor (PitchCorrectorProcessor& p) : AudioP
     setupKnob (mix, "MIX", "Corrected / original balance (time-aligned).", "mix", xazaui::green);
     setupKnob (output, "OUTPUT", "Output level.", "output", xazaui::dim);
 
-    const char* tabNames[] = { "VIBRATO", "VOICE", "SETUP" };
+    for (size_t k = 0; k < harmony.size(); ++k)
+    {
+        auto& h = harmony[k];
+        const String id = "h" + String ((int) k + 1);
+        setupChoice (h.interval, k == 0 ? "VOICE 1" : "VOICE 2", "Adds a second singer that follows the melody inside the key and scale of the song.", id + "Interval");
+        setupKnob (h.level, "LEVEL", "Level of this harmony voice.", id + "Level", harmonyColour);
+        setupKnob (h.pan, "PAN", "Position of this harmony voice (needs a stereo track).", id + "Pan", harmonyColour);
+    }
+    harmonyHint.setFont (xazaui::uiFont (13.0f));
+    harmonyHint.setColour (Label::textColourId, xazaui::dim);
+    content.addAndMakeVisible (harmonyHint);
+
+    const char* tabNames[] = { "HARMONY", "VIBRATO", "VOICE", "SETUP" };
     for (int i = 0; i < numPages; ++i)
     {
         auto& t = tabs[(size_t) i];
@@ -229,7 +248,7 @@ PitchCorrectorEditor::PitchCorrectorEditor (PitchCorrectorProcessor& p) : AudioP
     latency.setColour (Label::textColourId, xazaui::faceInk);
     content.addAndMakeVisible (latency);
     content.sendLookAndFeelChange();   // value boxes are created before the skin is known
-    setPage (vibratoPage);
+    setPage (harmonyPage);
     updateKeyButton();
     setResizable (true, true);
     setResizeLimits (designW * 6 / 10, designH * 6 / 10, designW * 2, designH * 2);
@@ -287,6 +306,8 @@ void PitchCorrectorEditor::setPage (int newPage)
     page = newPage;
     for (int i = 0; i < numPages; ++i) tabs[(size_t) i].setToggleState (i == page, dontSendNotification);
     auto show = [] (bool on, std::initializer_list<Component*> list) { for (auto* c : list) c->setVisible (on); };
+    for (auto& h : harmony) show (page == harmonyPage, { &h.interval.box, &h.interval.label, &h.level.slider, &h.level.label, &h.pan.slider, &h.pan.label });
+    harmonyHint.setVisible (page == harmonyPage);
     show (page == vibratoPage, { &natVib.slider, &natVib.label, &vibDepth.slider, &vibDepth.label, &vibRate.slider, &vibRate.label, &vibDelay.slider, &vibDelay.label,
                                  &vibOnset.slider, &vibOnset.label, &vibShape.box, &vibShape.label });
     show (page == voicePage, { &transpose.slider, &transpose.label, &fine.slider, &fine.label, &formant.slider, &formant.label, &throat.slider, &throat.label, &formantLock.button });
@@ -333,17 +354,29 @@ void PitchCorrectorEditor::resized()
     t.removeFromTop (18);
     place (retune, t.removeFromLeft (200));
     t.removeFromLeft (8);
-    hard.button.setBounds (t.removeFromBottom (44).reduced (6, 2));
+    auto effect = t.removeFromBottom (44);
+    hard.button.setBounds (effect.removeFromLeft (effect.getWidth() / 2).reduced (6, 2));
+    classic.button.setBounds (effect.reduced (6, 2));
     t.removeFromBottom (6);
     place (humanize, t.removeFromLeft (t.getWidth() / 2));
     place (flex, t);
 
     auto q = pageArea.reduced (12, 8);
     auto tabRow = q.removeFromTop (30);
-    for (auto& b : tabs) { b.setBounds (tabRow.removeFromLeft (108)); tabRow.removeFromLeft (6); }
+    for (auto& b : tabs) { b.setBounds (tabRow.removeFromLeft (112)); tabRow.removeFromLeft (6); }
     q.removeFromTop (12);
     const int w = q.getWidth() / 5;
     auto v = q;
+    harmonyHint.setBounds (v.removeFromBottom (26));
+    for (auto& h : harmony)
+    {
+        auto half = v.removeFromLeft (q.getWidth() / 2).reduced (4, 0);
+        auto left = half.removeFromLeft (half.getWidth() * 4 / 10);
+        left.removeFromTop (22);
+        h.interval.label.setBounds (left.removeFromTop (18)); h.interval.box.setBounds (left.removeFromTop (34));
+        place (h.level, half.removeFromLeft (half.getWidth() / 2)); place (h.pan, half);
+    }
+    v = q;
     auto shape = v.removeFromBottom (34);
     vibShape.label.setBounds (shape.removeFromLeft (60)); vibShape.box.setBounds (shape.removeFromLeft (150));
     v.removeFromBottom (4);
@@ -378,6 +411,11 @@ void PitchCorrectorEditor::timerCallback()
     updateKeyButton();
     const auto rate = proc.getSampleRate();
     latency.setText (rate > 0.0 ? String (proc.latencySamples() * 1000.0 / rate, 1) + " ms" : String(), dontSendNotification);
+    const bool inKey = scale.box.getSelectedItemIndex() > 0;
+    const bool any = harmony[0].interval.box.getSelectedItemIndex() > 0 || harmony[1].interval.box.getSelectedItemIndex() > 0;
+    harmonyHint.setText (any && ! inKey ? "Choose the key and scale of the song so that the harmony stays in tune with it."
+                                        : "Choose an interval: the harmony moves with the melody inside the key.", dontSendNotification);
+    harmonyHint.setColour (Label::textColourId, any && ! inKey ? targetColour : xazaui::dim);
     const bool free = ! hard.button.getToggleState();
     for (auto* k : { &retune, &humanize, &flex }) if (k->slider.isEnabled() != free) k->slider.setEnabled (free);
 }

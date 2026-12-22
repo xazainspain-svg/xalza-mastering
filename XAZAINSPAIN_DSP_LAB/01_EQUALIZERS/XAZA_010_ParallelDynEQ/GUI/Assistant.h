@@ -17,7 +17,7 @@ struct Assistant
         std::sort (z.begin(), z.end(), [] (const Zone& a, const Zone& b) { return a.need > b.need; }); String list; int n = 0; std::vector<double> used;
         for (const auto& a : z)
         {
-            bool far = true; for (double u : used) far = far && std::abs (std::log2 (a.hz / u)) > 0.9; if (! far || n == 3) continue; used.push_back (a.hz); const String b = "b" + String (3 + n++);
+            bool apart = true; for (double u : used) apart = apart && std::abs (std::log2 (a.hz / u)) > 0.9; if (! apart || n == 3) continue; used.push_back (a.hz); const String b = "b" + String (3 + n++);
             const double thr = percentile (sounding (frames (band (r.side, a.hz / 1.4, a.hz * 1.4), 30.0), 30.0), 0.35) - 6.0;
             for (const auto& [what, x] : { std::pair ("Type", 0.0), std::pair ("Freq", a.hz), std::pair ("Gain", 0.0), std::pair ("Q", 0.9), std::pair ("Route", 0.0), std::pair ("Thr", thr), std::pair ("Ratio", 4.0), std::pair ("Range", -5.0), std::pair ("Att", 8.0), std::pair ("Rel", 180.0), std::pair ("Sc", 1.0), std::pair ("Solo", 0.0), std::pair ("Dyn", 1.0), std::pair ("On", 1.0) }) r.set (b + what, x);
             list << (n > 1 ? ", " : "") << hzText (a.hz);

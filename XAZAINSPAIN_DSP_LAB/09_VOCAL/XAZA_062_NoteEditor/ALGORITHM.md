@@ -1,6 +1,8 @@
-# Algoritmo — XAZA Note Editor
-
-- **Captura**: detector YIN de 061 cada 2,5 ms; con RECORD y el host reproduciendo, el tono (o «sin tono») se escribe en una pista de 100 marcos/s indexada por el tiempo del host. Durante la captura no se aplica ninguna edición.
-- **Segmentación** (NoteModel.h): tramos con tono; dentro de cada uno, mediana de 5 marcos; una nota nueva empieza cuando la mediana se aleja > 0,5 st de la media de la nota durante 5 marcos (50 ms). Notas < 60 ms se unen a la anterior o se descartan. Centro = media del 60 % central de la nota.
-- **Ediciones**: por nota, desplazamiento del usuario (st) y deriva propia opcional; centro final = centro + desplazamiento, o con Pitch Centre: centro + c·(redondeo − centro) si la nota no se movió. Desplazamiento por marco = (centro final − centro) − deriva·media móvil de 250 ms de (tono − centro). Re-detectar conserva el tono final de cada nota (la nota nueva toma las ediciones de la antigua con más solape).
-- **Reproducción**: el motor (modo gráfico) aplica el desplazamiento del marco con PSOLA y formantes (como 061). El sonido procesado solo se oye a ±20 ms de marcos editados (fundidos de 5 ms); el resto es la entrada retardada exacta. Latencia fija = 2 periodos del tipo de entrada.
+# Algoritmo — XAZA Note Editor 2.0
+- **Motor**: `00_CORE/include/xazadsp/VoiceTuning.h`, común con 061; `TakeEngine` le da el desplazamiento de cada marco (`EditSource`). Sin ediciones la salida es la entrada retardada.
+- **Captura**: el tono se escribe en una pista de 100 marcos/s con el tiempo exacto del host (inicio, bucle y saltos incluidos).
+- **Segmentación** (NoteModel.h): por tramo con tono, camino de mínimo coste que elige centros de nota constantes con un coste por cambio y un tope por marco; el vibrato y los portamentos no parten la nota. Notas < 60 ms se unen o descartan.
+- **Ediciones**: centro final = donde la puso el usuario, o centro + c·(nota de la escala − centro). Dentro de la nota: deriva (media de 250 ms) y vibrato (el resto) por separado. Las notas que se tocan se enlazan con un deslizamiento corto.
+- **Tonalidad**: duración de las notas contra perfiles de Krumhansl.
+- **Nota dudosa**: ≥ 0,1 s y (> 0,25 st fuera tras corregir, > 0,5 st de la nota elegida, o casi a la misma distancia de dos notas de la escala).
+- **MIDI**: notas finales al tempo del host, archivo de tipo 0.

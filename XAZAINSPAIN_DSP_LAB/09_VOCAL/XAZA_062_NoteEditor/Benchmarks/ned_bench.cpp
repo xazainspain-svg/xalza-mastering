@@ -23,7 +23,7 @@ int main()
             double v = 0; for (int h = 1; h <= 12; ++h) v += std::sin (detail::twoPi * h * ph) / (h * h);
             x[(size_t) i] = (float) (0.3 * v);
         }
-        TuneEngine e; e.settings.mode = 1; e.prepare (fs, 2);
+        TakeEngine e; e.prepare (fs, 2);
         auto pass = [&] (bool timed)
         {
             std::vector<float> l ((size_t) block), r ((size_t) block);
@@ -37,8 +37,8 @@ int main()
             }
             return timed ? std::chrono::duration<double, std::nano> (std::chrono::steady_clock::now() - t0).count() / n : 0.0;
         };
-        e.settings.capture = true; pass (false);
-        e.settings.capture = false;
+        e.capture = true; pass (false);
+        e.capture = false;
         for (int f = 0; f < e.graph.numFrames(); ++f) e.graph.setEdit (f, 0.3f);
         e.reset();
         const double ns = pass (true);

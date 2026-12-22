@@ -547,18 +547,18 @@
       "id": "061",
       "name": "XAZA Pitch Corrector",
       "path": "09_VOCAL/XAZA_061_PitchCorrector",
-      "version": "2.0.0",
+      "version": "2.2.0",
       "status": "implemented, validated on Linux; DAW test pending",
-      "tests": "Catch2 13 cases passing; ASan/UBSan clean; pluginval strictness 10: 3 of 3 serial",
+      "tests": "Catch2 15 cases passing; ASan/UBSan clean; pluginval strictness 10: 3 of 3 serial",
       "measurements": "Benchmarks/results/*.csv"
     },
     {
       "id": "062",
       "name": "XAZA Note Editor",
       "path": "09_VOCAL/XAZA_062_NoteEditor",
-      "version": "1.2.0",
+      "version": "2.0.0",
       "status": "implemented, validated on Linux; DAW test pending",
-      "tests": "Catch2 4 cases passing; ASan/UBSan clean; pluginval strictness 10: 7 of 7 (3 serial + 4 parallel)",
+      "tests": "Catch2 8 cases passing; ASan/UBSan clean; pluginval strictness 10: 3 of 3 serial",
       "measurements": "Benchmarks/results/*.csv"
     },
     {

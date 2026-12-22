@@ -4,7 +4,7 @@ name: lab-windows-beta
 # (beta testing; the session environment cannot download Actions artifacts, but can read release assets).
 on:
   push:
-    branches: [claude/project-thread-v0naf2, claude/project-thread-cebyrx]
+    branches: [claude/project-thread-v0naf2, claude/project-thread-cebyrx, claude/project-thread-ctij9e]
     paths: ['XAZAINSPAIN_DSP_LAB/**', '.github/workflows/lab-windows-beta.yml']
   workflow_dispatch:
 

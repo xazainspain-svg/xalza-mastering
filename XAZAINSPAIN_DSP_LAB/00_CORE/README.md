@@ -26,6 +26,7 @@ target_link_libraries(mi_plugin PRIVATE xazadsp::core)
 | `Metering.h` | **BS.1770-4/EBU R128** (momentáneo, short-term, integrado con puertas, LRA), **true peak**, correlación, factor de cresta, gain matching |
 | `MultiBand.h` | Mid/Side, crossover Linkwitz-Riley 4.º orden, divisor de N bandas con compensación de fase |
 | `Analysis.h` | detector de transitorios, detector de resonancias, escalas psicoacústicas (Bark, ERB, umbral de audición, dispersión) |
+| `VoiceTuning.h` | tono de voz: detector NSDF con camino de mínimo coste, tonalidad, afinado, transposición con formantes, voces de armonía (se incluye aparte; 061 y 062) |
 | `Presets.h` | formato de preset de texto versionado, independiente del host |
 
 Pruebas: `cmake -S 00_CORE -B build && cmake --build build && build/xazadsp_core_tests` → ver TEST_REPORT.md.

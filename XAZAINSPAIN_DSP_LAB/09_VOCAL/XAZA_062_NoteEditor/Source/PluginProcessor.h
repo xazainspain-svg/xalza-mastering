@@ -1,5 +1,5 @@
 // XAZA NOTE EDITOR - JUCE audio processor: captures the sung take along the host timeline, splits it into notes
-// and plays it back with the user's note edits (xaza::ned engine in graph mode).
+// and plays it back with the user's note edits (xaza::ned::TakeEngine).
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <xazadsp/XazaDSP.h>
@@ -49,6 +49,19 @@ public:
     const xaza::ned::GraphTrack& track() const { return engine.graph; }
     std::vector<xaza::ned::Note> notes;           // edited by the editor, then markDirty()
     void markDirty() { dirty = true; }
+    /** Call before changing the notes: keeps a copy for undo(). withMacros: the correction and key settings go with it. */
+    void beginEdit (bool withMacros = false);
+    void undo() { swapHistory (undoStack, redoStack); }
+    void redo() { swapHistory (redoStack, undoStack); }
+    bool canUndo() const { return ! undoStack.empty(); }
+    bool canRedo() const { return ! redoStack.empty(); }
+
+    /** One click: key of the take (if none is chosen), every note to the scale, slow drift reduced, vibrato kept. */
+    void fixTake();
+    int notesToCheck() const;
+    void setParam (const juce::String& id, float value);
+    /** Writes the melody (corrected pitches) as a MIDI file that starts on the bar of the first note. */
+    bool writeMidi (const juce::File&) const;
     xaza::ned::Macros macros() const;
     void redetect();                               // new segmentation, edits carried over
     void clearTake();
@@ -60,7 +73,12 @@ public:
 
 private:
     void timerCallback() override;
-    xaza::ned::TuneEngine engine;
+    struct Snapshot { std::vector<xaza::ned::Note> notes; bool withMacros = false; std::array<float, 4> macros {}; };
+    Snapshot snapshot (bool withMacros) const;
+    void swapHistory (std::vector<Snapshot>& from, std::vector<Snapshot>& to);
+    std::vector<Snapshot> undoStack, redoStack;
+    std::vector<xaza::ned::Note> beforeRecording;
+    xaza::ned::TakeEngine engine;
     xaza::dsp::LinearSmoother bypassMix, mixSmooth, outGain;
     juce::AudioParameterBool* bypassParam = nullptr;
     std::vector<float> dryScratch[2];
@@ -68,8 +86,10 @@ private:
     int currentLatency = 0;
     std::atomic<double> playhead { 0.0 };
     std::atomic<bool> playing { false };
+    std::atomic<double> bpm { 120.0 }, beatAtZero { 0.0 };
+    std::atomic<int> beatsPerBar { 4 };
     bool dirty = true, wasRecording = false;
-    xaza::ned::Macros lastMacros { -1.0f, -1.0f };
+    xaza::ned::Macros lastMacros { -1.0f, -1.0f, -1.0f, 0 };
     int ticksSinceSegment = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (NoteEditorProcessor)

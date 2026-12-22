@@ -110,7 +110,7 @@ double formantScale (const std::vector<double>& ein, const std::vector<double>& 
 }
 
 /** Engine run along a host timeline (playing from 0 s), blocks of 480. */
-std::vector<float> runTimeline (tn::TuneEngine& e, const std::vector<float>& x, double sr)
+std::vector<float> runTimeline (tn::TakeEngine& e, const std::vector<float>& x, double sr)
 {
     std::vector<float> y = x;
     for (size_t i = 0; i < y.size(); i += 480)
@@ -200,8 +200,8 @@ TEST_CASE ("edits: move, centre and drift macros, carried across re-detection")
 TEST_CASE ("capture pass is transparent; edited pass moves each note to its new pitch")
 {
     const auto x = phrase (sr);
-    tn::TuneEngine e; e.settings.mode = 1; e.prepare (sr, 1);
-    e.settings.capture = true;
+    tn::TakeEngine e; e.prepare (sr, 1);
+    e.capture = true;
     const auto y1 = runTimeline (e, x, sr);
     const int L = e.getLatency();
     double err = 0, ref = 0;
@@ -210,7 +210,7 @@ TEST_CASE ("capture pass is transparent; edited pass moves each note to its new 
     auto notes = tn::segmentNotes (e.graph);
     REQUIRE (notes.size() == 2);
     // untouched edits: output = delayed input
-    e.settings.capture = false;
+    e.capture = false;
     tn::applyEdits (e.graph, notes, {});
     e.reset();
     const auto y0 = runTimeline (e, x, sr);
@@ -237,10 +237,10 @@ TEST_CASE ("block size independence and graph track save / restore")
     const auto x = phrase (sr);
     auto render = [&] (int block)
     {
-        tn::TuneEngine e; e.settings.mode = 1; e.prepare (sr, 1);
-        e.settings.capture = true; runTimeline (e, x, sr);
+        tn::TakeEngine e; e.prepare (sr, 1);
+        e.capture = true; runTimeline (e, x, sr);
         auto notes = tn::segmentNotes (e.graph); if (notes.size() > 1) notes[1].shift = -3.0f;
-        e.settings.capture = false; tn::applyEdits (e.graph, notes, { 0.5f, 0.5f }); e.reset();
+        e.capture = false; tn::applyEdits (e.graph, notes, { 0.5f, 0.5f }); e.reset();
         std::vector<float> y = x;
         for (size_t i = 0; i < y.size(); i += (size_t) block)
         {
@@ -262,4 +262,104 @@ TEST_CASE ("block size independence and graph track save / restore")
     CHECK (g2.numFrames() == 500);
     CHECK (std::abs (g2.detected (250) - 60.25f) < 1e-5f);
     CHECK (g2.edit (499) == 0.5f);
+}
+
+TEST_CASE ("one note per sung note: wide vibrato, slow drift and glides; wrong octaves never appear")
+{
+    // melody with a wide vibrato (+-70 ct), scoops, a slow drift and touching notes one or two semitones apart
+    const struct { double start, end, midi; } sung[] = { { 0.2, 0.9, 57 }, { 0.9, 1.3, 59 }, { 1.3, 1.6, 60 }, { 1.8, 2.8, 52 }, { 2.9, 3.1, 55 }, { 3.1, 3.9, 57.4 } };
+    Voice v (sr);
+    std::vector<float> x ((size_t) (4.1 * sr), 0.0f);
+    double pitch = 57;
+    for (size_t i = 0; i < x.size(); ++i)
+    {
+        const double t = (double) i / sr;
+        for (const auto& n : sung)
+            if (t >= n.start && t < n.end)
+            {
+                pitch += (n.midi - pitch) * (1 - std::exp (-1.0 / (0.02 * sr)));                                   // 20 ms glide
+                const double since = t - n.start, vib = since > 0.25 ? 0.7 * std::sin (xaza::dsp::twoPi * 5.5 * since) : 0.0;
+                x[i] = 0.3f * v.next (440.0 * std::exp2 ((pitch + vib + 0.3 * (since - 0.3) - 69.0) / 12.0));
+            }
+    }
+    tn::TakeEngine e; e.prepare (sr, 1); e.capture = true;
+    runTimeline (e, x, sr);
+    const auto notes = tn::segmentNotes (e.graph);
+    std::printf ("sung melody: %zu notes of 6:", notes.size());
+    for (const auto& n : notes) std::printf (" [%.2f-%.2f %.2f]", n.start / 100.0, n.end / 100.0, n.center);
+    std::printf ("\n");
+    REQUIRE (notes.size() == 6);
+    for (size_t i = 0; i < 6; ++i)
+    {
+        CHECK (std::abs (notes[i].start / 100.0 - sung[i].start) < 0.05);
+        CHECK (std::abs (notes[i].center - sung[i].midi) < 0.2);
+    }
+}
+
+TEST_CASE ("cut, join, scale, doubtful notes and recording over a part")
+{
+    tn::GraphTrack g;
+    auto put = [&] (int a, int b, float m) { for (int f = a; f < b; ++f) g.capture (f, m); };
+    put (0, 200, tn::kNoPitch); put (10, 60, 60.1f); put (70, 130, 63.45f); put (140, 190, 67.0f);
+    auto notes = tn::segmentNotes (g);
+    REQUIRE (notes.size() == 3);
+    tn::Macros m; m.centre = 1.0f; m.scale = tn::scaleMaskAbsolute (1, 0, 0);   // C major
+    CHECK (tn::finalCenter (notes[1], m) == 64.0f);                              // 63.45 is nearer to D#, which is not in C major
+    CHECK (tn::needsCheck (notes[1], m)); CHECK (! tn::needsCheck (notes[0], m)); CHECK (! tn::needsCheck (notes[2], m));
+    notes[1].shift = -1.45f;
+    CHECK (tn::splitNote (g, notes, 1, 100)); REQUIRE (notes.size() == 4);
+    CHECK (std::abs (notes[2].newCenter() - 62.0f) < 1.0e-4f);                   // both halves stay where the user put the note
+    CHECK (! tn::splitNote (g, notes, 0, 11));
+    notes[1].selected = notes[2].selected = true;
+    CHECK (tn::joinSelected (g, notes)); CHECK (notes.size() == 3);
+    CHECK (std::abs (notes[1].newCenter() - 62.0f) < 1.0e-4f);
+    put (140, 190, 65.0f);
+    const auto after = tn::replaceRange (notes, tn::segmentNotes (g), 140, 189);
+    REQUIRE (after.size() == 3);
+    CHECK (after[1].isMoved()); CHECK (std::abs (after[2].center - 65.0f) < 1.0e-4f);
+}
+
+TEST_CASE ("moved notes: pitch, level, no unshifted edges, glide between touching notes, vibrato")
+{
+    Voice v (sr);
+    std::vector<float> x ((size_t) (2.2 * sr), 0.0f);
+    for (size_t i = 0; i < x.size(); ++i)
+    {
+        const double t = (double) i / sr, m = t < 1.1 ? 57.0 : 60.0;
+        if (t >= 0.2 && t < 2.0) x[i] = 0.3f * v.next (440.0 * std::exp2 ((m + 0.3 * std::sin (xaza::dsp::twoPi * 5.5 * t) - 69.0) / 12.0));
+    }
+    tn::TakeEngine e; e.prepare (sr, 1); e.capture = true; runTimeline (e, x, sr);
+    auto notes = tn::segmentNotes (e.graph);
+    REQUIRE (notes.size() == 2);
+    notes[0].shift = 4.0f; notes[1].shift = -5.0f;
+    tn::Macros m; m.vibrato = 0.0f;
+    tn::applyEdits (e.graph, notes, m);
+    e.capture = false; e.reset();
+    const auto y = runTimeline (e, x, sr);
+    const int L = e.getLatency();
+    auto at = [&] (double t) { return 69.0 + cents (measureHz (y, (int) (t * sr) + L, 1200, sr), 440.0) / 100.0; };
+    double worst = 0;
+    for (double t = 0.21; t < 1.03; t += 0.02) worst = std::max (worst, std::abs (at (t) - 61.0));
+    for (double t = 1.16; t < 1.94; t += 0.02) worst = std::max (worst, std::abs (at (t) - 55.0));
+    const double l1 = 20 * std::log10 (rms (y, (int) (0.4 * sr) + L, 24000) / rms (x, (int) (0.4 * sr), 24000)), l2 = 20 * std::log10 (rms (y, (int) (1.3 * sr) + L, 24000) / rms (x, (int) (1.3 * sr), 24000));
+    std::printf ("moved +4 / -5 st with the vibrato removed: worst deviation from the first to the last period %.1f ct, level %+.2f / %+.2f dB\n", worst * 100, l1, l2);
+    CHECK (worst < 0.12);
+    CHECK (std::abs (l1) < 0.5); CHECK (std::abs (l2) < 0.5);
+}
+
+TEST_CASE ("loop: the edits follow the host when it jumps back")
+{
+    const auto x = phrase (sr);
+    tn::TakeEngine e; e.prepare (sr, 1); e.capture = true; runTimeline (e, x, sr);
+    auto notes = tn::segmentNotes (e.graph);
+    REQUIRE (notes.size() == 2);
+    tn::Macros m; m.centre = 1.0f; tn::applyEdits (e.graph, notes, m);
+    e.capture = false; e.reset();
+    std::vector<float> y;
+    for (int pass = 0; pass < 2; ++pass) { const auto a = runTimeline (e, x, sr); y.insert (y.end(), a.begin(), a.end()); }
+    const int L = e.getLatency(), len = (int) x.size();
+    double diff = 0; for (int i = (int) (0.05 * sr); i < len - L; ++i) diff = std::max (diff, (double) std::abs (y[(size_t) i] - y[(size_t) (i + len)]));
+    std::printf ("second pass of a loop vs the first: max difference %.2g\n", diff);
+    const double hz = measureHz (y, len + (int) (0.5 * sr) + L, 2400, sr);
+    CHECK (std::abs (cents (hz, 440.0)) < 30);
 }

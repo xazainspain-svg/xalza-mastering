@@ -41,7 +41,7 @@ trm4     dev  12.3ct <10ct  57% dHNR -0.93 (p10 -3.7) | 0.2-5k LSD 4.36 5-14k me
 trm12    dev  11.3ct <10ct  62% dHNR -2.53 (p10 -6.3) | 0.2-5k LSD 4.95 5-14k mean -0.03 | level sd 1.84 p1 -7.3 p99 +4.3 vloss 0
 ```
 
-## Tests (Catch2)
+## Tests (Catch2), 2.2.0
 ```
 detector worst error: voice 0.021 ct, sine 0.021 ct
 input +35 ct from A4 -> output +0.08 ct, level -0.01 dB
@@ -54,11 +54,11 @@ transpose -5 st: error +0.01 ct, level +0.01 dB
 transpose -12 st: error +0.00 ct, level +0.01 dB
 formant envelope vs ideal (1 = exact), pitch +7 st: lock 0.965, unlocked 1.005, +4 st 1.000, throat 125 % 1.000
 latency Alto/Tenor @48k 1200 samples; noise vs delayed input -300.0 dB
-in-tune A4 voice, chromatic: wet vs delayed dry -109.9 dB
+in-tune A4 voice, chromatic: wet vs delayed dry -300.0 dB
 hard tune, glide 425-455 Hz held on A4: worst 0.16 ct
 MIDI target exact, held E4: A4 input -> 329.63 Hz (E4 329.63)
 created vibrato 50 ct at 5 Hz: measured -49.6 .. 49.7 ct
-block 480 vs 37 max diff 0; extreme settings: finite 1, peak 5.0 dBFS
+block 480 vs 37 max diff 0; extreme settings: finite 1, peak 3.9 dBFS
 live, Soprano: latency 6.1 ms, error +0.02 ct
 live, Alto / Tenor: latency 8.2 ms, error +0.02 ct
 live, Low Male: latency 11.8 ms, error +0.02 ct
@@ -66,28 +66,40 @@ live, Instrument: latency 12.9 ms, error +0.02 ct
 live, Bass Instrument: latency 21.2 ms, error +0.02 ct
 +40 ct corrected: above 8 kHz -0.32 dB, level -0.10 .. +0.06 dB
 key detection: 24 of 24 keys
+harmony Double       A4 in C major -> 437.62 Hz (440.00, -9.4 ct), level +3.02 dB re lead (hard left: +3 dB)
+harmony 3rd above    A4 in C major -> 520.45 Hz (523.25, -9.3 ct), level +3.01 dB re lead (hard left: +3 dB)
+harmony 4th above    A4 in C major -> 584.19 Hz (587.33, -9.3 ct), level +3.01 dB re lead (hard left: +3 dB)
+harmony 5th above    A4 in C major -> 655.75 Hz (659.26, -9.2 ct), level +3.01 dB re lead (hard left: +3 dB)
+harmony Octave above A4 in C major -> 875.36 Hz (880.00, -9.2 ct), level +3.02 dB re lead (hard left: +3 dB)
+harmony 3rd below    A4 in C major -> 347.35 Hz (349.23, -9.3 ct), level +3.03 dB re lead (hard left: +3 dB)
+harmony 4th below    A4 in C major -> 327.85 Hz (329.63, -9.3 ct), level +3.01 dB re lead (hard left: +3 dB)
+harmony 6th below    A4 in C major -> 260.21 Hz (261.63, -9.4 ct), level +3.01 dB re lead (hard left: +3 dB)
+harmony Octave below A4 in C major -> 218.82 Hz (220.00, -9.3 ct), level +3.02 dB re lead (hard left: +3 dB)
 ===============================================================================
-All tests passed (75 assertions in 13 test cases)
+All tests passed (1704 assertions in 15 test cases)
 ```
 
-## ASan + UBSan (Debug -O1)
-13 casos, 75 comprobaciones, sin errores.
+## ASan + UBSan
+15 casos, 1704 comprobaciones, sin errores.
+
+## Armonías con la voz real (2.1.0, La mayor, 3.ª + 5.ª arriba a −6 dB)
+Tercera entre 2,5 y 4,5 st el 88 % de los marcos con tono; coros −3,1 dB respecto a la voz; CPU 3,7 % con dos voces (1,3 % sin ellas) @44,1 kHz.
 
 ## Benchmark
 ```
 config,sample_rate,ns_per_stereo_frame,percent_of_one_core
-correct,44100,571.5,2.520
-correct,48000,580.1,2.785
-correct,96000,513.2,4.927
-correct,192000,529.6,10.169
-correct+transpose5,44100,694.6,3.063
-correct+transpose5,48000,706.0,3.389
-correct+transpose5,96000,619.2,5.944
-correct+transpose5,192000,628.1,12.060
+correct,44100,527.2,2.325
+correct,48000,509.5,2.445
+correct,96000,460.9,4.424
+correct,192000,475.2,9.124
+correct+transpose5,44100,667.7,2.944
+correct+transpose5,48000,687.2,3.299
+correct+transpose5,96000,607.3,5.830
+correct+transpose5,192000,617.0,11.847
 ```
 
 ## pluginval
-VST3 Linux, --strictness-level 10, en serie con interfaz: 3/3 SUCCESS.
+VST3 Linux, --strictness-level 10, en serie con interfaz: 3/3 SUCCESS (2.2.0).
 
 ## Pendiente
 - Prueba en el DAW del usuario (NO VERIFICADO).

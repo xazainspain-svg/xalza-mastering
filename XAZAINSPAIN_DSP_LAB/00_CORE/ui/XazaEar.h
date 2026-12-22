@@ -111,7 +111,7 @@ inline std::vector<Bump> bumps (const Spectrum& s, double lo, double hi, double 
             all.push_back ({ f[i], fine[i] - wide[i], std::clamp (f[i] / std::max (1.0, f[b] - f[a]), 1.0, 12.0) });
         }
     std::sort (all.begin(), all.end(), [] (const Bump& a, const Bump& b) { return a.excess > b.excess; }); std::vector<Bump> r;
-    for (const auto& b : all) { bool far = true; for (const auto& o : r) far = far && std::abs (std::log2 (b.hz / o.hz)) > 0.4; if (far && (int) r.size() < most) r.push_back (b); }
+    for (const auto& b : all) { bool apart = true; for (const auto& o : r) apart = apart && std::abs (std::log2 (b.hz / o.hz)) > 0.4; if (apart && (int) r.size() < most) r.push_back (b); }
     return r;
 }
 /** Level of a zone against a typical finished mix (about -4.5 dB per octave from 100 Hz up, flat below; working assumption, not a standard), aligned over 60 Hz .. 12 kHz. */

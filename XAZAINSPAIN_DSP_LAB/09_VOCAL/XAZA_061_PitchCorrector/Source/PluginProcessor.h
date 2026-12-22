@@ -67,6 +67,7 @@ private:
     xaza::dsp::LinearSmoother bypassMix, mixSmooth, outGain;
     juce::AudioParameterBool* bypassParam = nullptr;
     std::array<std::atomic<float>*, 12> noteParams {};
+    std::array<std::array<std::atomic<float>*, 3>, xaza::ptc::maxHarmonies> harmonyParams {};
     std::vector<float> dryScratch[2];
     xaza::dsp::DelayLine bypassDelay;
     int currentLatency = 0;
