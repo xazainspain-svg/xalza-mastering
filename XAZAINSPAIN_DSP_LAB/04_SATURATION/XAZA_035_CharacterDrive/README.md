@@ -1,7 +1,10 @@
-# XAZA Character Drive 1.2.0 (catálogo 035)
+# XAZA Character Drive 1.3.0 (catálogo 035)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XCd1
 
 Saturador de carácter con cuatro estilos de curva (Soft, Hard, Asym, Diode), drive de 0 a 36 dB y filtros después de la saturación (Low Cut, High Cut, Tone). Todas las curvas tienen ganancia 1 en pequeña señal: el drive decide cuánto se satura; con mucho drive el material fuerte sale más bajo (usar Output). Sobremuestreo 8x (4x a 96 kHz, 2x a 192 kHz) con ADAA. Diseño propio: no se copia código, circuito, aspecto, marca ni presets de ningún producto.
+
+## Botón DIRT WITHOUT FIZZ
+Busca suciedad de verdad y quita el siseo que deja la distorsión. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Drive** 0–36 dB. **Style** Soft (tanh, solo impares), Hard (cúbica con codo duro, solo impares), Asym (tanh desplazada, pares + impares), Diode (límites desiguales, pares + impares).

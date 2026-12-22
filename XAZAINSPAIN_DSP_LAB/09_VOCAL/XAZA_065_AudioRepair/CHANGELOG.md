@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **DIAGNOSE THE RECORDING**: diagnostica la grabación (saturación, clics, zumbido, ruido) y activa solo lo necesario. Escucha 10 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «SWEPT AWAY: THE PILE IS WHAT WAS TAKEN OUT OF THE RECORDING».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

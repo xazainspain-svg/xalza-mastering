@@ -1,7 +1,10 @@
-# XAZA Twin Drive 1.2.0 (catálogo 032)
+# XAZA Twin Drive 1.3.0 (catálogo 032)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XTd1
 
 Dos generadores de armónicos en paralelo para buses de mezcla y mastering: uno produce solo armónicos pares, el otro solo impares, cada uno con su drive, su cantidad y su foco de frecuencia. La señal seca nunca se deforma: solo se le suman los residuos generados. Sobremuestreo 8x (4x a 96 kHz, 2x a 192 kHz) con ADAA. Diseño propio: no se copia código, circuito, aspecto, marca ni presets de ningún producto.
+
+## Botón EVEN OR ODD?
+Escucha si conviene armónico par o impar y pone la cantidad justa. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Even Drive** −12…+24 dB, **Even Amount** 0–100 %, **Even Focus** Low / Full / High.

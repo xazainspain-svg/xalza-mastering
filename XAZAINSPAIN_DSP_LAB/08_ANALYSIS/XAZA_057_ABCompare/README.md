@@ -1,7 +1,10 @@
-# XAZA AB Compare 1.2.0 (catálogo 057)
+# XAZA AB Compare 1.3.0 (catálogo 057)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XAb1
 
 Comparador A/B con igualación de sonoridad. A = entrada principal (tu mezcla), B = entrada lateral "Reference" (pista de referencia enrutada al sidechain). Latencia 0. Escuchando A sin fundido en curso ni Mono, la mezcla sale bit a bit.
+
+## Botón WHAT IS DIFFERENT?
+Iguala el volumen de las dos mezclas y dice en qué se diferencian. Con la guía en el sidechain: pulsa el botón, dale al play y espera 12 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **A MIX / B REFERENCE**: conmutación con fundido (**Switch Fade** 5–200 ms).

@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Precision Comp
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **READ THE SOURCE**: reconoce si suena voz, bajo, batería o mezcla y ajusta el compresor para ello. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «CALIPER: PEAK-TO-RMS DISTANCE OF THE *INPUT* AND OF THE *OUTPUT*».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

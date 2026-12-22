@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Tube Stage MS
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **WARM CENTRE, CLEAN SIDES**: calienta el centro (voz, bombo, bajo) y deja limpios los lados. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «TWO SPEAKER CONES: THE *MID* AND THE *SIDE* PUSH THE AIR».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **GONE BY THE NEXT HIT**: hace que la cola desaparezca antes del siguiente golpe. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «SAND ON THE PLATE GATHERS WHERE THE STEEL STANDS STILL».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

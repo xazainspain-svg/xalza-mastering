@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Prototype EQ
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **FRAME THE SOUND**: encuentra dónde empieza y acaba el sonido y filtra lo que sobra a ambos lados. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «POLAR DRAWING: ANGLE = FREQUENCY, RADIUS = GAIN».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

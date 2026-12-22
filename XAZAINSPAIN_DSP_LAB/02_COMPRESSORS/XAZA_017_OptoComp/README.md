@@ -1,7 +1,10 @@
-# XAZA Opto Comp 1.2.0 (catálogo 017)
+# XAZA Opto Comp 1.3.0 (catálogo 017)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XOc1
 
 Nivelador de dos controles con release dependiente del programa. Diseño propio: no se modela ninguna célula óptica ni circuito. Latencia 0.
+
+## Botón HOLD EVERY WORD
+Mantiene cada palabra de la voz a la misma distancia. Pulsa el botón, dale al play y espera 12 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Peak Reduction** 0 … 100 % (umbral de 0 a −40 dBFS). **Gain** 0 … +30 dB.

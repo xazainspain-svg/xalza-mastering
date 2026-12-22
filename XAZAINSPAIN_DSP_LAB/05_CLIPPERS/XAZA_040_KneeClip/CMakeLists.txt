@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaKneeClip VERSION 1.2.0 LANGUAGES C CXX)
+project(XazaKneeClip VERSION 1.3.0 LANGUAGES C CXX)
 
 # XAZA KNEE CLIP (catalogue 040). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)

@@ -1,7 +1,10 @@
-# XAZA Vintage Verb 1.2.0 (catálogo 071)
+# XAZA Vintage Verb 1.3.0 (catálogo 071)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XVv1
 
 Reverb digital de estudio con carácter de las primeras unidades: anillo de cuatro etapas con decaimiento separado de graves y medios, corte de agudos en el bucle, modulación, y "convertidor" con límite de banda pronunciado y reducción opcional de palabra (16 o 12 bits). Programas Large Hall, Medium Hall, Plate, Room y Chamber. Diseño propio; inspiración solo funcional (catálogo 071): no se copia código, programas, afinaciones, aspecto, marca ni presets de ningún producto.
+
+## Botón BIG HALL, NO MUD
+Mantiene el tamaño de la sala y acorta solo los graves que embarran. Pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Program**, **Bits** (Off / 16 / 12, redondeo sin dither), **Predelay** 0–300 ms, **Diffusion**, **Depth** (modulación).

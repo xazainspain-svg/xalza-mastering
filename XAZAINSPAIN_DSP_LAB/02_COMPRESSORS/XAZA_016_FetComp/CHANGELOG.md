@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA FET Comp
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **KEEP THE SNAP**: aprieta el cuerpo de la batería y deja pasar el primer instante de cada golpe. Escucha 6 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «EVERY FAST REDUCTION JUMPS THE GAP».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

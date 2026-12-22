@@ -16,7 +16,8 @@ struct Assistant
         const auto sp = spectrum (r.in); const Balance was (sp); String list; double off = 0, now = 0;
         for (int i = 0; i < 4; ++i)
         {
-            const String b = "b" + String (i + 1); const double d = was.at (z[i].a, z[i].b), g = std::clamp (-0.55 * d, -4.0, 4.0); off += std::abs (d) / 4;
+            const String b = "b" + String (i + 1); const double d = was.at (z[i].a, z[i].b), g = d < -12.0 ? 0.0 : std::clamp (-0.55 * d, -4.0, 4.0);   // a zone with nothing in it stays empty
+             off += std::abs (d) / 4;
             r.set (b + "Freq", z[i].f); r.set (b + "Width", 1.7); r.set (b + "Route", 0); r.set (b + "Gain", std::abs (g) < 0.4 ? 0.0 : g); r.set (b + "On", 1);
             if (std::abs (g) >= 0.4) list << (list.isEmpty() ? "" : ", ") << names[i] << " " << signedText (g);
         }

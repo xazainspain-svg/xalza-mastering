@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Air EQ
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **OPEN THE TOP**: abre el aire hasta donde las eses todavía no molestan. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «THE HIGHER THE TREBLE, THE MORE SEEDS TAKE OFF».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

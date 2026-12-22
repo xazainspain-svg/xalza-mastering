@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Multimode Comp
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **PICK THE MODE**: prueba los tres modos a igual compresión y deja el más natural. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «SIX MEASUREMENTS, ONE SHAPE; THE LIT FACE IS THE MODE».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Character Comp
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **CRUSH IN PARALLEL**: aplasta una copia y mezcla la cantidad justa para dar cuerpo entre golpes. Escucha 6 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «IT SINGS WITH THE OUTPUT AND FROWNS WITH THE REDUCTION».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

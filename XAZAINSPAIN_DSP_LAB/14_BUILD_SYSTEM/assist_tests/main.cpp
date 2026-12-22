@@ -1,10 +1,12 @@
 // Runs the assistant of one plug-in on synthetic music with known answers, through the same path as the button: listen, rehearse, apply, compare.
 //   assist_NNN                 the case of this plug-in, with its check
 //   assist_NNN all             every material: nothing may crash or leave the numbers
+//   assist_NNN press           presses the real button in the real editor while another thread plays, as in a host
 //   assist_NNN file.wav [.. ]  real audio (second file = sidechain)
 //   SHOT=out.png               also draws the editor with the result
 #include "PluginEditor.h"
 #include <iostream>
+#include <thread>
 
 using namespace xaza::ear;
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
@@ -127,6 +129,22 @@ int main (int argc, char** argv)
         const double t = xazaui::Assistant::job.seconds + 0.5; Rng r; auto noise = blank (t); for (auto& ch : noise.ch) for (auto& v : ch) v = 0.9f * r(); auto faint = voice (t).gained (-40.0); auto click = blank (t); for (auto& ch : click.ch) ch[100] = 0.9f; auto dc = blank (t); for (auto& ch : dc.ch) for (auto& v : ch) v = 0.5f;
         for (const auto& s : { mix (t), voice (t), drums (t), bass (t), noise, faint, click, dc, drums (t).gained (12.0) }) runOnce (p, { s, voice (t) });
         std::cout << LAB_NUMBER << (failures ? " FAILED\n" : " ok\n"); return failures;
+    }
+    if (argc > 1 && juce::String (argv[1]) == "press")
+    {
+        std::unique_ptr<juce::AudioProcessorEditor> e (p.createEditor()); juce::TextButton* go = nullptr; juce::TextButton* compare = nullptr;
+        std::function<void (juce::Component&)> look = [&] (juce::Component& x) { if (dynamic_cast<xazaui::AssistBar<LAB_PROCESSOR, xazaui::Assistant>*> (&x)) { go = dynamic_cast<juce::TextButton*> (x.getChildComponent (0)); compare = dynamic_cast<juce::TextButton*> (x.getChildComponent (1)); } for (auto* k : x.getChildren()) look (*k); }; look (*e);
+        if (go == nullptr || compare == nullptr) { std::cout << LAB_NUMBER << " FAILED: no assistant in the editor\n"; return 1; }
+        std::atomic<bool> playing { true }; const auto c = material(); std::thread audio ([&] { while (playing) host (p, c, 24000, number == 60); });
+        struct Watch : juce::Timer { std::function<void()> f; void timerCallback() override { f(); } } watch; int ticks = 0; bool heard = false; watch.f = [&]
+        {
+            heard = heard || go->getButtonText() == "STOP"; const bool end = heard && go->isEnabled() && go->getButtonText() != "STOP";
+            if (end && compare->isVisible()) { expect (compare->getButtonText() == "BEFORE", "the button offers BEFORE"); compare->onClick(); expect (compare->getButtonText() == "AFTER", "then AFTER"); }
+            if (end || ++ticks > 900) { expect (end, "it never finished"); watch.stopTimer(); juce::MessageManager::getInstance()->stopDispatchLoop(); }
+        };
+        go->onClick(); watch.startTimer (100); juce::MessageManager::getInstance()->runDispatchLoop();
+        go->onClick(); e.reset();   // closing the window in the middle of a take must be safe
+        playing = false; audio.join(); std::cout << LAB_NUMBER << (failures ? " FAILED\n" : " ok\n"); return failures;
     }
     if (argc > 1)
     {

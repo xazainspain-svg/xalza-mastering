@@ -15,7 +15,7 @@ struct Assistant
         for (const char* off : { "mb_on", "sat_on", "img_on", "dyn_on", "lim_on" }) r.set (off, 0); r.set ("output", 0); struct Zone { const char* id; double a, z; };
         const Zone zones[] = { { "eq_lo_g", 45, 130 }, { "eq_lm_g", 220, 700 }, { "eq_hm_g", 1500, 4500 }, { "eq_hi_g", 7500, 14000 } };
         String eq;
-        for (const auto& q : zones) { const double g = std::clamp (-0.45 * b.at (q.a, q.z), -3.0, 3.0); r.set (q.id, std::abs (g) < 0.4 ? 0.0 : g); eq << (eq.isEmpty() ? "" : " / ") << (r.get (q.id) >= 0.0 ? "+" : "") << String (r.get (q.id), 1); }
+        for (const auto& q : zones) { const double d = b.at (q.a, q.z), g = d < -12.0 ? 0.0 : std::clamp (-0.45 * d, -3.0, 3.0); r.set (q.id, std::abs (g) < 0.4 ? 0.0 : g); eq << (eq.isEmpty() ? "" : " / ") << (r.get (q.id) >= 0.0 ? "+" : "") << String (r.get (q.id), 1); }
         r.set ("eq_on", 1); r.set ("eq_auto", 1); const bool wide = monoLoss (band (dry, 25.0, 120.0)) > 0.2;
         if (wide) { r.set ("img_on", 1); r.set ("img_w1", 0); for (int i = 2; i <= 4; ++i) r.set ("img_w" + String (i), 100); }
         const auto base = r.render(); const double top = percentile (frames (base, 10.0), 0.97); r.set ("dyn_on", 1); r.set ("dyn_ratio", 1.8); r.set ("dyn_att", 30); r.set ("dyn_auto", 60);

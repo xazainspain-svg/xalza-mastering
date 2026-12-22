@@ -1,7 +1,10 @@
-# XAZA Audio Repair 1.2.0 (catálogo 065)
+# XAZA Audio Repair 1.3.0 (catálogo 065)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XRp1
 
 Restauración en tiempo real en una cadena de latencia fija: **de-clip**, **de-click**, **de-hum** y **de-noise** (perfil aprendido o adaptativo). Diseño propio; inspiración solo funcional (catálogo 065): no se copia código, aspecto, marca ni presets de ningún producto.
+
+## Botón DIAGNOSE THE RECORDING
+Diagnostica la grabación (saturación, clics, zumbido, ruido) y activa solo lo necesario. Pulsa el botón, dale al play y espera 10 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Uso
 - Activar cada módulo con su botón. Con todo apagado la salida es la entrada retardada exacta.

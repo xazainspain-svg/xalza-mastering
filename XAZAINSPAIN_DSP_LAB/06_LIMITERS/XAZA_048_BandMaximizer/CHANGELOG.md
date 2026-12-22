@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **LOUD, NOT DULL**: sube el volumen y busca el ajuste que menos cambia el tono. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «INVADERS: SIX BANDS COME DOWN WITH THE REDUCTION, THE CANNON FIRES ON EVERY HIT».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

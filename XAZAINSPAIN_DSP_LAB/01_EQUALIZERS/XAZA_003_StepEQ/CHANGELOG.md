@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Step EQ
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **EVEN LEFT AND RIGHT**: mide la diferencia de tono entre izquierda y derecha y las hace coincidir. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «PEGBOARD: LIT = OUTPUT, OUTLINED = TAKEN AWAY, SECOND COLOUR = ADDED».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

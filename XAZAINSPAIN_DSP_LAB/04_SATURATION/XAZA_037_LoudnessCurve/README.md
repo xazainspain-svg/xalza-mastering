@@ -1,7 +1,10 @@
-# XAZA Loudness Curve 1.2.0 (catálogo 037)
+# XAZA Loudness Curve 1.3.0 (catálogo 037)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XLc1
 
 Realce de densidad y sonoridad por curva de transferencia acotada: sube los niveles bajos y medios mientras el fondo de escala sigue en fondo de escala (la curva llega a ±1 con pendiente cero). Effect mezcla la curva con la señal sin tocar; Curve pasa de una cúbica suave a una quíntica con más empuje. Opción de recorte a 0 dBFS a la salida de la etapa. Sobremuestreo 8x (4x a 96 kHz, 2x a 192 kHz) con ADAA. Diseño propio: no se copia código, circuito, aspecto, marca ni presets de ningún producto.
+
+## Botón LOUDER, SAME PEAK
+Sube la sonoridad sin subir el pico. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Input** −6…+12 dB. **Effect** 0–100 %. **Curve** 0–100 % (cúbica → quíntica). **Clip 0 dBFS** On/Off. **Output** −12…+6 dB. Bypass con fundido y latencia compensada. 8 presets.

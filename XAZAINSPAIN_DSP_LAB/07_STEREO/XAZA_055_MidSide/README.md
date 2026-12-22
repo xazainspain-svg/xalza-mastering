@@ -1,7 +1,10 @@
-# XAZA Mid Side 1.2.0 (catálogo 055)
+# XAZA Mid Side 1.3.0 (catálogo 055)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMd1
 
 Procesador Mid/Side con latencia 0: ganancia de Mid y Side, anchura, graves en mono, balance, escucha M/S, ruteo y medidores de imagen estéreo.
+
+## Botón FIX THE STEREO
+Detecta fase invertida y desequilibrio entre canales y lo corrige. Pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Mid / Side** (−24 … +12 dB): ganancia de M = (L+R)/2 y S = (L−R)/2.

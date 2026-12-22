@@ -1,7 +1,10 @@
-# XAZA Multiband Clip 1.2.0 (catálogo 043)
+# XAZA Multiband Clip 1.3.0 (catálogo 043)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMb1
 
 Clipper de tres bandas: el reparto (Linkwitz-Riley de 4.º orden, suma = pasa-todo) y los tres recortes se hacen a la tasa sobremuestreada; después, un recorte final de banda completa opcional. Cada banda tiene drive y techo; tras el recorte la banda se divide por su drive, de modo que lo que no se recorta conserva el nivel. Sobremuestreo 8x (4x a 96 kHz, 2x a 192 kHz), ADAA con antiderivada exacta. Diseño propio, inspiración solo funcional (catálogo 043): no se copia código, aspecto, marca ni presets de ningún producto.
+
+## Botón LOUD KICK, CLEAN VOICE
+Recorta graves y agudos del beat y casi no toca la zona de la voz. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Input** 0–18 dB. **XO Low** 40–500 Hz, **XO High** 1–8 kHz. Por banda: **Drive** 0–12 dB y **Ceiling** −12…0 dB. **Knee** 0–100 % (común).

@@ -1,7 +1,10 @@
-# XAZA Air Exciter 1.2.0 (catálogo 075)
+# XAZA Air Exciter 1.3.0 (catálogo 075)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XAx1
 
 Realce de agudos («aire») que se retira solo en los pasajes fuertes y brillantes, más un generador opcional de armónicos a partir del contenido por encima de 3 kHz. Diseño propio, inspiración solo funcional (excitador de altas frecuencias). Latencia 0, fase mínima.
+
+## Botón SHINE, NOT HISS
+Da brillo hasta justo antes de que las eses siseen. Pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Mid Air** (0…12 dB) a **Freq** 2–8 kHz: pasa-banda en paralelo (Q 0,7) con pico de 0 dB → ganancia exacta en su frecuencia.

@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Parallel EQ
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **FILL THE HOLES**: rellena en paralelo las zonas vacías del sonido. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «FIVE STREAMS RUN SIDE BY SIDE AND MEET AT THE OUTPUT».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

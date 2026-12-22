@@ -1,7 +1,10 @@
-# XAZA Program EQ 1.2.0 (catálogo 008)
+# XAZA Program EQ 1.3.0 (catálogo 008)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPg1
 
 EQ de programa con frecuencias por pasos y controles separados de realce y atenuación que se pueden usar a la vez: en graves, realzar y atenuar en la misma frecuencia da una joroba por debajo y un valle por encima. Fase mínima, latencia 0. Diseño propio: no se copia código, circuito, aspecto, marca ni presets de ningún producto.
+
+## Botón ADD WEIGHT, NOT MUD
+Da peso a la nota del bajo sin embarrar los medios graves. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles (escala 0–10)
 - **Low**: Freq 20 / 30 / 60 / 100 Hz; **Boost** (estantería de 12 dB/oct, Q 1, hasta +13,5 dB); **Atten** (estantería de 6 dB/oct, hasta −17,5 dB).

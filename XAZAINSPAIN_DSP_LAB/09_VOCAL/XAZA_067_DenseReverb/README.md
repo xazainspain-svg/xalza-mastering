@@ -1,7 +1,10 @@
-# XAZA Dense Reverb 1.2.0 (catálogo 067)
+# XAZA Dense Reverb 1.3.0 (catálogo 067)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XDr1
 
 Reverb algorítmica densa de cola larga: reflexiones tempranas calculadas con un modelo de fuentes imagen (sala rectangular) y cola de 16 líneas con decaimiento en tres bandas. Espacios Studio, Hall, Cathedral y Chamber. Diseño propio; inspiración solo funcional (catálogo 067): no se copia código, afinaciones, aspecto, marca, nombres de modo ni presets de ningún producto.
+
+## Botón KEEP THE WORDS CLEAR
+Da espacio a la voz sin tapar las sílabas. Pulsa el botón, dale al play y espera 10 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Space**, **Decay** (RT60 medio 0,2–20 s), **Predelay** 0–200 ms (solo cola; las tempranas mantienen su tiempo geométrico), **Size** 50–200 %, **Diffusion**.

@@ -1,7 +1,10 @@
-# XAZA Multitrack Tape 1.2.0 (catálogo 036)
+# XAZA Multitrack Tape 1.3.0 (catálogo 036)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMk1
 
 Etapa de magnetófono multipista: tres velocidades (7,5 / 15 / 30 ips), dos normas de ecualización (NAB / CCIR) que fijan dónde se enfatizan los agudos al grabar (y por tanto cuándo saturan), nivel de calibración (+0…+9 dB: cinta más caliente = menos margen), realce de graves con su valle posterior y pérdida de agudos según la velocidad. Ganancia de pequeña señal 1. Sobremuestreo 8x (4x a 96 kHz, 2x a 192 kHz) con ADAA. Sin ruido ni wow/flutter. Diseño propio: no se copia código, circuito, aspecto, marca ni presets de ningún producto.
+
+## Botón LINE UP THE MACHINE
+Alinea el nivel de grabación como en un estudio. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Input** −12…+18 dB. **Speed** 7,5 / 15 / 30 ips. **EQ Standard** NAB / CCIR. **Calibration** +0 / +3 / +6 / +9 dB (se suma a Input).

@@ -1,7 +1,10 @@
-# XAZA Resonance Suppressor 1.2.0 (catálogo 021)
+# XAZA Resonance Suppressor 1.3.0 (catálogo 021)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XRs1
 
 Supresor dinámico de resonancias: en cada frecuencia compara el nivel con su entorno espectral y recorta solo lo que sobresale, mientras sobresale. Latencia fija de N muestras (1024 a 44,1/48 kHz = 21,3/23,2 ms; 2048 a 88,2/96; 4096 a 176,4/192).
+
+## Botón FIND THE HARSH ZONE
+Encuentra la zona áspera y calma solo lo que silba ahí. Pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Depth** (0–24 dB): recorte máximo. **Amount** (0–100 %): qué parte del exceso se quita.

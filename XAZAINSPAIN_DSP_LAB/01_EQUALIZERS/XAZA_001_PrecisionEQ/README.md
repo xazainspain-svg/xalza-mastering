@@ -8,6 +8,9 @@ estéreo / mid / side / izquierda / derecha, automatización sin clics y curva e
 
 ![Interfaz](Documentation/interface.png)
 
+## Botón FIND THE PROBLEMS
+Encuentra las resonancias que molestan y las corta con la profundidad justa. Pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
+
 ## Parámetros (por banda ×24)
 | Parámetro | Rango | Notas |
 |---|---|---|

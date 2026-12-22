@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **HIT THE TARGET**: llega a tu objetivo de LUFS con el estilo que mejor conserva los golpes. Escucha 10 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «THE ARROW LANDS CLOSER THE NEARER THE LOUDNESS IS TO THE TARGET».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

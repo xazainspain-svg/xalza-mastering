@@ -1,7 +1,10 @@
-# XAZA Bass Stereo 1.2.0 (catálogo 053)
+# XAZA Bass Stereo 1.3.0 (catálogo 053)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XBs1
 
 Ancho estéreo por bandas de frecuencia, pensado para los graves: tres cortes Linkwitz-Riley de 4.º orden y cuatro bandas (1, 2, 3 y «Above»), cada una con su ancho de 0 % (mono) a 200 % (lado al doble). El centro (Mid) nunca cambia de nivel. Latencia 0.
+
+## Botón MONO-SAFE BASS
+Comprueba qué pierde el bajo en mono y estrecha solo lo necesario. Pulsa el botón, dale al play y espera 8 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Crossover 1 / 2 / 3** (20–250 / 40–600 / 80–2000 Hz; se mantienen en orden y a ≥ 1/3 de octava).

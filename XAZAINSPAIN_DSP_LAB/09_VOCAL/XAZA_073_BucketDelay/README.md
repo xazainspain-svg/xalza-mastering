@@ -1,7 +1,10 @@
-# XAZA Bucket Delay 1.2.0 (catálogo 073)
+# XAZA Bucket Delay 1.3.0 (catálogo 073)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XBd1
 
 Delay modulado de estilo analógico: el ancho de banda de las repeticiones depende del tiempo de retardo, como en una línea analógica con reloj (más tiempo = más oscuro). Diseño propio; inspiración solo funcional (catálogo 073: delay analógico/modulado). No se copia código, curvas, aspecto, marca ni presets de ningún producto.
+
+## Botón ECHO IN THE GAPS
+Busca el tiempo de eco que cae en los huecos de la voz. Pulsa el botón, dale al play y espera 10 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Mode** Single / Dual / Ping-Pong. **Line** Short 2048 / Medium 4096 / Long 8192 etapas virtuales: corte = 0,2·N / T (p. ej. 4096 a 300 ms → 2,73 kHz), filtro Butterworth de 4.º orden a la entrada y a la salida de cada pasada.

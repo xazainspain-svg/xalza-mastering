@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **STOP THE BASS PUMPING**: sujeta el bajo en su banda para que no hunda toda la mezcla. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «THE WALL: EACH COURSE IS A BAND; LOOSE BRICKS ARE REDUCTION».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

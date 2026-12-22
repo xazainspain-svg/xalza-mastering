@@ -1,7 +1,10 @@
-# XAZA Detune Widener 1.2.0 (catálogo 069)
+# XAZA Detune Widener 1.3.0 (catálogo 069)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XDw1
 
 Ensanchador estéreo por desafinado: la señal (enfocada con un paso alto) alimenta voces desplazadas en tono hacia arriba a la izquierda y hacia abajo a la derecha, con retardo corto propio. Estilos Fixed, Spread (dos voces por lado) y Drift (desafinado que se mueve despacio). Diseño propio; inspiración solo funcional (catálogo 069): no se copia código, ajustes, aspecto, marca, nombres de modo ni presets de ningún producto.
+
+## Botón DOUBLE, MONO-SAFE
+Dobla la voz con el retardo que mejor aguanta en mono. Pulsa el botón, dale al play y espera 6 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Style**, **Detune** 0–30 cents, **Delay** 0–30 ms (además de los 10 ms del centro de la ventana), **Focus** (paso alto de las voces 20–1000 Hz: graves secos y mono), **Width**, **Mix** (0 % = entrada sin tocar), **Output**, bypass. 8 presets.

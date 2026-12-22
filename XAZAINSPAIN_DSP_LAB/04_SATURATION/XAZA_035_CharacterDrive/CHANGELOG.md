@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Character Drive
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **DIRT WITHOUT FIZZ**: busca suciedad de verdad y quita el siseo que deja la distorsión. Escucha 6 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «BUBBLE GUM: SIZE = OUTPUT, WOBBLE = DISTORTION ADDED».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

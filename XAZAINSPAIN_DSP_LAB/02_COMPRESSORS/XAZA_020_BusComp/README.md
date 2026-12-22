@@ -1,7 +1,10 @@
-# XAZA Bus Comp 1.2.0 (catálogo 020)
+# XAZA Bus Comp 1.3.0 (catálogo 020)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XBc1
 
 Compresor de bus estéreo con controles escalonados, detector enlazado y release automático. Diseño propio: no se modela ningún circuito. Latencia 0.
+
+## Botón BREATHE IN TIME
+Mide el tempo y hace que el compresor respire con él. Pulsa el botón, dale al play y espera 10 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Controles
 - **Threshold** −40 … 0 dBFS. **Ratio** 1.5 / 2 / 4 / 10 :1. **Attack** 0.1 / 0.3 / 1 / 3 / 10 / 30 ms. **Release** 0.1 / 0.3 / 0.6 / 1.2 s o **Auto**.

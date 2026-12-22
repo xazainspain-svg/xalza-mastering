@@ -1,7 +1,10 @@
-# XAZA Vocal Aligner 1.2.0 (catálogo 063)
+# XAZA Vocal Aligner 1.3.0 (catálogo 063)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XVa1
 
 Alinea el timing de una voz doblada (pista donde va el plugin) con una voz guía (sidechain): ataques, finales y huecos del doblaje pasan a coincidir con la guía, sin cambiar la afinación. Diseño propio, inspiración solo funcional (catálogo 063): no se copia código, aspecto, marca ni presets de ningún producto.
+
+## Botón HOW FAR APART ARE THEY?
+Mide cuánto se adelanta o retrasa tu toma respecto a la guía y prepara el ajuste. Con la guía en el sidechain: pulsa el botón, dale al play y espera 12 s: ensaya sobre tu audio con su propio motor, mueve sus mandos y explica en una frase qué ha hecho. BEFORE / AFTER compara con tus ajustes. Código en `GUI/Assistant.h`.
 
 ## Uso
 1. Insertar en la pista del doblaje y enviar la voz guía al sidechain (**Guide**).

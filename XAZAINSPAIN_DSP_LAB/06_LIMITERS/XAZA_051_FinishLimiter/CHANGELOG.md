@@ -1,4 +1,8 @@
 # Changelog
+## 1.3.0 — 2026-12-22
+- Botón nuevo **READY TO DELIVER**: deja el archivo listo para MP3 y streaming: sin picos ocultos y con su dither. Escucha 10 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «THE FLAG WAVES WITH THE OUTPUT, THE LAP TIMES ARE THE LAST PEAKS».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

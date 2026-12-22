@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Twin Drive
 
+## 1.3.0 — 2026-12-22
+- Botón nuevo **EVEN OR ODD?**: escucha si conviene armónico par o impar y pone la cantidad justa. Escucha 6 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
+- Sonido, parámetros y presets sin cambios.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «TWO CARS ON THE SAME CIRCUIT: *EVEN* AGAINST *ODD* HARMONICS».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.
