@@ -46,7 +46,7 @@ if(XAZA_TUB_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaTubeOptoComp
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.charactercomp
+        BUNDLE_ID com.xazainspain.tubeoptocomp
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XTo1
         PRODUCT_NAME "XAZA Tube Opto Comp"

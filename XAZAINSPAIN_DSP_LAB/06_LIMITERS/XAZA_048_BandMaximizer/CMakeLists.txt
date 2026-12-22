@@ -46,7 +46,7 @@ if(XAZA_BMX_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaBandMaximizer
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.characterdrive
+        BUNDLE_ID com.xazainspain.bandmaximizer
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XBm1
         PRODUCT_NAME "XAZA Band Maximizer"

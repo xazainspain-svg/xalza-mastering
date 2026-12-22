@@ -46,7 +46,7 @@ if(XAZA_EMX_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaEasyMaximizer
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.characterdrive
+        BUNDLE_ID com.xazainspain.easymaximizer
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XEm1
         PRODUCT_NAME "XAZA Easy Maximizer"

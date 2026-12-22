@@ -46,7 +46,7 @@ if(XAZA_ZCL_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaZeroClip
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.characterdrive
+        BUNDLE_ID com.xazainspain.zeroclip
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XZc1
         PRODUCT_NAME "XAZA Zero Clip"

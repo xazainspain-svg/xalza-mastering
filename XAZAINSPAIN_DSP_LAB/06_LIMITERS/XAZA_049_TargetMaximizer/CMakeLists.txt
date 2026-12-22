@@ -46,7 +46,7 @@ if(XAZA_TMX_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaTargetMaximizer
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.characterdrive
+        BUNDLE_ID com.xazainspain.targetmaximizer
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XTm1
         PRODUCT_NAME "XAZA Target Maximizer"

@@ -46,7 +46,7 @@ if(XAZA_MBC_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaMultibandClip
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.characterdrive
+        BUNDLE_ID com.xazainspain.multibandclip
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XMb1
         PRODUCT_NAME "XAZA Multiband Clip"

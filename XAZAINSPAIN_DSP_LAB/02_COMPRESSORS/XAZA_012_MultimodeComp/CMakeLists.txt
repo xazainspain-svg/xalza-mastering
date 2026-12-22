@@ -46,7 +46,7 @@ if(XAZA_MMC_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaMultimodeComp
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.mastercomp
+        BUNDLE_ID com.xazainspain.multimodecomp
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XMm1
         PRODUCT_NAME "XAZA Multimode Comp"

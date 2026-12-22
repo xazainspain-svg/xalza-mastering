@@ -46,7 +46,7 @@ if(XAZA_PRC_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaPrecisionComp
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.charactercomp
+        BUNDLE_ID com.xazainspain.precisioncomp
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XPr1
         PRODUCT_NAME "XAZA Precision Comp"

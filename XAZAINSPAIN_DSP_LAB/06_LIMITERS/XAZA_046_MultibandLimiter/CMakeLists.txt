@@ -46,7 +46,7 @@ if(XAZA_MBL_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaMultibandLimiter
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.characterdrive
+        BUNDLE_ID com.xazainspain.multibandlimiter
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XMl1
         PRODUCT_NAME "XAZA Multiband Limiter"

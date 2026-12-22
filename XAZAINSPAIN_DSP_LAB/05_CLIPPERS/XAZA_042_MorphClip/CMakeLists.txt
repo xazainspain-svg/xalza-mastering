@@ -46,7 +46,7 @@ if(XAZA_MPH_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaMorphClip
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.characterdrive
+        BUNDLE_ID com.xazainspain.morphclip
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XMh1
         PRODUCT_NAME "XAZA Morph Clip"

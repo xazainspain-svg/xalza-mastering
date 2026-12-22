@@ -46,7 +46,7 @@ if(XAZA_KNC_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaKneeClip
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.characterdrive
+        BUNDLE_ID com.xazainspain.kneeclip
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XKc1
         PRODUCT_NAME "XAZA Knee Clip"

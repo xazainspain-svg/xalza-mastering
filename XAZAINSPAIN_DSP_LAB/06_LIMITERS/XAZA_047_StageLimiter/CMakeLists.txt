@@ -46,7 +46,7 @@ if(XAZA_SGL_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaStageLimiter
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.characterdrive
+        BUNDLE_ID com.xazainspain.stagelimiter
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XSg1
         PRODUCT_NAME "XAZA Stage Limiter"

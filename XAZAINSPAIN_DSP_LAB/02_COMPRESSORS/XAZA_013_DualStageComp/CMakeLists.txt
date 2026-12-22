@@ -46,7 +46,7 @@ if(XAZA_DST_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaDualStageComp
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.charactercomp
+        BUNDLE_ID com.xazainspain.dualstagecomp
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XDc1
         PRODUCT_NAME "XAZA Dual Stage Comp"

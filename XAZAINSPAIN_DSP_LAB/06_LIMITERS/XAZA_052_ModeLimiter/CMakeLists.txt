@@ -46,7 +46,7 @@ if(XAZA_MDL_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaModeLimiter
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.characterdrive
+        BUNDLE_ID com.xazainspain.modelimiter
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XMo1
         PRODUCT_NAME "XAZA Mode Limiter"

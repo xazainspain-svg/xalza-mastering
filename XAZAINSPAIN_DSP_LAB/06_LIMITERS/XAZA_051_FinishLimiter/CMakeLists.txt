@@ -46,7 +46,7 @@ if(XAZA_FNL_BUILD_PLUGIN)
     endif()
     juce_add_plugin(XazaFinishLimiter
         COMPANY_NAME "XAZAINSPAIN AUDIO TECHNOLOGIES"
-        BUNDLE_ID com.xazainspain.characterdrive
+        BUNDLE_ID com.xazainspain.finishlimiter
         PLUGIN_MANUFACTURER_CODE Xazs
         PLUGIN_CODE XFl1
         PRODUCT_NAME "XAZA Finish Limiter"
