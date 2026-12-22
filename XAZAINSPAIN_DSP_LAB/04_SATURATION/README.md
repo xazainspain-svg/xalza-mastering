@@ -8,3 +8,4 @@
 - `XAZA_035_CharacterDrive/` — XAZA Character Drive 1.0.0 (4 estilos Soft/Hard/Asym/Diode, drive 0–36 dB, Low/High Cut y Tone posteriores; 8x + ADAA).
 - `XAZA_036_MultitrackTape/` — XAZA Multitrack Tape 1.0.0 (7,5/15/30 ips, NAB/CCIR, calibración, bump + valle, pérdida de agudos; 8x + ADAA).
 - `XAZA_037_LoudnessCurve/` — XAZA Loudness Curve 1.0.0 (curva cúbica/quíntica acotada: sube niveles bajos, fondo de escala intacto; Effect, Curve, Clip 0 dBFS; 8x + ADAA).
+- `XAZA_038_BandEnhancer/` — XAZA Band Enhancer 1.0.0 (5 bandas pasa-banda RBJ² saturadas por separado y sumadas; Clean/Soft/Warm/Rectify; 4x + ADAA).

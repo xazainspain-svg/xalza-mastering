@@ -419,11 +419,20 @@
     },
     {
       "id": "038",
-      "name": "Saturation (catálogo 038)",
-      "path": "04_SATURATION",
+      "name": "XAZA Band Enhancer",
+      "path": "04_SATURATION/XAZA_038_BandEnhancer",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10: final binary 4 of 4 (earlier build: 9 of 10, K-023)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "040",
+      "name": "Clipping (catálogo 040)",
+      "path": "05_CLIPPERS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "37 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "36 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }

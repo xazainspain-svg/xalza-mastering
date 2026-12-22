@@ -250,3 +250,7 @@ module,version,metric,condition,value,unit,source,machine
 037 Loudness Curve,1.0.0,peak,clip on input +6 two-tone,1.000000,sample peak,Tests/EngineTests.cpp,Linux
 037 Loudness Curve,1.0.0,alias,15 kHz -3 dBFS input 0,-138.6,dBc,Tests/EngineTests.cpp,Linux
 037 Loudness Curve,1.0.0,cpu,48000 Hz stereo 8x,2.932,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+038 Band Enhancer,1.0.0,response,small-signal vs formula 4 modes,0.0060,dB max deviation,Tests/EngineTests.cpp,Linux
+038 Band Enhancer,1.0.0,selectivity,100 Hz band IMD on 5 kHz drive +24,-89.1,dBc,Tests/EngineTests.cpp,Linux
+038 Band Enhancer,1.0.0,alias,15 kHz -6 dBFS drive +12,-106.4,dBc,Tests/EngineTests.cpp,Linux
+038 Band Enhancer,1.0.0,cpu,48000 Hz stereo 4x 5 bands,13.079,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
