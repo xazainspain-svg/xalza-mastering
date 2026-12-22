@@ -265,7 +265,7 @@ void EqGraph::paint (Graphics& g)
 
     // grid
     g.setFont (FontOptions (10.0f));
-    for (double f : { 30.0, 50.0, 100.0, 200.0, 300.0, 500.0, 1000.0, 2000.0, 3000.0, 5000.0, 10000.0, 20000.0 })
+    for (double f : { 30.0, 50.0, 100.0, 200.0, 300.0, 500.0, 1000.0, 2000.0, 3000.0, 5000.0, 10000.0, 20000.0, 30000.0 })
     {
         const float x = xForFreq (f);
         g.setColour (panelEdge); g.drawVerticalLine ((int) x, 0.0f, r.getHeight());
@@ -429,11 +429,11 @@ void EqGraph::paint (Graphics& g)
         }
         else t << "--";
         g.setColour (voiced ? green : dim); g.setFont (FontOptions (13.0f, Font::bold));
-        g.drawText (t, r.reduced (10.0f, 22.0f).toNearestInt(), Justification::bottomLeft);
+        g.drawText (t, r.reduced (10.0f, 34.0f).toNearestInt(), Justification::bottomLeft);
     }
     if (anySide) legend += "   side path (amber)";
     if (anyRight) legend += "   right path (blue)";
-    g.drawText (legend, r.reduced (8.0f, 4.0f).toNearestInt(), Justification::topRight);
+    g.drawText (legend, r.reduced (8.0f, 4.0f).withTrimmedBottom (14.0f).toNearestInt(), Justification::bottomRight);   // bottom: the band panel owns the top-left corner
 
     // empty state: say how to start
     bool anyOn = false;
@@ -460,11 +460,8 @@ void EqGraph::paint (Graphics& g)
         else if (band.dynamic && usesGain (band.type)) t2 << "DYNAMIC  ";
         if (band.track) t2 << "TRACK " << (band.harmonic == 1 ? String ("f0") : String (band.harmonic) + " x f0") << "  ";
         if (band.route != Route::Stereo) t2 << routeName (band.route);
-        const auto pos = nodePosition (info, p);
         const float w = 250.0f, h = t2.isEmpty() ? 24.0f : 40.0f;
-        auto box = Rectangle<float> (w, h).withPosition (pos.x + 14.0f, pos.y - h - 10.0f);
-        if (box.getRight() > r.getRight() - 4.0f) box.setX (pos.x - w - 14.0f);
-        if (box.getY() < r.getY() + 20.0f) box.setY (pos.y + 14.0f);
+        auto box = Rectangle<float> (w, h).withPosition (r.getX() + 6.0f, r.getY() + (float) infoTop);   // fixed top-left
         g.setColour (background.withAlpha (0.92f)); g.fillRoundedRectangle (box, 4.0f);
         g.setColour (bandColour (info)); g.drawRoundedRectangle (box, 4.0f, 1.2f);
         g.setColour (text); g.setFont (FontOptions (12.5f, Font::bold));
@@ -616,7 +613,7 @@ void PrecisionEqEditor::selectBand (int b)
     for (auto* k : { &freq, &gain, &q, &thresh, &ratio, &attack, &release, &range, &sens, &width, &harm }) k->attachment.reset();
     graph.setSelected (selected);
     shownMode = -1;
-    if (selected < 0) { panel.setVisible (false); return; }
+    if (selected < 0) { panel.setVisible (false); graph.infoTop = 6; return; }
 
     auto& s = proc.state;
     auto attach = [&] (Knob& k, const char* field)
@@ -675,21 +672,12 @@ void PrecisionEqEditor::layoutPanel (bool followNode)
     if (mode == 2) for (auto* k : { &sens, &width, &ratio, &attack, &release, &range }) knobs.push_back (k);
     const int w = jmax (470, (int) knobs.size() * kw + 20), h = 8 + 26 + 4 + 24 + 6 + kh + 8;
 
-    // place next to the node, inside the graph
+    // fixed in the top-left corner of the graph
+    ignoreUnused (followNode);
     const auto ga = graph.getBounds();
-    const auto live = proc.meters().bandFreqHz[(size_t) selected].load();
-    const double f = p.track && live > 0.0f ? (double) live : p.freq;
-    const float nx = (float) ga.getX() + (float) (std::log (jlimit (EqGraph::fLo, EqGraph::fHi, f) / EqGraph::fLo) / std::log (EqGraph::fHi / EqGraph::fLo)) * (float) ga.getWidth();
-    double db = 0.0;
-    if (p.resonance) db = -std::abs (p.rangeDb);
-    else if (usesGain (p.type)) db = p.type == BandType::Tilt ? 0.5 * p.gainDb : p.gainDb;
-    const float ny = (float) ga.getY() + (float) ((0.5 - jlimit (-EqGraph::dbRange, EqGraph::dbRange, db) / (2.0 * EqGraph::dbRange)) * ga.getHeight());
-    int x = (int) nx - w / 2;
-    int y = ny < ga.getCentreY() ? (int) ny + 22 : (int) ny - h - 22;
-    if (! followNode && panel.isVisible()) { x = panel.getX(); y = panel.getY(); }   // the panel stays put while it is being used
-    x = jlimit (ga.getX() + 6, ga.getRight() - w - 6, x);
-    y = jlimit (ga.getY() + 6, ga.getBottom() - h - 6, y);
+    const int x = ga.getX() + 6, y = ga.getY() + 6;
     panel.setBounds (x, y, w, h);
+    graph.infoTop = h + 12;
 
     // contents
     auto r = panel.getLocalBounds().reduced (8);

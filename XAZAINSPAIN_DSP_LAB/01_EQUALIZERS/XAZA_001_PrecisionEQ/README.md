@@ -1,6 +1,6 @@
 # XAZA PRECISION EQ
 
-**XAZAINSPAIN AUDIO TECHNOLOGIES · catálogo 001 · v1.5.1**
+**XAZAINSPAIN AUDIO TECHNOLOGIES · catálogo 001 · v1.6.0**
 
 Ecualizador paramétrico de mastering original: hasta 24 bandas creadas a demanda, cada una estática, dinámica o de supresión de resonancias (modo espectral), fase mínima y latencia cero (salvo el modo Resonance, ~21 ms), con seguimiento de armónicos (las bandas siguen el tono detectado), diseños "matched" al
 prototipo analógico (sin el estrechamiento de agudos cerca de Nyquist de los diseños bilineales), ruteo por banda
@@ -13,7 +13,7 @@ estéreo / mid / side / izquierda / derecha, automatización sin clics y curva e
 |---|---|---|
 | On | on/off | doble clic en el nodo también lo cambia |
 | Type | Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Tilt | |
-| Frequency | 10 Hz … 30 kHz (log) | limitado a 0,49·fs internamente |
+| Frequency | 10 Hz … 40 kHz (log) | limitado a 0,49·fs internamente |
 | Gain | −30 … +30 dB | Bell, shelves, Tilt (Tilt: ganancia total de extremo a extremo) |
 | Q | 0,1 … 40 (log) | Bell, shelves, Notch; en cortes solo con 12 dB/oct (resonancia) |
 | Slope | 6, 12, 18, 24, 36, 48, 72, 96 dB/oct | cortes Butterworth |

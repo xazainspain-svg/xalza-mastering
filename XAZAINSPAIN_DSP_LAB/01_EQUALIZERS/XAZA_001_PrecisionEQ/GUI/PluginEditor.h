@@ -40,7 +40,7 @@ public:
     bool isDraggingNode() const { return dragging >= 0; }
     bool showAnalyser = true;
 
-    static constexpr double fLo = 20.0, fHi = 20000.0, dbRange = 18.0;
+    static constexpr double fLo = 20.0, fHi = 40000.0, dbRange = 18.0;
 
 private:
     float xForFreq (double f) const;
@@ -61,25 +61,17 @@ private:
     juce::Point<float> dragStart;
     double dragFreq0 = 1000.0, dragGain0 = 0.0;
     std::vector<float> spectrum;
+public:
+    int infoTop = 6;   // the node info box sits in the top-left corner, below the band panel when it is open
 };
 
-/** Floating editor of the selected band (drawn next to its node). */
+/** Editor of the selected band: fixed in the top-left corner of the graph (it never moves). */
 class BandPanel : public juce::Component
 {
 public:
     void paint (juce::Graphics&) override;
-    // the panel can be moved by dragging its background; it then stays where it was left
-    void mouseDown (const juce::MouseEvent& e) override { dragger.startDraggingComponent (this, e); }
-    void mouseDrag (const juce::MouseEvent& e) override
-    {
-        juce::ComponentBoundsConstrainer c;
-        c.setMinimumOnscreenAmounts (getHeight(), getWidth(), getHeight(), getWidth());
-        dragger.dragComponent (this, e, &c);
-    }
     int band = 0;
     juce::String title;
-private:
-    juce::ComponentDragger dragger;
 };
 
 class PrecisionEqEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -94,7 +86,7 @@ public:
 private:
     void timerCallback() override;
     void selectBand (int b);   // -1 = none (the band panel closes)
-    void layoutPanel (bool followNode = true);   // false: keep the panel where it is (only resize/refill it)
+    void layoutPanel (bool followNode = true);   // the panel is fixed top-left; the argument is kept for the callers
     void updateAnalyser();
     void setMode (int m);      // 0 static, 1 dynamic, 2 resonance (writes dyn / reso of the selected band)
     void addSmoothBand();

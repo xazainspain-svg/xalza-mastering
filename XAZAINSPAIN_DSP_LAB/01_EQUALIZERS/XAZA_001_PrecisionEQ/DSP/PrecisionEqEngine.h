@@ -29,7 +29,7 @@ enum class Route { Stereo, Mid, Side, Left, Right };
 inline constexpr int numBands = 24, maxSections = 8, gridSize = 16;
 inline constexpr int slopesDbPerOct[] = { 6, 12, 18, 24, 36, 48, 72, 96 };
 inline constexpr int numSlopes = 8;
-inline constexpr double minFreq = 10.0, maxFreq = 30000.0;
+inline constexpr double minFreq = 10.0, maxFreq = 40000.0;
 
 inline const char* typeName (BandType t)
 {

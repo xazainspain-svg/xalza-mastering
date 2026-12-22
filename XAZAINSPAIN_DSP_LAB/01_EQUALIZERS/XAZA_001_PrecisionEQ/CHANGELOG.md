@@ -1,5 +1,12 @@
 # CHANGELOG — XAZA PRECISION EQ
 
+## 1.6.0 — 2026-12-22
+- Petición del usuario: rango del EQ hasta **40 kHz** (antes 30 kHz). Parámetro Frequency 10 Hz … 40 kHz y gráfico 20 Hz … 40 kHz (marca 30k).
+  Por encima de 0,49·fs la frecuencia se limita como antes: a 44,1/48 kHz una banda no pasa de ~21,6/23,5 kHz; los 40 kHz solo son reales a 88,2 kHz o más. La zona por encima de Nyquist sigue sombreada.
+- Petición del usuario: el recuadro de la banda (frecuencia y parámetros) queda **fijo arriba a la izquierda** del gráfico; ya no se mueve con el nodo ni se arrastra. La burbuja de información del nodo también es fija, debajo del panel. La leyenda de atajos pasa abajo a la derecha.
+- Compatibilidad: el estado guardado guarda Hz reales y se restaura igual; la automatización de Frequency ya grabada en el host (valor normalizado) apuntará a otra frecuencia porque el rango cambió.
+- Tests 20/20 (32.589 aserciones), pluginval nivel 10 (Linux, con interfaz) OK.
+
 ## 1.5.1 — 2026-12-21
 - Corrección (informada por el usuario en su DAW): el panel flotante de banda se movía con el nodo mientras se giraban sus propios mandos, lo que hacía casi imposible usarlo. Ahora el panel solo sigue al nodo cuando se arrastra el nodo en el gráfico (o en bandas con seguimiento de tono si no se está usando el panel); al editar desde el panel se queda quieto.
 - El panel se puede mover arrastrando su fondo y se queda donde se deja.
