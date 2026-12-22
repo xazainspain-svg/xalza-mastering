@@ -279,7 +279,7 @@ inline void drawMaterial (juce::Graphics& g, float w, float h)
 inline void drawHeader (juce::Graphics& g, float w, float titleWidth)
 {
     using namespace juce;
-    Colour ink = legible (text, face), brand = legible (green, face), mark = brand;
+    Colour ink = legible (text, face, 4.5f), brand = legible (green, face), mark = brand;
     const float H = headerHeight;
     switch (identity.header)
     {

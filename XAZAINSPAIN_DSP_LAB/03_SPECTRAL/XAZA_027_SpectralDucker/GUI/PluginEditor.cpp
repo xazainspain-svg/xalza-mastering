@@ -191,7 +191,7 @@ void SpectralDuckerEditor::paint (Graphics& g)
     box (outBox, "OUTPUT");
     for (size_t k = 0; k < knobs.size(); ++k)
     {
-        g.setColour (k < 2 ? text : dim.brighter (0.4f)); g.setFont (xazaui::uiFont (k < 2 ? 13.0f : 11.0f, Font::bold));
+        g.setColour (k < 2 ? text : dim); g.setFont (xazaui::uiFont (k < 2 ? 13.0f : 11.0f, Font::bold));
         g.drawText (knobs[k].name, knobs[k].s.getBounds().withHeight (16).translated (0, -16), Justification::centred);
     }
 }

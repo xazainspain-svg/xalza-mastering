@@ -248,7 +248,7 @@ void ABCompareEditor::paint (Graphics& g)
     g.setColour (dim); g.setFont (xazaui::uiFont (10.0f));
     g.drawText ("LUFS (BS.1770-4); true peak in dBTP (max since reset)", m.removeFromTop (14), Justification::centredLeft);
 
-    g.setFont (xazaui::uiFont (11.0f, Font::bold)); g.setColour (dim.brighter (0.4f));
+    g.setFont (xazaui::uiFont (11.0f, Font::bold)); g.setColour (dim);
     g.drawText ("LEVEL MATCH", match.getBounds().withHeight (16).translated (0, -18), Justification::centredLeft);
     for (auto& kn : knobs) g.drawText (kn.name, kn.s.getBounds().withHeight (16).translated (0, -16).expanded (10, 0), Justification::centred);
 }

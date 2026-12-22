@@ -129,7 +129,7 @@ void LoudnessAnalyzerEditor::paint (Graphics& g)
     struct Item { const char* name; String value; Colour c; };
     const Item items[] = {
         { "MOMENTARY", fmt (M, 1, "LUFS"), text }, { "SHORT-TERM", fmt (S, 1, "LUFS"), text }, { "RANGE (LRA)", fmt (LRA, 1, "LU"), text },
-        { "MAX MOMENTARY", fmt (MM, 1, "LUFS"), dim.brighter (0.3f) }, { "MAX SHORT-TERM", fmt (MS, 1, "LUFS"), dim.brighter (0.3f) }, { "PLR", (TP > -199.0 && I > -199.0) ? String (TP - I, 1) + " LU" : String ("--"), text },
+        { "MAX MOMENTARY", fmt (MM, 1, "LUFS"), dim }, { "MAX SHORT-TERM", fmt (MS, 1, "LUFS"), dim }, { "PLR", (TP > -199.0 && I > -199.0) ? String (TP - I, 1) + " LU" : String ("--"), text },
         { "TRUE PEAK MAX", fmt (TP, 1, "dBTP"), TP > t.truePeakDb ? red : text }, { "SAMPLE PEAK MAX", fmt (SP, 1, "dBFS"), text },
         { "TIME", String ((int) secs / 60) + ":" + String ((int) secs % 60).paddedLeft ('0', 2), text } };
     const int cw = m.getWidth() / 3, ch = 52;

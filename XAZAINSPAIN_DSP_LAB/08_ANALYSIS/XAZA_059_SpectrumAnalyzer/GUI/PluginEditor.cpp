@@ -220,7 +220,7 @@ void SpectrumAnalyzerEditor::paint (Graphics& g)
     };
     box (dispBox, "SPECTRUM");
     box (ctlBox, "ANALYSIS");
-    g.setFont (xazaui::uiFont (11.0f, Font::bold)); g.setColour (dim.brighter (0.4f));
+    g.setFont (xazaui::uiFont (11.0f, Font::bold)); g.setColour (dim);
     for (auto& cb : combos) g.drawText (cb.name, cb.c.getBounds().withHeight (16).translated (0, -18), Justification::centredLeft);
     for (auto& kn : knobs) g.drawText (kn.name, kn.s.getBounds().withHeight (16).translated (0, -16), Justification::centred);
 }

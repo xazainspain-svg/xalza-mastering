@@ -181,7 +181,7 @@ void MultibandImagerEditor::paint (Graphics& g)
     }
     for (size_t k = 0; k < knobs.size(); ++k)
     {
-        g.setColour (dim.brighter (0.4f)); g.setFont (xazaui::uiFont (11.0f, Font::bold));
+        g.setColour (dim); g.setFont (xazaui::uiFont (11.0f, Font::bold));
         g.drawText (knobs[k].name, knobs[k].s.getBounds().withHeight (16).translated (0, -16).expanded (8, 0), Justification::centred);
     }
 }
