@@ -22,3 +22,4 @@
 | K-018 | Phase EQ | Menor | Linear/Mixed: el FIR se rediseña en el hilo de audio (≈10–13 % de un núcleo a 48 kHz mientras se automatiza); fase Mixed con error 0,06–0,12 rad por debajo de 120 Hz (ventana de 8192 tomas) | Abierto — IMPROVEMENTS |
 | K-019 | Dynamic EQ | Menor | pluginval L10 (Linux): 1 fallo de segmentación en 9 pasadas durante Fuzz parameters; no se reproduce con la misma semilla ni con ASan (3/3 limpias) | Abierto — vigilar en CI Windows/macOS |
 | K-020 | Parallel Dyn EQ | Menor | pluginval L10 (Linux): 2 cortes en 12 pasadas durante Fuzz parameters, sin mensaje, ambos con la máquina cargada; 6/6 seguidas sin carga OK. Comparte procesador/editor con 004 (K-019) | Abierto — vigilar en CI Windows/macOS |
+| K-021 | Tube Stage MS | Menor | Alias con drives extremos +24/+24 y seno de 15 kHz a −3 dBFS: −48,5 dBc (con +12/+12: −94,6). ADAA de 1.er orden a 8x | Abierto — mejora posible: ADAA 2.º orden / 16x opcional |

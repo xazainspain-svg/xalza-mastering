@@ -226,3 +226,7 @@ module,version,metric,condition,value,unit,source,machine
 029 Harmonic Generator,1.0.0,harmonic accuracy,each harmonic alone at the reference,0.001,dB,Tests/EngineTests.cpp,Linux
 029 Harmonic Generator,1.0.0,alias,15 kHz at the reference all harmonics -20 dBc,-121.2,dBc,Tests/EngineTests.cpp,Linux
 029 Harmonic Generator,1.0.0,cpu,48000 Hz stereo 4x all harmonics,1.306,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+030 Tube Stage MS,1.0.0,small-signal gain,-60 dBFS any drive 0-24 dB,0.0006,dB max,Tests/EngineTests.cpp,Linux
+030 Tube Stage MS,1.0.0,alias,15 kHz -3 dBFS drives +12/+12,-94.6,dBc,Tests/EngineTests.cpp,Linux
+030 Tube Stage MS,1.0.0,alias,15 kHz -3 dBFS drives +24/+24,-48.5,dBc,Tests/EngineTests.cpp,Linux
+030 Tube Stage MS,1.0.0,cpu,48000 Hz stereo 8x both stages M/S,9.058,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
