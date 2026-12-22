@@ -347,11 +347,20 @@
     },
     {
       "id": "029",
-      "name": "Saturation (catálogo 029)",
+      "name": "XAZA Harmonic Generator",
+      "path": "04_SATURATION/XAZA_029_HarmonicGenerator",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 7 cases (9 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "030",
+      "name": "Saturation (catálogo 030)",
       "path": "04_SATURATION",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "38 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "37 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
