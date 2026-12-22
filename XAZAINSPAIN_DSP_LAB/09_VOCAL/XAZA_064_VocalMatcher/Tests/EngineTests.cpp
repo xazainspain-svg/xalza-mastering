@@ -27,19 +27,19 @@ std::vector<float> sing (const std::vector<Syl>& syl, double seconds, double gai
             {
                 const double w = nd (rng), hp = w - lp; lp = w;
                 const int k = a - (int) (0.035 * fs) + i;
-                if (k >= 0 && k < (int) x.size()) x[(size_t) k] += (float) (gain * std::pow (10.0, s.gainDb / 20.0) * 0.08 * hp * std::sin (M_PI * i / (0.035 * fs)));
+                if (k >= 0 && k < (int) x.size()) x[(size_t) k] += (float) (gain * std::pow (10.0, s.gainDb / 20.0) * 0.08 * hp * std::sin (xaza::dsp::pi * i / (0.035 * fs)));
             }
         for (int i = 0; i < len && a + i < (int) x.size(); ++i)
         {
             const double t = i / fs;
             const double env = std::min ({ 1.0, t / 0.01, (s.dur - t) / 0.03 });
-            ph += f0 * std::exp2 (0.15 * std::sin (2 * M_PI * 5.0 * t) / 12.0) / fs; ph -= std::floor (ph);
+            ph += f0 * std::exp2 (0.15 * std::sin (2 * xaza::dsp::pi * 5.0 * t) / 12.0) / fs; ph -= std::floor (ph);
             double v = 0;
             for (int h = 1; h * f0 < 5000.0; ++h)
             {
                 const double hz = h * f0;
                 const double amp = std::exp (-std::pow ((hz - F1[s.vowel]) / 150.0, 2)) + 0.5 * std::exp (-std::pow ((hz - F2[s.vowel]) / 200.0, 2)) + 0.02;
-                v += amp * std::sin (2 * M_PI * h * ph) / std::sqrt ((double) h);
+                v += amp * std::sin (2 * xaza::dsp::pi * h * ph) / std::sqrt ((double) h);
             }
             x[(size_t) (a + i)] += (float) (gain * std::pow (10.0, s.gainDb / 20.0) * 0.25 * env * v);
         }

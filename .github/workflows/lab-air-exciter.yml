@@ -54,7 +54,7 @@ jobs:
       - name: pluginval (strictness 10)
         run: |
           VST3=$(find build-tc -name "XAZA Air Exciter.vst3" -maxdepth 5 -type d | head -1)
-          axco "VST3: $VST3"
+          echo "VST3: $VST3"
           if [ "${{ matrix.name }}" = "macos" ]; then
             curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
             unzip -q pv.zip; PV=pluginval.app/Contents/MacOS/pluginval

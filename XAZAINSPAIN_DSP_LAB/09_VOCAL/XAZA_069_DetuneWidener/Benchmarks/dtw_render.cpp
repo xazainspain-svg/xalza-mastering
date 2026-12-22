@@ -17,7 +17,7 @@ static double peakFreq (const std::vector<float>& x, size_t a, size_t b, double 
         double re = 0, im = 0; const size_t N = b - a;
         for (size_t i = 0; i < N; i += 2)
         {
-            const double w = 0.5 - 0.5 * std::cos (2 * M_PI * i / N), ph = 2 * M_PI * f * (double) (a + i) / fs;
+            const double w = 0.5 - 0.5 * std::cos (2 * xaza::dsp::pi * i / N), ph = 2 * xaza::dsp::pi * f * (double) (a + i) / fs;
             re += w * x[a + i] * std::cos (ph); im += w * x[a + i] * std::sin (ph);
         }
         if (re * re + im * im > best) { best = re * re + im * im; bf = f; }
@@ -34,7 +34,7 @@ int main (int argc, char** argv)
     for (double c = 0; c <= 30.01; c += 2.5)
     {
         Settings s; s.detuneCents = (float) c; s.mix = 1.0f; s.focusHz = 20.0f;
-        std::vector<float> l ((size_t) (1.2 * fs)); for (size_t i = 0; i < l.size(); ++i) l[i] = 0.5f * (float) std::sin (2 * M_PI * 1000.0 * i / fs);
+        std::vector<float> l ((size_t) (1.2 * fs)); for (size_t i = 0; i < l.size(); ++i) l[i] = 0.5f * (float) std::sin (2 * xaza::dsp::pi * 1000.0 * i / fs);
         std::vector<float> r = l;
         WidenerEngine e; e.prepare (fs); e.setSettings (s); e.reset(); e.process (l.data(), r.data(), (int) l.size());
         std::fprintf (f, "%.1f,%.3f,%.3f\n", c, 1200 * std::log2 (peakFreq (l, 9600, 57600, 1000, fs) / 1000), 1200 * std::log2 (peakFreq (r, 9600, 57600, 1000, fs) / 1000));

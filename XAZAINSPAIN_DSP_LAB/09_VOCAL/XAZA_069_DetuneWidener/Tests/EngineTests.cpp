@@ -22,7 +22,7 @@ Out run (Settings s, std::vector<float> l, std::vector<float> r, int block = 512
 
 std::vector<float> sine (double hz, double sec, float a = 0.5f)
 {
-    std::vector<float> x ((size_t) (sec * fs)); for (size_t i = 0; i < x.size(); ++i) x[i] = a * (float) std::sin (2 * M_PI * hz * i / fs); return x;
+    std::vector<float> x ((size_t) (sec * fs)); for (size_t i = 0; i < x.size(); ++i) x[i] = a * (float) std::sin (2 * xaza::dsp::pi * hz * i / fs); return x;
 }
 
 /** frequency of the strongest component by a fine DFT search around f0 (Hann window) */
@@ -34,7 +34,7 @@ double peakFreq (const std::vector<float>& x, size_t a, size_t b, double f0)
         double re = 0, im = 0; const size_t N = b - a;
         for (size_t i = 0; i < N; i += 2)
         {
-            const double w = 0.5 - 0.5 * std::cos (2 * M_PI * i / N), ph = 2 * M_PI * f * (double) (a + i) / fs;
+            const double w = 0.5 - 0.5 * std::cos (2 * xaza::dsp::pi * i / N), ph = 2 * xaza::dsp::pi * f * (double) (a + i) / fs;
             re += w * x[a + i] * std::cos (ph); im += w * x[a + i] * std::sin (ph);
         }
         if (re * re + im * im > best) { best = re * re + im * im; bf = f; }

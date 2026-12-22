@@ -22,11 +22,11 @@ int main (int argc, char** argv)
             Settings s; s.stages = Stages::Medium; s.drive = 0.0f; s.lowCut = 20.0f; s.feedback = 0.0f; s.modCents = 0.0f; s.timeMsL = ms; s.mix = 1.0f;
             const int n = (int) ((ms * 0.001 + 0.5) * fs);
             std::vector<float> l ((size_t) n), r;
-            for (int i = 0; i < n; ++i) l[(size_t) i] = 0.25f * (float) std::sin (2 * M_PI * hz * i / fs);
+            for (int i = 0; i < n; ++i) l[(size_t) i] = 0.25f * (float) std::sin (2 * xaza::dsp::pi * hz * i / fs);
             r = l;
             BucketEngine e; e.prepare (fs); e.setSettings (s); e.reset(); e.process (l.data(), r.data(), n);
             double c = 0, si = 0; const int a = n - (int) (0.25 * fs);
-            for (int i = a; i < n; ++i) { const double w = 2 * M_PI * hz * i / fs; c += l[(size_t) i] * std::cos (w); si += l[(size_t) i] * std::sin (w); }
+            for (int i = a; i < n; ++i) { const double w = 2 * xaza::dsp::pi * hz * i / fs; c += l[(size_t) i] * std::cos (w); si += l[(size_t) i] * std::sin (w); }
             const double amp = 2 * std::sqrt (c * c + si * si) / (n - a);
             std::fprintf (f, ",%.3f,%.3f", BucketEngine::passDb (s, hz, fs), 20 * std::log10 (amp / 0.25 + 1e-12));
         }

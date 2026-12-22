@@ -19,7 +19,7 @@ int main (int argc, char** argv)
     for (double hz : { 50.0, 100.0, 200.0, 400.0, 800.0, 1600.0, 3200.0, 6400.0, 12800.0 })
     {
         std::vector<float> l ((size_t) (0.3 * fs), 0.0f);
-        for (size_t i = 0; i < (size_t) (0.04 * fs); ++i) l[i] = 0.01f * (float) std::sin (2 * M_PI * hz * i / fs);
+        for (size_t i = 0; i < (size_t) (0.04 * fs); ++i) l[i] = 0.01f * (float) std::sin (2 * xaza::dsp::pi * hz * i / fs);
         std::vector<float> in = l, r = l;
         EchoEngine e; e.prepare (fs); e.setSettings (s); e.reset(); e.process (l.data(), r.data(), (int) l.size());
         auto rms = [&] (const std::vector<float>& v, double t0) { double a = 0; for (size_t i = (size_t) ((t0 + 0.012) * fs); i < (size_t) ((t0 + 0.032) * fs); ++i) a += (double) v[i] * v[i]; return std::sqrt (a); };

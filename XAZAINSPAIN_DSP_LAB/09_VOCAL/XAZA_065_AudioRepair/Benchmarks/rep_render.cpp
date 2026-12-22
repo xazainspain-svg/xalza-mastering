@@ -15,7 +15,7 @@ int main (int argc, char** argv)
     std::vector<float> clean ((size_t) n), x;
     for (int i = 0; i < n; ++i)
     {
-        double v = 0; for (int h = 1; h <= 8; ++h) v += std::sin (2 * M_PI * 196.0 * h * i / fs) / h;
+        double v = 0; for (int h = 1; h <= 8; ++h) v += std::sin (2 * xaza::dsp::pi * 196.0 * h * i / fs) / h;
         clean[(size_t) i] = i < (int) (2 * fs) ? 0.0f : (float) (0.12 * v);
     }
     std::mt19937 rng (5); std::normal_distribution<float> nd (0.0f, 0.01f);

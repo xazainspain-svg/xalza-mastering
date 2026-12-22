@@ -9,7 +9,7 @@ using namespace xaza::plt;
 
 static std::vector<double> band (const std::vector<float>& x, double fc, double fs)
 {
-    const double q = 1.4, w = 2 * M_PI * fc / fs, al = std::sin (w) / (2 * q), a0 = 1 + al;
+    const double q = 1.4, w = 2 * xaza::dsp::pi * fc / fs, al = std::sin (w) / (2 * q), a0 = 1 + al;
     const double b0 = al / a0, b2 = -al / a0, a1 = -2 * std::cos (w) / a0, a2 = (1 - al) / a0;
     std::vector<double> y (x.size()); double x1 = 0, x2 = 0, y1 = 0, y2 = 0;
     for (size_t i = 0; i < x.size(); ++i) { const double v = b0 * x[i] + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; }
