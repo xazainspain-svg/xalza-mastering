@@ -122,3 +122,7 @@ module,version,metric,condition,value,unit,source,machine
 027 Spectral Ducker,1.0.0,duck_off_band,main at 125 Hz / 8 kHz during ducking,0.00,dB,Tests/EngineTests.cpp,Linux
 027 Spectral Ducker,1.0.0,release,cut 1 s after sidechain stops,0.0000,dB,Tests/EngineTests.cpp,Linux
 027 Spectral Ducker,1.0.0,cpu,48000 Hz stereo main + stereo sidechain,1.61,% of one core,Benchmarks/results/duck_bench.csv,Xeon 2.1 GHz container (Linux)
+024 Adaptive Tone,1.0.0,curve_match,applied vs displayed (8 freqs),<0.001,dB,Tests/EngineTests.cpp,Linux
+024 Adaptive Tone,1.0.0,depth_minus28,body gain at -28 dBFS (Adapt 100 %, ref -18, Body +6),3.000,dB,Tests/EngineTests.cpp,Linux
+024 Adaptive Tone,1.0.0,level_comp_pink,pink noise level change (Body/Air +6, comp on),-0.00,dB,Tests/EngineTests.cpp,Linux
+024 Adaptive Tone,1.0.0,cpu,48000 Hz stereo,1.94,% of one core,Benchmarks/results/atone_bench.csv,Xeon 2.1 GHz container (Linux)

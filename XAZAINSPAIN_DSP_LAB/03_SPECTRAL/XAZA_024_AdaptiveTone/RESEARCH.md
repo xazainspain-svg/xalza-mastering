@@ -1,0 +1,5 @@
+# Investigación
+- Compensación de sonoridad: la sensibilidad del oído a graves y agudos cae más que a medios cuando baja el nivel (curvas de igual sonoridad, ISO 226; CONFIRMADO como fenómeno). Esta versión NO usa las tablas de ISO 226: la relación «20 dB por debajo = profundidad completa» y el tope 1,5× son HIPÓTESIS de diseño, ajustables con Adapt y Reference. Usar las tablas reales es una mejora posible (IMPROVEMENTS.md).
+- Herramientas de «tono adaptativo» del mercado: referencia funcional (un control de cantidad, peso y aire que reacciona al material). Sin código, aspecto ni presets de terceros; el comportamiento interno de esas herramientas no está publicado (NO VERIFICADO).
+- Level Comp: la media en dB de la curva subestimaba el cambio de potencia (+1,74 dB residual con ruido rosa, medido); se cambió a la media de potencia (residual −0,00 dB).
+- Ruido rosa de prueba: síntesis por FFT con 1/f exacto en 20 Hz–20 kHz (el filtro económico de Kellet se descartó: su espectro no es rosa en los extremos y daba otra cifra, medido 3,55 frente a 3,75 dB previstos para su propio espectro).

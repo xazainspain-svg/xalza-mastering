@@ -52,6 +52,8 @@ jobs:
           cmake --build build-ds --config Release --target XazaDeEsser_VST3 --parallel 4
           cmake -S XAZAINSPAIN_DSP_LAB/03_SPECTRAL/XAZA_027_SpectralDucker -B build-sd -DXAZA_DUCK_BUILD_TESTS=OFF
           cmake --build build-sd --config Release --target XazaSpectralDucker_VST3 --parallel 4
+          cmake -S XAZAINSPAIN_DSP_LAB/03_SPECTRAL/XAZA_024_AdaptiveTone -B build-at -DXAZA_ATONE_BUILD_TESTS=OFF
+          cmake --build build-at --config Release --target XazaAdaptiveTone_VST3 --parallel 4
       - name: Package
         run: |
           mkdir -p dist
@@ -66,10 +68,11 @@ jobs:
           TB=$(find build-tb -name "XAZA Tonal Balance.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           DS=$(find build-ds -name "XAZA De-Esser.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           SD=$(find build-sd -name "XAZA Spectral Ducker.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
+          AT=$(find build-at -name "XAZA Adaptive Tone.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           MC=$(find build-mc -name "XAZA Multiband Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           MD=$(find build-md -name "XAZA Mid Side.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
-          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"; echo "Comp: $TC"; echo "Sat: $MS"; echo "Loudness: $LU"; echo "MidSide: $MD"; echo "MBComp: $MC"; echo "Transient: $TS"; echo "Reso: $RS"; echo "Tonal: $TB"; echo "DeEss: $DS"; echo "Ducker: $SD"
-          cp -R "$EQ" "$CL" "$TL" "$TC" "$MS" "$LU" "$MD" "$MC" "$TS" "$RS" "$TB" "$DS" "$SD" dist/
+          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"; echo "Comp: $TC"; echo "Sat: $MS"; echo "Loudness: $LU"; echo "MidSide: $MD"; echo "MBComp: $MC"; echo "Transient: $TS"; echo "Reso: $RS"; echo "Tonal: $TB"; echo "DeEss: $DS"; echo "Ducker: $SD"; echo "Tone: $AT"
+          cp -R "$EQ" "$CL" "$TL" "$TC" "$MS" "$LU" "$MD" "$MC" "$TS" "$RS" "$TB" "$DS" "$SD" "$AT" dist/
           find dist -maxdepth 4
           SHA=$(git rev-parse --short HEAD)
           (cd dist && 7z a -tzip "../XAZA-Lab-Windows-VST3-$SHA.zip" . > /dev/null)

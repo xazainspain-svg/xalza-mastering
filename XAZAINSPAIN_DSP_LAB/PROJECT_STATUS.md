@@ -16,7 +16,8 @@
 | 022 XAZA Tonal Balance | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (exact latency N, amount 0 exact, white noise +3.01 → +0.11 dB/oct with target 0, limits, gate/hold), ASan/UBSan clean; pluginval strictness 10 pass |
 | 026 XAZA De-Esser | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (bit-exact idle in 3 modes, Split sibilance −4.16 dB with voice −0.003 dB, relative detection level-independent 0.000000 dB, lookahead 2 ms), ASan/UBSan clean; pluginval strictness 10 pass |
 | 027 XAZA Spectral Ducker | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (no sidechain = delayed input exactly, 1 kHz sidechain cuts main −10.30 dB at 1 kHz with ±0.09 dB elsewhere, amount/range/release exact), ASan/UBSan clean; pluginval strictness 10 pass |
-| 024 Adaptive tonal shaping | — | Next | `NEXT_TASK.md` |
+| 024 XAZA Adaptive Tone | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (bit-exact neutral, applied = displayed curve < 0.01 dB, depth vs level exact to 0.05 dB, Level Comp pink noise −0.00 dB), ASan/UBSan clean; pluginval strictness 10 pass |
+| 053 Stereo imaging | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms
