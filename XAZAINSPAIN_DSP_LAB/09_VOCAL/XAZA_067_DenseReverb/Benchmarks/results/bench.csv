@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+studio,44100,310.0,1.367
+cathedral,44100,312.5,1.378
+studio,48000,359.3,1.725
+cathedral,48000,525.7,2.524
+studio,96000,346.4,3.326
+cathedral,96000,422.1,4.052
+studio,192000,501.0,9.620
+cathedral,192000,464.9,8.926

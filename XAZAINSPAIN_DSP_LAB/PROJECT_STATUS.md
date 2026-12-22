@@ -69,6 +69,7 @@
 | 064 XAZA Vocal Matcher | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (timing 76 → 5.6 ms; pitch 48.5 → 3.5 ct mean / 10 ct max; syllable level spread 6.35 → 0.14 dB; nulls exact; block-size identical), ASan/UBSan clean; CPU ~2.5 % @48k; pluginval strictness 10 SUCCESS |
 | 065 XAZA Audio Repair | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (de-click 30 clicks −22.9 → −53.4 dB, 0 false positives; de-clip −39.4 → −59.9 dB; de-hum ≥ 37 dB with tones ≤ 0.02 dB; learned de-noise floor −40 → −58.5 dBFS; adaptive −40 → −51 dBFS; all-off exact; block-size identical), ASan/UBSan clean; CPU ~4.3 % @48k; latency 4736 @48k; pluginval strictness 10 SUCCESS |
 | 066 XAZA Classic Reverb | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (RT60 @1 kHz within 1.7 % of Decay in 5 modes; bass mult 80 Hz within 20 %; high cut; mix 0 exact; tail L/R corr 0.006; kurtosis ≤ 3.42; stable at 20 s; block-size identical), ASan/UBSan clean; CPU ~1.3 % @48k; latency 0; pluginval strictness 10 SUCCESS |
+| 067 XAZA Dense Reverb | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (RT60 @1 kHz within 3.5 % of Decay in 4 spaces; 3-band decay within 25 % of prediction; first early reflection = image-source model ±2 samples; mix 0 exact; tail L/R corr −0.005; kurtosis ≤ 3.39; stable; block-size identical), ASan/UBSan clean; CPU 1.7–2.5 % @48k; latency 0; pluginval strictness 10 SUCCESS |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms

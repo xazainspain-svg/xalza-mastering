@@ -5,3 +5,4 @@
 - `XAZA_064_VocalMatcher/` — XAZA Vocal Matcher 1.0.0.
 - `XAZA_065_AudioRepair/` — XAZA Audio Repair 1.0.0.
 - `XAZA_066_ClassicReverb/` — XAZA Classic Reverb 1.0.0.
+- `XAZA_067_DenseReverb/` — XAZA Dense Reverb 1.0.0.
