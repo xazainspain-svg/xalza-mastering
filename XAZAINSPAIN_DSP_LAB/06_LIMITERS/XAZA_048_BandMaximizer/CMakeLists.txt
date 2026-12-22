@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 project(XazaBandMaximizer VERSION 1.0.0 LANGUAGES C CXX)
 
-# XAZA STAGE LIMITER (catalogue 048). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
+# XAZA BAND MAXIMIZER (catalogue 048). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 get_filename_component(XAZA_LAB_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../.. ABSOLUTE)

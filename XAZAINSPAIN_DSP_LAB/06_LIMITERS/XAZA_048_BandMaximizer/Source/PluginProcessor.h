@@ -1,4 +1,4 @@
-// XAZA STAGE LIMITER - JUCE audio processor (host wrapper around xaza::bmx::Engine).
+// XAZA BAND MAXIMIZER - JUCE audio processor (host wrapper around xaza::bmx::Engine).
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "BandMaximizerEngine.h"

@@ -274,3 +274,5 @@ module,version,metric,condition,value,unit,source,machine
 047 Stage Limiter,1.0.0,cpu,48000 Hz stereo,0.701,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
 048 Band Maximizer,1.0.0,imd,50 Hz -6 + 5 kHz -20 dBFS +12 into -1 sidebands spectral 0/100,-23.9/-33.1,dB,Tests/EngineTests.cpp,Linux
 048 Band Maximizer,1.0.0,cpu,48000 Hz stereo,1.573,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+049 Target Maximizer,1.0.0,thd,50 Hz -6 dBFS +12 into -1 H3 Punch/Clean/Smooth release 100 ms,-32.3/-35.0/-44.9,dBc,Tests/EngineTests.cpp,Linux
+049 Target Maximizer,1.0.0,cpu,48000 Hz stereo,0.564,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
