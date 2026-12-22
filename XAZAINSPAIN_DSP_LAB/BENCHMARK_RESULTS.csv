@@ -155,3 +155,8 @@ module,version,metric,condition,value,unit,source,machine
 017 Opto Comp,1.0.0,release90_short,90% recovery after 50 ms burst,238,ms,Tests/EngineTests.cpp,Linux
 017 Opto Comp,1.0.0,release90_long,90% recovery after 8 s burst,3478,ms,Tests/EngineTests.cpp,Linux
 017 Opto Comp,1.0.0,cpu,48000 Hz stereo Compress SC HPF,0.43,% of one core,Benchmarks/results/opto_bench.csv,Xeon 2.1 GHz container (Linux)
+018 Character Comp,1.0.0,static_error,static curves vs formula (8 ratios),0.0000,dB,Tests/EngineTests.cpp,Linux
+018 Character Comp,1.0.0,h2_second,H2 2nd mode 1 kHz -12 dBFS,-27.1,dBc,Tests/EngineTests.cpp,Linux
+018 Character Comp,1.0.0,alias,worst alias 2nd mode 15 kHz -12 dBFS,-133.2,dBc,Tests/EngineTests.cpp,Linux
+018 Character Comp,1.0.0,latency,constant latency,47,samples,Tests/EngineTests.cpp,Linux
+018 Character Comp,1.0.0,cpu,48000 Hz stereo harmonics on,4.27,% of one core,Benchmarks/results/chr_bench.csv,Xeon 2.1 GHz container (Linux)

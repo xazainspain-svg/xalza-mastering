@@ -1,9 +1,9 @@
 # Next task
 
-**018 — Compresor vari-mu** (02_COMPRESSORS), plugin independiente (referencia funcional: catálogo 018; sin copiar circuito, aspecto ni marca).
+**019 — Compresor de mastering con detector pico/RMS** (02_COMPRESSORS), plugin independiente (referencia funcional: catálogo 019; sin copiar código, aspecto ni marca).
 
-Alcance v1.0 (propuesta): compresor de bus/master de rodilla muy ancha donde el ratio crece con la reducción (curva propia de ratio variable, documentada), umbral, ataque y release escalonados, enlace estéreo o M/S, saturación par suave opcional sobremuestreada, Gain, Mix.
-Tests: curva estática frente a su fórmula (ratio local medido creciente con el nivel); tiempos; armónicos pares medidos y alias; paso exacto (con saturación off) por debajo de la rodilla; M/S; bloques.
+Alcance v1.0 (propuesta): compresor transparente de mastering con dos detectores: RMS con su propio release y pico con su propio release, cuánto pesan los picos (crest), umbral, ratio, rodilla continua, ataque, sensibilidad estéreo (enlace 0–100 %), Output, Mix. Latencia 0.
+Tests: curva estática con rodilla frente a la fórmula; release de pico y de RMS medidos por separado; crest (un transitorio corto comprime o no según el ajuste); enlace estéreo 0 frente a 100 %; paso exacto; Mix 0; bloques.
 
 Después (orden propuesto): compresores 019 y 012–014, EQ 003–009, saturación 029–038, vocal/efectos 061–075, 076 suite.
 

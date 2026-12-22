@@ -212,11 +212,20 @@
     },
     {
       "id": "018",
-      "name": "Compresor vari-mu (catálogo 018)",
+      "name": "XAZA Character Comp",
+      "path": "02_COMPRESSORS/XAZA_018_CharacterComp",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "019",
+      "name": "Compresor de mastering pico/RMS (catálogo 019)",
       "path": "02_COMPRESSORS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "53 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "52 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
