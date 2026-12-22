@@ -4,3 +4,4 @@
 - `XAZA_030_TubeStageMS/` — XAZA Tube Stage MS 1.0.0 (triodo asimétrico con Bias + pentodo, Stereo/M-S con mezcla Mid/Side, 8x + ADAA).
 - `XAZA_032_TwinDrive/` — XAZA Twin Drive 1.0.0 (generadores par e impar en paralelo con drive, cantidad y foco; 8x + ADAA).
 - `XAZA_033_TapeStage/` — XAZA Tape Stage 1.0.0 (preénfasis/curva/deénfasis exacto, head bump y pérdida de agudos por velocidad, bias; 8x + ADAA).
+- `XAZA_034_IronStage/` — XAZA Iron Stage 1.0.0 (transformador: énfasis de graves/curva/inverso exacto, núcleos Nickel/Steel, ancho de banda; 8x + ADAA).

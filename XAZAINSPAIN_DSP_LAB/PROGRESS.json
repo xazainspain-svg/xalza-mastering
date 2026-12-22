@@ -383,7 +383,16 @@
     },
     {
       "id": "034",
-      "name": "Saturation (catálogo 034)",
+      "name": "XAZA Iron Stage",
+      "path": "04_SATURATION/XAZA_034_IronStage",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 6 cases (9 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "035",
+      "name": "Saturation (catálogo 035)",
       "path": "04_SATURATION",
       "version": null,
       "status": "next"
