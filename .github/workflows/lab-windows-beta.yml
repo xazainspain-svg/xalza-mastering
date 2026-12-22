@@ -66,6 +66,8 @@ jobs:
           cmake --build build-ab --config Release --target XazaABCompare_VST3 --parallel 4
           cmake -S XAZAINSPAIN_DSP_LAB/02_COMPRESSORS/XAZA_020_BusComp -B build-bc -DXAZA_BUS_BUILD_TESTS=OFF
           cmake --build build-bc --config Release --target XazaBusComp_VST3 --parallel 4
+          cmake -S XAZAINSPAIN_DSP_LAB/02_COMPRESSORS/XAZA_016_FetComp -B build-fc -DXAZA_FET_BUILD_TESTS=OFF
+          cmake --build build-fc --config Release --target XazaFetComp_VST3 --parallel 4
       - name: Package
         run: |
           mkdir -p dist
@@ -83,14 +85,15 @@ jobs:
           AT=$(find build-at -name "XAZA Adaptive Tone.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           BS=$(find build-bs -name "XAZA Bass Stereo.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           SW=$(find build-sw -name "XAZA Stereo Widener.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
+          FC=$(find build-fc -name "XAZA FET Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           BC=$(find build-bc -name "XAZA Bus Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           AB=$(find build-ab -name "XAZA AB Compare.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           SA=$(find build-sa -name "XAZA Spectrum Analyzer.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           MI=$(find build-mi -name "XAZA Multiband Imager.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           MC=$(find build-mc -name "XAZA Multiband Comp.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
           MD=$(find build-md -name "XAZA Mid Side.vst3" -type d | grep Release | grep -v "/Contents/" | head -1)
-          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"; echo "Comp: $TC"; echo "Sat: $MS"; echo "Loudness: $LU"; echo "MidSide: $MD"; echo "MBComp: $MC"; echo "Transient: $TS"; echo "Reso: $RS"; echo "Tonal: $TB"; echo "DeEss: $DS"; echo "Ducker: $SD"; echo "Tone: $AT"; echo "BassStereo: $BS"; echo "Widener: $SW"; echo "Imager: $MI"; echo "Spectrum: $SA"; echo "ABCompare: $AB"; echo "BusComp: $BC"
-          cp -R "$EQ" "$CL" "$TL" "$TC" "$MS" "$LU" "$MD" "$MC" "$TS" "$RS" "$TB" "$DS" "$SD" "$AT" "$BS" "$SW" "$MI" "$SA" "$AB" "$BC" dist/
+          echo "EQ: $EQ"; echo "Clip: $CL"; echo "Limiter: $TL"; echo "Comp: $TC"; echo "Sat: $MS"; echo "Loudness: $LU"; echo "MidSide: $MD"; echo "MBComp: $MC"; echo "Transient: $TS"; echo "Reso: $RS"; echo "Tonal: $TB"; echo "DeEss: $DS"; echo "Ducker: $SD"; echo "Tone: $AT"; echo "BassStereo: $BS"; echo "Widener: $SW"; echo "Imager: $MI"; echo "Spectrum: $SA"; echo "ABCompare: $AB"; echo "BusComp: $BC"; echo "FetComp: $FC"
+          cp -R "$EQ" "$CL" "$TL" "$TC" "$MS" "$LU" "$MD" "$MC" "$TS" "$RS" "$TB" "$DS" "$SD" "$AT" "$BS" "$SW" "$MI" "$SA" "$AB" "$BC" "$FC" dist/
           find dist -maxdepth 4
           SHA=$(git rev-parse --short HEAD)
           (cd dist && 7z a -tzip "../XAZA-Lab-Windows-VST3-$SHA.zip" . > /dev/null)

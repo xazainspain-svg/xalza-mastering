@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: lab-ms-${{ github.ref }}
+  group: lab-abc-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -194,11 +194,20 @@
     },
     {
       "id": "016",
-      "name": "Compresor FET (catálogo 016)",
+      "name": "XAZA FET Comp",
+      "path": "02_COMPRESSORS/XAZA_016_FetComp",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "017",
+      "name": "Compresor óptico (catálogo 017)",
       "path": "02_COMPRESSORS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "55 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "54 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
