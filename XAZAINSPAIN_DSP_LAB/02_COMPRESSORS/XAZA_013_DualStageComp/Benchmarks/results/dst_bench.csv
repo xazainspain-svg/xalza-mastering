@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+clean,44100,496.0,2.187
+clean,48000,492.9,2.366
+clean,96000,495.9,4.760
+clean,192000,498.2,9.565
+warm,44100,967.7,4.267
+warm,48000,969.3,4.653
+warm,96000,979.0,9.399
+warm,192000,968.6,18.598

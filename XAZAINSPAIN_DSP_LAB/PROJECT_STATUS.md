@@ -28,7 +28,8 @@
 | 018 XAZA Character Comp | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (delayed bit-exact below threshold, 8 ratio curves 0.0000 dB vs formula, times within 1 sample, detector HP/Band measured, 2nd/3rd harmonic modes with DC < -188 dBFS and alias -133 dBc, click-free mode switch, Mix 0 exact, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
 | 019 XAZA Master Comp | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (bit-exact below knee, curves with knee 0/6/12/24 dB 0.0000 dB vs formula, peak release 690.5 ms vs theory 690.8, RMS release 418.4 ms vs continuous model 418.6, crest 6 vs 24 on clicks -3.88 / -0.0000 dB, link 0/50/100 % exact, Mix 0 exact, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
 | 012 XAZA Multimode Comp | 1.0.0 | Implemented, Linux-validated | 8 engine tests pass (unchanged below knee in 9 mode/stereo cases, curves 0.0000 dB vs formula in 3 modes, Clean release 100.00 ms, Program release 765.9 ms vs formula 765.9, Smooth THD -37.7 vs Clean -30.7 dB, SC HPF 50 Hz GR -12.71 -> 0.00 dB, M/S and Dual leave the quiet channel unchanged, Mix 0 exact, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
-| 013 Two-stage mastering compressor | — | Next | `NEXT_TASK.md` |
+| 013 XAZA Dual Stage Comp | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (delayed bit-exact with stages off / below thresholds, stage and series curves 0.0000 dB vs formula, stage-1 recovery 426 ms after 50 ms vs 2108 ms after 8 s, model within 0.07 dB, stage-2 times within 1 sample / 0.01 ms, Warm/Iron colour with DC < -183 dBFS and alias -132 dBc, M/S leaves the Side unchanged, Mix 0 exact, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
+| 014 Tube-opto style mastering compressor | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms

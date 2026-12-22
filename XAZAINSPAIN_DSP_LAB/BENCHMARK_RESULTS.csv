@@ -171,3 +171,10 @@ module,version,metric,condition,value,unit,source,machine
 012 Multimode Comp,1.0.0,thd,50 Hz -6 dBFS att 1 rel 30 Smooth (Clean -30.7),-37.7,dB,Tests/EngineTests.cpp,Linux
 012 Multimode Comp,1.0.0,latency,latency,0,samples,Tests/EngineTests.cpp,Linux
 012 Multimode Comp,1.0.0,cpu,48000 Hz stereo Smooth M/S SC HPF,0.75,% of one core,Benchmarks/results/mmc_bench.csv,Xeon 2.1 GHz container (Linux)
+013 Dual Stage Comp,1.0.0,static,worst curve error stages and series,0.0000,dB,Tests/EngineTests.cpp,Linux
+013 Dual Stage Comp,1.0.0,release,stage 1 90% recovery after 50 ms burst,426,ms,Tests/EngineTests.cpp,Linux
+013 Dual Stage Comp,1.0.0,release,stage 1 90% recovery after 8 s burst,2108,ms,Tests/EngineTests.cpp,Linux
+013 Dual Stage Comp,1.0.0,harmonics,Warm H2 at -6 dBFS 1 kHz,-27.0,dBc,Tests/EngineTests.cpp,Linux
+013 Dual Stage Comp,1.0.0,alias,worst alias 15 kHz -6 dBFS,-132.0,dBc,Tests/EngineTests.cpp,Linux
+013 Dual Stage Comp,1.0.0,latency,constant latency,47,samples,Tests/EngineTests.cpp,Linux
+013 Dual Stage Comp,1.0.0,cpu,48000 Hz stereo Warm M/S,4.65,% of one core,Benchmarks/results/dst_bench.csv,Xeon 2.1 GHz container (Linux)
