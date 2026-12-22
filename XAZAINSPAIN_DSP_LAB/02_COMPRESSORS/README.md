@@ -6,5 +6,6 @@
 - `XAZA_019_MasterComp/` — XAZA Master Comp 1.0.0.
 - `XAZA_012_MultimodeComp/` — XAZA Multimode Comp 1.0.0.
 - `XAZA_013_DualStageComp/` — XAZA Dual Stage Comp 1.0.0.
+- `XAZA_014_TubeOptoComp/` — XAZA Tube Opto Comp 1.0.0.
 - `XAZA_020_BusComp/` — XAZA Bus Comp 1.0.0.
 - `XAZA_025_MultibandComp/` — XAZA Multiband Comp 1.0.0.

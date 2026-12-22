@@ -178,3 +178,10 @@ module,version,metric,condition,value,unit,source,machine
 013 Dual Stage Comp,1.0.0,alias,worst alias 15 kHz -6 dBFS,-132.0,dBc,Tests/EngineTests.cpp,Linux
 013 Dual Stage Comp,1.0.0,latency,constant latency,47,samples,Tests/EngineTests.cpp,Linux
 013 Dual Stage Comp,1.0.0,cpu,48000 Hz stereo Warm M/S,4.65,% of one core,Benchmarks/results/dst_bench.csv,Xeon 2.1 GHz container (Linux)
+014 Tube Opto Comp,1.0.0,static,worst curve error ratios 1.5/3/10,0.0000,dB,Tests/EngineTests.cpp,Linux
+014 Tube Opto Comp,1.0.0,release,200 ms setting -20 to -20/e dB after 0.1 s compression,253.7,ms,Tests/EngineTests.cpp,Linux
+014 Tube Opto Comp,1.0.0,release,200 ms setting -20 to -20/e dB after 8 s compression,848.4,ms,Tests/EngineTests.cpp,Linux
+014 Tube Opto Comp,1.0.0,harmonics,colour 100% H2 at -6 dBFS 1 kHz,-23.4,dBc,Tests/EngineTests.cpp,Linux
+014 Tube Opto Comp,1.0.0,alias,worst alias 15 kHz colour 100%,-127.0,dBc,Tests/EngineTests.cpp,Linux
+014 Tube Opto Comp,1.0.0,latency,constant latency,47,samples,Tests/EngineTests.cpp,Linux
+014 Tube Opto Comp,1.0.0,cpu,48000 Hz stereo colour 100% M/S,2.72,% of one core,Benchmarks/results/tub_bench.csv,Xeon 2.1 GHz container (Linux)
