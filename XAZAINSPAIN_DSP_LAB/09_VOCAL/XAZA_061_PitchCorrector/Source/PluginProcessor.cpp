@@ -113,7 +113,7 @@ void PitchCorrectorProcessor::readSettings()
         if (noteParams[(size_t) i]->load() > 0.5f) mask |= (uint16_t) (1u << i);
     s.customMask = mask;
     for (size_t k = 0; k < s.harmony.size(); ++k)
-        s.harmony[k] = { (int) harmonyParams[k][0]->load(), xaza::dsp::dbToGain (harmonyParams[k][1]->load()), harmonyParams[k][2]->load() * 0.01f };
+        s.harmony[k] = { (int) harmonyParams[k][0]->load(), (float) xaza::dsp::dbToGain (harmonyParams[k][1]->load()), harmonyParams[k][2]->load() * 0.01f };
 }
 
 void PitchCorrectorProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
