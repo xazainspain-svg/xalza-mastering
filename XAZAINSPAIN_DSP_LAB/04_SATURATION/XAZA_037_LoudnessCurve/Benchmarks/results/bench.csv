@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+effect_full,44100,633.9,2.795
+effect_full,48000,610.8,2.932
+effect_full,96000,289.3,2.777
+effect_full,192000,166.2,3.191
+automated,44100,567.7,2.503
+automated,48000,566.8,2.720
+automated,96000,236.0,2.266
+automated,192000,174.2,3.344
