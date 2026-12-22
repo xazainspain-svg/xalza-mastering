@@ -185,3 +185,9 @@ module,version,metric,condition,value,unit,source,machine
 014 Tube Opto Comp,1.0.0,alias,worst alias 15 kHz colour 100%,-127.0,dBc,Tests/EngineTests.cpp,Linux
 014 Tube Opto Comp,1.0.0,latency,constant latency,47,samples,Tests/EngineTests.cpp,Linux
 014 Tube Opto Comp,1.0.0,cpu,48000 Hz stereo colour 100% M/S,2.72,% of one core,Benchmarks/results/tub_bench.csv,Xeon 2.1 GHz container (Linux)
+015 Precision Comp,1.0.0,static,worst curve error six styles range+auto gain,0.0000,dB,Tests/EngineTests.cpp,Linux
+015 Precision Comp,1.0.0,lookahead,5 ms lookahead early start,240,samples,Tests/EngineTests.cpp,Linux
+015 Precision Comp,1.0.0,lookahead,output peak 0 dBFS step attack 1 ms lookahead 5 ms (0 ms: -0.59),-28.31,dBFS,Tests/EngineTests.cpp,Linux
+015 Precision Comp,1.0.0,release,Opto 200 ms GR 24->3 dB (formula 1115.9),1115.9,ms,Tests/EngineTests.cpp,Linux
+015 Precision Comp,1.0.0,latency,constant latency,480,samples,Tests/EngineTests.cpp,Linux
+015 Precision Comp,1.0.0,cpu,48000 Hz stereo Bus style lookahead 5 ms filters,0.92,% of one core,Benchmarks/results/prc_bench.csv,Xeon 2.1 GHz container (Linux)

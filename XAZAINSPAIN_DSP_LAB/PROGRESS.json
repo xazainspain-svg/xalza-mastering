@@ -257,11 +257,20 @@
     },
     {
       "id": "015",
-      "name": "Compresor de precisión con estilos (catálogo 015)",
-      "path": "02_COMPRESSORS",
+      "name": "XAZA Precision Comp",
+      "path": "02_COMPRESSORS/XAZA_015_PrecisionComp",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "002",
+      "name": "EQ con modos de fase (catálogo 002)",
+      "path": "01_EQUALIZERS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "48 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "47 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
