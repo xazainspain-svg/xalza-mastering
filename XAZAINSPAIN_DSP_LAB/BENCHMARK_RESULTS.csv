@@ -286,3 +286,5 @@ module,version,metric,condition,value,unit,source,machine
 060 Monitor Calibrator,1.0.0,cpu,48000 Hz stereo minimum phase,0.767,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
 061 Pitch Corrector,1.0.0,accuracy,correction to A4 from +35/-40/+18 ct (retune 0),0.08,ct,Tests/EngineTests.cpp,Linux
 061 Pitch Corrector,1.0.0,cpu,48000 Hz stereo,3.178,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+062 Note Editor,1.0.0,accuracy,edited note centres vs target (2 notes),0.016/0.013,st,Tests/EngineTests.cpp,Linux
+062 Note Editor,1.0.0,cpu,48000 Hz stereo playback all edited,1.933,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)

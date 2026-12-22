@@ -554,11 +554,20 @@
     },
     {
       "id": "062",
-      "name": "Edición de afinación por notas (catálogo 062)",
+      "name": "XAZA Note Editor",
+      "path": "09_VOCAL/XAZA_062_NoteEditor",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 4 cases passing; ASan/UBSan clean; pluginval strictness 10: 7 of 7 (3 serial + 4 parallel)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "063",
+      "name": "Alineación de tomas vocales (catálogo 063)",
       "path": "09_VOCAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "22 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "21 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
