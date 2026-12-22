@@ -211,3 +211,6 @@ module,version,metric,condition,value,unit,source,machine
 006 Tone EQ,1.0.0,autogain,pink noise out-in max (4 settings),0.035,dB,Tests/EngineTests.cpp,Linux
 006 Tone EQ,1.0.0,curve,processed vs design 3 styles,0.00000,dB,Tests/EngineTests.cpp,Linux
 006 Tone EQ,1.0.0,cpu,48000 Hz stereo static / automated,0.10/1.25,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+007 Parallel EQ,1.0.0,interaction,two +6 dB bells parallel vs series at 1131 Hz,7.322/9.490,dB,Tests/EngineTests.cpp,Linux
+007 Parallel EQ,1.0.0,curve,processed vs design 4 bands + filters,0.00000,dB,Tests/EngineTests.cpp,Linux
+007 Parallel EQ,1.0.0,cpu,48000 Hz stereo 4 bands + filters,0.149,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
