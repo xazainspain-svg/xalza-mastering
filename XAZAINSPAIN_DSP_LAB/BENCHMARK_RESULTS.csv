@@ -129,3 +129,6 @@ module,version,metric,condition,value,unit,source,machine
 053 Bass Stereo,1.0.0,neutral_flat,mid/side magnitude deviation 20 Hz-15 kHz,0.00000,dB,Tests/EngineTests.cpp,Linux
 053 Bass Stereo,1.0.0,mono_20hz,side at 20 Hz with band 1 at 0 % (f1 80 Hz),-48.20,dB,Tests/EngineTests.cpp,Linux
 053 Bass Stereo,1.0.0,cpu,48000 Hz stereo,0.39,% of one core,Benchmarks/results/bst_bench.csv,Xeon 2.1 GHz container (Linux)
+054 Stereo Widener,1.0.0,mono_sum_error,worst |L+R out - L+R in| / peak,-142.5,dB,Tests/EngineTests.cpp,Linux
+054 Stereo Widener,1.0.0,corr_amount100,output correlation mono white noise (Haas),0.0995,,Tests/EngineTests.cpp,Linux
+054 Stereo Widener,1.0.0,cpu,48000 Hz stereo,0.18,% of one core,Benchmarks/results/wide_bench.csv,Xeon 2.1 GHz container (Linux)

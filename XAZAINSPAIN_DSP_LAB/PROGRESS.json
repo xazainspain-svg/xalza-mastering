@@ -149,11 +149,20 @@
     },
     {
       "id": "054",
-      "name": "Ensanchador estéreo (catálogo 054)",
+      "name": "XAZA Stereo Widener",
+      "path": "07_STEREO/XAZA_054_StereoWidener",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "056",
+      "name": "Imagen estéreo multibanda (catálogo 056)",
       "path": "07_STEREO",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "60 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "59 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
