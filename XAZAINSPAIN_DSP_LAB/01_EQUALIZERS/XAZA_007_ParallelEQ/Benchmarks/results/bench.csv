@@ -1,0 +1,13 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+bands,44100,25.4,0.112
+bands,48000,23.2,0.111
+bands,96000,23.2,0.222
+bands,192000,23.2,0.445
+bands_filters,44100,31.6,0.139
+bands_filters,48000,31.1,0.149
+bands_filters,96000,31.3,0.301
+bands_filters,192000,31.6,0.607
+automated,44100,38.8,0.171
+automated,48000,38.1,0.183
+automated,96000,38.2,0.366
+automated,192000,38.8,0.745

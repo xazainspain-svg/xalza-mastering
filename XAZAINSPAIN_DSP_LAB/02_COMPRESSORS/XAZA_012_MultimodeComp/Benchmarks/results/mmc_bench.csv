@@ -1,0 +1,13 @@
+mode,sample_rate,ns_per_stereo_frame,percent_of_one_core
+clean,44100,133.7,0.590
+clean,48000,146.4,0.703
+clean,96000,140.0,1.344
+clean,192000,122.2,2.346
+program,44100,125.0,0.551
+program,48000,115.0,0.552
+program,96000,130.6,1.254
+program,192000,148.9,2.858
+smooth,44100,136.8,0.603
+smooth,48000,155.1,0.745
+smooth,96000,143.4,1.377
+smooth,192000,164.2,3.153

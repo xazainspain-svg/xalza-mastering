@@ -1,0 +1,11 @@
+# XAZAINSPAIN preset
+format=1
+name=Transparent -1 dBTP
+# plugin: XAZA True Peak Limiter (parameter IDs of the APVTS layout)
+adaptive=70.0
+ceiling=-1.0
+input=2.0
+link=100.0
+lookahead=3.0
+os=2.0
+release=150.0

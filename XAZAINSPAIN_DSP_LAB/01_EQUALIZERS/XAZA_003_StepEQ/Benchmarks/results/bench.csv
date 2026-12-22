@@ -1,0 +1,17 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+linked,44100,27.1,0.119
+linked,48000,26.7,0.128
+linked,96000,30.5,0.293
+linked,192000,31.2,0.598
+dual,44100,26.3,0.116
+dual,48000,26.6,0.128
+dual,96000,31.2,0.300
+dual,192000,30.5,0.585
+midside,44100,29.7,0.131
+midside,48000,29.6,0.142
+midside,96000,34.6,0.332
+midside,192000,40.0,0.768
+linked_stepping,44100,86.1,0.380
+linked_stepping,48000,80.9,0.388
+linked_stepping,96000,104.7,1.005
+linked_stepping,192000,120.4,2.312

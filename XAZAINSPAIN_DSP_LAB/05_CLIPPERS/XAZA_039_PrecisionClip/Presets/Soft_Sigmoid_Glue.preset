@@ -1,0 +1,12 @@
+# XAZAINSPAIN preset
+format=1
+name=Soft Sigmoid Glue
+# plugin: XAZA Precision Clip (parameter IDs of the APVTS layout)
+asym=0.0
+ceiling=-1.0
+curve=4.0
+input=4.0
+knee=25.0
+mix=100.0
+os=3.0
+output=0.0

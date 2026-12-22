@@ -1,0 +1,9 @@
+mode,sample_rate,ns_per_stereo_frame,percent_of_one_core
+compress,44100,63.7,0.281
+compress,48000,88.8,0.426
+compress,96000,76.5,0.734
+compress,192000,64.9,1.246
+limit,44100,59.7,0.263
+limit,48000,58.4,0.280
+limit,96000,60.1,0.577
+limit,192000,66.4,1.275

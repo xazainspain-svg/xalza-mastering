@@ -1,0 +1,14 @@
+# XAZAINSPAIN preset
+format=1
+name=Resonance Tamer (Vocal)
+# plugin: XAZA Precision EQ (APVTS parameter IDs; unlisted parameters = defaults)
+b5_attack=5
+b5_freq=3500
+b5_on=1
+b5_q=0.5
+b5_range=-6
+b5_ratio=4
+b5_release=80
+b5_reso=1
+b5_sens=6
+b5_width=1.0

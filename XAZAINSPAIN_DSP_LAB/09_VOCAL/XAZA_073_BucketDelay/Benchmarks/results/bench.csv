@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+linear,44100,126.3,0.557
+drive,44100,232.4,1.025
+linear,48000,127.2,0.610
+drive,48000,230.7,1.107
+linear,96000,126.0,1.210
+drive,96000,207.8,1.994
+linear,192000,110.9,2.129
+drive,192000,216.9,4.165

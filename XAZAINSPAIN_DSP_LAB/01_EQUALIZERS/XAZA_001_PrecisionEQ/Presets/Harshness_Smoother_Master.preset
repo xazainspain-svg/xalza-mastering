@@ -1,0 +1,14 @@
+# XAZAINSPAIN preset
+format=1
+name=Harshness Smoother (Master)
+# plugin: XAZA Precision EQ (APVTS parameter IDs; unlisted parameters = defaults)
+b6_attack=8
+b6_freq=2000
+b6_on=1
+b6_range=-3
+b6_ratio=3
+b6_release=120
+b6_reso=1
+b6_sens=9
+b6_type=2
+b6_width=1.5

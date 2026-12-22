@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+steel_core,44100,1055.2,4.653
+steel_core,48000,1076.6,5.168
+steel_core,96000,479.4,4.602
+steel_core,192000,291.5,5.596
+automated,44100,1046.8,4.616
+automated,48000,1052.5,5.052
+automated,96000,468.0,4.493
+automated,192000,299.1,5.743

@@ -1,0 +1,13 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+stereo,44100,1044.7,4.607
+stereo,48000,1036.2,4.974
+stereo,96000,484.4,4.650
+stereo,192000,314.4,6.036
+midside,44100,1029.7,4.541
+midside,48000,1035.6,4.971
+midside,96000,458.9,4.406
+midside,192000,279.6,5.367
+automated,44100,1034.8,4.563
+automated,48000,1032.8,4.957
+automated,96000,459.5,4.411
+automated,192000,283.3,5.439

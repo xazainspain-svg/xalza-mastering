@@ -1,0 +1,9 @@
+# CHANGELOG — XAZA PRECISION CLIP
+
+## 1.0.0 — 2026-12-20
+- Primera versión: motor `xaza::clip::Engine` sobre XazaDSP Core 1.0.0.
+- 5 curvas (Hard, Knee variable, Cubic, Tanh, Sigmoid) + asimetría con eliminación de CC solo en la distorsión.
+- Sobremuestreo FIR de fase lineal 1/2/4/8/16x con latencia constante; ADAA de primer orden con ecualizador de caída.
+- Guardián de true peak de 2 etapas; Delta, Mix, Gain Match, L/R o M/S; bypass con latencia compensada.
+- Plugin JUCE (VST3 + Standalone; AU en macOS) con interfaz propia escalable 60–200 %; 8 presets de fábrica.
+- Pruebas: 9 grupos Catch2 del motor, pluginval nivel 10, mediciones reproducibles (Benchmarks/measure.py).

@@ -1,0 +1,378 @@
+module,version,metric,condition,value,unit,source,machine
+039 Precision Clip,1.0.0,cpu,48000 Hz 1x Hard adaa=0,2.33,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 1x Tanh adaa=0,2.35,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 2x Hard adaa=0,2.52,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 2x Hard adaa=1,2.57,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 2x Tanh adaa=0,2.80,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 2x Tanh adaa=1,3.03,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 4x Hard adaa=0,3.09,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 4x Hard adaa=1,3.21,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 4x Tanh adaa=0,3.60,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 4x Tanh adaa=1,4.14,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 8x Hard adaa=0,4.55,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 8x Hard adaa=1,4.62,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 8x Tanh adaa=0,5.45,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 8x Tanh adaa=1,6.42,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 16x Hard adaa=0,6.94,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 16x Hard adaa=1,7.37,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 16x Tanh adaa=0,8.52,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,48000 Hz 16x Tanh adaa=1,10.29,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 1x Hard adaa=0,3.47,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 1x Tanh adaa=0,3.63,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 2x Hard adaa=0,3.87,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 2x Hard adaa=1,3.93,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 2x Tanh adaa=0,4.21,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 2x Tanh adaa=1,4.84,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 4x Hard adaa=0,4.90,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 4x Hard adaa=1,4.80,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 4x Tanh adaa=0,5.35,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 4x Tanh adaa=1,6.32,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 8x Hard adaa=0,6.11,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 8x Hard adaa=1,6.40,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 8x Tanh adaa=0,7.47,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 8x Tanh adaa=1,9.31,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 16x Hard adaa=0,9.00,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 16x Hard adaa=1,9.66,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 16x Tanh adaa=0,11.56,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,cpu,96000 Hz 16x Tanh adaa=1,15.21,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+039 Precision Clip,1.0.0,true_peak_worst,"white noise +18 dB drive, ceiling -1 dBTP",-1.002,dBTP,Benchmarks/measure.py,Linux
+039 Precision Clip,1.0.0,alias,"9 kHz sine, 16x + ADAA",-102.4,dBc,Benchmarks/measure.py,Linux
+039 Precision Clip,1.0.0,alias,"15 kHz sine, 16x + ADAA",-112.4,dBc,Benchmarks/measure.py,Linux
+039 Precision Clip,1.0.0,latency,48 kHz,295,samples,Benchmarks/measure.py,Linux
+039 Precision Clip,1.0.0,latency,96 kHz,255,samples,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,max_error_vs_analog,Bell +12 dB Q1 @ 10 kHz @ 44100 Hz,0.677,dB,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,max_error_vs_analog,Bell +12 dB Q1 @ 16 kHz @ 44100 Hz,1.289,dB,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,max_error_vs_analog,Bell -9 dB Q4 @ 12 kHz @ 44100 Hz,0.242,dB,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,max_error_vs_analog,High shelf +6 dB @ 8 kHz @ 44100 Hz,0.06,dB,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,max_error_vs_analog,High shelf -6 dB @ 16 kHz @ 44100 Hz,0.371,dB,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,max_error_vs_analog,Low shelf +6 dB @ 100 Hz @ 44100 Hz,0.0,dB,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,max_error_vs_analog,Bell +12 dB Q1 @ 10 kHz @ 48000 Hz,0.627,dB,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,max_error_vs_analog,Bell +12 dB Q1 @ 16 kHz @ 48000 Hz,0.995,dB,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,max_error_vs_analog,Bell -9 dB Q4 @ 12 kHz @ 48000 Hz,0.197,dB,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,max_error_vs_analog,High shelf +6 dB @ 8 kHz @ 48000 Hz,0.045,dB,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,max_error_vs_analog,High shelf -6 dB @ 16 kHz @ 48000 Hz,0.231,dB,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,max_error_vs_analog,Low shelf +6 dB @ 100 Hz @ 48000 Hz,0.0,dB,Benchmarks/measure.py,Linux
+001 Precision EQ,1.0.0,gain_step_hf_energy,"0->+12 dB bell 1 kHz, >4 kHz re tone",-115.0,dB,Tests/EngineTests.cpp,Linux
+001 Precision EQ,1.0.0,latency,all rates,0,samples,Tests/EngineTests.cpp,Linux
+001 Precision EQ,1.1.0,cpu,48000 Hz all bands off,0.05,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+001 Precision EQ,1.1.0,cpu,48000 Hz 8 bells,0.46,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+001 Precision EQ,1.1.0,cpu,48000 Hz 6 bells + 2 cuts 96 dB/oct,0.63,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+001 Precision EQ,1.1.0,cpu,48000 Hz same with alternating mid/side,0.48,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+001 Precision EQ,1.1.0,cpu,48000 Hz 24 bells,1.16,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+001 Precision EQ,1.1.0,cpu,48000 Hz 24 dynamic bells,3.15,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+001 Precision EQ,1.1.0,cpu,96000 Hz all bands off,0.10,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+001 Precision EQ,1.1.0,cpu,96000 Hz 8 bells,0.86,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+001 Precision EQ,1.1.0,cpu,96000 Hz 6 bells + 2 cuts 96 dB/oct,1.27,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+001 Precision EQ,1.1.0,cpu,96000 Hz same with alternating mid/side,0.96,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+001 Precision EQ,1.1.0,cpu,96000 Hz 24 bells,2.12,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+001 Precision EQ,1.1.0,cpu,96000 Hz 24 dynamic bells,5.91,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.3 GHz container (Linux)
+001 Precision EQ,1.1.0,dynamic_cut_error,"-6 dBFS tone, thr -20, 4:1 (expected -10.5 dB)",-10.508,dB,Tests/EngineTests.cpp,Linux
+001 Precision EQ,1.2.0,resonance_tone_reduction,seno 3 kHz en ruido; banda 3 kHz Q0.7 sens 6 ratio 20 prof 9 dB,-8.99,dB,Tests/EngineTests.cpp,Linux
+001 Precision EQ,1.2.0,resonance_outside_region,seno 300 Hz; banda 8 kHz Q2,-0.009,dB,Tests/EngineTests.cpp,Linux
+001 Precision EQ,1.2.0,resonance_reconstruction_error,impulso sin exceso 44.1/48/96 kHz,0,abs,Tests/EngineTests.cpp,Linux
+001 Precision EQ,1.2.0,latency_resonance_mode,48000 Hz,1024,samples,Tests/EngineTests.cpp,Linux
+001 Precision EQ,1.2.0,cpu,4 bells + 4 resonance bands @ 48000 Hz,1.54,% core,Benchmarks/eq_bench.cpp,Linux
+001 Precision EQ,1.2.0,cpu,8 resonance bands 5 routes @ 48000 Hz,2.38,% core,Benchmarks/eq_bench.cpp,Linux
+001 Precision EQ,1.3.0,pitch_error,sawtooth 45-440 Hz 44.1/48/96 kHz,1.8,cents max,Tests/EngineTests.cpp,Linux
+001 Precision EQ,1.3.0,pitch_error,sawtooth 1200 Hz,5.7,cents max,Tests/EngineTests.cpp,Linux
+001 Precision EQ,1.3.0,tracked_harmonic_cut,H2 of 200/300 Hz saw; bell -12 dB Q8 harmonic 2,-12.00,dB,Tests/EngineTests.cpp,Linux
+001 Precision EQ,1.3.0,cpu,8 bells with 4 tracking @ 48000 Hz,1.43,% core,Benchmarks/eq_bench.cpp,Linux
+045 True Peak Limiter,1.0.0,true_peak_margin,worst of 252 runs (7 signals x 3 fs x 3 OS x 2 drives x 2 ceilings) vs 16x/128-tap reference,-0.068,dB below ceiling,Tests/EngineTests.cpp,Linux
+045 True Peak Limiter,1.0.0,latency,48000 Hz any setting,551,samples,Tests/EngineTests.cpp,Linux
+045 True Peak Limiter,1.0.0,thd,1 kHz ~1 dB GR release 200 ms 4x,-150.0,dB,Tests/EngineTests.cpp,Linux
+045 True Peak Limiter,1.0.0,thd,100 Hz ~1 dB GR release 200 ms 4x,-71.1,dB,Tests/EngineTests.cpp,Linux
+045 True Peak Limiter,1.0.0,thd,55 Hz ~6 dB GR release 30 ms adaptive 0/100 %,-29.1/-38.3,dB,Tests/EngineTests.cpp,Linux
+045 True Peak Limiter,1.0.0,cpu,48000 Hz 1x/2x/4x,2.71/2.90/3.73,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+011 Transparent Comp,1.0.0,static_curve,max |measured-theory| -60..0 dBFS,0.0485,dB,Tests/EngineTests.cpp,Linux
+011 Transparent Comp,1.0.0,latency,all,0,samples,Tests/EngineTests.cpp,Linux
+011 Transparent Comp,1.0.0,thd,1 kHz -6 dBFS thr -18 ratio 2 detector peak/RMS,-73.5/-117.1,dB,Tests/EngineTests.cpp,Linux
+011 Transparent Comp,1.0.0,auto_release,recovery after 2 s GR auto 0/100 %,231/1153,ms,Tests/EngineTests.cpp,Linux
+011 Transparent Comp,1.0.0,cpu,48000 Hz basic/all,0.46/0.45,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+031 Multiband Saturator,1.0.0,flat_sum,bands off 20 Hz-20 kHz 2/3/4 bands,0.0000,dB,Tests/EngineTests.cpp,Linux
+031 Multiband Saturator,1.0.0,latency,44.1/48/96 kHz all factors,127/127/63,samples,Tests/EngineTests.cpp,Linux
+031 Multiband Saturator,1.0.0,alias,15 kHz -6 dBFS Hard 18 dB 2x/4x/8x,-23.9/-65.1/-72.5,dBc,Tests/EngineTests.cpp,Linux
+031 Multiband Saturator,1.0.0,alias,5 kHz -6 dBFS Soft 12 dB 2x/4x/8x,-98.9/-147.6/-146.6,dBc,Tests/EngineTests.cpp,Linux
+031 Multiband Saturator,1.0.0,cpu,48000 Hz 3 bands 2x/4x/8x,5.55/8.01/18.83,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+058 Loudness Analyzer,1.0.0,ebu3341,cases 1-5 max error 44.1/48/96 kHz,0.031,LU,Tests/EngineTests.cpp,Linux
+058 Loudness Analyzer,1.0.0,ebu3342,cases 1-4 LRA error,0.000,LU,Tests/EngineTests.cpp,Linux
+058 Loudness Analyzer,1.0.0,true_peak,EBU 3341 cases 15-18 + 0 dBTP error,0.000,dB,Tests/EngineTests.cpp,Linux
+058 Loudness Analyzer,1.0.0,cpu,48000 Hz,0.45,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+055 Mid Side,1.0.0,mono_bass,side attenuation at fc/3 (120 Hz cutoff),-38.28,dB,Tests/EngineTests.cpp,Linux
+055 Mid Side,1.0.0,mono_bass,mid max deviation 10 Hz-20 kHz,0.0002,dB,Benchmarks/results/monobass_response.csv,Linux
+055 Mid Side,1.0.0,cpu,48000 Hz all stages,0.10,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+025 Multiband Comp,1.0.0,flat_sum,magnitude deviation without compression 40 Hz-15 kHz,0.0000,dB,Tests/EngineTests.cpp,Linux
+025 Multiband Comp,1.0.0,static_curve,max deviation measured vs theory (thr -24 ratio 10 peak),0.15,dB,Benchmarks/results/static_curves.csv,Linux
+025 Multiband Comp,1.0.0,cpu,48000 Hz 3 bands,1.25,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+023 Transient Shaper,1.0.0,level_independence,gain difference -36 vs -6 dBFS,0.0008,dB,Tests/EngineTests.cpp,Linux
+023 Transient Shaper,1.0.0,steady_tone,gain on a steady 1 kHz tone attack/sustain +100%,0.000,dB,Tests/EngineTests.cpp,Linux
+023 Transient Shaper,1.0.0,cpu,48000 Hz,0.54,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+021 Resonance Suppressor,1.0.0,latency,impulse delay at 48 kHz,1024,samples,Tests/EngineTests.cpp,Linux
+021 Resonance Suppressor,1.0.0,resonance_cut,2.5 kHz tone -20 dBFS over noise depth 12 dB,-11.97,dB,Tests/EngineTests.cpp,Linux
+021 Resonance Suppressor,1.0.0,noise_untouched,tilted noise default settings level change,-0.022,dB,Tests/EngineTests.cpp,Linux
+021 Resonance Suppressor,1.0.0,cpu,48000 Hz stereo detection,1.32,% of one core,Benchmarks/results/reso_bench.csv,Xeon 2.1 GHz container (Linux)
+022 Tonal Balance,1.0.0,latency,impulse delay at 48 kHz,2048,samples,Tests/EngineTests.cpp,Linux
+022 Tonal Balance,1.0.0,tilt_correction,white noise slope 100 Hz-10 kHz with target 0 amount 100%,0.11,dB/oct,Tests/EngineTests.cpp,Linux
+022 Tonal Balance,1.0.0,on_target,largest correction on a signal already on target,0.27,dB,Tests/EngineTests.cpp,Linux
+022 Tonal Balance,1.0.0,cpu,48000 Hz,1.55,% of one core,Benchmarks/results/tonal_bench.csv,Xeon 2.1 GHz container (Linux)
+026 De-Esser,1.0.0,split_sibilance,synthetic 6-9 kHz bursts range 12 dB,-4.16,dB,Tests/EngineTests.cpp,Linux
+026 De-Esser,1.0.0,split_voice,voice <1 kHz during bursts,-0.003,dB,Tests/EngineTests.cpp,Linux
+026 De-Esser,1.0.0,relative_level_independence,reduction difference -30 vs -6 dBFS,0.000000,dB,Tests/EngineTests.cpp,Linux
+026 De-Esser,1.0.0,cpu,48000 Hz split lookahead,0.63,% of one core,Benchmarks/results/deess_bench.csv,Xeon 2.1 GHz container (Linux)
+027 Spectral Ducker,1.0.0,duck_1k,main at 1 kHz with 1 kHz sidechain -12 dBFS,-10.30,dB,Tests/EngineTests.cpp,Linux
+027 Spectral Ducker,1.0.0,duck_off_band,main at 125 Hz / 8 kHz during ducking,0.00,dB,Tests/EngineTests.cpp,Linux
+027 Spectral Ducker,1.0.0,release,cut 1 s after sidechain stops,0.0000,dB,Tests/EngineTests.cpp,Linux
+027 Spectral Ducker,1.0.0,cpu,48000 Hz stereo main + stereo sidechain,1.61,% of one core,Benchmarks/results/duck_bench.csv,Xeon 2.1 GHz container (Linux)
+024 Adaptive Tone,1.0.0,curve_match,applied vs displayed (8 freqs),<0.001,dB,Tests/EngineTests.cpp,Linux
+024 Adaptive Tone,1.0.0,depth_minus28,body gain at -28 dBFS (Adapt 100 %, ref -18, Body +6),3.000,dB,Tests/EngineTests.cpp,Linux
+024 Adaptive Tone,1.0.0,level_comp_pink,pink noise level change (Body/Air +6, comp on),-0.00,dB,Tests/EngineTests.cpp,Linux
+024 Adaptive Tone,1.0.0,cpu,48000 Hz stereo,1.94,% of one core,Benchmarks/results/atone_bench.csv,Xeon 2.1 GHz container (Linux)
+053 Bass Stereo,1.0.0,neutral_flat,mid/side magnitude deviation 20 Hz-15 kHz,0.00000,dB,Tests/EngineTests.cpp,Linux
+053 Bass Stereo,1.0.0,mono_20hz,side at 20 Hz with band 1 at 0 % (f1 80 Hz),-48.20,dB,Tests/EngineTests.cpp,Linux
+053 Bass Stereo,1.0.0,cpu,48000 Hz stereo,0.39,% of one core,Benchmarks/results/bst_bench.csv,Xeon 2.1 GHz container (Linux)
+054 Stereo Widener,1.0.0,mono_sum_error,worst |L+R out - L+R in| / peak,-142.5,dB,Tests/EngineTests.cpp,Linux
+054 Stereo Widener,1.0.0,corr_amount100,output correlation mono white noise (Haas),0.0995,,Tests/EngineTests.cpp,Linux
+054 Stereo Widener,1.0.0,cpu,48000 Hz stereo,0.18,% of one core,Benchmarks/results/wide_bench.csv,Xeon 2.1 GHz container (Linux)
+056 Multiband Imager,1.0.0,mono_sum_max,mono-sum magnitude deviation at maximum settings,0.00000,dB,Tests/EngineTests.cpp,Linux
+056 Multiband Imager,1.0.0,band1_mono_25hz,side at 25 Hz with Low width 0 %,-54.52,dB,Tests/EngineTests.cpp,Linux
+056 Multiband Imager,1.0.0,cpu,48000 Hz stereo,0.40,% of one core,Benchmarks/results/mbi_bench.csv,Xeon 2.1 GHz container (Linux)
+059 Spectrum Analyzer,1.0.0,sine_readout,sine 0.5 amplitude between bins (FFT 4096-32768),-6.021,dB,Tests/EngineTests.cpp,Linux
+059 Spectrum Analyzer,1.0.0,pink_flatness,pink noise 50 Hz-15 kHz 1/3 oct slope 3 dB/oct spread,0.21,dB,Tests/EngineTests.cpp,Linux
+059 Spectrum Analyzer,1.0.0,cpu_audio,48000 Hz stereo,0.016,% of one core,Benchmarks/results/spec_bench.csv,Xeon 2.1 GHz container (Linux)
+059 Spectrum Analyzer,1.0.0,cpu_ui,FFT 8192 analysis + 30 fps curve,0.404,% of one core,Benchmarks/results/spec_bench.csv,Xeon 2.1 GHz container (Linux)
+057 AB Compare,1.0.0,match_error_short_term,output loudness minus A with short-term match (pink),-0.003,LU,Tests/EngineTests.cpp,Linux
+057 AB Compare,1.0.0,match_error_integrated,output loudness minus A with integrated match (pink),-0.000,LU,Tests/EngineTests.cpp,Linux
+057 AB Compare,1.0.0,cpu,48000 Hz stereo + stereo reference,0.59,% of one core,Benchmarks/results/abc_bench.csv,Xeon 2.1 GHz container (Linux)
+020 Bus Comp,1.0.0,static_error,static curve vs theory (8 cases),0.0000,dB,Tests/EngineTests.cpp,Linux
+020 Bus Comp,1.0.0,auto_release_short,63% recovery after 50 ms burst,150,ms,Tests/EngineTests.cpp,Linux
+020 Bus Comp,1.0.0,auto_release_long,63% recovery after 5 s burst,1500,ms,Tests/EngineTests.cpp,Linux
+020 Bus Comp,1.0.0,cpu,48000 Hz stereo feed-forward,0.27,% of one core,Benchmarks/results/bus_bench.csv,Xeon 2.1 GHz container (Linux)
+016 FET Comp,1.0.0,static_error,static curves vs formula (5 ratios),0.0000,dB,Tests/EngineTests.cpp,Linux
+016 FET Comp,1.0.0,color_thd,THD Color 100% 1 kHz -24 dBFS,-45.7,dB,Tests/EngineTests.cpp,Linux
+016 FET Comp,1.0.0,color_alias,worst alias Color 100% 15 kHz -24 dBFS,-147.3,dBc,Tests/EngineTests.cpp,Linux
+016 FET Comp,1.0.0,latency,constant latency,47,samples,Tests/EngineTests.cpp,Linux
+016 FET Comp,1.0.0,cpu,48000 Hz stereo Color on,3.85,% of one core,Benchmarks/results/fet_bench.csv,Xeon 2.1 GHz container (Linux)
+017 Opto Comp,1.0.0,static_error,static curve vs formula (2 modes),0.0000,dB,Tests/EngineTests.cpp,Linux
+017 Opto Comp,1.0.0,release90_short,90% recovery after 50 ms burst,238,ms,Tests/EngineTests.cpp,Linux
+017 Opto Comp,1.0.0,release90_long,90% recovery after 8 s burst,3478,ms,Tests/EngineTests.cpp,Linux
+017 Opto Comp,1.0.0,cpu,48000 Hz stereo Compress SC HPF,0.43,% of one core,Benchmarks/results/opto_bench.csv,Xeon 2.1 GHz container (Linux)
+018 Character Comp,1.0.0,static_error,static curves vs formula (8 ratios),0.0000,dB,Tests/EngineTests.cpp,Linux
+018 Character Comp,1.0.0,h2_second,H2 2nd mode 1 kHz -12 dBFS,-27.1,dBc,Tests/EngineTests.cpp,Linux
+018 Character Comp,1.0.0,alias,worst alias 2nd mode 15 kHz -12 dBFS,-133.2,dBc,Tests/EngineTests.cpp,Linux
+018 Character Comp,1.0.0,latency,constant latency,47,samples,Tests/EngineTests.cpp,Linux
+018 Character Comp,1.0.0,cpu,48000 Hz stereo harmonics on,4.27,% of one core,Benchmarks/results/chr_bench.csv,Xeon 2.1 GHz container (Linux)
+019 Master Comp,1.0.0,static,worst curve error knee 0/6/12/24 dB,0.0000,dB,Tests/EngineTests.cpp,Linux
+019 Master Comp,1.0.0,release,peak path 200 ms end of compression (theory 690.8),690.5,ms,Tests/EngineTests.cpp,Linux
+019 Master Comp,1.0.0,release,RMS path 500 ms end of compression (model 418.6),418.4,ms,Tests/EngineTests.cpp,Linux
+019 Master Comp,1.0.0,crest,deepest gain on sine with clicks crest 6 dB,-3.88,dB,Tests/EngineTests.cpp,Linux
+019 Master Comp,1.0.0,latency,latency,0,samples,Tests/EngineTests.cpp,Linux
+019 Master Comp,1.0.0,cpu,48000 Hz stereo knee 12,0.50,% of one core,Benchmarks/results/mst_bench.csv,Xeon 2.1 GHz container (Linux)
+012 Multimode Comp,1.0.0,static,worst curve error all modes,0.0000,dB,Tests/EngineTests.cpp,Linux
+012 Multimode Comp,1.0.0,release,Program 200 ms GR 24->3 dB (formula 765.9),765.9,ms,Tests/EngineTests.cpp,Linux
+012 Multimode Comp,1.0.0,thd,50 Hz -6 dBFS att 1 rel 30 Smooth (Clean -30.7),-37.7,dB,Tests/EngineTests.cpp,Linux
+012 Multimode Comp,1.0.0,latency,latency,0,samples,Tests/EngineTests.cpp,Linux
+012 Multimode Comp,1.0.0,cpu,48000 Hz stereo Smooth M/S SC HPF,0.75,% of one core,Benchmarks/results/mmc_bench.csv,Xeon 2.1 GHz container (Linux)
+013 Dual Stage Comp,1.0.0,static,worst curve error stages and series,0.0000,dB,Tests/EngineTests.cpp,Linux
+013 Dual Stage Comp,1.0.0,release,stage 1 90% recovery after 50 ms burst,426,ms,Tests/EngineTests.cpp,Linux
+013 Dual Stage Comp,1.0.0,release,stage 1 90% recovery after 8 s burst,2108,ms,Tests/EngineTests.cpp,Linux
+013 Dual Stage Comp,1.0.0,harmonics,Warm H2 at -6 dBFS 1 kHz,-27.0,dBc,Tests/EngineTests.cpp,Linux
+013 Dual Stage Comp,1.0.0,alias,worst alias 15 kHz -6 dBFS,-132.0,dBc,Tests/EngineTests.cpp,Linux
+013 Dual Stage Comp,1.0.0,latency,constant latency,47,samples,Tests/EngineTests.cpp,Linux
+013 Dual Stage Comp,1.0.0,cpu,48000 Hz stereo Warm M/S,4.65,% of one core,Benchmarks/results/dst_bench.csv,Xeon 2.1 GHz container (Linux)
+014 Tube Opto Comp,1.0.0,static,worst curve error ratios 1.5/3/10,0.0000,dB,Tests/EngineTests.cpp,Linux
+014 Tube Opto Comp,1.0.0,release,200 ms setting -20 to -20/e dB after 0.1 s compression,253.7,ms,Tests/EngineTests.cpp,Linux
+014 Tube Opto Comp,1.0.0,release,200 ms setting -20 to -20/e dB after 8 s compression,848.4,ms,Tests/EngineTests.cpp,Linux
+014 Tube Opto Comp,1.0.0,harmonics,colour 100% H2 at -6 dBFS 1 kHz,-23.4,dBc,Tests/EngineTests.cpp,Linux
+014 Tube Opto Comp,1.0.0,alias,worst alias 15 kHz colour 100%,-127.0,dBc,Tests/EngineTests.cpp,Linux
+014 Tube Opto Comp,1.0.0,latency,constant latency,47,samples,Tests/EngineTests.cpp,Linux
+014 Tube Opto Comp,1.0.0,cpu,48000 Hz stereo colour 100% M/S,2.72,% of one core,Benchmarks/results/tub_bench.csv,Xeon 2.1 GHz container (Linux)
+015 Precision Comp,1.0.0,static,worst curve error six styles range+auto gain,0.0000,dB,Tests/EngineTests.cpp,Linux
+015 Precision Comp,1.0.0,lookahead,5 ms lookahead early start,240,samples,Tests/EngineTests.cpp,Linux
+015 Precision Comp,1.0.0,lookahead,output peak 0 dBFS step attack 1 ms lookahead 5 ms (0 ms: -0.59),-28.31,dBFS,Tests/EngineTests.cpp,Linux
+015 Precision Comp,1.0.0,release,Opto 200 ms GR 24->3 dB (formula 1115.9),1115.9,ms,Tests/EngineTests.cpp,Linux
+015 Precision Comp,1.0.0,latency,constant latency,480,samples,Tests/EngineTests.cpp,Linux
+015 Precision Comp,1.0.0,cpu,48000 Hz stereo Bus style lookahead 5 ms filters,0.92,% of one core,Benchmarks/results/prc_bench.csv,Xeon 2.1 GHz container (Linux)
+002 Phase EQ,1.0.0,magnitude,Linear max error vs design 50 Hz-15 kHz,0.0022,dB,Tests/EngineTests.cpp,Linux
+002 Phase EQ,1.0.0,phase,Mixed 100 % max error vs minimum phase from 200 Hz,0.0030,rad,Tests/EngineTests.cpp,Linux
+002 Phase EQ,1.0.0,pre-echo,Linear / Mixed 50 / Mixed 100 bell +12 dB Q6 200 Hz,-3.03/-9.05/-44.61,dB,Tests/EngineTests.cpp,Linux
+002 Phase EQ,1.0.0,latency,Linear/Mixed at 48 kHz,4352,samples,Tests/EngineTests.cpp,Linux
+002 Phase EQ,1.0.0,cpu,48000 Hz stereo linear static / automated,1.58/9.60,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+003 Step EQ,1.0.0,curve,processed vs design 7 sections 20 Hz-18 kHz,0.00000,dB,Tests/EngineTests.cpp,Linux
+003 Step EQ,1.0.0,steps,105 mid bell steps gain at centre error,0.000000,dB,Tests/EngineTests.cpp,Linux
+003 Step EQ,1.0.0,qlaw,half-gain width +12 dB constant / proportional,1.389/0.715,oct,Tests/EngineTests.cpp,Linux
+003 Step EQ,1.0.0,cpu,48000 Hz stereo linked 7 sections,0.13,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+004 Dynamic EQ,1.0.0,dynamic,max |steady gain - formula| (5 cases),0.036,dB,Tests/EngineTests.cpp,Linux
+004 Dynamic EQ,1.0.0,static,processed vs design 5 bands,0.00000,dB,Tests/EngineTests.cpp,Linux
+004 Dynamic EQ,1.0.0,timing,attack 10 ms / release 200 ms measured,10.67/217.3,ms,Tests/EngineTests.cpp,Linux
+004 Dynamic EQ,1.0.0,cpu,48000 Hz stereo 6 bands 3 dynamic,0.92,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+005 Prototype EQ,1.0.0,prototypes,Butterworth/Bessel gain at f orders 1-8,-3.005..-3.015,dB,Tests/EngineTests.cpp,Linux
+005 Prototype EQ,1.0.0,prototypes,Linkwitz-Riley |LP+-HP| max 20 Hz-16 kHz,0.0000,dB,Tests/EngineTests.cpp,Linux
+005 Prototype EQ,1.0.0,curve,processed vs design 8 bands,0.00000,dB,Tests/EngineTests.cpp,Linux
+005 Prototype EQ,1.0.0,cpu,48000 Hz stereo 8 bands 48 dB/oct,0.45,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+006 Tone EQ,1.0.0,autogain,pink noise out-in max (4 settings),0.035,dB,Tests/EngineTests.cpp,Linux
+006 Tone EQ,1.0.0,curve,processed vs design 3 styles,0.00000,dB,Tests/EngineTests.cpp,Linux
+006 Tone EQ,1.0.0,cpu,48000 Hz stereo static / automated,0.10/1.25,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+007 Parallel EQ,1.0.0,interaction,two +6 dB bells parallel vs series at 1131 Hz,7.322/9.490,dB,Tests/EngineTests.cpp,Linux
+007 Parallel EQ,1.0.0,curve,processed vs design 4 bands + filters,0.00000,dB,Tests/EngineTests.cpp,Linux
+007 Parallel EQ,1.0.0,cpu,48000 Hz stereo 4 bands + filters,0.149,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+008 Program EQ,1.0.0,low trick,boost 5 + atten 5 bump / dip,+0.89/-2.89,dB,Tests/EngineTests.cpp,Linux
+008 Program EQ,1.0.0,curve,processed vs design all sections,0.00000,dB,Tests/EngineTests.cpp,Linux
+008 Program EQ,1.0.0,cpu,48000 Hz stereo all sections,0.089,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+009 Air EQ,1.0.0,air shelf,max |digital-analog| 1-20 kHz +10 dB all freqs 48 kHz,0.389,dB,Tests/EngineTests.cpp,Linux
+009 Air EQ,1.0.0,curve,processed vs design all sections,0.00000,dB,Tests/EngineTests.cpp,Linux
+009 Air EQ,1.0.0,cpu,48000 Hz stereo all sections,0.132,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+010 Parallel Dyn EQ,1.0.0,interaction,gain at 2 kHz with 1 kHz -12 dB neighbour (parallel vs series),+5.108/+4.540,dB,Tests/EngineTests.cpp,Linux
+010 Parallel Dyn EQ,1.0.0,sidechain,in-band key -6 dBFS range -12,-12.000,dB,Tests/EngineTests.cpp,Linux
+010 Parallel Dyn EQ,1.0.0,cpu,48000 Hz stereo 6 bands static,0.271,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+029 Harmonic Generator,1.0.0,harmonic accuracy,each harmonic alone at the reference,0.001,dB,Tests/EngineTests.cpp,Linux
+029 Harmonic Generator,1.0.0,alias,15 kHz at the reference all harmonics -20 dBc,-121.2,dBc,Tests/EngineTests.cpp,Linux
+029 Harmonic Generator,1.0.0,cpu,48000 Hz stereo 4x all harmonics,1.306,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+030 Tube Stage MS,1.0.0,small-signal gain,-60 dBFS any drive 0-24 dB,0.0006,dB max,Tests/EngineTests.cpp,Linux
+030 Tube Stage MS,1.0.0,alias,15 kHz -3 dBFS drives +12/+12,-94.6,dBc,Tests/EngineTests.cpp,Linux
+030 Tube Stage MS,1.0.0,alias,15 kHz -3 dBFS drives +24/+24,-48.5,dBc,Tests/EngineTests.cpp,Linux
+030 Tube Stage MS,1.0.0,cpu,48000 Hz stereo 8x both stages M/S,9.058,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+032 Twin Drive,1.0.0,purity,even gen +12 dB odd harmonics,-157.3,dBc,Tests/EngineTests.cpp,Linux
+032 Twin Drive,1.0.0,formula,small-signal H2/H3 vs series,0.003,dB max,Tests/EngineTests.cpp,Linux
+032 Twin Drive,1.0.0,alias,15 kHz -3 dBFS drives +12/+12,-119.8,dBc,Tests/EngineTests.cpp,Linux
+032 Twin Drive,1.0.0,cpu,48000 Hz stereo 8x both generators,12.256,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+033 Tape Stage,1.0.0,response,small-signal vs predicted 6 settings,0.0052,dB max,Tests/EngineTests.cpp,Linux
+033 Tape Stage,1.0.0,alias,15 kHz -3 dBFS input +12,-119.4,dBc,Tests/EngineTests.cpp,Linux
+033 Tape Stage,1.0.0,cpu,48000 Hz stereo 8x 15 ips,5.652,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+034 Iron Stage,1.0.0,response,small-signal vs predicted 6 settings,0.0053,dB max,Tests/EngineTests.cpp,Linux
+034 Iron Stage,1.0.0,alias,15 kHz -3 dBFS drive +12,-132.5,dBc,Tests/EngineTests.cpp,Linux
+034 Iron Stage,1.0.0,cpu,48000 Hz stereo 8x steel,5.168,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+035 Character Drive,1.0.0,response,small-signal vs predicted filters 4 styles,0.0042,dB max,Tests/EngineTests.cpp,Linux
+035 Character Drive,1.0.0,alias,15 kHz -6 dBFS drive +12 worst style,-120.0,dBc,Tests/EngineTests.cpp,Linux
+035 Character Drive,1.0.0,cpu,48000 Hz stereo 8x diode + filters,8.224,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+036 Multitrack Tape,1.0.0,response,small-signal vs predicted 6 settings,0.0053,dB max,Tests/EngineTests.cpp,Linux
+036 Multitrack Tape,1.0.0,alias,15 kHz -3 dBFS input +12 (30 ips),-102.8,dBc,Tests/EngineTests.cpp,Linux
+036 Multitrack Tape,1.0.0,cpu,48000 Hz stereo 8x 15 ips,5.730,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+037 Loudness Curve,1.0.0,gain,small-signal vs formula,0.0001,dB max,Tests/EngineTests.cpp,Linux
+037 Loudness Curve,1.0.0,peak,clip on input +6 two-tone,1.000000,sample peak,Tests/EngineTests.cpp,Linux
+037 Loudness Curve,1.0.0,alias,15 kHz -3 dBFS input 0,-138.6,dBc,Tests/EngineTests.cpp,Linux
+037 Loudness Curve,1.0.0,cpu,48000 Hz stereo 8x,2.932,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+038 Band Enhancer,1.0.0,response,small-signal vs formula 4 modes,0.0060,dB max deviation,Tests/EngineTests.cpp,Linux
+038 Band Enhancer,1.0.0,selectivity,100 Hz band IMD on 5 kHz drive +24,-89.1,dBc,Tests/EngineTests.cpp,Linux
+038 Band Enhancer,1.0.0,alias,15 kHz -6 dBFS drive +12,-106.4,dBc,Tests/EngineTests.cpp,Linux
+038 Band Enhancer,1.0.0,cpu,48000 Hz stereo 4x 5 bands,13.079,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+040 Knee Clip,1.0.0,linearity,below knee any colour,0.0023,dB max deviation,Tests/EngineTests.cpp,Linux
+040 Knee Clip,1.0.0,peak,guard off 1 kHz +18 into -6 dBFS,-4.5932,dBFS sample peak,Tests/EngineTests.cpp,Linux
+040 Knee Clip,1.0.0,alias,15 kHz -6 dBFS input +12 knee 50%,-97.2,dBc,Tests/EngineTests.cpp,Linux
+040 Knee Clip,1.0.0,cpu,48000 Hz stereo 8x,4.166,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+041 Curve Clip,1.0.0,alias,15 kHz -6 dBFS Hard +12 4x/8x/16x,-75.5/-81.6/-118.3,dBc,Tests/EngineTests.cpp,Linux
+041 Curve Clip,1.0.0,match,gain match -40 dBFS input +12 tanh,-40.0034,dBFS,Tests/EngineTests.cpp,Linux
+041 Curve Clip,1.0.0,cpu,48000 Hz stereo 8x,4.860,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+042 Morph Clip,1.0.0,harmonics,1 kHz -6 dBFS drive +12 H9 morph 0/50/100,-53.5/-39.3/-32.9,dBc,Tests/EngineTests.cpp,Linux
+042 Morph Clip,1.0.0,alias,15 kHz -6 dBFS drive +12 morph 50%,-87.3,dBc,Tests/EngineTests.cpp,Linux
+042 Morph Clip,1.0.0,cpu,48000 Hz stereo 8x,4.974,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+043 Multiband Clip,1.0.0,alias,15 kHz -6 dBFS input +12 knee 50% bands only,-97.2,dBc,Tests/EngineTests.cpp,Linux
+043 Multiband Clip,1.0.0,cpu,48000 Hz stereo 8x three bands,7.170,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+044 Zero Clip,1.0.0,alias,15 kHz -6 dBFS Hard input +12 Off/2x/4x/8x,-13.2/-36.1/-45.3/-56.4,dBc,Tests/EngineTests.cpp,Linux
+044 Zero Clip,1.0.0,cpu,48000 Hz stereo Off/8x,0.366/2.504,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+046 Multiband Limiter,1.0.0,ceiling,noise +18 dB ceiling -1,-1.000000,dBFS sample peak,Tests/EngineTests.cpp,Linux
+046 Multiband Limiter,1.0.0,cpu,48000 Hz stereo 4 bands,1.070,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+047 Stage Limiter,1.0.0,thd,50 Hz -6 dBFS +12 into -1 H3 headroom 6/2/0 dB,-24.9/-33.3/-48.7,dBc,Tests/EngineTests.cpp,Linux
+047 Stage Limiter,1.0.0,cpu,48000 Hz stereo,0.701,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+048 Band Maximizer,1.0.0,imd,50 Hz -6 + 5 kHz -20 dBFS +12 into -1 sidebands spectral 0/100,-23.9/-33.1,dB,Tests/EngineTests.cpp,Linux
+048 Band Maximizer,1.0.0,cpu,48000 Hz stereo,1.573,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+049 Target Maximizer,1.0.0,thd,50 Hz -6 dBFS +12 into -1 H3 Punch/Clean/Smooth release 100 ms,-32.3/-35.0/-44.9,dBc,Tests/EngineTests.cpp,Linux
+049 Target Maximizer,1.0.0,cpu,48000 Hz stereo,0.564,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+050 Easy Maximizer,1.0.0,thd,50 Hz -6 dBFS loudness 100 ceiling -1 H3 Transparent/Loud/Punch,-45.8/-35.1/-26.6,dBc,Benchmarks/results/render.csv,Linux
+050 Easy Maximizer,1.0.0,cpu,48000 Hz stereo,0.435,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+051 Finish Limiter,1.0.0,noise,16-bit TPDF dither on silence,-96.35,dBFS RMS,Tests/EngineTests.cpp,Linux
+051 Finish Limiter,1.0.0,cpu,48000 Hz stereo,0.816,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+052 Mode Limiter,1.0.0,truepeak,fs/4 sine 45 deg +12 into -1 ISP off/on (8x),+2.10/-0.91,dBTP,Tests/EngineTests.cpp,Linux
+052 Mode Limiter,1.0.0,cpu,48000 Hz stereo,1.891,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+060 Monitor Calibrator,1.0.0,flatness,synthetic room +8@80 -5@3k corrected 40 Hz-16 kHz min/lin,0.04/0.10,dB,Tests/EngineTests.cpp,Linux
+060 Monitor Calibrator,1.0.0,cpu,48000 Hz stereo minimum phase,0.767,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+061 Pitch Corrector,1.0.0,accuracy,correction to A4 from +35/-40/+18 ct (retune 0),0.08,ct,Tests/EngineTests.cpp,Linux
+061 Pitch Corrector,1.0.0,cpu,48000 Hz stereo,3.178,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+062 Note Editor,1.0.0,accuracy,edited note centres vs target (2 notes),0.016/0.013,st,Tests/EngineTests.cpp,Linux
+062 Note Editor,1.0.0,cpu,48000 Hz stereo playback all edited,1.933,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+063 Vocal Aligner,1.0.0,accuracy,onset error after alignment (10 syllables) mean/max,5.4/14,ms,Tests/EngineTests.cpp,Linux
+063 Vocal Aligner,1.0.0,cpu,48000 Hz stereo playback with shifting map,1.012,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+064 Vocal Matcher,1.0.0,accuracy,pitch vs guide after matching (10 syllables) mean/max,3.5/10,cents,Tests/EngineTests.cpp,Linux
+064 Vocal Matcher,1.0.0,cpu,48000 Hz stereo playback time+pitch+level,2.481,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,44100 Hz all_modules stereo,3.991,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,44100 Hz denoise_only stereo,2.377,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,48000 Hz all_modules stereo,4.346,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,48000 Hz denoise_only stereo,2.530,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,96000 Hz all_modules stereo,9.947,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,96000 Hz denoise_only stereo,5.764,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,192000 Hz all_modules stereo,24.579,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+065 Audio Repair,1.0.0,cpu,192000 Hz denoise_only stereo,11.098,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+066 Classic Reverb,1.0.0,cpu,44100 Hz hall stereo,1.477,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+066 Classic Reverb,1.0.0,cpu,44100 Hz plate stereo,1.306,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+066 Classic Reverb,1.0.0,cpu,48000 Hz hall stereo,1.315,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+066 Classic Reverb,1.0.0,cpu,48000 Hz plate stereo,1.301,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+066 Classic Reverb,1.0.0,cpu,96000 Hz hall stereo,2.621,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+066 Classic Reverb,1.0.0,cpu,96000 Hz plate stereo,2.695,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+066 Classic Reverb,1.0.0,cpu,192000 Hz hall stereo,5.844,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+066 Classic Reverb,1.0.0,cpu,192000 Hz plate stereo,5.266,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+067 Dense Reverb,1.0.0,cpu,44100 Hz studio stereo,1.367,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+067 Dense Reverb,1.0.0,cpu,44100 Hz cathedral stereo,1.378,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+067 Dense Reverb,1.0.0,cpu,48000 Hz studio stereo,1.725,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+067 Dense Reverb,1.0.0,cpu,48000 Hz cathedral stereo,2.524,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+067 Dense Reverb,1.0.0,cpu,96000 Hz studio stereo,3.326,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+067 Dense Reverb,1.0.0,cpu,96000 Hz cathedral stereo,4.052,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+067 Dense Reverb,1.0.0,cpu,192000 Hz studio stereo,9.620,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+067 Dense Reverb,1.0.0,cpu,192000 Hz cathedral stereo,8.926,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+068 Echo Delay,1.0.0,cpu,44100 Hz clean stereo,0.942,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+068 Echo Delay,1.0.0,cpu,44100 Hz tape stereo,1.325,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+068 Echo Delay,1.0.0,cpu,48000 Hz clean stereo,0.877,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+068 Echo Delay,1.0.0,cpu,48000 Hz tape stereo,1.076,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+068 Echo Delay,1.0.0,cpu,96000 Hz clean stereo,1.560,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+068 Echo Delay,1.0.0,cpu,96000 Hz tape stereo,2.550,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+068 Echo Delay,1.0.0,cpu,192000 Hz clean stereo,4.100,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+068 Echo Delay,1.0.0,cpu,192000 Hz tape stereo,5.753,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+069 Detune Widener,1.0.0,cpu,44100 Hz fixed stereo,0.714,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+069 Detune Widener,1.0.0,cpu,44100 Hz spread stereo,1.335,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+069 Detune Widener,1.0.0,cpu,48000 Hz fixed stereo,0.770,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+069 Detune Widener,1.0.0,cpu,48000 Hz spread stereo,1.443,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+069 Detune Widener,1.0.0,cpu,96000 Hz fixed stereo,1.523,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+069 Detune Widener,1.0.0,cpu,96000 Hz spread stereo,2.894,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+069 Detune Widener,1.0.0,cpu,192000 Hz fixed stereo,3.092,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+069 Detune Widener,1.0.0,cpu,192000 Hz spread stereo,5.830,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+070 Plate Reverb,1.0.0,cpu,44100 Hz large stereo,0.312,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+070 Plate Reverb,1.0.0,cpu,44100 Hz small stereo,0.320,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+070 Plate Reverb,1.0.0,cpu,48000 Hz large stereo,0.392,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+070 Plate Reverb,1.0.0,cpu,48000 Hz small stereo,0.609,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+070 Plate Reverb,1.0.0,cpu,96000 Hz large stereo,0.920,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+070 Plate Reverb,1.0.0,cpu,96000 Hz small stereo,0.716,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+070 Plate Reverb,1.0.0,cpu,192000 Hz large stereo,1.350,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+070 Plate Reverb,1.0.0,cpu,192000 Hz small stereo,1.290,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+071 Vintage Verb,1.0.0,cpu,44100 Hz largehall stereo,0.537,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+071 Vintage Verb,1.0.0,cpu,44100 Hz room stereo,0.563,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+071 Vintage Verb,1.0.0,cpu,48000 Hz largehall stereo,0.459,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+071 Vintage Verb,1.0.0,cpu,48000 Hz room stereo,0.606,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+071 Vintage Verb,1.0.0,cpu,96000 Hz largehall stereo,0.942,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+071 Vintage Verb,1.0.0,cpu,96000 Hz room stereo,1.029,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+071 Vintage Verb,1.0.0,cpu,192000 Hz largehall stereo,1.945,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+071 Vintage Verb,1.0.0,cpu,192000 Hz room stereo,3.068,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+073 Bucket Delay,1.0.0,cpu,44100 Hz linear stereo,0.557,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+073 Bucket Delay,1.0.0,cpu,44100 Hz drive stereo,1.025,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+073 Bucket Delay,1.0.0,cpu,48000 Hz linear stereo,0.610,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+073 Bucket Delay,1.0.0,cpu,48000 Hz drive stereo,1.107,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+073 Bucket Delay,1.0.0,cpu,96000 Hz linear stereo,1.210,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+073 Bucket Delay,1.0.0,cpu,96000 Hz drive stereo,1.994,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+073 Bucket Delay,1.0.0,cpu,192000 Hz linear stereo,2.129,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+073 Bucket Delay,1.0.0,cpu,192000 Hz drive stereo,4.165,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+074 Design Reverb,1.0.0,cpu,44100 Hz small stereo,2.543,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+074 Design Reverb,1.0.0,cpu,44100 Hz large stereo,2.535,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+074 Design Reverb,1.0.0,cpu,48000 Hz small stereo,2.763,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+074 Design Reverb,1.0.0,cpu,48000 Hz large stereo,2.756,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+074 Design Reverb,1.0.0,cpu,96000 Hz small stereo,5.532,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+074 Design Reverb,1.0.0,cpu,96000 Hz large stereo,5.579,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+074 Design Reverb,1.0.0,cpu,192000 Hz small stereo,11.054,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+074 Design Reverb,1.0.0,cpu,192000 Hz large stereo,11.231,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+075 Air Exciter,1.0.0,cpu,44100 Hz stereo harmonics 50%,0.696,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+075 Air Exciter,1.0.0,cpu,48000 Hz stereo harmonics 50%,0.705,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+075 Air Exciter,1.0.0,cpu,96000 Hz stereo harmonics 50%,1.426,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+075 Air Exciter,1.0.0,cpu,192000 Hz stereo harmonics 50%,2.846,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+076 Master Suite,1.0.0,cpu,44100 Hz stereo all six on,16.882,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+076 Master Suite,1.0.0,cpu,44100 Hz stereo default (EQ+Dyn+Limit),15.068,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+076 Master Suite,1.0.0,cpu,48000 Hz stereo all six on,15.882,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+076 Master Suite,1.0.0,cpu,48000 Hz stereo default (EQ+Dyn+Limit),15.913,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+076 Master Suite,1.0.0,cpu,96000 Hz stereo all six on,23.596,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+076 Master Suite,1.0.0,cpu,96000 Hz stereo default (EQ+Dyn+Limit),23.640,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+076 Master Suite,1.0.0,cpu,192000 Hz stereo all six on,42.141,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)
+076 Master Suite,1.0.0,cpu,192000 Hz stereo default (EQ+Dyn+Limit),42.191,% of one core,Benchmarks/results/bench.csv,Xeon 2.3 GHz container (Linux)

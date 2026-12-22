@@ -1,0 +1,16 @@
+# XAZAINSPAIN preset
+format=1
+name=Bass-Safe (SC HPF)
+# plugin: XAZA Transparent Comp (parameter IDs of the APVTS layout)
+attack=20.0
+autorel=50.0
+detector=50.0
+knee=9.0
+link=100.0
+makeup=1.0
+mix=100.0
+ratio=2.0
+release=250.0
+schpf=150.0
+stereo=0.0
+threshold=-20.0

@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+five_bands,44100,2548.1,11.236
+five_bands,48000,2724.7,13.079
+five_bands,96000,1290.9,12.393
+five_bands,192000,1340.3,25.734
+automated,44100,2479.3,10.933
+automated,48000,2519.0,12.091
+automated,96000,1276.7,12.257
+automated,192000,1413.3,27.135

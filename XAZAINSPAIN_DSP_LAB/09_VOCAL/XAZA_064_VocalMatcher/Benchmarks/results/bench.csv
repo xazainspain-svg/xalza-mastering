@@ -1,0 +1,6 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+playback_time_pitch_level,44100,572.0,2.523
+playback_time_pitch_level,48000,516.8,2.481
+playback_time_pitch_level,96000,303.8,2.917
+playback_time_pitch_level,192000,202.8,3.894
+dtw_3min_250ms,-,-,25 ms (offset frames 18020)

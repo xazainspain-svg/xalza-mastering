@@ -1,0 +1,19 @@
+sample_rate,config,ns_per_stereo_frame,percent_of_one_core
+48000,all bands off,18.3,0.09
+48000,8 bells,97.9,0.47
+48000,6 bells + 2 cuts 96 dB/oct,126.4,0.61
+48000,same with alternating mid/side,99.4,0.48
+48000,24 bells,235.0,1.13
+48000,24 dynamic bells,646.3,3.10
+48000,4 bells + 4 resonance bands,353.4,1.70
+48000,8 resonance bands on all 5 routes,532.5,2.56
+48000,8 bells with 4 tracking the pitch,297.9,1.43
+96000,all bands off,13.5,0.13
+96000,8 bells,89.9,0.86
+96000,6 bells + 2 cuts 96 dB/oct,127.5,1.22
+96000,same with alternating mid/side,98.0,0.94
+96000,24 bells,222.7,2.14
+96000,24 dynamic bells,598.5,5.75
+96000,4 bells + 4 resonance bands,338.5,3.25
+96000,8 resonance bands on all 5 routes,524.3,5.03
+96000,8 bells with 4 tracking the pitch,197.3,1.89

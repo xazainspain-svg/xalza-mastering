@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+largehall,44100,121.8,0.537
+room,44100,127.6,0.563
+largehall,48000,95.5,0.459
+room,48000,126.3,0.606
+largehall,96000,98.1,0.942
+room,96000,107.1,1.029
+largehall,192000,101.3,1.945
+room,192000,159.8,3.068

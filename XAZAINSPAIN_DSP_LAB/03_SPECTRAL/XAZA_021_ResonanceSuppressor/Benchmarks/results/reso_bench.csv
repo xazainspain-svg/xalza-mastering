@@ -1,0 +1,9 @@
+sample_rate,detection,fft_size,ns_per_stereo_frame,percent_of_one_core
+44100,stereo,1024,275.1,1.213
+44100,midside,1024,334.6,1.475
+48000,stereo,1024,275.9,1.324
+48000,midside,1024,435.8,2.092
+96000,stereo,2048,471.7,4.528
+96000,midside,2048,559.7,5.373
+192000,stereo,4096,575.2,11.044
+192000,midside,4096,679.5,13.047

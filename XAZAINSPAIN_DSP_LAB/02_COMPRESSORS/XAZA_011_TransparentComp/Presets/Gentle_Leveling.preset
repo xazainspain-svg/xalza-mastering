@@ -1,0 +1,16 @@
+# XAZAINSPAIN preset
+format=1
+name=Gentle Leveling
+# plugin: XAZA Transparent Comp (parameter IDs of the APVTS layout)
+attack=50.0
+autorel=80.0
+detector=100.0
+knee=18.0
+link=100.0
+makeup=2.0
+mix=100.0
+ratio=2.0
+release=800.0
+schpf=60.0
+stereo=0.0
+threshold=-24.0

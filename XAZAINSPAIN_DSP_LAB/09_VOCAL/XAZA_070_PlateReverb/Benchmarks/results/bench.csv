@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+large,44100,70.7,0.312
+small,44100,72.5,0.320
+large,48000,81.6,0.392
+small,48000,127.0,0.609
+large,96000,95.8,0.920
+small,96000,74.6,0.716
+large,192000,70.3,1.350
+small,192000,67.2,1.290

@@ -1,0 +1,11 @@
+# XAZAINSPAIN preset
+format=1
+name=Punchy Transients
+# plugin: XAZA True Peak Limiter (parameter IDs of the APVTS layout)
+adaptive=40.0
+ceiling=-1.0
+input=5.0
+link=100.0
+lookahead=0.7
+os=2.0
+release=25.0

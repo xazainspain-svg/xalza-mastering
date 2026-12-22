@@ -1,0 +1,75 @@
+name: lab-windows-beta
+
+# XAZAINSPAIN DSP LAB: Windows VST3 of every lab plug-in (beta_plugins.txt), built in 4 parallel shards and published as a private pre-release
+# (beta testing; the session environment cannot download Actions artifacts, but can read release assets).
+on:
+  push:
+    branches: [claude/project-thread-v0naf2]
+    paths: ['XAZAINSPAIN_DSP_LAB/**', '.github/workflows/lab-windows-beta.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: lab-windows-beta-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [0, 1, 2, 3]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check unique plug-in codes
+        run: python XAZAINSPAIN_DSP_LAB/14_BUILD_SYSTEM/check_plugin_codes.py
+      - name: Build shard ${{ matrix.shard }} of 4 (VST3, Release)
+        run: python XAZAINSPAIN_DSP_LAB/14_BUILD_SYSTEM/windows/build_shard.py ${{ matrix.shard }} 4 dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vst3-shard-${{ matrix.shard }}
+          path: dist
+          retention-days: 3
+
+  package:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: vst3-shard-*
+          path: dist
+          merge-multiple: true
+      - name: Package
+        run: |
+          find dist -maxdepth 1
+          N=$(grep -cv '^#' XAZAINSPAIN_DSP_LAB/14_BUILD_SYSTEM/windows/beta_plugins.txt)
+          M=$(find dist -maxdepth 1 -name "*.vst3" | wc -l)
+          echo "expected $N bundles, found $M"; test "$N" = "$M"
+          SHA=$(git rev-parse --short HEAD)
+          (cd dist && 7z a -tzip "../XAZA-Lab-Windows-VST3-$SHA.zip" . > /dev/null)
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
+      - name: Installer (.exe)
+        run: |
+          choco install innosetup --no-progress -y > /dev/null
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" -DAppVersion="$SHA" -DStage="$(cd dist && pwd -W)" -DOutDir="$(pwd -W)" XAZAINSPAIN_DSP_LAB/14_BUILD_SYSTEM/windows/xaza_lab.iss
+          ls -la *.exe
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "lab-beta-$SHA" XAZA-Lab-*.zip XAZA-Lab-Setup-*.exe --repo "${{ github.repository }}" --prerelease \
+            --target "${{ github.sha }}" --title "XAZA DSP Lab beta $SHA (Windows VST3)" \
+            --notes "Unsigned beta test build of the XAZA DSP Lab plug-ins (list: XAZAINSPAIN_DSP_LAB/14_BUILD_SYSTEM/windows/beta_plugins.txt). Internal testing only."

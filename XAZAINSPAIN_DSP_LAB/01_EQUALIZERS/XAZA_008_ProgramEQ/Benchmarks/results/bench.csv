@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+all_sections,44100,18.1,0.080
+all_sections,48000,18.6,0.089
+all_sections,96000,18.8,0.180
+all_sections,192000,25.8,0.496
+automated,44100,32.1,0.141
+automated,48000,28.5,0.137
+automated,96000,28.7,0.275
+automated,192000,29.7,0.571

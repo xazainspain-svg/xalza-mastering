@@ -1,0 +1,19 @@
+# XAZAINSPAIN preset
+format=1
+name=Vocal Presence
+# plugin: XAZA Precision EQ (APVTS parameter IDs; unlisted parameters = defaults)
+b1_freq=80
+b1_on=1
+b1_slope=3
+b1_type=3
+b4_freq=300
+b4_gain=-2.0
+b4_on=1
+b4_q=1.0
+b5_freq=3200
+b5_gain=2.5
+b5_on=1
+b5_q=0.9
+b7_freq=11000
+b7_gain=2.0
+b7_on=1

@@ -1,0 +1,13 @@
+# XAZAINSPAIN preset
+format=1
+name=Kick/Bass Separation
+# plugin: XAZA Precision EQ (APVTS parameter IDs; unlisted parameters = defaults)
+b2_freq=55
+b2_gain=2.0
+b2_on=1
+b2_q=1.4
+b2_type=0
+b3_freq=110
+b3_gain=-2.5
+b3_on=1
+b3_q=1.8

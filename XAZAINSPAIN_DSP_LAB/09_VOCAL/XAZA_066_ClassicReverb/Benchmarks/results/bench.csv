@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+hall,44100,335.0,1.477
+plate,44100,296.1,1.306
+hall,48000,274.0,1.315
+plate,48000,271.0,1.301
+hall,96000,273.0,2.621
+plate,96000,280.7,2.695
+hall,192000,304.4,5.844
+plate,192000,274.3,5.266

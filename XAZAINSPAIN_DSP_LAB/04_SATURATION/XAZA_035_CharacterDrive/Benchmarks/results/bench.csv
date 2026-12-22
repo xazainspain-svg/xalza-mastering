@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+diode_filters,44100,1715.6,7.565
+diode_filters,48000,1713.3,8.224
+diode_filters,96000,787.1,7.556
+diode_filters,192000,497.8,9.558
+automated,44100,1727.4,7.617
+automated,48000,1736.7,8.336
+automated,96000,796.5,7.646
+automated,192000,498.6,9.573

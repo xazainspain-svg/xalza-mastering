@@ -1,0 +1,18 @@
+# XAZAINSPAIN preset
+format=1
+name=Master Polish
+# plugin: XAZA Precision EQ (APVTS parameter IDs; unlisted parameters = defaults)
+b1_freq=25
+b1_on=1
+b1_slope=3
+b1_type=3
+b2_freq=90
+b2_gain=1.0
+b2_on=1
+b4_freq=350
+b4_gain=-1.2
+b4_on=1
+b4_q=0.8
+b7_freq=12000
+b7_gain=1.5
+b7_on=1

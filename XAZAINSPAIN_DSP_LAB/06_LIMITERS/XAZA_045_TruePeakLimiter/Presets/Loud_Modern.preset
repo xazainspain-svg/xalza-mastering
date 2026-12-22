@@ -1,0 +1,11 @@
+# XAZAINSPAIN preset
+format=1
+name=Loud Modern
+# plugin: XAZA True Peak Limiter (parameter IDs of the APVTS layout)
+adaptive=80.0
+ceiling=-0.8
+input=8.0
+link=80.0
+lookahead=1.5
+os=2.0
+release=40.0

@@ -1,0 +1,9 @@
+sample_rate,chain,ns_per_stereo_frame,percent_of_one_core
+44100,all six on,3828.4,16.882
+44100,default (EQ+Dyn+Limit),3417.2,15.068
+48000,all six on,3308.7,15.882
+48000,default (EQ+Dyn+Limit),3315.3,15.913
+96000,all six on,2457.9,23.596
+96000,default (EQ+Dyn+Limit),2462.5,23.640
+192000,all six on,2194.8,42.141
+192000,default (EQ+Dyn+Limit),2197.5,42.191

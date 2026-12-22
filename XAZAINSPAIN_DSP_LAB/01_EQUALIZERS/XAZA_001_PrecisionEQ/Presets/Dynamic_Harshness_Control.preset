@@ -1,0 +1,20 @@
+# XAZAINSPAIN preset
+format=1
+name=Dynamic Harshness Control
+# plugin: XAZA Precision EQ (APVTS parameter IDs; unlisted parameters = defaults)
+b5_dyn=1
+b5_freq=2800
+b5_on=1
+b5_q=2.5
+b5_range=-4
+b5_ratio=3
+b5_thresh=-30
+b6_attack=3
+b6_dyn=1
+b6_freq=6500
+b6_on=1
+b6_q=3.0
+b6_range=-5
+b6_ratio=3
+b6_release=60
+b6_thresh=-34

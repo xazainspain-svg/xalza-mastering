@@ -1,0 +1,12 @@
+# XAZAINSPAIN preset
+format=1
+name=Loud Master -1 dBTP
+# plugin: XAZA Precision Clip (parameter IDs of the APVTS layout)
+asym=0.0
+ceiling=-1.0
+curve=1.0
+input=5.0
+knee=20.0
+mix=100.0
+os=4.0
+output=0.0

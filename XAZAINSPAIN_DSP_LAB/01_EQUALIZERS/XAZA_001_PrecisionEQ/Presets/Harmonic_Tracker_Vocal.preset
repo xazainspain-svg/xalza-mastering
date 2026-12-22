@@ -1,0 +1,19 @@
+# XAZAINSPAIN preset
+format=1
+name=Harmonic Tracker (Vocal)
+# plugin: XAZA Precision EQ (APVTS parameter IDs; unlisted parameters = defaults)
+b3_gain=2.0
+b3_harm=1
+b3_on=1
+b3_q=4.0
+b3_track=1
+b4_gain=-3.0
+b4_harm=3
+b4_on=1
+b4_q=6.0
+b4_track=1
+b5_gain=1.5
+b5_harm=5
+b5_on=1
+b5_q=6.0
+b5_track=1

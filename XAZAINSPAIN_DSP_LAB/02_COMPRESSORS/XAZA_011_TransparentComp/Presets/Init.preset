@@ -1,0 +1,16 @@
+# XAZAINSPAIN preset
+format=1
+name=Init
+# plugin: XAZA Transparent Comp (parameter IDs of the APVTS layout)
+attack=10.0
+autorel=0.0
+detector=0.0
+knee=6.0
+link=100.0
+makeup=0.0
+mix=100.0
+ratio=2.0
+release=150.0
+schpf=0.0
+stereo=0.0
+threshold=-18.0

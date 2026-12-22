@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+colour0,44100,264.4,1.166
+colour0,48000,302.0,1.450
+colour0,96000,268.6,2.579
+colour0,192000,259.4,4.981
+colour100,44100,571.8,2.521
+colour100,48000,566.5,2.719
+colour100,96000,537.7,5.162
+colour100,192000,844.7,16.218

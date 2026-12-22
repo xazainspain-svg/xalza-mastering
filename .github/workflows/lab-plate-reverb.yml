@@ -1,0 +1,75 @@
+name: lab-plate-reverb
+
+# XAZAINSPAIN DSP LAB: XazaDSP Core tests + XAZA Plate Reverb (tests, VST3/AU build, pluginval) on Windows and macOS.
+on:
+  push:
+    branches: [main]
+    paths: ['XAZAINSPAIN_DSP_LAB/00_CORE/**', 'XAZAINSPAIN_DSP_LAB/09_VOCAL/XAZA_070_PlateReverb/**', '.github/workflows/lab-plate-reverb.yml']
+  pull_request:
+    paths: ['XAZAINSPAIN_DSP_LAB/00_CORE/**', 'XAZAINSPAIN_DSP_LAB/09_VOCAL/XAZA_070_PlateReverb/**', '.github/workflows/lab-plate-reverb.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: lab-platereverb-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+          - os: macos-latest
+            name: macos
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: XazaDSP Core tests
+        run: |
+          cmake -S XAZAINSPAIN_DSP_LAB/00_CORE -B build-core -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-core --config Release --parallel 4
+          ctest --test-dir build-core -C Release --output-on-failure
+
+      - name: Configure Plate Reverb
+        run: |
+          EXTRA=""
+          if [ "${{ matrix.name }}" = "macos" ]; then
+            EXTRA='-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0'
+          fi
+          cmake -S XAZAINSPAIN_DSP_LAB/09_VOCAL/XAZA_070_PlateReverb -B build-tc -DCMAKE_BUILD_TYPE=Release $EXTRA
+
+      - name: Build
+        run: cmake --build build-tc --config Release --parallel 4
+
+      - name: Engine tests
+        run: ctest --test-dir build-tc -C Release --output-on-failure
+
+      - name: pluginval (strictness 10)
+        run: |
+          VST3=$(find build-tc -name "XAZA Plate Reverb.vst3" -maxdepth 5 -type d | head -1)
+          echo "VST3: $VST3"
+          if [ "${{ matrix.name }}" = "macos" ]; then
+            curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+            unzip -q pv.zip; PV=pluginval.app/Contents/MacOS/pluginval
+          else
+            curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+            7z x -y pv.zip > /dev/null; PV=./pluginval.exe
+          fi
+          "$PV" --strictness-level 10 --skip-gui-tests --validate "$VST3"
+          mkdir -p dist && cp -R "$VST3" dist/
+          if [ "${{ matrix.name }}" = "macos" ]; then
+            AU=$(find build-tc -name "XAZA Plate Reverb.component" -maxdepth 5 -type d | head -1)
+            [ -n "$AU" ] && cp -R "$AU" dist/ || true
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XAZA_070_PlateReverb-${{ matrix.name }}
+          path: dist/

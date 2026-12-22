@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+two_stages,44100,147.1,0.649
+two_stages,48000,146.1,0.701
+two_stages,96000,144.4,1.386
+two_stages,192000,151.6,2.910
+automated,44100,150.3,0.663
+automated,48000,152.7,0.733
+automated,96000,153.0,1.469
+automated,192000,154.1,2.959

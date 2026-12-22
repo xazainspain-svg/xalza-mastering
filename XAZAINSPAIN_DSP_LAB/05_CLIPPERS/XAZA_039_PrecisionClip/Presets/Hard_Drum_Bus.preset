@@ -1,0 +1,12 @@
+# XAZAINSPAIN preset
+format=1
+name=Hard Drum Bus
+# plugin: XAZA Precision Clip (parameter IDs of the APVTS layout)
+asym=0.0
+ceiling=-0.5
+curve=0.0
+input=8.0
+knee=0.0
+mix=100.0
+os=3.0
+output=0.0
