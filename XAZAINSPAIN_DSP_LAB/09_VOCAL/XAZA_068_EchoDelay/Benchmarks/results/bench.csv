@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+clean,44100,213.5,0.942
+tape,44100,300.6,1.325
+clean,48000,182.7,0.877
+tape,48000,224.2,1.076
+clean,96000,162.5,1.560
+tape,96000,265.6,2.550
+clean,192000,213.5,4.100
+tape,192000,299.6,5.753

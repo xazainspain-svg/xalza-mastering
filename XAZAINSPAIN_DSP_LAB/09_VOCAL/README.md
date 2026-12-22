@@ -6,3 +6,4 @@
 - `XAZA_065_AudioRepair/` — XAZA Audio Repair 1.0.0.
 - `XAZA_066_ClassicReverb/` — XAZA Classic Reverb 1.0.0.
 - `XAZA_067_DenseReverb/` — XAZA Dense Reverb 1.0.0.
+- `XAZA_068_EchoDelay/` — XAZA Echo Delay 1.0.0.
