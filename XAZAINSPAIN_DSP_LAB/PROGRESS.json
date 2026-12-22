@@ -644,11 +644,20 @@
     },
     {
       "id": "072",
-      "name": "Compresor / puerta / nivelador de voz (catálogo 072)",
+      "name": "XAZA Vocal Leveler",
+      "path": "09_VOCAL/XAZA_072_VocalLeveler",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "073",
+      "name": "Delay modulado de estilo analógico (catálogo 073)",
       "path": "09_VOCAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "12 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "11 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
