@@ -536,11 +536,20 @@
     },
     {
       "id": "060",
-      "name": "Análisis/calibración (catálogo 060)",
-      "path": "08_ANALYSIS",
+      "name": "XAZA Monitor Calibrator",
+      "path": "08_ANALYSIS/XAZA_060_MonitorCalibrator",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10: 11 of 15 runs passing (4 crashes inside pluginval's Linux run loop on parallel cold open, K-030)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "061",
+      "name": "Corrección de afinación (catálogo 061)",
+      "path": "09_VOCAL_FX",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "24 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "23 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }

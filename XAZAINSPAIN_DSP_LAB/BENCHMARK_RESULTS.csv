@@ -282,3 +282,5 @@ module,version,metric,condition,value,unit,source,machine
 051 Finish Limiter,1.0.0,cpu,48000 Hz stereo,0.816,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
 052 Mode Limiter,1.0.0,truepeak,fs/4 sine 45 deg +12 into -1 ISP off/on (8x),+2.10/-0.91,dBTP,Tests/EngineTests.cpp,Linux
 052 Mode Limiter,1.0.0,cpu,48000 Hz stereo,1.891,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+060 Monitor Calibrator,1.0.0,flatness,synthetic room +8@80 -5@3k corrected 40 Hz-16 kHz min/lin,0.04/0.10,dB,Tests/EngineTests.cpp,Linux
+060 Monitor Calibrator,1.0.0,cpu,48000 Hz stereo minimum phase,0.767,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
