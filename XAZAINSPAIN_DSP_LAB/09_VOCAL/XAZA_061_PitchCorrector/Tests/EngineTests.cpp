@@ -439,3 +439,44 @@ TEST_CASE ("key detection")
     std::printf ("key detection: %d of 24 keys\n", right);
     CHECK (right == 24);
 }
+
+TEST_CASE ("harmony voices sing the notes of the scale, start and stop without touching the lead")
+{
+    Voice v (sr);
+    std::vector<float> x ((size_t) (2.0 * sr));
+    for (auto& s : x) s = 0.3f * v.next (440.0 * std::exp2 (30.0 / 1200.0));      // A4 +30 ct
+    auto render = [&] (int interval, int stopAt)
+    {
+        tn::TuneEngine e;
+        e.settings.key = 0; e.settings.scale = 1; e.settings.retuneMs = 0;
+        e.prepare (sr, 2);
+        std::vector<float> l = x, r = x;
+        for (size_t i = 0; i < x.size(); i += 480)
+        {
+            e.settings.harmony[0] = { (int) i < stopAt ? interval : 0, 1.0f, -1.0f };
+            float* p[2] = { l.data() + i, r.data() + i };
+            e.process (p, 2, 480, 1.0f, 1.0f);
+        }
+        return std::pair { l, r };
+    };
+    const auto lead = render (0, 1 << 30);
+    const int start = (int) (1.0 * sr);
+    const struct { int interval; double midi; } cases[] = { { 1, 69 }, { 2, 72 }, { 3, 74 }, { 4, 76 }, { 5, 81 }, { 6, 65 }, { 7, 64 }, { 8, 60 }, { 9, 57 } };
+    for (const auto& c : cases)
+    {
+        const auto y = render (c.interval, 1 << 30);
+        std::vector<float> h (x.size());
+        double other = 0;
+        for (size_t i = 0; i < h.size(); ++i) { h[i] = y.first[i] - lead.first[i]; other = std::max (other, (double) std::abs (y.second[i] - lead.second[i])); }
+        const double hz = measureHz (h, start, 4096, sr), want = 440.0 * std::exp2 ((c.midi - 69) / 12);
+        const double level = 20 * std::log10 (rms (h, start, 24000) / rms (lead.first, start, 24000));
+        std::printf ("harmony %-12s A4 in C major -> %.2f Hz (%.2f, %+.1f ct), level %+.2f dB re lead (hard left: +3 dB)\n",
+                     tn::harmonyIntervals[(size_t) c.interval].name, hz, want, cents (hz, want), level);
+        CHECK (std::abs (cents (hz, want)) < 12.0);       // it drifts a few cents on purpose
+        CHECK (std::abs (level - 3.01) < 1.0);
+        CHECK (other < 1.0e-6);                            // panned hard left: nothing on the right
+    }
+    const auto y = render (2, (int) (1.0 * sr));
+    double tail = 0; for (size_t i = (size_t) (1.2 * sr); i < x.size(); ++i) tail = std::max (tail, (double) std::abs (y.first[i] - lead.first[i]));
+    CHECK (tail == 0.0);                                   // switched off: the lead alone again, bit for bit
+}

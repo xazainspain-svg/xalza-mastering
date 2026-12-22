@@ -47,7 +47,7 @@ public:
     void resized() override;
 
 private:
-    enum Page { vibratoPage, voicePage, setupPage, numPages };
+    enum Page { harmonyPage, vibratoPage, voicePage, setupPage, numPages };
 
     void timerCallback() override;
     struct Knob
@@ -82,13 +82,16 @@ private:
     NoteWheel wheel { proc };
     Knob retune, humanize, flex, tracking, a4, natVib, vibRate, vibDepth, vibDelay, vibOnset, transpose, fine, formant, throat, mix, output;
     Choice inputType, key, scale, midiMode, vibShape;
+    struct HarmonyRow { Choice interval; Knob level, pan; };
+    std::array<HarmonyRow, xaza::ptc::maxHarmonies> harmony;
+    juce::Label harmonyHint;
     Toggle hard, formantLock, live;
     juce::TextButton useKey;
     std::array<juce::TextButton, numPages> tabs;
     juce::ComboBox presets;
     juce::Label latency;
     juce::Rectangle<int> songArea, tuneArea, pageArea, outArea;
-    int page = vibratoPage;
+    int page = harmonyPage;
 
     static constexpr int designW = 1240, designH = 720;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PitchCorrectorEditor)

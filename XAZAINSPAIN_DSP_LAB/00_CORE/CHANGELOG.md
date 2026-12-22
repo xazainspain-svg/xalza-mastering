@@ -1,5 +1,8 @@
 # CHANGELOG — XazaDSP Core
 
+## 1.3.0 — 2026-12-22
+- `VoiceTuning.h` (`xaza::voice`): motor de tono de voz de 061 y 062 (detector, tonalidad, control, afinado, armonías). No se incluye desde `XazaDSP.h`.
+
 ## 1.2.0 — 2026-12-21
 - `MultibandSplitter::setCrossover()`: mueve un cruce sin reiniciar el estado (automatización suavizada), usado por 031.
 

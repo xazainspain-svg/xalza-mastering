@@ -1,4 +1,12 @@
 # Changelog
+## 2.0.0 — 2026-12-22
+- Detector y segmentación nuevos (motor común con 061): sin saltos de octava ni notas partidas por el vibrato.
+- **FIX TAKE**: afina la toma entera en un clic (busca la tonalidad si la escala es Chromatic). **CHECK NEXT**: salta de una nota dudosa a la siguiente.
+- **MIDI**: arrastrar la melodía a una pista del host, o guardarla como archivo.
+- Key y Scale, Vibrato, cortar y unir notas, deshacer y rehacer, menú con el botón derecho.
+- Grabar otra vez una parte sustituye solo esa parte. Parámetros con los mismos identificadores; se añaden `key`, `scale` y `vibrato`.
+- El sonido y las notas detectadas cambian respecto a 1.2.0.
+
 ## 1.2.0 — 2026-12-22
 - Visualizador propio con el audio en directo (`GUI/Visualizer.h`): «YOUR VOICE WRITTEN ON THE STAVE; THE HARMONY FOLLOWS IN COLOUR».
 - Ventana algo mayor para hacerle sitio. Sonido, parámetros y presets sin cambios.

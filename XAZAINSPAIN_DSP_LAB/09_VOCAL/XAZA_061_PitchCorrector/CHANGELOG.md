@@ -1,4 +1,9 @@
 # Changelog
+## 2.1.0 — 2026-12-22
+- Nuevo: dos voces de armonía que se mueven con la melodía dentro de la tonalidad (doble, 3.ª, 4.ª, 5.ª, 6.ª, octava), con nivel y panorama; página HARMONY y 6 presets.
+- El motor pasa a `00_CORE/include/xazadsp/VoiceTuning.h`, compartido con 062.
+- Con las armonías en Off solo cambia que una voz ya afinada sale idéntica a la entrada (antes −110 dB). Identificadores de parámetros sin cambios; se añaden `h1*` y `h2*`.
+
 ## 2.0.0 — 2026-12-22
 - Detector nuevo: corregidos los saltos de octava (hasta el 11 % de los marcos en 1.1.0).
 - Afinado sin pérdida de agudos ni de nivel; transposición con nivel constante.

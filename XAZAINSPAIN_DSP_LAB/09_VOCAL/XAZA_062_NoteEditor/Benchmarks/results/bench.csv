@@ -1,5 +1,5 @@
 config,sample_rate,ns_per_stereo_frame,percent_of_one_core
-playback_edited,44100,351.6,1.551
-playback_edited,48000,402.7,1.933
-playback_edited,96000,298.7,2.868
-playback_edited,192000,357.9,6.871
+playback_edited,44100,344.4,1.519
+playback_edited,48000,358.0,1.719
+playback_edited,96000,294.0,2.823
+playback_edited,192000,325.9,6.258

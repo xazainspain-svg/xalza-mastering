@@ -11,7 +11,7 @@ static std::vector<float> track (const std::vector<float>& x, double fs, int hop
 {
     PitchDetector d; d.prepare (fs); d.setRange (80, 1000); d.setTracking (0.5f);
     std::vector<float> out; float last = kNoPitch; int k = 0;
-    for (float v : x) { if (d.push (v)) last = d.voiced ? hzToMidi (d.hz, 440.0f) : kNoPitch; if (++k % hop == 0) out.push_back (last); }
+    for (float v : x) { if (d.push (v)) last = d.estimate.voiced ? hzToMidi (d.estimate.hz, 440.0f) : kNoPitch; if (++k % hop == 0) out.push_back (last); }
     return out;
 }
 
@@ -30,12 +30,12 @@ int main()
         double v = 0; for (int h = 1; h <= 12; ++h) v += std::sin (detail::twoPi * h * ph) / (h * h);
         x[(size_t) i] = (float) (0.3 * v);
     }
-    TuneEngine e; e.settings.mode = 1; e.prepare (fs, 1);
+    TakeEngine e; e.prepare (fs, 1);
     auto run = [&] { auto y = x; for (int i = 0; i < n; i += 480) { e.setHostPosition (true, i / fs); float* p = y.data() + i; e.process (&p, 1, std::min (480, n - i), 1.0f, 1.0f); } return y; };
-    e.settings.capture = true; run();
+    e.capture = true; run();
     auto notes = segmentNotes (e.graph);
     if (notes.size() > 1) notes[1].shift = std::round (notes[1].center) + 2.0f - notes[1].center;
-    e.settings.capture = false; applyEdits (e.graph, notes, { 1.0f, 1.0f }); e.reset();
+    e.capture = false; applyEdits (e.graph, notes, { 1.0f, 1.0f }); e.reset();
     auto y = run();
     y.erase (y.begin(), y.begin() + e.getLatency()); y.resize ((size_t) n, 0.0f);
     const int hop = 480;

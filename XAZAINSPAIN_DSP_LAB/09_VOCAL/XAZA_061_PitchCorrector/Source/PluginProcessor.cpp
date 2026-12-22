@@ -53,6 +53,18 @@ AudioProcessorValueTreeState::ParameterLayout PitchCorrectorProcessor::createLay
     for (int i = 0; i < 12; ++i) l.add (flag ("n" + String (i), "Note " + noteNames()[i], true));
     l.add (std::make_unique<AudioParameterBool> (ParameterID { "live", 2 }, "Live Mode", false));
     l.add (flag ("bypass", "Bypass", false));
+    StringArray intervals;
+    for (const auto& h : tn::harmonyIntervals) intervals.add (h.name);
+    for (int k = 1; k <= tn::maxHarmonies; ++k)
+    {
+        const String id = "h" + String (k), name = "Harmony " + String (k);
+        const float side = k == 1 ? -60.0f : 60.0f;
+        l.add (std::make_unique<AudioParameterChoice> (ParameterID { id + "Interval", 3 }, name + " Interval", intervals, 0));
+        l.add (std::make_unique<AudioParameterFloat> (ParameterID { id + "Level", 3 }, name + " Level", NormalisableRange<float> (-30.0f, 6.0f, 0.1f), -6.0f,
+                   AudioParameterFloatAttributes().withLabel ("dB").withStringFromValueFunction ([] (float v, int) { return String (v, 1) + " dB"; })));
+        l.add (std::make_unique<AudioParameterFloat> (ParameterID { id + "Pan", 3 }, name + " Pan", NormalisableRange<float> (-100.0f, 100.0f, 1.0f), side,
+                   AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { const int p = roundToInt (v); return p == 0 ? String ("C") : String (std::abs (p)) + (p < 0 ? " L" : " R"); })));
+    }
     return l;
 }
 
@@ -62,6 +74,9 @@ PitchCorrectorProcessor::PitchCorrectorProcessor()
       state (*this, nullptr, "XazaPitchCorrector", createLayout())
 {
     bypassParam = dynamic_cast<AudioParameterBool*> (state.getParameter ("bypass"));
+    for (int k = 0; k < tn::maxHarmonies; ++k)
+        for (int j = 0; j < 3; ++j)
+            harmonyParams[(size_t) k][(size_t) j] = state.getRawParameterValue ("h" + String (k + 1) + (j == 0 ? "Interval" : j == 1 ? "Level" : "Pan"));
     for (int i = 0; i < 12; ++i) noteParams[(size_t) i] = state.getRawParameterValue ("n" + String (i));
 }
 
@@ -97,6 +112,8 @@ void PitchCorrectorProcessor::readSettings()
     for (int i = 0; i < 12; ++i)
         if (noteParams[(size_t) i]->load() > 0.5f) mask |= (uint16_t) (1u << i);
     s.customMask = mask;
+    for (size_t k = 0; k < s.harmony.size(); ++k)
+        s.harmony[k] = { (int) harmonyParams[k][0]->load(), xaza::dsp::dbToGain (harmonyParams[k][1]->load()), harmonyParams[k][2]->load() * 0.01f };
 }
 
 void PitchCorrectorProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
@@ -193,6 +210,18 @@ const std::vector<PitchCorrectorProcessor::FactoryPreset>& PitchCorrectorProcess
         for (const auto& p : list)
             v.push_back ({ p.name, { { "retune", p.re }, { "humanize", p.hu }, { "flex", p.fl }, { "hard", p.ha },
                                      { "natVib", p.nv }, { "vibDepth", p.vd }, { "transpose", 0.0f }, { "formant", 0.0f }, { "mix", 100.0f } } });
+        // harmony: interval, level, pan of each voice. The other presets leave the harmony as it is.
+        auto harmony = [&v] (const char* name, float i1, float l1, float p1, float i2, float l2, float p2)
+        {
+            v.push_back ({ name, { { "retune", 20.0f }, { "humanize", 40.0f }, { "flex", 0.0f }, { "hard", 0.0f }, { "natVib", 100.0f }, { "vibDepth", 0.0f }, { "transpose", 0.0f }, { "formant", 0.0f }, { "mix", 100.0f },
+                                   { "h1Interval", i1 }, { "h1Level", l1 }, { "h1Pan", p1 }, { "h2Interval", i2 }, { "h2Level", l2 }, { "h2Pan", p2 } } });
+        };
+        harmony ("Harmony: Third Above", 2, -6, -60, 0, -6, 60);
+        harmony ("Harmony: Full Chord",  2, -7, -60, 4, -9, 60);
+        harmony ("Harmony: Low Thirds",  6, -6, -60, 0, -6, 60);
+        harmony ("Harmony: Octaves",     9, -8, 0, 5, -14, 0);
+        harmony ("Wide Double",          1, -5, -90, 1, -5, 90);
+        harmony ("Harmony Off",          0, -6, -60, 0, -6, 60);
         return v;
     }();
     return presets;

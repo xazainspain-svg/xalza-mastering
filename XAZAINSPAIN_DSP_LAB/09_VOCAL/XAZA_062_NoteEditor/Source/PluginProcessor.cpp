@@ -19,6 +19,13 @@ AudioProcessorValueTreeState::ParameterLayout NoteEditorProcessor::createLayout(
     l.add (std::make_unique<AudioParameterBool> (ParameterID { "record", 1 }, "Record", false));
     l.add (num ("centre", "Pitch Centre", NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f, "%", 0));
     l.add (num ("drift", "Pitch Drift", NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f, "%", 0));
+    auto newChoice = [&l] (const String& id, const String& name, const StringArray& items) { l.add (std::make_unique<AudioParameterChoice> (ParameterID { id, 2 }, name, items, 0)); };
+    StringArray scales;
+    for (int i = 0; i < tn::customScale; ++i) scales.add (tn::scaleNames()[(size_t) i]);
+    newChoice ("key", "Key", { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" });
+    newChoice ("scale", "Scale", scales);
+    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "vibrato", 2 }, "Vibrato", NormalisableRange<float> (0.0f, 200.0f, 0.1f), 100.0f,
+               AudioParameterFloatAttributes().withLabel ("%").withStringFromValueFunction ([] (float v, int) { return String (v, 0) + " %"; })));
     l.add (num ("formant", "Formant", NormalisableRange<float> (-12.0f, 12.0f, 0.01f), 0.0f, "st", 1));
     l.add (num ("throat", "Throat", NormalisableRange<float> (50.0f, 180.0f, 0.1f), 100.0f, "%", 0));
     l.add (std::make_unique<AudioParameterBool> (ParameterID { "formantPreserve", 1 }, "Formant Lock", true));
@@ -34,7 +41,6 @@ NoteEditorProcessor::NoteEditorProcessor()
       state (*this, nullptr, "XazaNoteEditor", createLayout())
 {
     bypassParam = dynamic_cast<AudioParameterBool*> (state.getParameter ("bypass"));
-    engine.settings.mode = 1;
     startTimerHz (10);
 }
 
@@ -49,7 +55,89 @@ bool NoteEditorProcessor::isBusesLayoutSupported (const BusesLayout& layouts) co
 
 tn::Macros NoteEditorProcessor::macros() const
 {
-    return { state.getRawParameterValue ("centre")->load() * 0.01f, state.getRawParameterValue ("drift")->load() * 0.01f };
+    auto v = [this] (const char* id) { return state.getRawParameterValue (id)->load(); };
+    return { v ("centre") * 0.01f, v ("drift") * 0.01f, v ("vibrato") * 0.01f, tn::scaleMaskAbsolute ((int) v ("scale"), (int) v ("key"), 0x0fff) };
+}
+
+void NoteEditorProcessor::setParam (const String& id, float value)
+{
+    if (auto* p = state.getParameter (id)) { p->beginChangeGesture(); p->setValueNotifyingHost (p->convertTo0to1 (value)); p->endChangeGesture(); }
+}
+
+namespace { const char* const macroIds[4] { "centre", "drift", "key", "scale" }; }
+
+NoteEditorProcessor::Snapshot NoteEditorProcessor::snapshot (bool withMacros) const
+{
+    Snapshot s { notes, withMacros, {} };
+    for (size_t i = 0; i < s.macros.size(); ++i) s.macros[i] = state.getRawParameterValue (macroIds[i])->load();
+    return s;
+}
+
+void NoteEditorProcessor::beginEdit (bool withMacros)
+{
+    undoStack.push_back (snapshot (withMacros));
+    if (undoStack.size() > 100) undoStack.erase (undoStack.begin());
+    redoStack.clear();
+}
+
+void NoteEditorProcessor::swapHistory (std::vector<Snapshot>& from, std::vector<Snapshot>& to)
+{
+    if (from.empty() || isRecording()) return;
+    const auto s = from.back();
+    from.pop_back();
+    to.push_back (snapshot (s.withMacros));
+    notes = s.notes;
+    if (s.withMacros) for (size_t i = 0; i < s.macros.size(); ++i) setParam (macroIds[i], s.macros[i]);
+    dirty = true;
+}
+
+void NoteEditorProcessor::fixTake()
+{
+    if (notes.empty()) return;
+    beginEdit (true);
+    if (const auto k = tn::estimateKey (notes); k.key >= 0 && macros().scale == 0x0fff)
+    {
+        setParam ("key", (float) k.key);
+        setParam ("scale", (float) k.scale);
+    }
+    setParam ("centre", 100.0f);
+    setParam ("drift", 40.0f);
+    for (auto& n : notes) n.ok = false;
+    dirty = true;
+}
+
+int NoteEditorProcessor::notesToCheck() const
+{
+    const auto m = macros();
+    return (int) std::count_if (notes.begin(), notes.end(), [&m] (const tn::Note& n) { return tn::needsCheck (n, m); });
+}
+
+bool NoteEditorProcessor::writeMidi (const File& file) const
+{
+    if (notes.empty()) return false;
+    constexpr int ticks = 960;
+    const double tempo = jlimit (20.0, 999.0, bpm.load()), perSecond = tempo / 60.0;
+    const double bar = jmax (1, beatsPerBar.load());
+    const auto beatOf = [&] (int frame) { return beatAtZero.load() + perSecond * frame / tn::GraphTrack::framesPerSecond; };
+    const double origin = std::floor (beatOf (notes.front().start) / bar) * bar;
+    const auto m = macros();
+    MidiMessageSequence seq;
+    seq.addEvent (MidiMessage::tempoMetaEvent (roundToInt (60.0e6 / tempo)));
+    seq.addEvent (MidiMessage::textMetaEvent (3, "XAZA Note Editor"));
+    for (const auto& n : notes)
+    {
+        const int pitch = jlimit (0, 127, roundToInt (tn::nearestInScale (tn::finalCenter (n, m), n.isMoved() ? (uint16_t) 0x0fff : m.scale)));
+        const double on = std::round ((beatOf (n.start) - origin) * ticks), off = std::round ((beatOf (n.end) - origin) * ticks);
+        seq.addEvent (MidiMessage::noteOn (1, pitch, (uint8) 100), on);
+        seq.addEvent (MidiMessage::noteOff (1, pitch), jmax (on + 1.0, off));
+    }
+    seq.updateMatchedPairs();
+    MidiFile mf;
+    mf.setTicksPerQuarterNote (ticks);
+    mf.addTrack (seq);
+    file.deleteFile();
+    FileOutputStream os (file);
+    return os.openedOk() && mf.writeTo (os);
 }
 
 void NoteEditorProcessor::redetect()
@@ -64,17 +152,27 @@ void NoteEditorProcessor::clearTake()
 {
     engine.graph.clearAll();
     notes.clear();
+    beforeRecording.clear(); undoStack.clear(); redoStack.clear();   // the edits belong to the take
     dirty = true;
 }
 
 void NoteEditorProcessor::timerCallback()
 {
     const bool rec = isRecording();
-    if (rec && ++ticksSinceSegment >= 5) { ticksSinceSegment = 0; redetect(); }   // live view while recording
-    if (wasRecording && ! rec) redetect();                                         // take finished
+    if (rec && ! wasRecording) { beforeRecording = notes; undoStack.clear(); redoStack.clear(); }
+    if ((rec && ++ticksSinceSegment >= 5) || (wasRecording && ! rec))              // live view while recording, and once at the end
+    {
+        ticksSinceSegment = 0;
+        if (engine.lastCaptured >= engine.firstCaptured)
+        {
+            notes = tn::replaceRange (beforeRecording, tn::segmentNotes (engine.graph), engine.firstCaptured, engine.lastCaptured);
+            dirty = true;
+        }
+    }
     wasRecording = rec;
     const auto m = macros();
-    if (dirty || ! exactlyEqual (m.centre, lastMacros.centre) || ! exactlyEqual (m.drift, lastMacros.drift))
+    if (dirty || ! exactlyEqual (m.centre, lastMacros.centre) || ! exactlyEqual (m.drift, lastMacros.drift)
+        || ! exactlyEqual (m.vibrato, lastMacros.vibrato) || m.scale != lastMacros.scale)
     {
         if (! rec) tn::applyEdits (engine.graph, notes, m);
         lastMacros = m;
@@ -84,7 +182,7 @@ void NoteEditorProcessor::timerCallback()
 
 void NoteEditorProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    engine.settings.inputType = (int) state.getRawParameterValue ("inputType")->load();
+    engine.tune.settings.inputType = (int) state.getRawParameterValue ("inputType")->load();
     engine.prepare (sampleRate, jmax (1, getTotalNumOutputChannels()));
     currentLatency = engine.getLatency();
     setLatencySamples (currentLatency);
@@ -111,6 +209,9 @@ void NoteEditorProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
             isPlaying = pos->getIsPlaying();
             if (auto t = pos->getTimeInSeconds()) secs = *t;
             else if (auto s = pos->getTimeInSamples()) secs = (double) *s / getSampleRate();
+            if (auto b = pos->getBpm()) bpm = *b;
+            if (auto q = pos->getPpqPosition()) beatAtZero = *q - secs * bpm.load() / 60.0;
+            if (auto ts = pos->getTimeSignature()) beatsPerBar = jmax (1, ts->numerator * 4 / jmax (1, ts->denominator));
         }
     playing = isPlaying; playhead = secs;
     engine.setHostPosition (isPlaying, secs);
@@ -130,9 +231,12 @@ void NoteEditorProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
     }
 
     auto v = [this] (const char* id) { return state.getRawParameterValue (id)->load(); };
-    auto& s = engine.settings;
-    s.mode = 1; s.inputType = (int) v ("inputType"); s.capture = v ("record") > 0.5f;
-    s.formantSemis = v ("formant"); s.throat = v ("throat") * 0.01f; s.formantPreserve = v ("formantPreserve") > 0.5f;
+    auto& s = engine.tune.settings;
+    const bool recording = v ("record") > 0.5f;
+    if (recording && ! engine.capture) engine.startCapture();
+    engine.capture = recording;
+    s.inputType = (int) v ("inputType");
+    s.formantSemis = engine.capture ? 0.0f : v ("formant"); s.throat = engine.capture ? 1.0f : v ("throat") * 0.01f; s.formantPreserve = v ("formantPreserve") > 0.5f;
     mixSmooth.setTarget (v ("mix") * 0.01);
     const float m0 = (float) mixSmooth.getCurrent();
     for (int i = 0; i < n; ++i) mixSmooth.next();
@@ -144,7 +248,6 @@ void NoteEditorProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
         bypassDelay.setDelay (currentLatency);
         setLatencySamples (currentLatency);
     }
-    { int s1, n1, s2, n2; engine.fifo.prepareToRead (tn::TuneEngine::fifoSize, s1, n1, s2, n2); engine.fifo.finishedRead (n1 + n2); }   // display frames unused here
     outGain.setTarget (xaza::dsp::dbToGain (v ("output")));
     for (int i = 0; i < n; ++i)
     {
@@ -210,6 +313,7 @@ void NoteEditorProcessor::getStateInformation (MemoryBlock& destData)
             auto* e = ns->createNewChildElement ("N");
             e->setAttribute ("start", n.start); e->setAttribute ("end", n.end);
             e->setAttribute ("center", (double) n.center); e->setAttribute ("shift", (double) n.shift); e->setAttribute ("drift", (double) n.drift);
+            if (n.ok) e->setAttribute ("ok", 1);
         }
         copyXmlToBinary (*xml, destData);
     }
@@ -230,11 +334,11 @@ void NoteEditorProcessor::setStateInformation (const void* data, int sizeInBytes
         {
             for (auto* e : ns->getChildIterator())
                 saved.push_back ({ e->getIntAttribute ("start"), e->getIntAttribute ("end"), (float) e->getDoubleAttribute ("center"),
-                                   (float) e->getDoubleAttribute ("shift"), (float) e->getDoubleAttribute ("drift", -1.0) });
+                                   (float) e->getDoubleAttribute ("shift"), (float) e->getDoubleAttribute ("drift", -1.0), false, e->getIntAttribute ("ok") != 0 });
             xml->removeChildElement (ns, true);
         }
-        notes = tn::segmentNotes (engine.graph);
-        tn::carryEdits (saved, notes);
+        notes = saved.empty() ? tn::segmentNotes (engine.graph) : saved;   // the cuts are the user's too
+        undoStack.clear(); redoStack.clear();
         dirty = true;
         timerCallback();
         if (xml->hasTagName (state.state.getType()))

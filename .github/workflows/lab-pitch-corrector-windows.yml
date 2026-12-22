@@ -1,10 +1,10 @@
 name: lab-pitch-corrector-windows
 
-# Quick Windows build of XAZA Pitch Corrector alone: tests, pluginval, installer, private pre-release.
+# Quick Windows build of the two tuning plug-ins (061 Pitch Corrector, 062 Note Editor): tests, pluginval, installer, private pre-release.
 on:
   push:
     branches: [claude/project-thread-ya27jr]
-    paths: ['XAZAINSPAIN_DSP_LAB/09_VOCAL/XAZA_061_PitchCorrector/**', 'XAZAINSPAIN_DSP_LAB/14_BUILD_SYSTEM/windows/pitch_corrector.iss', '.github/workflows/lab-pitch-corrector-windows.yml']
+    paths: ['XAZAINSPAIN_DSP_LAB/09_VOCAL/XAZA_061_PitchCorrector/**', 'XAZAINSPAIN_DSP_LAB/09_VOCAL/XAZA_062_NoteEditor/**', 'XAZAINSPAIN_DSP_LAB/00_CORE/include/xazadsp/VoiceTuning.h', 'XAZAINSPAIN_DSP_LAB/14_BUILD_SYSTEM/windows/pitch_corrector.iss', '.github/workflows/lab-pitch-corrector-windows.yml']
   workflow_dispatch:
 
 concurrency:
@@ -17,7 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash
@@ -27,18 +27,26 @@ jobs:
         run: |
           cmake -S XAZAINSPAIN_DSP_LAB/09_VOCAL/XAZA_061_PitchCorrector -B build-ptc
           cmake --build build-ptc --config Release --parallel 4
+          cmake -S XAZAINSPAIN_DSP_LAB/09_VOCAL/XAZA_062_NoteEditor -B build-ned
+          cmake --build build-ned --config Release --parallel 4
       - name: Engine tests
-        run: ctest --test-dir build-ptc -C Release --output-on-failure
+        run: |
+          ctest --test-dir build-ptc -C Release --output-on-failure
+          ctest --test-dir build-ned -C Release --output-on-failure
       - name: pluginval (strictness 10)
         run: |
-          VST3=$(find build-ptc -name "XAZA Pitch Corrector.vst3" -maxdepth 5 -type d | head -1)
-          mkdir -p dist && cp -R "$VST3" dist/
           curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
           7z x -y pv.zip > /dev/null
-          ./pluginval.exe --strictness-level 10 --skip-gui-tests --validate "$VST3"
+          mkdir -p dist
+          for p in "build-ptc/XAZA Pitch Corrector" "build-ned/XAZA Note Editor"; do
+            VST3=$(find "${p%%/*}" -name "${p#*/}.vst3" -maxdepth 5 -type d | head -1)
+            cp -R "$VST3" dist/
+            ./pluginval.exe --strictness-level 10 --skip-gui-tests --validate "$VST3"
+          done
       - name: Installer (.exe)
         run: |
-          V=$(sed -n 's/^project(.* VERSION \([0-9.]*\).*/\1/p' XAZAINSPAIN_DSP_LAB/09_VOCAL/XAZA_061_PitchCorrector/CMakeLists.txt)
+          version() { sed -n 's/^project(.* VERSION \([0-9.]*\).*/\1/p' "XAZAINSPAIN_DSP_LAB/09_VOCAL/$1/CMakeLists.txt"; }
+          V="$(version XAZA_061_PitchCorrector)-$(version XAZA_062_NoteEditor)"
           choco install innosetup --no-progress -y > /dev/null
           "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" -DAppVersion="$V" -DStage="$(cd dist && pwd -W)" -DOutDir="$(pwd -W)" XAZAINSPAIN_DSP_LAB/14_BUILD_SYSTEM/windows/pitch_corrector.iss
           echo "V=$V" >> "$GITHUB_ENV"
@@ -47,5 +55,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           SHA=$(git rev-parse --short HEAD)
-          gh release create "pitch-corrector-$V-$SHA" XAZA-Pitch-Corrector-*.exe --repo "${{ github.repository }}" --prerelease \
-            --target "${{ github.sha }}" --title "XAZA Pitch Corrector $V ($SHA, Windows VST3)" --notes "Unsigned test build. Internal testing only."
+          gh release create "tuning-$V-$SHA" XAZA-Tuning-*.exe --repo "${{ github.repository }}" --prerelease \
+            --target "${{ github.sha }}" --title "XAZA Pitch Corrector + Note Editor $V ($SHA, Windows VST3)" --notes "Unsigned test build. Internal testing only."
