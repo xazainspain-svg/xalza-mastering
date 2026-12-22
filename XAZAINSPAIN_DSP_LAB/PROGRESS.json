@@ -104,11 +104,20 @@
     },
     {
       "id": "022",
-      "name": "Procesador tonal adaptativo",
+      "name": "XAZA Tonal Balance",
+      "path": "03_SPECTRAL/XAZA_022_TonalBalance",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
+      "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "026",
+      "name": "De-esser",
       "path": "03_SPECTRAL",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "65 catalogue items (see MASTER_PLAN.md)"
+  "not_started": "64 catalogue items (see MASTER_PLAN.md)"
 }

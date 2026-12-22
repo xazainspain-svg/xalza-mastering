@@ -13,7 +13,8 @@
 | 025 XAZA Multiband Comp | 1.0.0 | Implemented, Linux-validated | 9 engine tests pass (flat sum 0.0000 dB, static curve ±0.15 dB, band isolation, M/S), ASan/UBSan clean; pluginval strictness 10 pass |
 | 023 XAZA Transient Shaper | 1.0.0 | Implemented, Linux-validated | 8 engine tests pass (level-independent ±0.0008 dB, steady tone 0.000 dB, bit-exact neutral), ASan/UBSan clean; pluginval strictness 10 pass |
 | 021 XAZA Resonance Suppressor | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (exact latency N, untouched pass-through, 2.5 kHz resonance −11.97 dB with noise ±0.03 dB, M/S routing), ASan/UBSan clean; pluginval strictness 10 pass |
-| 022 Adaptive tonal processor | — | Next | `NEXT_TASK.md` |
+| 022 XAZA Tonal Balance | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (exact latency N, amount 0 exact, white noise +3.01 → +0.11 dB/oct with target 0, limits, gate/hold), ASan/UBSan clean; pluginval strictness 10 pass |
+| 026 De-esser (rest of catalogue) | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms

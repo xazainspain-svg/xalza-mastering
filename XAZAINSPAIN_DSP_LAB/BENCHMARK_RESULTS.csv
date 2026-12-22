@@ -110,3 +110,7 @@ module,version,metric,condition,value,unit,source,machine
 021 Resonance Suppressor,1.0.0,resonance_cut,2.5 kHz tone -20 dBFS over noise depth 12 dB,-11.97,dB,Tests/EngineTests.cpp,Linux
 021 Resonance Suppressor,1.0.0,noise_untouched,tilted noise default settings level change,-0.022,dB,Tests/EngineTests.cpp,Linux
 021 Resonance Suppressor,1.0.0,cpu,48000 Hz stereo detection,1.32,% of one core,Benchmarks/results/reso_bench.csv,Xeon 2.1 GHz container (Linux)
+022 Tonal Balance,1.0.0,latency,impulse delay at 48 kHz,2048,samples,Tests/EngineTests.cpp,Linux
+022 Tonal Balance,1.0.0,tilt_correction,white noise slope 100 Hz-10 kHz with target 0 amount 100%,0.11,dB/oct,Tests/EngineTests.cpp,Linux
+022 Tonal Balance,1.0.0,on_target,largest correction on a signal already on target,0.27,dB,Tests/EngineTests.cpp,Linux
+022 Tonal Balance,1.0.0,cpu,48000 Hz,1.55,% of one core,Benchmarks/results/tonal_bench.csv,Xeon 2.1 GHz container (Linux)

@@ -15,9 +15,9 @@ Regla: no se pasa al siguiente plugin con errores críticos abiertos en el anter
 | 8 | XAZA Mid Side | 055 (+053, 054, 056) | 07_STEREO/XAZA_055_MidSide | **1.0.0 — validado en Linux; falta prueba en DAW** |
 | 9 | XAZA Multiband Comp | 025 (+019) | 02_COMPRESSORS/XAZA_025_MultibandComp | **1.0.0 — validado en Linux; falta prueba en DAW** |
 | 10 | XAZA Resonance Suppressor | 021 (+028) | 03_SPECTRAL/XAZA_021_ResonanceSuppressor | **1.0.0 — validado en Linux; falta prueba en DAW** |
-| 11 | Procesador tonal adaptativo | 022 | 03_SPECTRAL | siguiente (investigación) |
+| 11 | XAZA Tonal Balance | 022 | 03_SPECTRAL/XAZA_022_TonalBalance | **1.0.0 — validado en Linux; falta prueba en DAW** |
 | 12 | XAZA Transient Shaper | 023 | 03_SPECTRAL/XAZA_023_TransientShaper | **1.0.0 — validado en Linux; falta prueba en DAW** (adelantado a 10–11) |
-| 13 | Resto del catálogo (003–009, 012–014, 016–020, 024, 026–027, 029–038, 053–075) | | | pendiente |
+| 13 | Resto del catálogo (003–009, 012–014, 016–020, 024, 026–027, 029–038, 053–075; lista en CATALOGUE.md) | | | siguiente: 026 |
 | 14 | Suite integral de mastering | 076 | 10_MASTERING_SUITE | pendiente |
 
 Proyectos de investigación de alto riesgo (se tratan aparte, sin promesas de equivalencia): 021 Soothe2, 022 Gullfoss, 062 Melodyne, 064 Revoice Pro, 065 iZotope RX.
