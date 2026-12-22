@@ -383,6 +383,24 @@ TEST_CASE ("target does not flicker with vibrato across the midpoint, but follow
     }
 }
 
+TEST_CASE ("classic: the target is the nearest note at every instant")
+{
+    tn::Controller c; c.prepare (0.0025);
+    std::array<bool, 128> held {}; c.held = &held;
+    tn::Settings s; s.classic = s.hardTune = true;
+    int changes = 0; float last = tn::kNoPitch;
+    for (int i = 0; i < 800; ++i)
+    {
+        const auto midi = 60.35f + 0.25f * (float) std::sin (xaza::dsp::twoPi * 5.5 * i * 0.0025);
+        c.update (s, true, tn::midiToHz (midi, 440.0f));
+        CHECK (c.frame.target == (midi > 60.5f ? 61.0f : 60.0f));
+        CHECK (std::abs (c.frame.outMidi - c.frame.target) < 1.0e-3f);
+        if (last != tn::kNoPitch && c.frame.target != last) ++changes;
+        last = c.frame.target;
+    }
+    CHECK (changes == 22);   // 11 cycles, up and down
+}
+
 TEST_CASE ("live mode: latency and correction")
 {
     for (int type = 0; type < 5; ++type)

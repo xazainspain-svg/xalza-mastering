@@ -441,6 +441,7 @@ struct Settings
     float naturalVib = 1.0f, vibRate = 5.5f, vibDepthCents = 0.0f, vibDelayMs = 300.0f, vibOnsetMs = 400.0f,
           vibVariation = 0.0f, vibAmp = 0.0f;
     float transpose = 0.0f, fineCents = 0.0f, formantSemis = 0.0f, throat = 1.0f;
+    bool classic = false;      // always the note nearest to the pitch of this instant: jumps and trills between notes
     bool hardTune = false, formantPreserve = true, liveMode = false;
     std::array<HarmonyVoice, maxHarmonies> harmony {};
 };
@@ -507,7 +508,7 @@ public:
             centre += (shaped - centre) * detail::jmax (dt / 0.18f, dt / (hold + dt));
             const auto keep = s.hardTune ? 0.0f : s.humanize;                 // share of the singer's own movement that stays
             auto desired = target - (shaped + keep * (centre - shaped));
-            if (! s.hardTune && s.flex > 0.0f)
+            if (! s.hardTune && ! s.classic && s.flex > 0.0f)
             {
                 // flex: correct only when the singer is near the note; leave expressive deviations
                 const auto zone = detail::jmap (s.flex, 100.0f, 8.0f);
@@ -573,6 +574,7 @@ private:
     float chooseTarget (const Settings& s, float midi) noexcept
     {
         const auto nearest = nearestNote (s, midi);
+        if (s.classic) return nearest;
         // a consonant in the middle of a note must not make it land on the neighbour
         if (target == kNoPitch && gap < 0.15f && std::abs (resume - midi) < 0.75f && allowed (s, resume)) return resume;
         if (target == kNoPitch || nearest == kNoPitch || nearest == target || ! allowed (s, target)) { beyond = 0.0f; return nearest; }

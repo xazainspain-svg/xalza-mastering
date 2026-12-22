@@ -1,4 +1,7 @@
 # Changelog
+## 2.2.0 — 2026-12-22
+- Nuevo botón **Classic** (parámetro `classic`) y preset Classic Effect: la nota objetivo es siempre la más cercana. Con Classic apagado el sonido no cambia.
+
 ## 2.1.0 — 2026-12-22
 - Nuevo: dos voces de armonía que se mueven con la melodía dentro de la tonalidad (doble, 3.ª, 4.ª, 5.ª, 6.ª, octava), con nivel y panorama; página HARMONY y 6 presets.
 - El motor pasa a `00_CORE/include/xazadsp/VoiceTuning.h`, compartido con 062.

@@ -85,7 +85,7 @@ private:
     struct HarmonyRow { Choice interval; Knob level, pan; };
     std::array<HarmonyRow, xaza::ptc::maxHarmonies> harmony;
     juce::Label harmonyHint;
-    Toggle hard, formantLock, live;
+    Toggle hard, classic, formantLock, live;
     juce::TextButton useKey;
     std::array<juce::TextButton, numPages> tabs;
     juce::ComboBox presets;

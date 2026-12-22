@@ -1,4 +1,4 @@
-# XAZA Pitch Corrector 2.1.0 (catálogo 061)
+# XAZA Pitch Corrector 2.2.0 (catálogo 061)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPn1
 
 Corrección de afinación de voz en tiempo real (escala, tonalidad o notas MIDI). Diseño propio, inspiración solo funcional (catálogo 061): no se copia código, aspecto, marca, nombres de controles exclusivos ni presets de ningún producto. Motor propio sin JUCE, reescrito en la 2.0.
@@ -6,11 +6,11 @@ Corrección de afinación de voz en tiempo real (escala, tonalidad o notas MIDI)
 ## Controles
 - **Song**: Key, Scale (16 escalas + Custom), botón con la tonalidad detectada («Heard …: use it»), Voice (tipo de voz: rango y latencia), MIDI (Off / notas sostenidas / nota exacta).
 - **Círculo cromático**: notas permitidas (clic para activar o quitar), nota objetivo, tono cantado y corregido.
-- **Correction**: Retune 0–400 ms, Humanize (afina el centro de la nota y conserva el vibrato del cantante), Flex, Hard Tune.
+- **Correction**: Retune 0–400 ms, Humanize (afina el centro de la nota y conserva el vibrato del cantante), Flex, Hard Tune y Classic (cambia de nota en el instante en que la voz cruza a la siguiente: más saltos y trinos).
 - **Harmony**: dos coros automáticos hechos con la propia voz (Double, 3rd/4th/5th/Octave above, 3rd/4th/6th/Octave below), siempre en notas de la escala; Level y Pan. Requiere elegir la tonalidad (o Chromatic = intervalo fijo).
 - **Vibrato / Voice / Setup**: vibrato natural y creado; Transpose ±24 st, Fine, Formant, Throat, Formant Lock; Tracking y A4.
 - **Live**: latencia corta para grabar. **Output**: Mix alineado en tiempo, Output. Bypass con latencia compensada.
-- 9 presets de estilo y 6 de armonía; no cambian la tonalidad ni la escala.
+- 10 presets de estilo y 6 de armonía; no cambian la tonalidad ni la escala.
 
 ## Resultados (MEDIDO, Linux x64; detalle en TEST_REPORT.md)
 - Errores de octava del detector en 5 voces: 0,1–11 % de los marcos en 1.1.0, ≤ 0,08 % en 2.0.

@@ -199,6 +199,7 @@ PitchCorrectorEditor::PitchCorrectorEditor (PitchCorrectorProcessor& p) : AudioP
     setupKnob (humanize, "HUMANIZE", "Tunes the centre of each note and keeps the singer's own vibrato and small bends.", "humanize", xazaui::green);
     setupKnob (flex, "FLEX", "Leaves expressive bends that are far from the note alone.", "flex", xazaui::green);
     setupToggle (hard, "HARD TUNE", "Jumps straight to the note, ignoring Retune and Humanize (effect sound).", "hard");
+    setupToggle (classic, "CLASSIC", "Changes note the instant the voice crosses between two notes: more jumps and trills, for the obvious effect. Turn Hard Tune on too. Flex has no effect.", "classic");
 
     setupKnob (natVib, "SINGER'S", "Scales the singer's own vibrato before tuning (0 % removes it, 100 % leaves it).", "natVib", vibColour);
     setupKnob (vibDepth, "ADD DEPTH", "Depth of the added vibrato (0 = none).", "vibDepth", vibColour);
@@ -353,7 +354,9 @@ void PitchCorrectorEditor::resized()
     t.removeFromTop (18);
     place (retune, t.removeFromLeft (200));
     t.removeFromLeft (8);
-    hard.button.setBounds (t.removeFromBottom (44).reduced (6, 2));
+    auto effect = t.removeFromBottom (44);
+    hard.button.setBounds (effect.removeFromLeft (effect.getWidth() / 2).reduced (6, 2));
+    classic.button.setBounds (effect.reduced (6, 2));
     t.removeFromBottom (6);
     place (humanize, t.removeFromLeft (t.getWidth() / 2));
     place (flex, t);

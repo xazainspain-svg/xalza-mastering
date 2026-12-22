@@ -41,7 +41,7 @@ trm4     dev  12.3ct <10ct  57% dHNR -0.93 (p10 -3.7) | 0.2-5k LSD 4.36 5-14k me
 trm12    dev  11.3ct <10ct  62% dHNR -2.53 (p10 -6.3) | 0.2-5k LSD 4.95 5-14k mean -0.03 | level sd 1.84 p1 -7.3 p99 +4.3 vloss 0
 ```
 
-## Tests (Catch2), 2.1.0
+## Tests (Catch2), 2.2.0
 ```
 detector worst error: voice 0.021 ct, sine 0.021 ct
 input +35 ct from A4 -> output +0.08 ct, level -0.01 dB
@@ -76,11 +76,11 @@ harmony 4th below    A4 in C major -> 327.85 Hz (329.63, -9.3 ct), level +3.01 d
 harmony 6th below    A4 in C major -> 260.21 Hz (261.63, -9.4 ct), level +3.01 dB re lead (hard left: +3 dB)
 harmony Octave below A4 in C major -> 218.82 Hz (220.00, -9.3 ct), level +3.02 dB re lead (hard left: +3 dB)
 ===============================================================================
-All tests passed (103 assertions in 14 test cases)
+All tests passed (1704 assertions in 15 test cases)
 ```
 
 ## ASan + UBSan
-14 casos, 103 comprobaciones, sin errores.
+15 casos, 1704 comprobaciones, sin errores.
 
 ## Armonías con la voz real (2.1.0, La mayor, 3.ª + 5.ª arriba a −6 dB)
 Tercera entre 2,5 y 4,5 st el 88 % de los marcos con tono; coros −3,1 dB respecto a la voz; CPU 3,7 % con dos voces (1,3 % sin ellas) @44,1 kHz.
@@ -99,7 +99,7 @@ correct+transpose5,192000,617.0,11.847
 ```
 
 ## pluginval
-VST3 Linux, --strictness-level 10, en serie con interfaz: 3/3 SUCCESS (2.1.0).
+VST3 Linux, --strictness-level 10, en serie con interfaz: 3/3 SUCCESS (2.2.0).
 
 ## Pendiente
 - Prueba en el DAW del usuario (NO VERIFICADO).
