@@ -33,6 +33,7 @@
 | 015 XAZA Precision Comp | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (delayed bit-exact in 6 styles with lookahead 0-10 ms, curves with range and auto gain 0.0000 dB vs formula, lookahead 5 ms starts 240 samples early, SC HPF/LPF and audition (-40.01 dB = filter), release per style equal to formula, link 0/100 %, Mix 0 exact, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
 | Compression family 011-020 | — | Complete | — |
 | 002 XAZA Phase EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (neutral 1.5e-8 in 3 modes, magnitude vs design 0.0000/0.0022/0.0052 dB, linear phase = pure delay, mixed = blend x minimum phase <= 0.003 rad from 200 Hz, pre-echo -3.03/-9.05/-44.61 dB, M/S exact, block-size independent, latency N/2+N/32), ASan/UBSan clean; pluginval strictness 10 pass |
+| 003 XAZA Step EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (bit-exact flat in Linked/Dual/MS, processed curve = design 0.00000 dB, 105 bell steps exact at centre, proportional Q 0.715 vs 1.389 oct at +12 dB, filters -3.01 dB and 12.03 dB/oct, Dual/MS bit-exact on the flat set, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms

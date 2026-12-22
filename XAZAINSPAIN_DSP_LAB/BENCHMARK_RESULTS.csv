@@ -196,3 +196,7 @@ module,version,metric,condition,value,unit,source,machine
 002 Phase EQ,1.0.0,pre-echo,Linear / Mixed 50 / Mixed 100 bell +12 dB Q6 200 Hz,-3.03/-9.05/-44.61,dB,Tests/EngineTests.cpp,Linux
 002 Phase EQ,1.0.0,latency,Linear/Mixed at 48 kHz,4352,samples,Tests/EngineTests.cpp,Linux
 002 Phase EQ,1.0.0,cpu,48000 Hz stereo linear static / automated,1.58/9.60,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+003 Step EQ,1.0.0,curve,processed vs design 7 sections 20 Hz-18 kHz,0.00000,dB,Tests/EngineTests.cpp,Linux
+003 Step EQ,1.0.0,steps,105 mid bell steps gain at centre error,0.000000,dB,Tests/EngineTests.cpp,Linux
+003 Step EQ,1.0.0,qlaw,half-gain width +12 dB constant / proportional,1.389/0.715,oct,Tests/EngineTests.cpp,Linux
+003 Step EQ,1.0.0,cpu,48000 Hz stereo linked 7 sections,0.13,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)

@@ -275,11 +275,20 @@
     },
     {
       "id": "003",
-      "name": "EQ de mastering de pasos discretos (catálogo 003)",
+      "name": "XAZA Step EQ",
+      "path": "01_EQUALIZERS/XAZA_003_StepEQ",
+      "version": "1.0.0",
+      "status": "implemented, validated on Linux; DAW test pending",
+      "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb)",
+      "measurements": "Benchmarks/results/*.csv"
+    },
+    {
+      "id": "004",
+      "name": "EQ de mastering con bandas dinámicas (catálogo 004)",
       "path": "01_EQUALIZERS",
       "version": null,
       "status": "next"
     }
   ],
-  "not_started": "46 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
+  "not_started": "45 catalogue items (see CATALOGUE.md / MASTER_PLAN.md)"
 }
