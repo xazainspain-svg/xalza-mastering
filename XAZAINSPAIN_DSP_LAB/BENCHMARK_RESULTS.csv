@@ -100,3 +100,6 @@ module,version,metric,condition,value,unit,source,machine
 055 Mid Side,1.0.0,mono_bass,side attenuation at fc/3 (120 Hz cutoff),-38.28,dB,Tests/EngineTests.cpp,Linux
 055 Mid Side,1.0.0,mono_bass,mid max deviation 10 Hz-20 kHz,0.0002,dB,Benchmarks/results/monobass_response.csv,Linux
 055 Mid Side,1.0.0,cpu,48000 Hz all stages,0.10,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)
+025 Multiband Comp,1.0.0,flat_sum,magnitude deviation without compression 40 Hz-15 kHz,0.0000,dB,Tests/EngineTests.cpp,Linux
+025 Multiband Comp,1.0.0,static_curve,max deviation measured vs theory (thr -24 ratio 10 peak),0.15,dB,Benchmarks/results/static_curves.csv,Linux
+025 Multiband Comp,1.0.0,cpu,48000 Hz 3 bands,1.25,% of one core,Benchmarks/results/cpu_benchmark.csv,Xeon 2.1 GHz container (Linux)

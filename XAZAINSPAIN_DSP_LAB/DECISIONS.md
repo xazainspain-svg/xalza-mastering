@@ -28,3 +28,5 @@
 | D-024 | 2026-12-21 | Por petición del usuario ("haz los otros plugins todos de una vez") los plugins se encadenan en el orden de MASTER_PLAN sin esperar aprobación entre ellos; entregas por tandas con instalador | Instrucción del usuario |
 | D-025 | 2026-12-22 | Loudness Analyzer: paso de señal intacto (latencia 0) con LoudnessMeter/TruePeakDetector del Core; objetivos de streaming marcados como INFERIDO y objetivo Custom | Los valores de plataformas no son normas y cambian |
 | D-026 | 2026-12-22 | Mid Side: Mono Bass con LR4 en S y el pasa-todo equivalente en M (fase M/S conservada sobre el corte); neutro = paso bit a bit; todos los conmutadores como matrices con rampa de 20 ms | Imagen intacta sobre el corte y sin clics al automatizar |
+| D-027 | 2026-12-22 | Multiband Comp: latencia 0 con LR4 + compensación pasa-todo; mix/delta contra la suma seca de bandas (misma fase); banda Off = sin compresión pero sigue en el divisor | Suma plana medida 0,0000 dB y mezcla paralela sin filtrado en peine |
+| D-028 | 2026-12-22 | Orden: 023 transitorios antes que 021/022 (investigación) | Entregar antes lo que no depende de investigación abierta |
