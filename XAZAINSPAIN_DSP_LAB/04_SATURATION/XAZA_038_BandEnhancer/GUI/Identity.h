@@ -6,7 +6,7 @@
 namespace xazaui
 {
 inline constexpr Identity identity {
-    "BAND ENHANCER",
+    "BAND   ENHANCER",
     "M3 12 H5 M7 7 V17 M10.3 4 V20 M13.7 8 V16 M17 5 V19 M19 12 H21",
     // faceplate: material, header, panels, corner radius, screws, layout
     Material::Flat, Header::Bare, Panel::Outline, 10.0f, false, Layout::Mirrored,
