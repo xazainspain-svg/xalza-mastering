@@ -1,0 +1,9 @@
+config,sample_rate,ns_per_stereo_frame,percent_of_one_core
+both_generators,44100,2563.6,11.304
+both_generators,48000,2553.3,12.256
+both_generators,96000,1168.0,11.213
+both_generators,192000,745.0,14.304
+automated,44100,2576.7,11.362
+automated,48000,2585.7,12.411
+automated,96000,790.0,7.584
+automated,192000,504.5,9.687

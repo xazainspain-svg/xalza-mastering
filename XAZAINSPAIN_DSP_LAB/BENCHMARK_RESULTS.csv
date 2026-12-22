@@ -230,3 +230,7 @@ module,version,metric,condition,value,unit,source,machine
 030 Tube Stage MS,1.0.0,alias,15 kHz -3 dBFS drives +12/+12,-94.6,dBc,Tests/EngineTests.cpp,Linux
 030 Tube Stage MS,1.0.0,alias,15 kHz -3 dBFS drives +24/+24,-48.5,dBc,Tests/EngineTests.cpp,Linux
 030 Tube Stage MS,1.0.0,cpu,48000 Hz stereo 8x both stages M/S,9.058,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+032 Twin Drive,1.0.0,purity,even gen +12 dB odd harmonics,-157.3,dBc,Tests/EngineTests.cpp,Linux
+032 Twin Drive,1.0.0,formula,small-signal H2/H3 vs series,0.003,dB max,Tests/EngineTests.cpp,Linux
+032 Twin Drive,1.0.0,alias,15 kHz -3 dBFS drives +12/+12,-119.8,dBc,Tests/EngineTests.cpp,Linux
+032 Twin Drive,1.0.0,cpu,48000 Hz stereo 8x both generators,12.256,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)

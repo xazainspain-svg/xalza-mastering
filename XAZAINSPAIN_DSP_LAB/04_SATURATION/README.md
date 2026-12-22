@@ -2,3 +2,4 @@
 - `XAZA_031_MultibandSaturator/` — XAZA Multiband Saturator 1.0.0.
 - `XAZA_029_HarmonicGenerator/` — XAZA Harmonic Generator 1.0.0 (armónicos 2.º–5.º con nivel exacto en la referencia, foco, St/M/S, 4x sin alias).
 - `XAZA_030_TubeStageMS/` — XAZA Tube Stage MS 1.0.0 (triodo asimétrico con Bias + pentodo, Stereo/M-S con mezcla Mid/Side, 8x + ADAA).
+- `XAZA_032_TwinDrive/` — XAZA Twin Drive 1.0.0 (generadores par e impar en paralelo con drive, cantidad y foco; 8x + ADAA).
