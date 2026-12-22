@@ -76,7 +76,7 @@ TEST_CASE ("Neutral: Minimum passes the input, FIR modes give the input delayed 
         const auto [l, r] = run (p, 48000, sig);
         double err = 0.0;
         for (size_t i = L; i < l.size(); ++i) { const auto [a, b] = sig (i - L); err = std::max ({ err, std::abs (l[i] - a), std::abs (r[i] - b) }); }
-        std::printf ("%s: latency %zu samples, max |out - delayed in| = %.2e\n", (const char*[]) { "Minimum", "Linear", "Mixed" }[m], L, err);
+        std::printf ("%s: latency %zu samples, max |out - delayed in| = %.2e\n", std::vector<const char*> { "Minimum", "Linear", "Mixed" }[m], L, err);
         REQUIRE (err < 1.0e-6);
     }
 }
@@ -89,7 +89,7 @@ TEST_CASE ("Magnitude of the three modes against the designed curve (impulse res
         const auto [l, r] = run (p, 2 * 48000, impulse());
         double worst = 0.0;
         for (double f : freqs) worst = std::max (worst, std::abs (gainToDb (std::abs (dft (l, f))) - responseDb (p, fs, f)));
-        std::printf ("%s: max |measured - design| over 50 Hz .. 15 kHz = %.4f dB\n", (const char*[]) { "Minimum", "Linear", "Mixed 50 %" }[m], worst);
+        std::printf ("%s: max |measured - design| over 50 Hz .. 15 kHz = %.4f dB\n", std::vector<const char*> { "Minimum", "Linear", "Mixed 50 %" }[m], worst);
         REQUIRE (worst < (m == 0 ? 0.001 : 0.05));
     }
 }
@@ -188,7 +188,7 @@ TEST_CASE ("Same output for any host block size, with parameter changes", "[bloc
             }
             if (ref.empty()) ref = l; else same = same && ref == l;
         }
-        std::printf ("%s: blocks 512 / 1 / 37 / 256 with a change at 6000 samples give identical output: %s\n", (const char*[]) { "Minimum", "Linear", "Mixed" }[m], same ? "yes" : "no");
+        std::printf ("%s: blocks 512 / 1 / 37 / 256 with a change at 6000 samples give identical output: %s\n", std::vector<const char*> { "Minimum", "Linear", "Mixed" }[m], same ? "yes" : "no");
         REQUIRE (same);
     }
 }

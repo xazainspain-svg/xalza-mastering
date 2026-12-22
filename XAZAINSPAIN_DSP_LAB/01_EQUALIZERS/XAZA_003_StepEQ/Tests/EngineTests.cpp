@@ -53,7 +53,7 @@ TEST_CASE ("Flat settings: bit-exact pass-through in Linked, Dual and Mid/Side",
         const auto [l, r] = run (p, 48000, music());
         bool same = true;
         for (size_t i = 0; i < l.size(); ++i) { const auto [a, b] = music() (i); same = same && l[i] == (float) a && r[i] == (float) b; }
-        std::printf ("%s: all gains 0, filters off: output == input bit for bit: %s\n", (const char*[]) { "Linked", "Dual", "Mid/Side" }[m], same ? "yes" : "no");
+        std::printf ("%s: all gains 0, filters off: output == input bit for bit: %s\n", std::vector<const char*> { "Linked", "Dual", "Mid/Side" }[m], same ? "yes" : "no");
         REQUIRE (same);
     }
 }
@@ -163,7 +163,7 @@ TEST_CASE ("Same output for any host block size, with step changes", "[blocks]")
             }
             if (ref.empty()) ref = l; else same = same && ref == l;
         }
-        std::printf ("%s: blocks 512 / 1 / 37 / 256 with step changes at 6000 samples give identical output: %s\n", (const char*[]) { "Linked", "Dual", "Mid/Side" }[m], same ? "yes" : "no");
+        std::printf ("%s: blocks 512 / 1 / 37 / 256 with step changes at 6000 samples give identical output: %s\n", std::vector<const char*> { "Linked", "Dual", "Mid/Side" }[m], same ? "yes" : "no");
         REQUIRE (same);
     }
 }

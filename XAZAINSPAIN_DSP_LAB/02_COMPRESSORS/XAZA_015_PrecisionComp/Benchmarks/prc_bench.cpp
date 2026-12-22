@@ -28,7 +28,7 @@ int main()
                 e.process (ch, block);
                 el += std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count();
             }
-            std::printf ("%s,%.0f,%.1f,%.3f\n", (const char*[]) { "clean", "bus", "vocal", "bass", "punch", "opto" }[cfg], fs, el / ((double) blocks * block) * 1e9, 100.0 * el / seconds);
+            std::printf ("%s,%.0f,%.1f,%.3f\n", std::vector<const char*> { "clean", "bus", "vocal", "bass", "punch", "opto" }[cfg], fs, el / ((double) blocks * block) * 1e9, 100.0 * el / seconds);
         }
     return 0;
 }
