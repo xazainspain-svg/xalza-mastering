@@ -1,28 +1,27 @@
-# XAZA Pitch Corrector 1.1.0 (catálogo 061)
+# XAZA Pitch Corrector 2.0.0 (catálogo 061)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPn1
 
-Corrección de afinación de voz en tiempo real (escala, tonalidad o notas MIDI). Diseño propio, inspiración solo funcional (catálogo 061): no se copia código, aspecto, marca, nombres de controles exclusivos ni presets de ningún producto. Motor portado del XAZA TUNE de la colección de mastering XAZA (código propio), sin JUCE.
+Corrección de afinación de voz en tiempo real (escala, tonalidad o notas MIDI). Diseño propio, inspiración solo funcional (catálogo 061): no se copia código, aspecto, marca, nombres de controles exclusivos ni presets de ningún producto. Motor propio sin JUCE, reescrito en la 2.0.
 
 ## Controles
-- **Tuning**: Input Type (Soprano, Alto/Tenor, Low Male, Instrument, Bass Instrument: rango de detección y latencia), Key, Scale (16 escalas + Custom, editable con el teclado de 12 notas), MIDI Target (Off / notas sostenidas / nota exacta), A4 415–466 Hz.
-- **Correction**: Retune 0–400 ms, Humanize, Flex (deja las inflexiones expresivas lejos de la nota), Tracking (exigencia del detector), Hard Tune.
-- **Vibrato**: Natural Vibrato 0–300 % (escala el del cantante), vibrato creado (forma, Rate, Depth, Delay, Onset).
-- **Pitch / Formant**: Transpose ±24 st, Fine ±100 ct, Formant ±12 st, Throat 50–180 %, Formant Lock.
-- **Output**: Mix (alineado en tiempo: mezcla seca/corregida sin filtrado de peine), Output. Bypass con fundido y latencia compensada. 8 presets.
-- Pantalla: tono de entrada, salida y nota objetivo de los últimos 4 s; nota y desviación actuales.
+- **Song**: Key, Scale (16 escalas + Custom), botón con la tonalidad detectada («Heard …: use it»), Voice (tipo de voz: rango y latencia), MIDI (Off / notas sostenidas / nota exacta).
+- **Círculo cromático**: notas permitidas (clic para activar o quitar), nota objetivo, tono cantado y corregido.
+- **Correction**: Retune 0–400 ms, Humanize (afina el centro de la nota y conserva el vibrato del cantante), Flex, Hard Tune.
+- **Vibrato / Voice / Setup**: vibrato natural y creado; Transpose ±24 st, Fine, Formant, Throat, Formant Lock; Tracking y A4.
+- **Live**: latencia corta para grabar. **Output**: Mix alineado en tiempo, Output. Bypass con latencia compensada.
+- 9 presets de estilo; no cambian la tonalidad ni la escala.
 
-## Resultados (MEDIDO, Linux x64, voz sintética; detalle en TEST_REPORT.md)
-- Detector 82–880 Hz: error máximo 0,009 ct (voz), 0,013 ct (seno).
-- Corrección (Do mayor, retune 0) desde +35/−40/+18 ct: salida a +0,08 ct de La4, nivel ±0,09 dB.
-- Transposición ±5/7/12 st: error ≤ 0,08 ct; nivel −1,1 a −1,9 dB.
-- Formantes: Lock / sin Lock / +4 st / Throat 125 %: envolvente a 1,000–1,010 de la ideal.
-- Latencia Alto/Tenor 1200 muestras @48 kHz (25 ms = 2 periodos de 80 Hz). Ruido sin tono: idéntico retardado (−149 dB). Voz afinada: seco/húmedo −76,6 dB.
-- Hard Tune en glissando 425–455 Hz: La4 ± 0,27 ct. MIDI exacto: 329,63 Hz. Vibrato creado 50 ct: −49,4…+49,3 ct.
-- CPU 3,2 % de un núcleo @48 kHz.
+## Resultados (MEDIDO, Linux x64; detalle en TEST_REPORT.md)
+- Errores de octava del detector en 5 voces: 0,1–11 % de los marcos en 1.1.0, ≤ 0,08 % en 2.0.
+- Voz masculina real, Retune 0: a menos de 10 ct de la nota el 96 % (1.1.0: 92 %); banda 5–14 kHz −0,0 dB (1.1.0: −1,8 dB).
+- Transposición ±12 st: ≤ 0,07 ct y ≤ 0,01 dB en señal sintética.
+- Latencia @48 kHz: Alto/Tenor 25 ms, 8,2 ms en Live.
 
 ## Limitaciones
-- Monofónico (una voz). Sin modo gráfico de edición (el motor lo tiene; previsto para 062).
-- Probado con voz sintética, no con voces reales (NO VERIFICADO).
+- Monofónico (una voz), sin edición gráfica de notas (062).
+- Transposiciones grandes hacia abajo (−12 st) pierden 2,7 dB de armonicidad y en Live el nivel oscila (desviación 1,8 dB).
+- La tonalidad detectada puede ser la relativa (mismas notas).
+- Una sola voz real; las demás son la misma voz transformada. Prueba en DAW pendiente (NO VERIFICADO).
 
 ## Compilar
 `cmake -S . -B build && cmake --build build --config Release` (JUCE 9.0.7 se descarga si no se pasa `-DXAZA_JUCE_PATH`).

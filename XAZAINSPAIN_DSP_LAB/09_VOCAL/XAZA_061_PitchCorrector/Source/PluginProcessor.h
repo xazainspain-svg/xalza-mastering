@@ -52,6 +52,8 @@ public:
         for (int i = 0; i < n2; ++i) fn (engine.fifoData[(size_t) (s2 + i)]);
         f.finishedRead (n1 + n2);
     }
+    /** Key heard in the singing (key -1 while there is not enough). */
+    xaza::ptc::KeyDetector::Result detectedKey() const { return engine.keyDetector.get(); }
     /** Absolute scale mask in use (bit 0 = C). */
     uint16_t currentMask() const;
     float a4() const { return state.getRawParameterValue ("a4")->load(); }

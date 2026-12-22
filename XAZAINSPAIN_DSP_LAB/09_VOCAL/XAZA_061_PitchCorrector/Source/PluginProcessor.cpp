@@ -51,6 +51,7 @@ AudioProcessorValueTreeState::ParameterLayout PitchCorrectorProcessor::createLay
     l.add (num ("mix", "Mix", NormalisableRange<float> (0.0f, 100.0f, 0.1f), 100.0f, "%", 0));
     l.add (num ("output", "Output", NormalisableRange<float> (-18.0f, 12.0f, 0.01f), 0.0f, "dB", 1));
     for (int i = 0; i < 12; ++i) l.add (flag ("n" + String (i), "Note " + noteNames()[i], true));
+    l.add (std::make_unique<AudioParameterBool> (ParameterID { "live", 2 }, "Live Mode", false));
     l.add (flag ("bypass", "Bypass", false));
     return l;
 }
@@ -84,7 +85,7 @@ void PitchCorrectorProcessor::readSettings()
 {
     auto v = [this] (const char* id) { return state.getRawParameterValue (id)->load(); };
     auto& s = engine.settings;
-    s.mode = 0;
+    s.liveMode = v ("live") > 0.5f;
     s.inputType = (int) v ("inputType"); s.key = (int) v ("key"); s.scale = (int) v ("scale"); s.midiMode = (int) v ("midiMode");
     s.a4 = v ("a4"); s.retuneMs = v ("retune"); s.humanize = v ("humanize") * 0.01f; s.flex = v ("flex") * 0.01f;
     s.tracking = v ("tracking") * 0.01f; s.hardTune = v ("hard") > 0.5f; s.naturalVib = v ("natVib") * 0.01f;
@@ -146,7 +147,7 @@ void PitchCorrectorProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuff
     for (int i = 0; i < n; ++i) mixSmooth.next();
     float* ptrs[2] = { buffer.getWritePointer (0), chans > 1 ? buffer.getWritePointer (1) : nullptr };
     engine.process (ptrs, chans, n, m0, (float) mixSmooth.getCurrent());
-    if (engine.getLatency() != currentLatency)   // input type changed
+    if (engine.getLatency() != currentLatency)   // input type or live mode changed
     {
         currentLatency = engine.getLatency();
         bypassDelay.setDelay (currentLatency);
@@ -173,23 +174,24 @@ void PitchCorrectorProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuff
 
 const std::vector<PitchCorrectorProcessor::FactoryPreset>& PitchCorrectorProcessor::factoryPresets()
 {
-    // scale (0 chromatic, 1 major, 2 minor), retune ms, humanize %, flex %, hard, natural vibrato %, vibrato depth ct, formant lock
-    struct P { const char* name; float sc, re, hu, fl, ha, nv, vd; };
+    // retune ms, humanize %, flex %, hard, natural vibrato %, vibrato depth ct. Key, scale and voice type are the song's: presets leave them alone.
+    struct P { const char* name; float re, hu, fl, ha, nv, vd; };
     static const P list[] = {
-        { "Init",                 0,  20,  0,  0, 0, 100,  0 },
-        { "Natural Major",        1,  40, 40, 30, 0, 100,  0 },
-        { "Natural Minor",        2,  40, 40, 30, 0, 100,  0 },
-        { "Transparent Polish",   0,  80, 60, 60, 0, 100,  0 },
-        { "Tight Pop",            1,  10, 15,  0, 0,  80,  0 },
-        { "Hard Effect",          1,   0,  0,  0, 1,   0,  0 },
-        { "Straight Notes",       0,  25,  0,  0, 0,  30,  0 },
-        { "Added Vibrato",        1,  20, 20,  0, 0,  50, 30 },
+        { "Init",                20,  0,  0, 0, 100,  0 },
+        { "Natural Lead",        25, 60, 10, 0, 100,  0 },
+        { "Transparent Polish",  60, 90, 35, 0, 100,  0 },
+        { "Tight Pop",           10, 15,  0, 0, 100,  0 },
+        { "Modern Trap",          4,  0,  0, 0,  60,  0 },
+        { "Hard Effect",          0,  0,  0, 1,   0,  0 },
+        { "Straight Notes",      25,  0,  0, 0,  20,  0 },
+        { "Backing Vocals",      12,  0,  0, 0,  50,  0 },
+        { "Added Vibrato",       20, 20,  0, 0,  50, 30 },
     };
     static const std::vector<FactoryPreset> presets = []
     {
         std::vector<FactoryPreset> v;
         for (const auto& p : list)
-            v.push_back ({ p.name, { { "scale", p.sc }, { "retune", p.re }, { "humanize", p.hu }, { "flex", p.fl }, { "hard", p.ha },
+            v.push_back ({ p.name, { { "retune", p.re }, { "humanize", p.hu }, { "flex", p.fl }, { "hard", p.ha },
                                      { "natVib", p.nv }, { "vibDepth", p.vd }, { "transpose", 0.0f }, { "formant", 0.0f }, { "mix", 100.0f } } });
         return v;
     }();

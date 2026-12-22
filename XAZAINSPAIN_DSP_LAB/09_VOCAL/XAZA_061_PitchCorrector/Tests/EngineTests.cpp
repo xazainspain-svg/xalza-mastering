@@ -148,7 +148,7 @@ TEST_CASE ("detector accuracy: synthetic voice and sine, 82-880 Hz")
                 float x;
                 if (kind == 0) x = v.next (hz);
                 else { ph += hz / sr; x = 0.5f * (float) std::sin (xaza::dsp::twoPi * ph); }
-                if (det.push (x) && det.voiced) last = det.hz;
+                if (det.push (x) && det.estimate.voiced) last = det.estimate.hz;
             }
             const auto e = std::abs (cents (last, hz));
             (kind == 0 ? worstV : worstS) = std::max (kind == 0 ? worstV : worstS, e);
@@ -332,14 +332,110 @@ TEST_CASE ("silence, block size and robustness")
     CHECK (mx < 8.0f);
 }
 
-TEST_CASE ("graph track save / restore")
+TEST_CASE ("octave robustness: strong second harmonic, weak fundamental, breath")
 {
-    tn::GraphTrack g;
-    for (int f = 0; f < 500; ++f) { g.capture (f, 60.0f + f * 0.001f); g.setEdit (f, 0.5f); }
-    tn::GraphTrack g2;
-    const auto blk = g.toBlock();
-    g2.fromBlock (blk.data(), blk.size());
-    CHECK (g2.numFrames() == 500);
-    CHECK (std::abs (g2.detected (250) - 60.25f) < 1e-5f);
-    CHECK (g2.edit (499) == 0.5f);
+    // The first version jumped an octave on 5-11 % of the frames of a real voice; these are the signals that provoke it.
+    struct Case { const char* name; double h1, h2, breath; };
+    for (const auto& k : { Case { "2nd harmonic +12 dB", 0.25, 1.0, 0.0 }, Case { "fundamental -26 dB", 0.05, 0.6, 0.0 }, Case { "breathy", 0.6, 0.5, 0.25 } })
+        for (double hz : { 98.0, 164.8, 277.2, 466.2 })
+        {
+            tn::PitchDetector det; det.prepare (sr); det.setRange (80, 1000); det.setTracking (0.5f); det.setLookahead (3);
+            unsigned long long s = 11; double ph = 0; int frames = 0, bad = 0, voiced = 0;
+            for (int i = 0; i < (int) (1.0 * sr); ++i)
+            {
+                ph += hz * std::exp2 (0.4 / 12 * std::sin (xaza::dsp::twoPi * 5.5 * i / sr)) / sr;
+                double x = k.h1 * std::sin (xaza::dsp::twoPi * ph) + k.h2 * std::sin (xaza::dsp::twoPi * 2 * ph + 1);
+                for (int h = 3; h < 12; ++h) x += 0.4 / h * std::sin (xaza::dsp::twoPi * h * ph + h);
+                s = s * 6364136223846793005ULL + 1442695040888963407ULL;
+                x += k.breath * ((double) (s >> 40) / 8388608.0 - 1.0);
+                if (det.push ((float) (0.2 * x)) && i > (int) (0.1 * sr))
+                {
+                    ++frames;
+                    if (det.estimate.voiced) { ++voiced; if (std::abs (cents (det.estimate.hz, hz)) > 100) ++bad; }
+                }
+            }
+            INFO (k.name << " " << hz << " Hz: wrong " << bad << " voiced " << voiced << " of " << frames);
+            CHECK (bad == 0);
+            CHECK (voiced > frames * 95 / 100);
+        }
+}
+
+TEST_CASE ("target does not flicker with vibrato across the midpoint, but follows a real note change")
+{
+    for (bool hard : { false, true })
+    {
+        tn::Controller c; c.prepare (0.0025);
+        std::array<bool, 128> held {}; c.held = &held;
+        tn::Settings s; s.hardTune = hard;
+        int changes = 0; float last = tn::kNoPitch;
+        for (int i = 0; i < 800; ++i)
+        {
+            const auto midi = 60.35f + 0.25f * (float) std::sin (xaza::dsp::twoPi * 5.5 * i * 0.0025);   // crosses 60.5 on every cycle
+            c.update (s, true, tn::midiToHz (midi, 440.0f));
+            if (last != tn::kNoPitch && c.frame.target != last) ++changes;
+            last = c.frame.target;
+        }
+        CHECK (changes <= 1);
+        int ticks = 0;
+        const auto from = c.frame.target;
+        while (c.frame.target == from && ticks < 100) { c.update (s, true, tn::midiToHz (from + 1.0f, 440.0f)); ++ticks; }
+        CHECK (ticks <= 2);
+    }
+}
+
+TEST_CASE ("live mode: latency and correction")
+{
+    for (int type = 0; type < 5; ++type)
+    {
+        Run r (sr, type);
+        r.eng.settings.liveMode = true; r.eng.prepare (sr, 1);
+        r.eng.settings.scale = 1; r.eng.settings.retuneMs = 0;
+        Voice v (sr);
+        r.go (1.0, [&] (int) { return 0.3f * v.next (225.0); });
+        const auto e = cents (measureHz (r.out, (int) (0.6 * sr), 4800, sr), 220.0);
+        std::printf ("live, %s: latency %.1f ms, error %+.2f ct\n", tn::inputTypes[(size_t) type].name, r.eng.getLatency() * 1000.0 / sr, e);
+        CHECK (std::abs (e) < 2.0);
+        if (type < 2) CHECK (r.eng.getLatency() < (int) (0.010 * sr));
+    }
+}
+
+TEST_CASE ("tuning keeps the top end and the level")
+{
+    // harmonic voice plus high-passed noise, +40 ct: compare energy above 8 kHz and level fluctuation
+    Run r (sr);
+    r.eng.settings.scale = 1; r.eng.settings.retuneMs = 0;
+    Voice v (sr); unsigned long long s = 5; double z = 0;
+    const auto hz = 220.0 * std::exp2 (40.0 / 1200.0);
+    r.go (2.0, [&] (int) { s = s * 6364136223846793005ULL + 1442695040888963407ULL; const double w = (double) (s >> 40) / 8388608.0 - 1.0; const double h = w - z; z = w; return (float) (0.3 * v.next (hz) + 0.02 * h); });
+    auto top = [&] (const std::vector<float>& x)
+    {
+        tn::Biquad a, b; a.highPass (sr, 8000, 0.54); b.highPass (sr, 8000, 1.31);
+        double e = 0; for (int i = 0; i < (int) x.size(); ++i) { const auto y = b.process (a.process (x[(size_t) i])); if (i > (int) sr / 2) e += y * y; }
+        return 10 * std::log10 (e);
+    };
+    const auto d = top (r.out) - top (r.in);
+    double lo = 1e9, hi = -1e9;
+    for (int i = (int) sr / 2; i + 2400 < (int) r.out.size(); i += 1200) { const auto l = 20 * std::log10 (rms (r.out, i, 2400) / rms (r.in, i - r.eng.getLatency(), 2400)); lo = std::min (lo, l); hi = std::max (hi, l); }
+    std::printf ("+40 ct corrected: above 8 kHz %+.2f dB, level %+.2f .. %+.2f dB\n", d, lo, hi);
+    CHECK (std::abs (d) < 0.5);
+    CHECK (hi < 0.5); CHECK (lo > -0.5);
+}
+
+TEST_CASE ("key detection")
+{
+    const int major[7] { 0, 2, 4, 5, 7, 9, 11 }, minor[7] { 0, 2, 3, 5, 7, 8, 10 };
+    const int tune[16] { 0, 0, 1, 2, 4, 4, 3, 2, 0, 0, 4, 5, 4, 2, 1, 0 };   // melody in scale degrees, resting on the tonic
+    int right = 0;
+    for (int key = 0; key < 12; ++key)
+        for (int scale = 1; scale <= 2; ++scale)
+        {
+            tn::KeyDetector k;
+            for (int rep = 0; rep < 3; ++rep)
+                for (int d : tune)
+                    for (int i = 0; i < 120; ++i) k.push (true, (float) (48 + key + (scale == 1 ? major : minor)[d]) + 0.1f * (float) std::sin (i * 0.1), 0.0025f);
+            const auto g = k.get();
+            right += g.key == key && g.scale == scale;
+        }
+    std::printf ("key detection: %d of 24 keys\n", right);
+    CHECK (right == 24);
 }

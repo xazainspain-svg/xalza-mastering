@@ -24,7 +24,7 @@ static std::vector<float> track (const std::vector<float>& x, double fs, int hop
 {
     PitchDetector d; d.prepare (fs); d.setRange (80, 1000); d.setTracking (0.5f);
     std::vector<float> out; float last = kNoPitch; int k = 0;
-    for (float v : x) { if (d.push (v)) last = d.voiced ? hzToMidi (d.hz, 440.0f) : kNoPitch; if (++k % hop == 0) out.push_back (last); }
+    for (float v : x) { if (d.push (v)) last = d.estimate.voiced ? hzToMidi (d.estimate.hz, 440.0f) : kNoPitch; if (++k % hop == 0) out.push_back (last); }
     return out;
 }
 

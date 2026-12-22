@@ -1,49 +1,93 @@
-# Test report — XAZA Pitch Corrector 1.0.0
+# Test report — XAZA Pitch Corrector 2.0.0
+Linux x64, GCC, Release, 2026-12-22. Todo MEDIDO.
 
-Linux x64, GCC, Release. Fecha 2026-12-22. Todo MEDIDO con voz sintética (tren glotal por tres formantes) y medidor de periodo independiente (CMNDF en doble precisión).
+## Causa del mal funcionamiento de 1.1.0
+El detector saltaba de octava (error > 10 st, % de marcos sonoros): voz masculina 10,5, Low Male 4,7, femenina 11,4, con aire 8,4, grave 3,6, soprano 0,1–0,2. En 2.0: ≤ 0,08 en todas, también en Live. Referencia: pyworld; las voces son una toma real y sus transformaciones.
 
-Criterios: detector < 1 ct (voz) / < 0,5 ct (seno); corrección < 2 ct y nivel ±1 dB; retune 0 < 3 ct a 60 ms y 100 ms > 10 ct, luego < 3 ct; transposición < 3 ct y ±2 dB; formantes ±0,04; latencia 1200 y nulo de ruido < −80 dB; voz afinada < −60 dB; Hard Tune < 3 ct; MIDI < 3 ct; vibrato 50 ± 10 ct; silencio exacto; bloques 480/37 idénticos; ajustes extremos finitos y < +18 dBFS; pista gráfica guardada/restaurada.
+## Voz masculina real (fa# menor, tipo Alto/Tenor)
+dev = distancia a la nota de la escala más cercana; dHNR = cambio de armonicidad (dB); 5-14k = cambio de brillo (dB); level sd = variación de nivel (dB). fast = Retune 0; tr = transposición.
+
+1.1.0
+```
+orig sustained frames 2496 HNR 24.8
+natural  dev  27.6ct <10ct  23% dHNR -0.27 (p10 -1.9) | 0.2-5k LSD 2.51 5-14k mean -1.78 | level sd 0.61 p1 -1.5 p99 +2.2 vloss 0
+medium   dev  15.2ct <10ct  47% dHNR -0.44 (p10 -4.2) | 0.2-5k LSD 3.24 5-14k mean -1.81 | level sd 0.74 p1 -1.7 p99 +2.1 vloss 0
+fast     dev   4.9ct <10ct  92% dHNR +0.06 (p10 -5.0) | 0.2-5k LSD 3.51 5-14k mean -1.80 | level sd 0.73 p1 -1.8 p99 +2.0 vloss 0
+hard     dev   5.4ct <10ct  90% dHNR -0.21 (p10 -6.4) | 0.2-5k LSD 3.52 5-14k mean -1.79 | level sd 0.78 p1 -1.9 p99 +2.2 vloss 0
+tr3      dev  14.9ct <10ct  53% dHNR -0.24 (p10 -6.4) | 0.2-5k LSD 4.66 5-14k mean -1.77 | level sd 1.18 p1 -4.4 p99 +1.3 vloss 1
+trm4     dev  14.7ct <10ct  52% dHNR -2.23 (p10 -8.4) | 0.2-5k LSD 4.09 5-14k mean -1.73 | level sd 0.80 p1 -2.9 p99 +1.3 vloss 5
+trm12    dev  14.8ct <10ct  51% dHNR -3.79 (p10 -9.6) | 0.2-5k LSD 3.85 5-14k mean -1.61 | level sd 1.05 p1 -3.6 p99 +1.7 vloss 3
+```
+2.0.0
+```
+orig sustained frames 2496 HNR 24.8
+natural  dev  29.4ct <10ct  20% dHNR +0.13 (p10 -1.0) | 0.2-5k LSD 2.06 5-14k mean -0.01 | level sd 0.37 p1 -1.1 p99 +0.9 vloss 0
+medium   dev  14.6ct <10ct  46% dHNR +0.17 (p10 -1.5) | 0.2-5k LSD 3.50 5-14k mean -0.03 | level sd 0.39 p1 -1.0 p99 +1.1 vloss 0
+fast     dev   3.0ct <10ct  96% dHNR +1.00 (p10 -0.3) | 0.2-5k LSD 3.95 5-14k mean -0.00 | level sd 0.41 p1 -1.2 p99 +1.0 vloss 0
+hard     dev   3.0ct <10ct  96% dHNR +1.00 (p10 -0.3) | 0.2-5k LSD 3.95 5-14k mean -0.00 | level sd 0.41 p1 -1.2 p99 +1.0 vloss 0
+tr3      dev  11.9ct <10ct  58% dHNR +1.52 (p10 -0.7) | 0.2-5k LSD 4.74 5-14k mean +0.25 | level sd 0.72 p1 -2.0 p99 +2.0 vloss 0
+trm4     dev  11.6ct <10ct  59% dHNR -0.22 (p10 -2.9) | 0.2-5k LSD 4.36 5-14k mean +0.01 | level sd 0.66 p1 -2.1 p99 +1.5 vloss 0
+trm12    dev  10.7ct <10ct  63% dHNR -2.67 (p10 -6.1) | 0.2-5k LSD 4.52 5-14k mean -0.11 | level sd 0.95 p1 -3.1 p99 +2.0 vloss 0
+```
+2.0.0 Live
+```
+orig sustained frames 2496 HNR 24.8
+natural  dev  29.2ct <10ct  20% dHNR +0.15 (p10 -0.9) | 0.2-5k LSD 2.06 5-14k mean +0.02 | level sd 0.53 p1 -1.3 p99 +1.4 vloss 0
+medium   dev  14.7ct <10ct  47% dHNR +0.16 (p10 -1.5) | 0.2-5k LSD 3.48 5-14k mean -0.00 | level sd 0.56 p1 -1.3 p99 +1.2 vloss 0
+fast     dev   3.0ct <10ct  96% dHNR +0.85 (p10 -0.4) | 0.2-5k LSD 3.96 5-14k mean +0.00 | level sd 0.54 p1 -1.4 p99 +1.4 vloss 0
+hard     dev   3.0ct <10ct  96% dHNR +0.85 (p10 -0.4) | 0.2-5k LSD 3.96 5-14k mean +0.00 | level sd 0.54 p1 -1.4 p99 +1.4 vloss 0
+tr3      dev  12.8ct <10ct  54% dHNR +1.05 (p10 -1.6) | 0.2-5k LSD 4.81 5-14k mean +0.28 | level sd 0.83 p1 -2.5 p99 +2.1 vloss 0
+trm4     dev  12.3ct <10ct  57% dHNR -0.93 (p10 -3.7) | 0.2-5k LSD 4.36 5-14k mean +0.02 | level sd 0.94 p1 -2.8 p99 +2.0 vloss 0
+trm12    dev  11.3ct <10ct  62% dHNR -2.53 (p10 -6.3) | 0.2-5k LSD 4.95 5-14k mean -0.03 | level sd 1.84 p1 -7.3 p99 +4.3 vloss 0
+```
 
 ## Tests (Catch2)
 ```
-detector worst error: voice 0.009 ct, sine 0.013 ct
-input +35 ct from A4 -> output +0.08 ct, level -0.09 dB
-input -40 ct from A4 -> output +0.08 ct, level +0.02 dB
-input +18 ct from A4 -> output +0.08 ct, level -0.04 dB
-+40 ct input, 60 ms after onset: retune 0 ms 0.1 ct, 100 ms 20.3 ct; 100 ms settles to 0.09 ct
-transpose +12 st: error +0.08 ct, level -1.86 dB
-transpose +7 st: error +0.02 ct, level -1.10 dB
-transpose -5 st: error +0.01 ct, level -1.18 dB
-transpose -12 st: error +0.01 ct, level -1.20 dB
-formant envelope vs ideal (1 = exact), pitch +7 st: lock 1.000, unlocked 1.000, +4 st 1.010, throat 125 % 1.000
-latency Alto/Tenor @48k 1200 samples; noise vs delayed input -149.4 dB
-in-tune A4 voice, chromatic: wet vs delayed dry -76.6 dB
-hard tune, glide 425-455 Hz held on A4: worst 0.27 ct
+detector worst error: voice 0.021 ct, sine 0.021 ct
+input +35 ct from A4 -> output +0.08 ct, level -0.01 dB
+input -40 ct from A4 -> output +0.08 ct, level -0.00 dB
+input +18 ct from A4 -> output +0.08 ct, level -0.00 dB
++40 ct input, 60 ms after onset: retune 0 ms 0.1 ct, 100 ms 12.7 ct; 100 ms settles to 0.09 ct
+transpose +12 st: error +0.07 ct, level +0.00 dB
+transpose +7 st: error +0.02 ct, level +0.00 dB
+transpose -5 st: error +0.01 ct, level +0.01 dB
+transpose -12 st: error +0.00 ct, level +0.01 dB
+formant envelope vs ideal (1 = exact), pitch +7 st: lock 0.965, unlocked 1.005, +4 st 1.000, throat 125 % 1.000
+latency Alto/Tenor @48k 1200 samples; noise vs delayed input -300.0 dB
+in-tune A4 voice, chromatic: wet vs delayed dry -109.9 dB
+hard tune, glide 425-455 Hz held on A4: worst 0.16 ct
 MIDI target exact, held E4: A4 input -> 329.63 Hz (E4 329.63)
-created vibrato 50 ct at 5 Hz: measured -49.4 .. 49.3 ct
-block 480 vs 37 max diff 0; extreme settings: finite 1, peak 5.3 dBFS
+created vibrato 50 ct at 5 Hz: measured -49.6 .. 49.7 ct
+block 480 vs 37 max diff 0; extreme settings: finite 1, peak 5.0 dBFS
+live, Soprano: latency 6.1 ms, error +0.02 ct
+live, Alto / Tenor: latency 8.2 ms, error +0.02 ct
+live, Low Male: latency 11.8 ms, error +0.02 ct
+live, Instrument: latency 12.9 ms, error +0.02 ct
+live, Bass Instrument: latency 21.2 ms, error +0.02 ct
++40 ct corrected: above 8 kHz -0.32 dB, level -0.10 .. +0.06 dB
+key detection: 24 of 24 keys
 ===============================================================================
-All tests passed (39 assertions in 9 test cases)
+All tests passed (75 assertions in 13 test cases)
 ```
 
 ## ASan + UBSan (Debug -O1)
-All tests passed (39 assertions in 9 test cases). Sin errores de AddressSanitizer ni UBSan.
+13 casos, 75 comprobaciones, sin errores.
 
-## Benchmark (Benchmarks/results/bench.csv)
+## Benchmark
 ```
 config,sample_rate,ns_per_stereo_frame,percent_of_one_core
-correct,44100,521.1,2.298
-correct,48000,547.2,2.626
-correct,96000,485.2,4.658
-correct,192000,547.5,10.512
-correct+transpose5,44100,528.6,2.331
-correct+transpose5,48000,546.3,2.622
-correct+transpose5,96000,485.0,4.656
-correct+transpose5,192000,537.4,10.318
+correct,44100,571.5,2.520
+correct,48000,580.1,2.785
+correct,96000,513.2,4.927
+correct,192000,529.6,10.169
+correct+transpose5,44100,694.6,3.063
+correct+transpose5,48000,706.0,3.389
+correct+transpose5,96000,619.2,5.944
+correct+transpose5,192000,628.1,12.060
 ```
 
 ## pluginval
-VST3, --strictness-level 10: en serie 4/4 SUCCESS. Con 4 procesos a la vez, 4 de 8 ejecuciones terminaron con segfault en el bucle de eventos Linux de pluginval mientras crea la instancia (juce::RunLoop::registerEventHandler, hilo principal; gdb), igual que 060 (K-030). 052 pasa 4/4 en las mismas condiciones; causa exacta sin aislar.
+VST3 Linux, --strictness-level 10, en serie con interfaz: 3/3 SUCCESS.
 
 ## Pendiente
-- Prueba en DAW Windows/macOS del usuario con voz real (NO VERIFICADO).
+- Prueba en el DAW del usuario (NO VERIFICADO).
