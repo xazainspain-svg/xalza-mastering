@@ -24,7 +24,8 @@
 | 057 XAZA AB Compare | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (A bit exact, loudness match error -0.003 LU short-term / -0.000 LU integrated, smooth fade, held match in silence, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
 | 020 XAZA Bus Comp | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (static curve 0.0000 dB vs theory FF and FB, attack/release 63 % times within 5 %, Auto 150 ms vs 1500 ms, bit exact below knee and at Mix 0, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
 | 016 XAZA FET Comp | 1.0.0 | Implemented, Linux-validated | 6 engine tests pass (delayed bit-exact below knee, static curves 0.0000 dB vs formula incl. All, attack/release within 1 sample / 0.02 ms, Color THD -45.7 dB, alias -147 dBc, colour path flat ±0.011 dB, Mix 0 exact, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
-| 017 Opto compressor | — | Next | `NEXT_TASK.md` |
+| 017 XAZA Opto Comp | 1.0.0 | Implemented, Linux-validated | 5 engine tests pass (bit exact below knee, static curve 0.0000 dB vs formula, two-stage release 90 % in 3478 ms vs model 3466 ms after 8 s and 238 ms after 50 ms, SC HPF, Mix 0 exact, block-size independent), ASan/UBSan clean; pluginval strictness 10 pass |
+| 018 Vari-mu compressor | — | Next | `NEXT_TASK.md` |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms
