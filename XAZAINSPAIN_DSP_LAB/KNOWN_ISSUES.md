@@ -21,3 +21,4 @@
 | K-017 | Multiband Saturator | Menor | 2x: aliasing −24 dBc con tonos agudos fuertes muy saturados (15 kHz, Hard 18 dB); cambiar nº de bandas o carácter no tiene fundido | Abierto — documentado |
 | K-018 | Phase EQ | Menor | Linear/Mixed: el FIR se rediseña en el hilo de audio (≈10–13 % de un núcleo a 48 kHz mientras se automatiza); fase Mixed con error 0,06–0,12 rad por debajo de 120 Hz (ventana de 8192 tomas) | Abierto — IMPROVEMENTS |
 | K-019 | Dynamic EQ | Menor | pluginval L10 (Linux): 1 fallo de segmentación en 9 pasadas durante Fuzz parameters; no se reproduce con la misma semilla ni con ASan (3/3 limpias) | Abierto — vigilar en CI Windows/macOS |
+| K-020 | Parallel Dyn EQ | Menor | pluginval L10 (Linux): 2 cortes en 12 pasadas durante Fuzz parameters, sin mensaje, ambos con la máquina cargada; 6/6 seguidas sin carga OK. Comparte procesador/editor con 004 (K-019) | Abierto — vigilar en CI Windows/macOS |

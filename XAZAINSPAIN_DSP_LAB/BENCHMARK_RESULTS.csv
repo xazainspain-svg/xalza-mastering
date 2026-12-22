@@ -220,3 +220,6 @@ module,version,metric,condition,value,unit,source,machine
 009 Air EQ,1.0.0,air shelf,max |digital-analog| 1-20 kHz +10 dB all freqs 48 kHz,0.389,dB,Tests/EngineTests.cpp,Linux
 009 Air EQ,1.0.0,curve,processed vs design all sections,0.00000,dB,Tests/EngineTests.cpp,Linux
 009 Air EQ,1.0.0,cpu,48000 Hz stereo all sections,0.132,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)
+010 Parallel Dyn EQ,1.0.0,interaction,gain at 2 kHz with 1 kHz -12 dB neighbour (parallel vs series),+5.108/+4.540,dB,Tests/EngineTests.cpp,Linux
+010 Parallel Dyn EQ,1.0.0,sidechain,in-band key -6 dBFS range -12,-12.000,dB,Tests/EngineTests.cpp,Linux
+010 Parallel Dyn EQ,1.0.0,cpu,48000 Hz stereo 6 bands static,0.271,% of one core,Benchmarks/results/bench.csv,Xeon 2.1 GHz container (Linux)

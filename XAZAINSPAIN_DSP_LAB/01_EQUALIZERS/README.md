@@ -8,3 +8,4 @@
 - `XAZA_007_ParallelEQ/` — XAZA Parallel EQ 1.0.0 (4 bandas en paralelo estilo pasivo con interacción y estanterías resonantes, paso alto / bajo 12 dB/oct).
 - `XAZA_008_ProgramEQ/` — XAZA Program EQ 1.0.0 (EQ de programa con frecuencias por pasos, realce y atenuación de graves simultáneos, realce agudo con ancho, atenuación aguda).
 - `XAZA_009_AirEQ/` — XAZA Air EQ 1.0.0 (cinco bandas anchas fijas y banda Air de 2,5 a 40 kHz ajustada al analógico hasta Nyquist).
+- `XAZA_010_ParallelDynEQ/` — XAZA Parallel Dyn EQ 1.0.0 (EQ dinámico en red paralela, sidechain externo por banda, solo, compresor de banda ancha).

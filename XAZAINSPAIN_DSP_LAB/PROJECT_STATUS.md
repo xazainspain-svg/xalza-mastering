@@ -40,6 +40,7 @@
 | 007 XAZA Parallel EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (bit-exact flat; each band alone exact at f / DC / Nyquist; parallel interaction 7.32 vs 9.49 dB in series; processed = designed curve 0.00000 dB; 40 random settings stable; HP/LP −3.010 dB, 12.03 dB/oct; block-size independent), ASan/UBSan clean; pluginval strictness 10: 4 of 4 |
 | 008 XAZA Program EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (bit-exact flat; knob scales exact; low boost + atten bump +0.89 / dip −2.89 dB; high boost width 0.57–2.83 oct; processed = designed curve 0.00000 dB; block-size independent; stepped frequencies glide), ASan/UBSan clean; pluginval strictness 10: 4 of 4 |
 | 009 XAZA Air EQ | 1.0.0 | Implemented, Linux-validated | 7 engine tests pass (bit-exact flat; five bells exact at f; Air shelf within 0.39 dB of analog 1–20 kHz at 44.1/48 kHz and 0.14 dB at 96 kHz, 2.5–40 kHz; boost-only and monotonic; processed = designed curve 0.00000 dB; block-size independent; Air frequency glides), ASan/UBSan clean; pluginval strictness 10: 4 of 4 |
+| 010 XAZA Parallel Dyn EQ | 1.0.0 | Implemented, Linux-validated | 8 engine tests pass (bit-exact flat; bells exact at f, shelves exact at DC/Nyquist; parallel interaction +5.11 vs series +4.54 dB; dynamic band within 0.04 dB of formula; external sidechain −12.00 / 0.00 dB; solo; wideband comp within 0.04 dB; block-size independent), ASan/UBSan clean; pluginval strictness 10: 10 of 12 (K-020) |
 | Other 72 items | — | Not started | `MASTER_PLAN.md` |
 
 ## Platforms
