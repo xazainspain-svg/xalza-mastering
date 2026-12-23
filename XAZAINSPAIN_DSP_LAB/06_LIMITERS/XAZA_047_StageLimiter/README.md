@@ -1,4 +1,4 @@
-# XAZA Stage Limiter 1.3.0 (catálogo 047)
+# XAZA Stage Limiter 1.4.0 (catálogo 047)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XSg1
 
 Limitador transparente de dos etapas. Una etapa lenta asume la parte sostenida de la reducción y una rápida recoge el resto. La rápida mantiene cada muestra en o por debajo del techo. Incluye release automático, link, Delta y medidor de sonoridad (BS.1770) a la salida. Diseño propio, inspiración solo funcional (catálogo 047): no se copia código, aspecto, marca ni presets de ningún producto.

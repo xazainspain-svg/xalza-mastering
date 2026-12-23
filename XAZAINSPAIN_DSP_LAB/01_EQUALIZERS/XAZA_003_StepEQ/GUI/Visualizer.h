@@ -1,26 +1,29 @@
 // XAZA XazaIdentityTypes.h - live scene of this plug-in.
-// Everything goes in steps: one column of pegs per third octave, one peg every 3 dB.
+// Everything goes in steps: one column of beads per third octave on a tilted board.
 #pragma once
-#include "XazaVisual.h"
+#include "Xaza3D.h"
 
 namespace xazaui
 {
-inline constexpr Stage stage { Side::Top, 150, "PEGBOARD: LIT = OUTPUT, OUTLINED = TAKEN AWAY, SECOND COLOUR = ADDED" };
+inline constexpr Stage stage { Side::Top, 150, "PEGBOARD: SOLID = OUTPUT, GLASS = TAKEN AWAY, SECOND COLOUR = ADDED" };
 
 struct Scene
 {
+    World w;
     void draw (Graphics& g, Rect a, const Frame& f, auto&)
     {
-        const int cols = 32, rows = 16; a.removeFromTop (12.0f); const float dx = a.getWidth() / (float) cols, dy = a.getHeight() / (float) rows, r = juce::jmin (dx, dy) * 0.36f;
+        const int cols = 32, rows = 9; w.begin (a, f, { .pitch = 0.42f, .yaw = 0.0f, .sway = 0.05f }); const float dx = 1.86f * w.ax / (float) cols, dy = 1.62f / (float) rows, r = 0.082f;
+        w.ground (-0.92f, mix (scr::panel, scr::text, 0.10f)); w.set (mix (scr::panel, scr::text, 0.16f), 0.3f); w.push(); w.move ({ 0, -0.06f, 0 }); w.rotX (-0.22f); w.box ({ 0, 0, -0.16f }, { w.ax * 0.95f, 0.88f, 0.10f }, 0.05f);
         for (int c = 0; c < cols; ++c)
         {
             const float b = (float) c * 47.0f / (float) (cols - 1); const int in = juce::roundToInt (Frame::at (f.in, b) * rows), out = juce::roundToInt (Frame::at (f.out, b) * rows);
             for (int k = 0; k < rows; ++k)
             {
-                const Pt q (a.getX() + dx * ((float) c + 0.5f), a.getBottom() - dy * ((float) k + 0.5f));
-                if (k < out) dot (g, q, r, k < in ? scr::green : serB); else if (k < in) ring (g, q, r, 1.2f, scr::red); else dot (g, q, r * 0.36f, scr::panelEdge);
+                const V q { dx * ((float) c - 15.5f), dy * ((float) k - 4.0f), 0.0f };
+                if (k < out) { w.set (k < in ? scr::green : serB, 0.8f); w.ball (q, r); } else if (k < in) { w.set (scr::red.withAlpha (0.35f), 0.8f); w.ball (q, r); } else { w.set (scr::background, 0.1f); w.plate (q - V { 0, 0, 0.055f }, { 0, 0, 1 }, r * 0.42f, 8); }
             }
         }
+        w.pop(); w.end (g);
     }
 };
 } // namespace xazaui

@@ -1,23 +1,23 @@
 // XAZA XazaIdentityTypes.h - live scene of this plug-in.
-// Two poles driven by left and right; each needle turns to the field, and lengthens with it. The core reddens when it saturates.
+// Two poles driven by left and right; each needle turns to the field and stands up with it. The core reddens when it saturates.
 #pragma once
-#include "XazaVisual.h"
+#include "Xaza3D.h"
 
 namespace xazaui
 {
-inline constexpr Stage stage { Side::Bottom, 160, "IRON FILINGS ALIGN WITH THE FIELD OF THE CORE" };
+inline constexpr Stage stage { Side::Bottom, 160, "IRON NEEDLES ALIGN WITH THE FIELD OF THE CORE" };
 
 struct Scene
 {
+    World w;
     void draw (Graphics& g, Rect a, const Frame& f, auto& p)
     {
-        const float lev = f.level(), sat = ramp (p.meters().colourDb.load(), -60.0f, -14.0f), s = std::sin ((float) f.time * 3.0f); const float l = lev * (1.0f - f.balance * 2.0f), r = lev * (1.0f + f.balance * 2.0f); const Pt A (a.getX() + a.getWidth() * 0.36f, a.getCentreY() + 4.0f), B (a.getX() + a.getWidth() * 0.64f, A.y);
-        const float d = 13.0f; int row = 0; for (float y = a.getY() + 18.0f; y < a.getBottom(); y += d, ++row) for (float x = a.getX() + (row % 2 ? d * 0.5f : 0.0f) + 4.0f; x < a.getRight(); x += d)
+        const float lev = f.level(), sat = ramp (p.meters().colourDb.load(), -60.0f, -14.0f), s = std::sin ((float) f.time * 3.0f); const float l = lev * (1.0f - f.balance * 2.0f), r = lev * (1.0f + f.balance * 2.0f); w.begin (a, f, { .pitch = 0.70f, .yaw = 0.0f, .sway = 0.05f }); w.ground (-0.45f, mix (scr::panel, scr::text, 0.12f), 0.0f); const float P = w.ax * 0.28f;
+        const float d = 0.245f; int row = 0; for (float z = -1.35f; z < 1.3f; z += d, ++row) for (float x = -w.ax * 0.98f + (row % 2 ? d * 0.5f : 0.0f); x < w.ax * 0.98f; x += d)
         {
-            const float ax = x - A.x, ay = y - A.y, bx = B.x - x, by = B.y - y, da = std::pow (ax * ax + ay * ay + 260.0f, -1.0f), db = std::pow (bx * bx + by * by + 260.0f, -1.0f); const float fx = l * ax * da + r * bx * db, fy = l * ay * da + r * by * db + 0.0012f * s * std::sin (x * 0.02f), m = std::sqrt (fx * fx + fy * fy), w = unit (m * 85.0f); if (m <= 0.0f) { dot (g, { x, y }, 0.8f, scr::dim); continue; }
-            const float k = (2.0f + 6.0f * w) / m; line (g, { x - fx * k, y - fy * k }, { x + fx * k, y + fy * k }, 1.0f + 1.1f * w, mix (scr::dim, scr::green, w).withAlpha (0.35f + 0.65f * w));
+            const float ax = x + P, bx = P - x, da = 1.0f / (ax * ax + z * z + 0.08f), db = 1.0f / (bx * bx + z * z + 0.08f); if ((std::abs (ax) < 0.42f || std::abs (bx) < 0.42f) && std::abs (z) < 0.46f) continue; const float fx = l * ax * da + r * bx * db, fz = l * z * da - r * z * db + 0.05f * s * std::sin (x), m = std::sqrt (fx * fx + fz * fz) + 1.0e-6f, q = unit (m * 0.95f), k = (0.045f + 0.075f * q) / m; w.set (mix (mix (scr::panelEdge, scr::text, 0.35f), scr::green, q), 0.9f); const V c { x, -0.42f + 0.05f * q, z }, e { fx * k, 0.16f * q * q, fz * k }; w.rod (c - e, c + e, 0.012f + 0.014f * q, 0.004f, false);
         }
-        for (int k = 0; k < 2; ++k) { const Pt c = k == 0 ? A : B; const Rect q = Rect (34.0f, 46.0f).withCentre (c); g.setColour (mix (mix (scr::panelEdge, scr::text, 0.3f), scr::red, sat)); g.fillRoundedRectangle (q, 4.0f); for (int w = 0; w < 5; ++w) { g.setColour (hue (k + 1)); g.fillRoundedRectangle (q.getX() - 4.0f, q.getY() + 6.0f + 7.4f * (float) w, q.getWidth() + 8.0f, 4.6f, 2.2f); } }
+        for (int k = 0; k < 2; ++k) { const float x = k == 0 ? -P : P; w.set (mix (mix (scr::panelEdge, scr::text, 0.4f), scr::red, sat), 0.8f, 0.5f * sat); w.box ({ x, -0.05f, 0 }, { 0.22f, 0.42f, 0.22f }, 0.04f); w.set (hue (k + 1), 0.9f); for (int c = 0; c < 6; ++c) w.torus ({ x, -0.32f + 0.105f * (float) c, 0 }, 0.31f, 0.05f, 26, 7); } w.set (mix (mix (scr::panelEdge, scr::text, 0.4f), scr::red, sat), 0.8f, 0.5f * sat); w.box ({ 0, 0.44f, 0 }, { P + 0.22f, 0.10f, 0.22f }, 0.04f); w.end (g);
     }
 };
 } // namespace xazaui

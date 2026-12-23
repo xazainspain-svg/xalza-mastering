@@ -1,7 +1,7 @@
 // XAZA XazaIdentityTypes.h - live scene of this plug-in.
 // The character shows itself: mouth = output level, brows = gain reduction, blush = harmonics added, blink = onsets.
 #pragma once
-#include "XazaVisual.h"
+#include "Xaza3D.h"
 
 namespace xazaui
 {
@@ -9,18 +9,20 @@ inline constexpr Stage stage { Side::Bottom, 150, "IT SINGS WITH THE OUTPUT AND 
 
 struct Scene
 {
+    World w;
     float mouth = 0.0f, brow = 0.0f, blush = 0.0f;
     void draw (Graphics& g, Rect a, const Frame& f, auto& p)
     {
-        mouth = ease (mouth, f.level(), f.dt, 0.04f); brow = ease (brow, ramp (-p.meters().gainReductionDb.load(), 0.0f, 12.0f), f.dt, 0.06f); blush = ease (blush, ramp (f.addDb, -60.0f, -20.0f), f.dt, 0.15f);
-        const Pt c (a.getCentreX(), a.getCentreY() + 4.0f); const float w = a.getWidth(), open = f.hit > 0.7f ? 0.15f : 1.0f;
+        mouth = ease (mouth, f.level(), f.dt, 0.04f); brow = ease (brow, ramp (-p.meters().gainReductionDb.load(), 0.0f, 12.0f), f.dt, 0.06f); blush = ease (blush, ramp (f.addDb, -60.0f, -20.0f), f.dt, 0.15f); w.begin (a, f, { .pitch = 0.14f, .yaw = 0.0f, .sway = 0.10f }); w.base (-1.05f, 0.3f); const float open = f.hit > 0.7f ? 0.15f : 1.0f;
         for (float s : { -1.0f, 1.0f })
         {
-            const Pt e (c.x + s * w * 0.27f, c.y - 6.0f); glow (g, { c.x + s * w * 0.39f, c.y + 26.0f }, 56.0f, scr::red.withAlpha (0.65f * blush)); g.setColour (scr::text); g.fillEllipse (Rect (66.0f, 50.0f * open).withCentre (e)); if (open > 0.5f) { dot (g, e.translated (f.balance * 40.0f, 3.0f), 13.0f, scr::background); dot (g, e.translated (f.balance * 40.0f + 4.0f, -2.0f), 4.0f, scr::text); }
-            Path b; b.startNewSubPath (e.x - 44.0f, e.y - 36.0f + (s > 0 ? 1.0f : -0.6f) * 16.0f * brow); b.quadraticTo (e.x, e.y - 48.0f + 14.0f * brow, e.x + 44.0f, e.y - 36.0f + (s < 0 ? 1.0f : -0.6f) * 16.0f * brow); ink (g, b, 9.0f, scr::green);
+            const V e { s * 2.35f, 0.06f, 0 }; w.flare ({ s * 3.4f, -0.35f, 0.2f }, 0.8f, scr::red.withAlpha (0.6f * blush)); w.set (scr::text, 0.8f); w.blob (e, { 0.56f, 0.56f * open, 0.5f }, 26, 15);
+            if (open > 0.5f) { const V look = unitOf ({ f.balance * 1.6f + 0.25f * std::sin ((float) f.time * 0.9f), -0.10f, 1.0f }); w.set (scr::green, 0.8f); w.ball (e + look * 0.32f, 0.265f); w.set (scr::background.darker (0.6f), 1.0f); w.ball (e + look * 0.47f, 0.155f); }
+            w.push(); w.move ({ e.x, 0.78f - 0.16f * brow, 0.30f }); w.rotZ (s * (0.12f - 0.55f * brow)); w.set (scr::green, 0.6f); w.box ({}, { 0.68f, 0.09f, 0.13f }, 0.06f); w.pop();
         }
-        const float mw = w * (0.11f + 0.04f * mouth), mh = 3.0f + 46.0f * mouth; Path m; for (int i = 0; i <= 60; ++i) { const float u = (float) i / 60.0f; const Pt q (c.x - mw + 2 * mw * u, c.y + 14.0f - mh * std::sin (u * 3.1416f) * 0.75f + 14.0f * f.outL[(size_t) (i * 6)]); if (i == 0) m.startNewSubPath (q); else m.lineTo (q); } for (int i = 60; i >= 0; --i) { const float u = (float) i / 60.0f; m.lineTo (c.x - mw + 2 * mw * u, c.y + 14.0f + mh * std::sin (u * 3.1416f) + 14.0f * f.outR[(size_t) (i * 6)]); } m.closeSubPath();
-        fill (g, m, scr::background.darker (0.5f)); { const Graphics::ScopedSaveState s (g); g.reduceClipRegion (m); g.setColour (scr::red); g.fillEllipse (Rect (mw * 1.3f, mh).withCentre ({ c.x, c.y + 18.0f + mh * 0.9f })); g.setColour (scr::text); g.fillRect (c.x - mw, c.y + 14.0f - mh, mw * 2, mh * 0.42f); } ink (g, m, 4.0f, scr::green);
+        const float mw = 0.75f + 0.35f * mouth, mh = 0.06f + 0.62f * mouth; std::vector<V> lip; for (int i = 0; i < 64; ++i) { const float an = tau * (float) i / 64.0f; const auto k = (size_t) (i * 6); lip.push_back ({ mw * std::cos (an), -0.22f + mh * std::sin (an) + 0.16f * f.outL[k], 0.25f - 0.12f * std::cos (an) * std::cos (an) }); } w.set (scr::green, 0.9f); w.tube (lip, 0.085f, 10, true);
+        w.push(); w.move ({ 0, -0.22f, 0 }); w.scale ({ mw, mh, 1 }); w.set (scr::background.darker (0.7f), 0.0f); w.plate ({ 0, 0, -0.10f }, { 0, 0, 1 }, 1.0f, 36); w.pop(); if (mouth > 0.12f) { w.set (scr::red, 0.6f); w.blob ({ 0, -0.24f - mh * 0.62f, 0.10f }, { mw * 0.55f, mh * 0.42f, 0.20f }, 20, 11); w.set (scr::text, 0.8f); for (int k = -2; k <= 2; ++k) w.box ({ (float) k * mw * 0.235f, -0.22f + mh * (0.80f - 0.055f * (float) (k * k)), 0.10f }, { mw * 0.105f, mh * 0.17f, 0.05f }, 0.02f); }
+        w.end (g);
     }
 };
 } // namespace xazaui

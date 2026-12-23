@@ -1,4 +1,4 @@
-# XAZA Multiband Limiter 1.3.0 (catálogo 046)
+# XAZA Multiband Limiter 1.4.0 (catálogo 046)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMl1
 
 Limitador de cuatro bandas con lookahead (2 ms) seguido de un limitador de banda completa que mantiene cada muestra de salida en o por debajo del techo. Cada banda tiene umbral y release propios; enlace estéreo común. Diseño propio, inspiración solo funcional (catálogo 046): no se copia código, aspecto, marca ni presets de ningún producto.

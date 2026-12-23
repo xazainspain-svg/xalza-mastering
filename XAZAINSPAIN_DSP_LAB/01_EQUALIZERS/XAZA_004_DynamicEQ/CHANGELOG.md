@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Dynamic EQ
 
+## 1.4.0 — 2026-12-23
+- Visualizador en 3D: «SIX BANDS: SIZE = LEVEL, HEIGHT = GAIN MOVEMENT». Se gira arrastrando, la rueda acerca y el doble clic vuelve a la vista inicial.
+- Mandos, botones, marcos y pantallas con volumen. Sonido, parámetros y presets sin cambios.
+
 ## 1.3.0 — 2026-12-22
 - Botón nuevo **TAME THE LOUD NOTES**: localiza las zonas que saltan en las notas fuertes y las sujeta solo en ese momento. Escucha 10 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
 - Sonido, parámetros y presets sin cambios.

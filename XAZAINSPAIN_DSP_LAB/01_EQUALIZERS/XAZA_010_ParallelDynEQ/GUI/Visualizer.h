@@ -1,26 +1,27 @@
 // XAZA XazaIdentityTypes.h - live scene of this plug-in.
-// Woven net over frequency; the live gain of the six bands and of the wide compressor deforms it.
+// Woven cloth over frequency; the live gain of the six bands and of the wide compressor deforms it, the output makes it tremble.
 #pragma once
-#include "XazaVisual.h"
+#include "Xaza3D.h"
 
 namespace xazaui
 {
-inline constexpr Stage stage { Side::Bottom, 150, "ELASTIC MESH: EVERY BAND PULLS OR PUSHES THE THREADS WHERE IT WORKS" };
+inline constexpr Stage stage { Side::Bottom, 150, "ELASTIC CLOTH: EVERY BAND PULLS OR PUSHES IT WHERE IT WORKS" };
 
 struct Scene
 {
+    World w;
     float o[6] {}, comp = 0.0f;
     void draw (Graphics& g, Rect a, const Frame& f, auto& p)
     {
         float at[6]; comp = ease (comp, p.meters().compGrDb.load(), f.dt, 0.06f);
         for (int i = 0; i < 6; ++i) { const auto id = "b" + juce::String (i + 1); at[i] = Frame::bandAt (value (p, id + "Freq")) / 47.0f; o[i] = ease (o[i], value (p, id + "On") > 0.5f ? p.meters().offsetDb[(size_t) i].load() + value (p, id + "Gain") : 0.0f, f.dt, 0.05f); }
-        const int nx = 48, ny = 9; auto node = [&] (int ix, int iy)
+        w.begin (a, f, { .pitch = 0.62f, .yaw = 0.0f, .sway = 0.05f }); w.ground (-1.35f, mix (scr::panel, scr::text, 0.10f)); const int nx = 97, ny = 13;
+        w.set (scr::green, 0.5f); w.mesh (nx, ny, [&] (int ix, int iy)
         {
-            const float u = (float) ix / (float) (nx - 1), v = (float) iy / (float) (ny - 1); float d = -comp * 0.4f; for (int i = 0; i < 6; ++i) { const float e = (u - at[i]) / 0.07f; d -= o[i] * std::exp (-e * e); }
-            const float bell = std::sin (v * juce::MathConstants<float>::pi); return Pt (a.getX() + u * a.getWidth(), a.getY() + 14.0f + v * (a.getHeight() - 20.0f) + d * 4.2f * bell + 13.0f * f.out[(size_t) ix] * std::sin (v * 9.0f + (float) f.time * 7.0f + u * 20.0f) * bell);
-        };
-        for (int y = 0; y < ny; ++y) ink (g, trace (nx, [&] (int x) { return node (x, y); }), 1.1f, (y % 2 ? serA : scr::green).withAlpha (0.75f));
-        for (int x = 0; x < nx; ++x) ink (g, trace (ny, [&] (int y) { return node (x, y); }), 0.7f + 1.8f * f.out[(size_t) x], (x % 2 ? serA : scr::green).withAlpha (0.25f + 0.6f * f.out[(size_t) x]));
+            const float u = (float) ix / (float) (nx - 1), v = (float) iy / (float) (ny - 1), bell = std::sin (v * 3.14159f); float d = comp * 0.05f; for (int i = 0; i < 6; ++i) { const float e = (u - at[i]) / 0.05f; d += o[i] * std::exp (-e * e) * 0.085f; }
+            return V { w.ax * 0.95f * (2 * u - 1), juce::jlimit (-1.2f, 1.2f, d) * bell + 0.14f * Frame::at (f.out, u * 47.0f) * std::sin (v * 9.0f + (float) f.time * 7.0f + u * 40.0f) * bell, 1.15f - 2.3f * v };
+        }, [&] (int ix, int iy) { return mix (ix % 8 < 2 || iy % 4 == 0 ? serA : scr::green, scr::text, 0.5f * Frame::at (f.out, (float) ix * 0.49f)); });
+        w.set (mix (scr::panelEdge, scr::text, 0.5f), 0.9f); for (float z : { -1.17f, 1.17f }) w.rod ({ -w.ax * 0.96f, 0, z }, { w.ax * 0.96f, 0, z }, 0.045f); w.end (g);
     }
 };
 } // namespace xazaui

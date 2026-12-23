@@ -2,6 +2,7 @@
 // ring 30 times per second (Frame) and the scene of the plug-in (GUI/Visualizer.h) draws it. Nothing here changes the sound.
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
+#define XAZA_VISUAL_FIRST 1
 #include "XazaSkin.h"
 #include "XazaVisualTap.h"
 #include <array>
@@ -46,6 +47,7 @@ struct Frame
     float inRms = -90.0f, outRms = -90.0f, inPeak = -90.0f, outPeak = -90.0f, inCrest = 0.0f, outCrest = 0.0f, addDb = -90.0f;
     float corr = 1.0f, mid = 0.0f, side = 0.0f, balance = 0.0f;   // output: correlation, linear RMS of M and S, -1 (L) .. +1 (R)
     float hit = 0.0f; int hits = 0;      // onset envelope 1 -> 0, onsets counted so far
+    float orbitX = 0.0f, orbitY = 0.0f, zoom = 1.0f;   // the user turns the scene by dragging, zooms with the wheel, double click = original view
 
     static float hz (float band) { return 25.0f * std::pow (800.0f, band / (float) (bands - 1)); }
     static float bandAt (float f) { return std::log (juce::jmax (25.0f, f) / 25.0f) / std::log (800.0f) * (float) (bands - 1); }
@@ -91,7 +93,7 @@ class VisualBase : public juce::Component, private juce::Timer
 public:
     VisualBase (VisualTap& t, juce::AudioProcessor& p) : tap (t), processor (p)
     {
-        setInterceptsMouseClicks (false, false); setOpaque (false);
+        setOpaque (false); setMouseCursor (juce::MouseCursor::DraggingHandCursor);
         for (int i = 0; i < fftN; ++i) window[(size_t) i] = 0.5f - 0.5f * std::cos (tau * (float) i / (float) fftN);
         for (int i = 0; i < fftN / 2; ++i) twiddle[(size_t) i] = std::polar (1.0f, -tau * (float) i / (float) fftN);
         ++tap.viewers; startTimerHz (30);
@@ -127,8 +129,14 @@ public:
         }
     }
 
+    void mouseDown (const juce::MouseEvent&) override { grabX = frame.orbitX; grabY = frame.orbitY; }
+    void mouseDrag (const juce::MouseEvent& e) override { frame.orbitX = grabX + 0.008f * (float) e.getDistanceFromDragStartX(); frame.orbitY = juce::jlimit (-0.6f, 1.3f, grabY + 0.008f * (float) e.getDistanceFromDragStartY()); repaint(); }
+    void mouseDoubleClick (const juce::MouseEvent&) override { frame.orbitX = frame.orbitY = grabX = grabY = 0.0f; frame.zoom = 1.0f; repaint(); }
+    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& d) override { frame.zoom = juce::jlimit (0.6f, 2.5f, frame.zoom * std::exp (0.6f * d.deltaY)); repaint(); }
+
 protected:
     Frame frame;
+    float cost = 0.0f;                   // milliseconds per picture, smoothed
 
     /** What the scene shows; in narrow rooms it takes several lines. *Marked* words take the given colours. */
     static void caption (Graphics& g, Rect a, const char* words, const std::vector<Colour>& keys)
@@ -139,10 +147,13 @@ protected:
     }
 
 private:
+    float grabX = 0.0f, grabY = 0.0f;
     static constexpr int fftN = 4096;
     using Cplx = std::complex<float>;
 
-    void timerCallback() override { if (isShowing()) tick(); }
+    /** A scene that is costly on this computer is drawn less often, so that several open windows do not hold up the host. */
+    void timerCallback() override { if (! isShowing()) return; const int hz = cost > 16.0f ? 12 : cost > 8.0f ? 20 : 30; if (hz != fps) startTimerHz (fps = hz); tick(); }
+    int fps = 30;
 
     void fft (std::vector<Cplx>& data) const
     {
@@ -274,19 +285,24 @@ public:
 
     void paint (Graphics& g) override
     {
-        const auto a = getLocalBounds().toFloat();
-        screenBox (g, a);
+        const auto a = getLocalBounds().toFloat(); const double began = juce::Time::getMillisecondCounterHiRes();
+        {
+            const float s = juce::jmax (0.5f, g.getInternalContext().getPhysicalPixelScaleFactor()); const int w = juce::jmax (1, (int) std::ceil (a.getWidth() * s)), h = juce::jmax (1, (int) std::ceil (a.getHeight() * s));
+            if (back.getWidth() != w || back.getHeight() != h) { back = juce::Image (juce::Image::ARGB, w, h, true); Graphics b (back); b.addTransform (juce::AffineTransform::scale (s)); screenBox (b, a); }   // the frame never changes: drawn once
+            g.setOpacity (1.0f); g.drawImageTransformed (back, juce::AffineTransform::scale (1.0f / s));
+        }
         {
             const Graphics::ScopedSaveState save (g);
-            Path clip; clip.addRoundedRectangle (a.reduced (1.0f), juce::jmin (identity.screenRadius, 14.0f)); g.reduceClipRegion (clip);
+            g.reduceClipRegion (a.reduced (5.0f).toNearestInt());   // inside the rounded corners; a rectangle, so that pictures are copied and not masked
             if constexpr (requires { scene.listen (mono[0], mono[1], monoRate); }) scene.listen (mono[0], mono[1], monoRate);
             scene.draw (g, a.reduced (6.0f), frame, proc);
         }
         if constexpr (requires { Scene::keys(); }) caption (g, a, stage.caption, Scene::keys()); else caption (g, a, stage.caption, { serB, scr::green });
+        cost += 0.1f * ((float) (juce::Time::getMillisecondCounterHiRes() - began) - cost);
     }
 
 private:
-    Processor& proc; const Stage stage; Scene scene;
+    Processor& proc; const Stage stage; Scene scene; juce::Image back;
 };
 
 /** Current value of a parameter in its own units (choice: index, switch: 0 / 1). */
@@ -311,3 +327,5 @@ inline float ease (float now, float to, float dt, float seconds) { return now + 
 template <class F> Path trace (int n, F&& f) { Path p; for (int i = 0; i < n; ++i) { const Pt q = f (i); if (i == 0) p.startNewSubPath (q); else p.lineTo (q); } return p; }
 inline juce::String signedDb (float v, int digits = 1) { return (v > 0.0f ? "+" : "") + juce::String (v, digits) + " dB"; }
 } // namespace xazaui
+
+#include "Xaza3D.h"

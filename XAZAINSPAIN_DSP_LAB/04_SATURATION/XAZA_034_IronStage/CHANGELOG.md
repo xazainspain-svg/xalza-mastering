@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Iron Stage
 
+## 1.4.0 — 2026-12-23
+- Visualizador en 3D: «IRON NEEDLES ALIGN WITH THE FIELD OF THE CORE». Se gira arrastrando, la rueda acerca y el doble clic vuelve a la vista inicial.
+- Mandos, botones, marcos y pantallas con volumen. Sonido, parámetros y presets sin cambios.
+
 ## 1.3.0 — 2026-12-22
 - Botón nuevo **THICKEN THE LOWS**: da armónicos propios al grave y elige el núcleo que menos cambia el resto. Escucha 6 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
 - Sonido, parámetros y presets sin cambios.

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaMasterSuite VERSION 1.3.0 LANGUAGES C CXX)
+project(XazaMasterSuite VERSION 1.4.0 LANGUAGES C CXX)
 
 # XAZA MASTER SUITE (catalogue 076). Modular chain built from the lab's own engines (header-only, sibling folders) + XazaDSP Core (+ JUCE).
 set(CMAKE_CXX_STANDARD 20)

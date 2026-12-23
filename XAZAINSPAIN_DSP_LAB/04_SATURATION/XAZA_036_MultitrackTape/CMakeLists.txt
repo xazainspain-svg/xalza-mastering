@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaMultitrackTape VERSION 1.3.0 LANGUAGES C CXX)
+project(XazaMultitrackTape VERSION 1.4.0 LANGUAGES C CXX)
 
 # XAZA MULTITRACK TAPE (catalogue 036). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)

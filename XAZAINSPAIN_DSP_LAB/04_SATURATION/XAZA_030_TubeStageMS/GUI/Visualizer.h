@@ -1,7 +1,7 @@
 // XAZA XazaIdentityTypes.h - live scene of this plug-in.
-// Front view of a cabinet; cone excursion follows the wave of M and of S, the surround lights up with the tube colour.
+// Cabinet with two drivers; cone excursion follows the level of M and of S, the surround lights up with the tube colour.
 #pragma once
-#include "XazaVisual.h"
+#include "Xaza3D.h"
 
 namespace xazaui
 {
@@ -9,18 +9,19 @@ inline constexpr Stage stage { Side::Bottom, 170, "TWO SPEAKER CONES: THE *MID* 
 
 struct Scene
 {
+    World w;
     static std::vector<Colour> keys() { return { scr::green, serB }; }
     void draw (Graphics& g, Rect a, const Frame& f, auto& p)
     {
-        for (float x = a.getX(); x < a.getRight(); x += 7.0f) { line (g, { x, a.getY() }, { x + a.getHeight() * 0.5f, a.getBottom() }, 1.0f, scr::text.withAlpha (0.05f)); line (g, { x, a.getY() }, { x - a.getHeight() * 0.5f, a.getBottom() }, 1.0f, scr::text.withAlpha (0.05f)); }
-        const float heat = ramp (p.meters().colourDb.load(), -60.0f, -14.0f), R = a.getHeight() * 0.44f;
+        const float heat = ramp (p.meters().colourDb.load(), -60.0f, -14.0f); w.begin (a, f, { .pitch = 0.16f, .yaw = 0.0f, .sway = 0.28f, .size = 0.93f }); w.base (-1.0f, 0.4f);
+        w.set (mix (scr::panelEdge, scr::background, 0.35f), 0.35f); w.box ({ 0, 0, -0.95f }, { 4.1f, 0.98f, 0.52f }, 0.08f); w.set (mix (scr::panelEdge, scr::text, 0.3f), 0.8f); for (float x : { -0.35f, 0.0f, 0.35f }) w.rod ({ x, -0.55f, -0.45f }, { x, -0.55f, -0.32f }, 0.10f); w.set (scr::background, 0.0f); w.rod ({ 0, 0.25f, -0.44f }, { 0, 0.25f, -0.42f }, 0.34f);
         for (int s = 0; s < 2; ++s)
         {
-            const Pt c (a.getX() + a.getWidth() * (s == 0 ? 0.27f : 0.73f), a.getCentreY() + 5.0f); const auto col = s == 0 ? scr::green : serB; const float lev = ramp (dbOf ((s == 0 ? f.mid * f.mid : f.side * f.side)), -54.0f, -10.0f), push = lev * std::sin ((float) f.time * 40.0f);
-            for (int k = 3; k > 0; --k) ring (g, c, R + (8.0f + 26.0f * lev) * (float) k, 2.0f, col.withAlpha (0.55f * lev / (float) k)); dot (g, c, R, mix (scr::background, scr::text, 0.12f)); ring (g, c, R - 3.0f, 5.0f, mix (scr::panelEdge, scr::red, heat)); for (int k = 0; k < 8; ++k) dot (g, polar (c, R - 3.0f, tau * (float) k / 8.0f), 2.4f, scr::text.withAlpha (0.6f));
-            for (int k = 0; k < 9; ++k) { const float u = (float) k / 9.0f, r = (R - 10.0f) * (1.0f - u * (0.62f + 0.10f * push)); dot (g, c, r, mix (mix (scr::background, col, 0.10f), col, u * (0.35f + 0.45f * lev))); ring (g, c, r, 0.8f, scr::background.withAlpha (0.6f)); }
-            const float cap = R * (0.24f + 0.07f * push); g.setGradientFill (juce::ColourGradient (mix (col, scr::text, 0.5f), c.x - cap * 0.4f, c.y - cap * 0.6f, mix (col, scr::background, 0.4f), c.x + cap, c.y + cap, true)); g.fillEllipse (disc (c, cap)); words (g, s == 0 ? "MID" : "SIDE", Rect (60, 14).withCentre (c.translated ((s == 0 ? -1.0f : 1.0f) * (R + 78.0f), 0)), 15.0f, col);
+            const auto col = s == 0 ? scr::green : serB; const float lev = ramp (dbOf (s == 0 ? f.mid * f.mid : f.side * f.side), -54.0f, -10.0f), push = 0.20f * lev * std::sin ((float) f.time * 40.0f); w.push(); w.move ({ s == 0 ? -2.2f : 2.2f, 0, -0.05f }); w.rotX (halfPi);
+            w.set (mix (scr::panelEdge, scr::text, 0.45f), 0.9f); w.lathe ({}, { { 0.93f, -0.42f }, { 0.93f, 0.05f }, { 0.82f, 0.05f } }, 44); w.set (mix (mix (scr::panelEdge, scr::background, 0.3f), scr::red, heat), 0.7f, 0.6f * heat); w.torus ({ 0, 0.05f + push * 0.5f, 0 }, 0.76f, 0.075f, 44, 10); w.set (mix (scr::background, col, 0.30f + 0.4f * lev), 0.5f); w.lathe ({ 0, push, 0 }, { { 0.70f, 0.04f }, { 0.55f, -0.10f }, { 0.40f, -0.20f }, { 0.25f, -0.27f } }, 44); w.set (col, 1.0f); w.lathe ({ 0, push - 0.24f, 0 }, { { 0.27f, 0.0f }, { 0.23f, 0.09f }, { 0.13f, 0.155f }, { 0.0f, 0.18f } }, 32);
+            w.set (scr::text, 0.9f); for (int k = 0; k < 8; ++k) { const float an = tau * (float) k / 8.0f; w.ball ({ 0.875f * std::sin (an), 0.05f, 0.875f * std::cos (an) }, 0.03f); } for (int k = 1; k < 4; ++k) { std::vector<V> c; const float u = std::fmod ((float) f.time * 1.6f + (float) k / 3.0f, 1.0f); for (int i = 0; i < 40; ++i) { const float an = tau * (float) i / 40.0f; c.push_back ({ (0.75f + 0.35f * u) * std::sin (an), 0.15f + 1.4f * u, (0.75f + 0.35f * u) * std::cos (an) }); } w.wire (c, 2.0f, col.withAlpha (0.6f * lev * (1.0f - u)), true); } w.pop();
         }
+        w.end (g); w.label (g, { -3.7f, 0, 0 }, "MID", 15.0f, scr::green, -34.0f); w.label (g, { 3.7f, 0, 0 }, "SIDE", 15.0f, serB, 36.0f);
     }
 };
 } // namespace xazaui

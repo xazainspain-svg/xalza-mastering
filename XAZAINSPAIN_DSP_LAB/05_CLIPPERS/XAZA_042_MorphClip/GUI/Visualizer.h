@@ -1,7 +1,7 @@
 // XAZA XazaIdentityTypes.h - live scene of this plug-in.
-// Lava lamp made of metaballs, one per region of the output spectrum.
+// Lava lamp with real volume: seven drops, one per region of the output spectrum, melt into each other.
 #pragma once
-#include "XazaVisual.h"
+#include "Xaza3D.h"
 
 namespace xazaui
 {
@@ -9,17 +9,16 @@ inline constexpr Stage stage { Side::Right, 210, "LAVA: DRIVE HEATS IT, MORPH CH
 
 struct Scene
 {
+    World w;
     float h[7] {}; double t = 0.0;
     void draw (Graphics& g, Rect a, const Frame& f, auto& p)
     {
-        t += f.dt * (0.35 + 0.9 * f.level()); const float morph = unit (value (p, "morph") * 0.01f), heat = ramp (value (p, "drive"), 0.0f, 24.0f); const Rect v = a.reduced (a.getWidth() * 0.16f, 0.0f).withTrimmedTop (44.0f).withTrimmedBottom (34.0f); const float cell = 4.0f; const int nx = (int) (v.getWidth() / cell), ny = (int) (v.getHeight() / cell); Pt c[8]; float r[8];
-        for (int k = 0; k < 7; ++k) { h[k] = ease (h[k], Frame::mean (f.out, Frame::hz (6.5f * (float) k), Frame::hz (6.5f * (float) k + 6.0f)), f.dt, 0.3f); const float s = 0.5f + 0.5f * std::sin ((float) t * (0.5f + 0.09f * (float) k) + 1.9f * (float) k); c[k] = { v.getCentreX() + v.getWidth() * 0.24f * std::sin ((float) t * 0.37f * (1.0f + 0.2f * (float) k) + 2.4f * (float) k), v.getBottom() - v.getHeight() * (0.08f + 0.84f * s * (0.35f + 0.65f * h[k])) }; r[k] = v.getWidth() * (0.09f + 0.13f * h[k]); }
-        Path glass; glass.startNewSubPath (v.getX() + v.getWidth() * 0.2f, v.getY()); glass.lineTo (v.getRight() - v.getWidth() * 0.2f, v.getY()); glass.quadraticTo (v.getRight() + 6.0f, v.getCentreY(), v.getRight(), v.getBottom()); glass.lineTo (v.getX(), v.getBottom()); glass.quadraticTo (v.getX() - 6.0f, v.getCentreY(), v.getX() + v.getWidth() * 0.2f, v.getY()); glass.closeSubPath(); g.setGradientFill (juce::ColourGradient (scr::green.withAlpha (0.08f), 0, v.getY(), scr::red.withAlpha (0.18f + 0.3f * heat), 0, v.getBottom(), false)); g.fillPath (glass);
-        { const Graphics::ScopedSaveState s (g); g.reduceClipRegion (glass); if (blob.getWidth() != nx || blob.getHeight() != ny) blob = juce::Image (juce::Image::ARGB, juce::jmax (1, nx), juce::jmax (1, ny), true); const juce::Image::BitmapData px (blob, juce::Image::BitmapData::writeOnly); const float pw = 1.0f + 1.4f * (1.0f - morph);
-          for (int y = 0; y < ny; ++y) for (int x = 0; x < nx; ++x) { const float X = v.getX() + cell * (float) x, Y = v.getY() + cell * (float) y; float s2 = 0.0f; for (int k = 0; k < 7; ++k) { const float dx = X - c[k].x, dy = Y - c[k].y; s2 += std::pow (r[k] * r[k] / (dx * dx + dy * dy + 1.0f), pw); } s2 += std::pow (unit (1.0f - (v.getBottom() - Y) / (v.getHeight() * 0.10f)), 2.0f) * 1.6f; const float e = ramp (s2, 0.82f, 1.18f); px.setPixelColour (x, y, mix (mix (scr::red, serA, (float) y / (float) ny), juce::Colours::white, 0.35f * ramp (s2, 1.2f, 5.0f)).withAlpha (e)); }
-          g.setImageResamplingQuality (Graphics::highResamplingQuality); g.drawImage (blob, Rect (v.getX(), v.getY(), cell * (float) nx, cell * (float) ny)); }
-        ink (g, glass, 1.6f, scr::text.withAlpha (0.45f)); g.setColour (mix (scr::panelEdge, scr::text, 0.3f)); g.fillRoundedRectangle (v.getX() + v.getWidth() * 0.16f, v.getY() - 12.0f, v.getWidth() * 0.68f, 12.0f, 4.0f); Path b; b.addQuadrilateral (v.getX() - 2, v.getBottom(), v.getRight() + 2, v.getBottom(), v.getRight() - 12, v.getBottom() + 28, v.getX() + 12, v.getBottom() + 28); fill (g, b, mix (scr::panelEdge, scr::text, 0.3f));
+        t += f.dt * (0.35 + 0.9 * f.level()); const float morph = unit (value (p, "morph") * 0.01f), heat = ramp (value (p, "drive"), 0.0f, 24.0f); w.begin (a, f, { .pitch = 0.16f, .yaw = 0.0f, .sway = 0.5f }); const float low = -juce::jmin (1.95f, w.ay * 0.86f), H = juce::jmin (2.9f, w.ay * 1.30f), y0 = low + 0.42f; w.ground (low, mix (scr::panel, scr::text, 0.10f), 0.4f); V c[8]; float r[8];
+        for (int k = 0; k < 7; ++k) { h[k] = ease (h[k], Frame::mean (f.out, Frame::hz (6.5f * (float) k), Frame::hz (6.5f * (float) k + 6.0f)), f.dt, 0.3f); const float s = 0.5f + 0.5f * std::sin ((float) t * (0.5f + 0.09f * (float) k) + 1.9f * (float) k); c[k] = { 0.20f * std::sin ((float) t * 0.37f * (1.0f + 0.2f * (float) k) + 2.4f * (float) k), y0 + H * (0.10f + 0.76f * s * (0.35f + 0.65f * h[k])), 0.20f * std::cos ((float) t * 0.31f * (1.0f + 0.2f * (float) k) + 1.1f * (float) k) }; r[k] = 0.13f + 0.20f * h[k]; } c[7] = { 0, y0 - 0.12f, 0 }; r[7] = 0.44f;
+        const float pw = 1.0f + 1.6f * (1.0f - morph); auto field = [&] (V q) { float s = 0.0f; for (int k = 0; k < 8; ++k) { const V d = q - c[k]; const float e = r[k] * r[k] / (dotOf (d, d) + 1.0e-4f); s += pw < 1.02f ? e : std::pow (e, pw); } return s; }; const auto cold = mix (scr::red, serA, 0.15f), hot = mix (serA, juce::Colours::white, 0.25f * heat);
+        for (int k = 0; k < 8; ++k) { w.set (scr::red, 0.9f, 0.2f + 0.35f * heat); const int nu = 20, nv = 13; w.mesh (nu, nv, [&] (int i, int j) { const float an = tau * (float) i / (float) nu, b = 3.14159f * (float) j / (float) (nv - 1); const V d { std::sin (b) * std::sin (an), std::cos (b), std::sin (b) * std::cos (an) }; float lo = r[k] * 0.9f, hi = r[k] * 2.1f; for (int q = 0; q < 6; ++q) { const float m = 0.5f * (lo + hi); (field (c[k] + d * m) > 1.0f ? lo : hi) = m; } V e = c[k] + d * lo; const float lim = 0.50f; const float rr = std::sqrt (e.x * e.x + e.z * e.z); if (rr > lim) { e.x *= lim / rr; e.z *= lim / rr; } e.y = juce::jmax (e.y, y0 - 0.02f); return e; }, [&] (int, int j) { const float y = c[k].y + r[k] * std::cos (3.14159f * (float) j / (float) (nv - 1)); return mix (hot, cold, ramp (y, y0, y0 + H * 0.8f)); }, true, false); }
+        w.flare ({ 0, y0 + 0.2f, 0 }, 1.0f, scr::red.withAlpha (0.15f + 0.35f * heat)); w.set (scr::text.withAlpha (0.11f), 1.0f); w.lathe ({ 0, y0, 0 }, { { 0.60f, 0.0f }, { 0.66f, H * 0.2f }, { 0.65f, H * 0.4f }, { 0.55f, H * 0.7f }, { 0.40f, H } }, 34);
+        w.set (mix (scr::panelEdge, scr::text, 0.45f), 1.0f); w.lathe ({ 0, low, 0 }, { { 0.72f, 0.0f }, { 0.70f, 0.05f }, { 0.44f, 0.22f }, { 0.62f, 0.42f }, { 0.0f, 0.42f } }, 34); w.lathe ({ 0, y0 + H, 0 }, { { 0.42f, 0.0f }, { 0.40f, 0.06f }, { 0.26f, 0.24f }, { 0.0f, 0.26f } }, 30); w.end (g);
     }
-    juce::Image blob;
 };
 } // namespace xazaui

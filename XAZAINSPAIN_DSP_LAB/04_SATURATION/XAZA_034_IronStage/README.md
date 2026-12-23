@@ -1,4 +1,4 @@
-# XAZA Iron Stage 1.3.0 (catálogo 034)
+# XAZA Iron Stage 1.4.0 (catálogo 034)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XIr1
 
 Saturación estilo transformador para buses de mezcla y mastering: los graves se enfatizan antes de la curva del núcleo y se restituyen con el inverso exacto después, así los graves saturan antes que los agudos (como el flujo en un núcleo). Dos núcleos (Nickel limpio, Steel con más pares y saturación más temprana) y tres anchos de banda. Ganancia de pequeña señal 1. Sobremuestreo 8x (4x a 96 kHz, 2x a 192 kHz) con ADAA. Modelo estático, sin histéresis. Diseño propio: no se copia código, circuito, aspecto, marca ni presets de ningún producto.

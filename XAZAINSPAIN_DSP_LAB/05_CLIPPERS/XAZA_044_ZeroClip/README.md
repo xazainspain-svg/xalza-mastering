@@ -1,4 +1,4 @@
-# XAZA Zero Clip 1.3.0 (catálogo 044)
+# XAZA Zero Clip 1.4.0 (catálogo 044)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XZc1
 
 Clipper con latencia 0 por defecto. Con Oversampling Off recorta muestra a muestra: latencia 0 y el pico nunca pasa del techo. Para menos alias ofrece 2x/4x/8x con filtros IIR de fase mínima (sin lookahead): 4–6 muestras de latencia @48 kHz, comunicada al host. Cuatro curvas, Mix, Delta y Gain Match. Diseño propio, inspiración solo funcional (catálogo 044): no se copia código, aspecto, marca ni presets de ningún producto.

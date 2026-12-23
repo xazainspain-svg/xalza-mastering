@@ -1,4 +1,4 @@
-# XAZA Plate Reverb 1.3.0 (catálogo 070)
+# XAZA Plate Reverb 1.4.0 (catálogo 070)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPl1
 
 Reverb de placa: sin reflexiones tempranas discretas, arranque inmediato y cola brillante y densa, con un "amortiguador" que fija el tiempo de decaimiento por bandas. Placas Large y Small. Diseño propio; inspiración solo funcional (catálogo 070): no se copia código, afinaciones, aspecto, marca ni presets de ningún producto o unidad.

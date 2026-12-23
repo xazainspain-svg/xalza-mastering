@@ -1,4 +1,4 @@
-# XAZA Mode Limiter 1.3.0 (catálogo 052)
+# XAZA Mode Limiter 1.4.0 (catálogo 052)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XMo1
 
 Limitador de mastering con cuatro modos (leyes de ganancia) y detección opcional de picos entre muestras (ISP). Diseño propio, inspiración solo funcional (catálogo 052): no se copia código, aspecto, marca ni presets de ningún producto.

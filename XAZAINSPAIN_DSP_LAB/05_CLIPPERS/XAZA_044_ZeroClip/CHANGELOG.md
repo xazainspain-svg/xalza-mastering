@@ -1,4 +1,8 @@
 # Changelog
+## 1.4.0 — 2026-12-23
+- Visualizador en 3D: «ZERO OR ONE: TALL BLOCKS ARE THE WAVE, THE ONES THAT TOUCH THE TOP ARE CLIPPED». Se gira arrastrando, la rueda acerca y el doble clic vuelve a la vista inicial.
+- Mandos, botones, marcos y pantallas con volumen. Sonido, parámetros y presets sin cambios.
+
 ## 1.3.0 — 2026-12-22
 - Botón nuevo **RECORD HOT, NO OVERS**: prepara la grabación para ir alta sin pasarse, con latencia cero. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
 - Sonido, parámetros y presets sin cambios.

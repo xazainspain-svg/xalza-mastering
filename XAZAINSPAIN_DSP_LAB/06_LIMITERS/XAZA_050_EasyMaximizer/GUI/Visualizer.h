@@ -1,7 +1,7 @@
 // XAZA XazaIdentityTypes.h - live scene of this plug-in.
 // One gesture: the sun climbs over the hills with the output level and its rays are the output bands.
 #pragma once
-#include "XazaVisual.h"
+#include "Xaza3D.h"
 
 namespace xazaui
 {
@@ -9,13 +9,15 @@ inline constexpr Stage stage { Side::Bottom, 150, "SUNRISE: THE LOUDER THE MIX, 
 
 struct Scene
 {
+    World w;
     float up = 0.0f;
     void draw (Graphics& g, Rect a, const Frame& f, auto&)
     {
-        up = ease (up, f.level(), f.dt, 0.4f); const Pt c (a.getCentreX(), a.getBottom() - 6.0f - (a.getHeight() - 74.0f) * up); const float R = 36.0f; glow (g, c, a.getWidth() * 0.4f, scr::green.withAlpha (0.30f * up + 0.05f));
-        for (int i = 0; i < 48; ++i) { const float an = -2.0f + 4.0f * (float) i / 47.0f, v = f.out[(size_t) i], r0 = R + 9.0f, r1 = r0 + 6.0f + 135.0f * std::pow (v, 1.3f); Path ray; const float w = 0.024f; const auto p0 = polar (c, r0, an - w), p1 = polar (c, r0, an + w), p2 = polar (c, r1, an); ray.addTriangle (p0, p1, p2); fill (g, ray, i % 2 ? scr::green : serA); }
-        dot (g, c, R, scr::green); for (float s : { -1.0f, 1.0f }) { dot (g, c.translated (s * 12.0f, -6.0f), 3.4f, scr::background); } Path sm; sm.addCentredArc (c.x, c.y + 1.0f, 15.0f, 8.0f + 7.0f * up, 0, halfPi + 0.25f, halfPi * 3.0f - 0.25f, true); ink (g, sm, 3.0f, scr::background);
-        for (int k = 0; k < 3; ++k) { auto hill = trace (61, [&] (int i) { const float u = (float) i / 60.0f; return Pt (a.getX() - 8.0f + (a.getWidth() + 16.0f) * u, a.getBottom() - 30.0f + 11.0f * (float) k - 11.0f * std::sin (u * (7.0f + 2.5f * (float) k) + 1.8f * (float) k)); }); hill.lineTo (a.getRight() + 8.0f, a.getBottom() + 8.0f); hill.lineTo (a.getX() - 8.0f, a.getBottom() + 8.0f); hill.closeSubPath(); fill (g, hill, mix (mix (scr::background, serC, 0.55f), scr::text, 0.10f * (float) k)); }
+        up = ease (up, f.level(), f.dt, 0.4f); w.begin (a, f, { .pitch = 0.20f, .yaw = 0.0f, .sway = 0.08f }); const V c { 0, -0.55f + 0.75f * up, -0.9f }; const float R = 0.52f; w.flare (c - V { 0, 0, 0.5f }, 3.2f, scr::green.withAlpha (0.10f + 0.35f * up));
+        for (int ring_ = 0; ring_ < 2; ++ring_) for (int i = 0; i < 48; ++i) { const float an = tau * ((float) i + 0.5f * (float) ring_) / 48.0f - 3.14159f, v = f.out[(size_t) i], tilt = ring_ ? 0.45f : -0.2f; const V d = unitOf ({ std::sin (an), std::cos (an), tilt }); w.set (i % 2 ? scr::green : serA, 0.6f, 0.45f); w.rod (c + d * (R + 0.10f), c + d * (R + 0.16f + 1.7f * std::pow (v, 1.4f)), 0.042f, 0.004f); }
+        w.set (scr::green, 0.7f, 0.35f); w.ball (c, R); w.set (scr::background, 1.0f); for (float s : { -1.0f, 1.0f }) w.blob (c + V { s * 0.17f, 0.12f, 0.47f }, { 0.055f, 0.085f, 0.04f }, 12, 8); std::vector<V> sm; for (int i = 0; i <= 14; ++i) { const float t = -1.0f + 2.0f * (float) i / 14.0f, x = 0.24f * t, y = -0.10f - (0.08f + 0.14f * up) * (1.0f - t * t); sm.push_back (c + V { x, y, std::sqrt (juce::jmax (0.0f, R * R - x * x - y * y)) + 0.015f }); } w.tube (sm, 0.028f, 7);
+        for (int k = 0; k < 3; ++k) { const float z = -0.35f + 0.55f * (float) k; w.set (mix (mix (scr::background, serC, 0.65f), scr::text, 0.10f * (float) k), 0.15f); w.mesh (70, 7, [&] (int i, int j) { const float u = (float) i / 69.0f, e = (float) j / 6.0f, y = -0.70f - 0.09f * (float) k + 0.17f * std::sin (u * (13.0f + 4.0f * (float) k) + 1.8f * (float) k); return V { w.ax * 1.12f * (2 * u - 1), y - 0.75f * (e - 0.3f) * (e - 0.3f), z - 0.35f + 0.8f * e }; }); }
+        w.set (scr::green, 0.3f); juce::Random rnd (50); for (int i = 0; i < 26; ++i) { const float x = w.ax * (2.0f * rnd.nextFloat() - 1.0f) * 0.96f, s = 0.09f + 0.07f * rnd.nextFloat(), u = 0.5f + 0.5f * x / (w.ax * 1.12f), y = -0.88f + 0.17f * std::sin (u * 21.0f + 3.6f); w.set (mix (scr::background, scr::green, 0.35f), 0.1f); w.rod ({ x, y, 0.70f }, { x, y + s * 3.0f, 0.70f }, s, 0.0f); } w.end (g);
     }
 };
 } // namespace xazaui

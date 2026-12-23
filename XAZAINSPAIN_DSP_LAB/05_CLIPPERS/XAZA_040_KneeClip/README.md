@@ -1,4 +1,4 @@
-# XAZA Knee Clip 1.3.0 (catálogo 040)
+# XAZA Knee Clip 1.4.0 (catálogo 040)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XKc1
 
 Clipper de carácter con codo ajustable: de corte duro a curva redonda que empieza a la mitad del techo, asimetría (pares) y "Colour" (estantería a 3 kHz antes del clipper, deshecha después: decide si recortan antes los agudos o los graves). Por debajo del codo es lineal. Sobremuestreo 8x (4x a 96 kHz, 2x a 192 kHz) con ADAA. Diseño propio, inspiración solo funcional (catálogo 040): no se copia código, aspecto, marca ni presets de ningún producto. Para techo True Peak garantizado usar 039 Precision Clip.

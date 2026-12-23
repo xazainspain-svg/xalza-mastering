@@ -1,4 +1,8 @@
 # Changelog
+## 2.1.0 — 2026-12-23
+- Visualizador en 3D: «YOUR VOICE WRITTEN ON THE STAVE; THE HARMONY FOLLOWS IN COLOUR». Se gira arrastrando, la rueda acerca y el doble clic vuelve a la vista inicial.
+- Mandos, botones, marcos y pantallas con volumen. Sonido, parámetros y presets sin cambios.
+
 ## 2.0.0 — 2026-12-22
 - Detector y segmentación nuevos (motor común con 061): sin saltos de octava ni notas partidas por el vibrato.
 - **FIX TAKE**: afina la toma entera en un clic (busca la tonalidad si la escala es Chromatic). **CHECK NEXT**: salta de una nota dudosa a la siguiente.

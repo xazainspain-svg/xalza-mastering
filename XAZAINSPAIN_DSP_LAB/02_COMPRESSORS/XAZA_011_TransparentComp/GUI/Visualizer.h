@@ -1,23 +1,19 @@
 // XAZA XazaIdentityTypes.h - live scene of this plug-in.
-// Envelopes of the last 8 s as two translucent panes; where they do not overlap, the compressor has been at work.
+// Envelopes of the last 8 s turned on a lathe; the empty glass around the core is what the compressor took away.
 #pragma once
-#include "XazaVisual.h"
+#include "Xaza3D.h"
 
 namespace xazaui
 {
-inline constexpr Stage stage { Side::Bottom, 140, "TWO SHEETS OF GLASS: *INPUT* BEHIND, *OUTPUT* IN FRONT" };
+inline constexpr Stage stage { Side::Bottom, 140, "GLASS TUBE = *INPUT*, SOLID CORE = *OUTPUT*, LAST 8 SECONDS" };
 
 struct Scene
 {
+    World w;
     void draw (Graphics& g, Rect a, const Frame& f, auto&)
     {
-        const float cy = a.getCentreY() + 5.0f, h = a.getHeight() * 0.44f; auto pane = [&] (bool out)
-        {
-            Path p; auto y = [&] (int i) { const auto& q = f.past[(size_t) i]; return h * std::pow (ramp (out ? q.out : q.in, -48.0f, 0.0f), 1.3f) + 1.0f; }; const float dx = a.getWidth() / (float) (Frame::histN - 1);
-            for (int i = 0; i < Frame::histN; ++i) { const Pt q (a.getX() + dx * (float) i, cy - y (i)); if (i == 0) p.startNewSubPath (q); else p.lineTo (q); } for (int i = Frame::histN - 1; i >= 0; --i) p.lineTo (a.getX() + dx * (float) i, cy + y (i)); p.closeSubPath(); return p.createPathWithRoundedCorners (5.0f);
-        };
-        const auto back = pane (false), front = pane (true); fill (g, back, serB.withAlpha (0.28f)); ink (g, back, 1.0f, serB.withAlpha (0.7f)); g.setGradientFill (juce::ColourGradient (scr::green.withAlpha (0.55f), 0, cy - h, scr::green.withAlpha (0.18f), 0, cy + h, false)); g.fillPath (front); ink (g, front, 1.3f, scr::green);
-        line (g, { a.getX(), cy }, { a.getRight(), cy }, 1.0f, scr::text.withAlpha (0.3f));
+        w.begin (a, f, { .pitch = 0.30f, .yaw = 0.0f, .sway = 0.05f }); w.ground (-1.0f, mix (scr::panel, scr::text, 0.10f), 0.35f); auto turned = [&] (bool out, int n) { const int m = 120; w.mesh (n, m, [&] (int i, int j) { const auto &q = f.past[(size_t) (2 * j)], &r = f.past[(size_t) (2 * j + 1)]; const float v = out ? juce::jmax (q.out, r.out) : juce::jmax (q.in, r.in), h = 0.03f + 0.78f * std::pow (ramp (v, -48.0f, 0.0f), 1.3f), an = tau * (float) i / (float) n; return V { w.ax * 0.95f * (2.0f * (float) j / (float) (m - 1) - 1.0f), h * std::cos (an), h * std::sin (an) }; }, nullptr, true, false); };
+        w.set (scr::green, 0.8f, 0.05f); turned (true, 18); w.set (serB.withAlpha (0.30f), 0.9f); turned (false, 14); w.end (g);
     }
 };
 } // namespace xazaui

@@ -1,7 +1,7 @@
 // XAZA XazaIdentityTypes.h - live scene of this plug-in.
-// Two drops in water. Their ring spacing differs by the detune, so the crossing pattern drifts at the beating rate; the mix sets their strength.
+// Two buoys in water. Their ring spacing differs by the detune, so the crossing pattern drifts at the beating rate; the voice sets the height.
 #pragma once
-#include "XazaVisual.h"
+#include "Xaza3D.h"
 
 namespace xazaui
 {
@@ -9,13 +9,15 @@ inline constexpr Stage stage { Side::Right, 220, "RIPPLES: TWO DETUNED COPIES OF
 
 struct Scene
 {
-    juce::Image img; double pa = 0.0, pb = 0.0;
+    World w;
+    double pa = 0.0, pb = 0.0;
     void draw (Graphics& g, Rect a, const Frame& f, auto& p)
     {
-        const auto s = p.settings(); const int W = 84, H = juce::jmax (8, (int) (84.0f * a.getHeight() / a.getWidth())); if (img.getWidth() != W || img.getHeight() != H) img = juce::Image (juce::Image::RGB, W, H, true); const float lev = 0.25f + 0.75f * f.level(), det = s.detuneCents / 30.0f, ka = 0.55f * (1.0f + 0.10f * det), kb = 0.55f * (1.0f - 0.10f * det), sep = 0.10f + 0.24f * s.width; pa += f.dt * 7.0 * (1.0 + 0.12 * det); pb += f.dt * 7.0 * (1.0 - 0.12 * det); const Pt A ((float) W * (0.5f - sep), (float) H * 0.36f), B ((float) W * (0.5f + sep), (float) H * 0.64f); const float dl = s.delayMs * 0.05f; float past[256]; for (int i = 0; i < 256; ++i) past[i] = ramp (f.ago ((float) i * 0.010f).out, -48.0f, -3.0f);
-        { const juce::Image::BitmapData px (img, juce::Image::BitmapData::writeOnly); for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) { const float da = std::hypot ((float) x - A.x, (float) y - A.y), db = std::hypot ((float) x - B.x, (float) y - B.y), va = past[juce::jmin (255, (int) da)], vb = past[juce::jmin (255, (int) db)], u = va * std::sin (da * ka - (float) pa), v = vb * std::sin (db * kb - (float) pb - dl), z = 0.5f * lev * (u + v); px.setPixelColour (x, y, mix (mix (scr::background, mix (serA, serB, da / (da + db + 0.01f)), 0.22f + 0.6f * juce::jmax (0.0f, z)), scr::text, ramp (z, 0.35f, 0.9f) * 0.8f)); } }
-        g.setImageResamplingQuality (Graphics::highResamplingQuality); g.drawImage (img, a.expanded (6.0f)); const float kx = a.getWidth() / (float) W, ky = a.getHeight() / (float) H; for (int i = 0; i < 2; ++i) { const Pt c (a.getX() + kx * (i == 0 ? A.x : B.x), a.getY() + ky * (i == 0 ? A.y : B.y)); dot (g, c, 11.0f, scr::background); ring (g, c, 11.0f, 2.0f, i == 0 ? serA : serB); words (g, i == 0 ? "L" : "R", disc (c, 11.0f), 12.0f, scr::text); }
-        g.setColour (scr::background.withAlpha (0.8f)); g.fillRoundedRectangle (Rect (130, 20).withCentre ({ a.getCentreX(), a.getBottom() - 14.0f }), 5.0f); words (g, juce::String::charToString ((juce::juce_wchar) 0x00b1) + juce::String (s.detuneCents, 1) + " CENTS", Rect (130, 20).withCentre ({ a.getCentreX(), a.getBottom() - 14.0f }), 13.0f, scr::text);
+        const auto s = p.settings(); const float lev = 0.25f + 0.75f * f.level(), det = s.detuneCents / 30.0f, ka = 14.0f * (1.0f + 0.10f * det), kb = 14.0f * (1.0f - 0.10f * det), sep = 0.18f + 0.34f * s.width, dl = s.delayMs * 0.05f; pa += f.dt * 7.0 * (1.0 + 0.12 * det); pb += f.dt * 7.0 * (1.0 - 0.12 * det); float past[128]; for (int i = 0; i < 128; ++i) past[i] = ramp (f.ago ((float) i * 0.010f).out, -48.0f, -3.0f); w.begin (a, f, { .pitch = 0.86f, .yaw = 0.0f, .sway = 0.09f, .lift = -0.1f, .size = 1.10f }); const float D = w.ay * 1.12f; const V A { -sep, 0, -D * 0.28f }, B { sep, 0, D * 0.28f };
+        auto wave = [&] (float x, float z) { const float da = std::hypot (x - A.x, z - A.z), db = std::hypot (x - B.x, z - B.z), va = past[juce::jmin (127, (int) (da * 28.0f))] / (1.0f + 0.7f * da), vb = past[juce::jmin (127, (int) (db * 28.0f))] / (1.0f + 0.7f * db); return std::pair<float, float> (0.15f * lev * (va * std::sin (da * ka - (float) pa) + vb * std::sin (db * kb - (float) pb - dl)), da / (da + db + 0.01f)); };
+        const int nx = 52, nz = juce::jlimit (30, 100, (int) (52.0f * D)); w.set (serA, 1.0f, 0.10f); w.mesh (nx, nz, [&] (int i, int j) { const float x = 1.02f * (2.0f * (float) i / (float) (nx - 1) - 1.0f), z = D * (1.0f - 2.0f * (float) j / (float) (nz - 1)); return V { x, wave (x, z).first, z }; }, [&] (int i, int j) { const float x = 1.02f * (2.0f * (float) i / (float) (nx - 1) - 1.0f), z = D * (1.0f - 2.0f * (float) j / (float) (nz - 1)); const auto q = wave (x, z); const auto c = mix (serA, serB, q.second); return q.first > 0 ? mix (mix (c, scr::background, 0.30f), scr::text, unit (q.first * 5.0f)) : mix (mix (c, scr::background, 0.30f), scr::background, unit (-q.first * 6.0f)); });
+        w.set (mix (scr::panel, serB, 0.3f), 0.3f); w.mesh (nx, 2, [&] (int i, int j) { const float x = 1.02f * (2.0f * (float) i / (float) (nx - 1) - 1.0f); return V { x, j ? wave (x, D).first : -0.35f, D }; }, nullptr); for (int i = 0; i < 2; ++i) { const V c = i == 0 ? A : B; const float y = wave (c.x + 0.02f, c.z).first; w.set (scr::text, 0.8f); w.torus ({ c.x, y + 0.05f, c.z }, 0.12f, 0.05f, 28, 10); w.set (i == 0 ? serA : serB, 1.0f, 0.2f); w.ball ({ c.x, y + 0.12f, c.z }, 0.11f); } w.end (g);
+        for (int i = 0; i < 2; ++i) w.label (g, (i == 0 ? A : B) + V { 0, 0.30f, 0 }, i == 0 ? "L" : "R", 14.0f, scr::text, 0.0f, -4.0f); g.setColour (scr::background.withAlpha (0.8f)); g.fillRoundedRectangle (Rect (130, 20).withCentre ({ a.getCentreX(), a.getBottom() - 14.0f }), 5.0f); words (g, juce::String::charToString ((juce::juce_wchar) 0x00b1) + juce::String (s.detuneCents, 1) + " CENTS", Rect (130, 20).withCentre ({ a.getCentreX(), a.getBottom() - 14.0f }), 13.0f, scr::text);
     }
 };
 } // namespace xazaui

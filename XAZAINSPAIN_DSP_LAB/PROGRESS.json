@@ -16,7 +16,7 @@
       "id": "039",
       "name": "XAZA Precision Clip",
       "path": "05_CLIPPERS/XAZA_039_PrecisionClip",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 9 cases passing; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -25,7 +25,7 @@
       "id": "001",
       "name": "XAZA Precision EQ",
       "path": "01_EQUALIZERS/XAZA_001_PrecisionEQ",
-      "version": "1.9.0",
+      "version": "1.10.0",
       "status": "implemented (24 bands, 10 Hz-40 kHz, fixed band panel, per-band dynamic and resonance modes, harmonic tracking), validated on Linux; Windows/macOS via CI; DAW test and linear phase pending",
       "tests": "Catch2 20 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -34,7 +34,7 @@
       "id": "045",
       "name": "XAZA True Peak Limiter",
       "path": "06_LIMITERS/XAZA_045_TruePeakLimiter",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 8 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -43,7 +43,7 @@
       "id": "011",
       "name": "XAZA Transparent Comp",
       "path": "02_COMPRESSORS/XAZA_011_TransparentComp",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 9 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -52,7 +52,7 @@
       "id": "031",
       "name": "XAZA Multiband Saturator",
       "path": "04_SATURATION/XAZA_031_MultibandSaturator",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 10 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -61,7 +61,7 @@
       "id": "058",
       "name": "XAZA Loudness Analyzer",
       "path": "08_ANALYSIS/XAZA_058_LoudnessAnalyzer",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 9 cases passing (EBU Tech 3341/3342); ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -70,7 +70,7 @@
       "id": "055",
       "name": "XAZA Mid Side",
       "path": "07_STEREO/XAZA_055_MidSide",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 9 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -79,7 +79,7 @@
       "id": "025",
       "name": "XAZA Multiband Comp",
       "path": "02_COMPRESSORS/XAZA_025_MultibandComp",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 9 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -88,7 +88,7 @@
       "id": "023",
       "name": "XAZA Transient Shaper",
       "path": "03_SPECTRAL/XAZA_023_TransientShaper",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 8 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -97,7 +97,7 @@
       "id": "021",
       "name": "XAZA Resonance Suppressor",
       "path": "03_SPECTRAL/XAZA_021_ResonanceSuppressor",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -106,7 +106,7 @@
       "id": "022",
       "name": "XAZA Tonal Balance",
       "path": "03_SPECTRAL/XAZA_022_TonalBalance",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -115,7 +115,7 @@
       "id": "026",
       "name": "XAZA De-Esser",
       "path": "03_SPECTRAL/XAZA_026_DeEsser",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -124,7 +124,7 @@
       "id": "027",
       "name": "XAZA Spectral Ducker",
       "path": "03_SPECTRAL/XAZA_027_SpectralDucker",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -133,7 +133,7 @@
       "id": "024",
       "name": "XAZA Adaptive Tone",
       "path": "03_SPECTRAL/XAZA_024_AdaptiveTone",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -142,7 +142,7 @@
       "id": "053",
       "name": "XAZA Bass Stereo",
       "path": "07_STEREO/XAZA_053_BassStereo",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -151,7 +151,7 @@
       "id": "054",
       "name": "XAZA Stereo Widener",
       "path": "07_STEREO/XAZA_054_StereoWidener",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -160,7 +160,7 @@
       "id": "056",
       "name": "XAZA Multiband Imager",
       "path": "07_STEREO/XAZA_056_MultibandImager",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 4 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -169,7 +169,7 @@
       "id": "059",
       "name": "XAZA Spectrum Analyzer",
       "path": "08_ANALYSIS/XAZA_059_SpectrumAnalyzer",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -178,7 +178,7 @@
       "id": "057",
       "name": "XAZA AB Compare",
       "path": "08_ANALYSIS/XAZA_057_ABCompare",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -187,7 +187,7 @@
       "id": "020",
       "name": "XAZA Bus Comp",
       "path": "02_COMPRESSORS/XAZA_020_BusComp",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -196,7 +196,7 @@
       "id": "016",
       "name": "XAZA FET Comp",
       "path": "02_COMPRESSORS/XAZA_016_FetComp",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -205,7 +205,7 @@
       "id": "017",
       "name": "XAZA Opto Comp",
       "path": "02_COMPRESSORS/XAZA_017_OptoComp",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -214,7 +214,7 @@
       "id": "018",
       "name": "XAZA Character Comp",
       "path": "02_COMPRESSORS/XAZA_018_CharacterComp",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; Windows/macOS via CI; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb, GUI included)",
       "measurements": "Benchmarks/results/*.csv"
@@ -223,7 +223,7 @@
       "id": "019",
       "name": "XAZA Master Comp",
       "path": "02_COMPRESSORS/XAZA_019_MasterComp",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb)",
       "measurements": "Benchmarks/results/*.csv"
@@ -232,7 +232,7 @@
       "id": "012",
       "name": "XAZA Multimode Comp",
       "path": "02_COMPRESSORS/XAZA_012_MultimodeComp",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 8 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb)",
       "measurements": "Benchmarks/results/*.csv"
@@ -241,7 +241,7 @@
       "id": "013",
       "name": "XAZA Dual Stage Comp",
       "path": "02_COMPRESSORS/XAZA_013_DualStageComp",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb)",
       "measurements": "Benchmarks/results/*.csv"
@@ -250,7 +250,7 @@
       "id": "014",
       "name": "XAZA Tube Opto Comp",
       "path": "02_COMPRESSORS/XAZA_014_TubeOptoComp",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb)",
       "measurements": "Benchmarks/results/*.csv"
@@ -259,7 +259,7 @@
       "id": "015",
       "name": "XAZA Precision Comp",
       "path": "02_COMPRESSORS/XAZA_015_PrecisionComp",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb)",
       "measurements": "Benchmarks/results/*.csv"
@@ -268,7 +268,7 @@
       "id": "002",
       "name": "XAZA Phase EQ",
       "path": "01_EQUALIZERS/XAZA_002_PhaseEQ",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb)",
       "measurements": "Benchmarks/results/*.csv"
@@ -277,7 +277,7 @@
       "id": "003",
       "name": "XAZA Step EQ",
       "path": "01_EQUALIZERS/XAZA_003_StepEQ",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10 passing (Linux, Xvfb)",
       "measurements": "Benchmarks/results/*.csv"
@@ -286,7 +286,7 @@
       "id": "004",
       "name": "XAZA Dynamic EQ",
       "path": "01_EQUALIZERS/XAZA_004_DynamicEQ",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10: 8 of 9 runs passing (K-019)",
       "measurements": "Benchmarks/results/*.csv"
@@ -295,7 +295,7 @@
       "id": "005",
       "name": "XAZA Prototype EQ",
       "path": "01_EQUALIZERS/XAZA_005_PrototypeEQ",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases (94 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -304,7 +304,7 @@
       "id": "006",
       "name": "XAZA Tone EQ",
       "path": "01_EQUALIZERS/XAZA_006_ToneEQ",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -313,7 +313,7 @@
       "id": "007",
       "name": "XAZA Parallel EQ",
       "path": "01_EQUALIZERS/XAZA_007_ParallelEQ",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases (22 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -322,7 +322,7 @@
       "id": "008",
       "name": "XAZA Program EQ",
       "path": "01_EQUALIZERS/XAZA_008_ProgramEQ",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases (28 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -331,7 +331,7 @@
       "id": "009",
       "name": "XAZA Air EQ",
       "path": "01_EQUALIZERS/XAZA_009_AirEQ",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases (43 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -340,7 +340,7 @@
       "id": "010",
       "name": "XAZA Parallel Dyn EQ",
       "path": "01_EQUALIZERS/XAZA_010_ParallelDynEQ",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 8 cases (16 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 10 of 12 runs passing (K-020)",
       "measurements": "Benchmarks/results/*.csv"
@@ -349,7 +349,7 @@
       "id": "029",
       "name": "XAZA Harmonic Generator",
       "path": "04_SATURATION/XAZA_029_HarmonicGenerator",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases (9 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -358,7 +358,7 @@
       "id": "030",
       "name": "XAZA Tube Stage MS",
       "path": "04_SATURATION/XAZA_030_TubeStageMS",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases (12 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -367,7 +367,7 @@
       "id": "032",
       "name": "XAZA Twin Drive",
       "path": "04_SATURATION/XAZA_032_TwinDrive",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases (12 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -376,7 +376,7 @@
       "id": "033",
       "name": "XAZA Tape Stage",
       "path": "04_SATURATION/XAZA_033_TapeStage",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases (8 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -385,7 +385,7 @@
       "id": "034",
       "name": "XAZA Iron Stage",
       "path": "04_SATURATION/XAZA_034_IronStage",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases (9 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -394,7 +394,7 @@
       "id": "035",
       "name": "XAZA Character Drive",
       "path": "04_SATURATION/XAZA_035_CharacterDrive",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases (17 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -403,7 +403,7 @@
       "id": "036",
       "name": "XAZA Multitrack Tape",
       "path": "04_SATURATION/XAZA_036_MultitrackTape",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases (9 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -412,7 +412,7 @@
       "id": "037",
       "name": "XAZA Loudness Curve",
       "path": "04_SATURATION/XAZA_037_LoudnessCurve",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases (9 assertions) passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -421,7 +421,7 @@
       "id": "038",
       "name": "XAZA Band Enhancer",
       "path": "04_SATURATION/XAZA_038_BandEnhancer",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10: final binary 4 of 4 (earlier build: 9 of 10, K-023)",
       "measurements": "Benchmarks/results/*.csv"
@@ -430,7 +430,7 @@
       "id": "040",
       "name": "XAZA Knee Clip",
       "path": "05_CLIPPERS/XAZA_040_KneeClip",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 8 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -439,7 +439,7 @@
       "id": "041",
       "name": "XAZA Curve Clip",
       "path": "05_CLIPPERS/XAZA_041_CurveClip",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -448,7 +448,7 @@
       "id": "042",
       "name": "XAZA Morph Clip",
       "path": "05_CLIPPERS/XAZA_042_MorphClip",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 8 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -457,7 +457,7 @@
       "id": "043",
       "name": "XAZA Multiband Clip",
       "path": "05_CLIPPERS/XAZA_043_MultibandClip",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 7 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -466,7 +466,7 @@
       "id": "044",
       "name": "XAZA Zero Clip",
       "path": "05_CLIPPERS/XAZA_044_ZeroClip",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10: 5 of 5 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -475,7 +475,7 @@
       "id": "046",
       "name": "XAZA Multiband Limiter",
       "path": "06_LIMITERS/XAZA_046_MultibandLimiter",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -484,7 +484,7 @@
       "id": "047",
       "name": "XAZA Stage Limiter",
       "path": "06_LIMITERS/XAZA_047_StageLimiter",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -493,7 +493,7 @@
       "id": "048",
       "name": "XAZA Band Maximizer",
       "path": "06_LIMITERS/XAZA_048_BandMaximizer",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -502,7 +502,7 @@
       "id": "049",
       "name": "XAZA Target Maximizer",
       "path": "06_LIMITERS/XAZA_049_TargetMaximizer",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -511,7 +511,7 @@
       "id": "050",
       "name": "XAZA Easy Maximizer",
       "path": "06_LIMITERS/XAZA_050_EasyMaximizer",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -520,7 +520,7 @@
       "id": "051",
       "name": "XAZA Finish Limiter",
       "path": "06_LIMITERS/XAZA_051_FinishLimiter",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -529,7 +529,7 @@
       "id": "052",
       "name": "XAZA Mode Limiter",
       "path": "06_LIMITERS/XAZA_052_ModeLimiter",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10: 4 of 4 runs passing",
       "measurements": "Benchmarks/results/*.csv"
@@ -538,7 +538,7 @@
       "id": "060",
       "name": "XAZA Monitor Calibrator",
       "path": "08_ANALYSIS/XAZA_060_MonitorCalibrator",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 5 cases passing; ASan/UBSan clean; pluginval strictness 10: 11 of 15 runs passing (4 crashes inside pluginval's Linux run loop on parallel cold open, K-030)",
       "measurements": "Benchmarks/results/*.csv"
@@ -556,7 +556,7 @@
       "id": "062",
       "name": "XAZA Note Editor",
       "path": "09_VOCAL/XAZA_062_NoteEditor",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 8 cases passing; ASan/UBSan clean; pluginval strictness 10: 3 of 3 serial",
       "measurements": "Benchmarks/results/*.csv"
@@ -565,7 +565,7 @@
       "id": "063",
       "name": "XAZA Vocal Aligner",
       "path": "09_VOCAL/XAZA_063_VocalAligner",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 4 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -574,7 +574,7 @@
       "id": "064",
       "name": "XAZA Vocal Matcher",
       "path": "09_VOCAL/XAZA_064_VocalMatcher",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -583,7 +583,7 @@
       "id": "065",
       "name": "XAZA Audio Repair",
       "path": "09_VOCAL/XAZA_065_AudioRepair",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -592,7 +592,7 @@
       "id": "066",
       "name": "XAZA Classic Reverb",
       "path": "09_VOCAL/XAZA_066_ClassicReverb",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -601,7 +601,7 @@
       "id": "067",
       "name": "XAZA Dense Reverb",
       "path": "09_VOCAL/XAZA_067_DenseReverb",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -610,7 +610,7 @@
       "id": "068",
       "name": "XAZA Echo Delay",
       "path": "09_VOCAL/XAZA_068_EchoDelay",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -619,7 +619,7 @@
       "id": "069",
       "name": "XAZA Detune Widener",
       "path": "09_VOCAL/XAZA_069_DetuneWidener",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -628,7 +628,7 @@
       "id": "070",
       "name": "XAZA Plate Reverb",
       "path": "09_VOCAL/XAZA_070_PlateReverb",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -637,7 +637,7 @@
       "id": "071",
       "name": "XAZA Vintage Verb",
       "path": "09_VOCAL/XAZA_071_VintageVerb",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -646,7 +646,7 @@
       "id": "072",
       "name": "XAZA Vocal Leveler",
       "path": "09_VOCAL/XAZA_072_VocalLeveler",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -655,7 +655,7 @@
       "id": "073",
       "name": "XAZA Bucket Delay",
       "path": "09_VOCAL/XAZA_073_BucketDelay",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -664,7 +664,7 @@
       "id": "074",
       "name": "XAZA Design Reverb",
       "path": "09_VOCAL/XAZA_074_DesignReverb",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -673,7 +673,7 @@
       "id": "075",
       "name": "XAZA Air Exciter",
       "path": "09_VOCAL/XAZA_075_AirExciter",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"
@@ -682,7 +682,7 @@
       "id": "076",
       "name": "XAZA Master Suite",
       "path": "10_MASTERING_SUITE/XAZA_076_MasterSuite",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "implemented, validated on Linux; DAW test pending",
       "tests": "Catch2 6 cases passing; ASan/UBSan clean; pluginval strictness 10 (separate + in-process) SUCCESS",
       "measurements": "Benchmarks/results/*.csv"

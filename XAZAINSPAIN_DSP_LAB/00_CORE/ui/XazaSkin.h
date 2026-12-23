@@ -117,6 +117,17 @@ inline void keyText (juce::Graphics& g, const juce::String& caption, juce::Recta
 // ------------------------------------------------------------------------------------------------ small shapes
 inline juce::Rectangle<float> disc (juce::Point<float> c, float r) { return juce::Rectangle<float> (2 * r, 2 * r).withCentre (c); }
 
+/** Volume of a plate that stands on the faceplate (high) or of a well cut in it (! high): soft shadow and lit edges, light from the top. */
+inline void plateShadow (juce::Graphics& g, juce::Rectangle<float> r, float radius)
+{
+    for (int i = 4; i > 0; --i) { g.setColour (juce::Colours::black.withAlpha (0.075f)); g.fillRoundedRectangle (r.translated (0.0f, 2.0f).expanded ((float) i * 0.9f - 0.6f), radius + (float) i); }
+}
+inline void plateEdges (juce::Graphics& g, juce::Rectangle<float> r, float radius, bool high)
+{
+    const auto lit = juce::Colours::white.withAlpha (high ? 0.34f : 0.20f), dark = juce::Colours::black.withAlpha (high ? 0.34f : 0.42f);
+    g.setGradientFill (juce::ColourGradient (high ? lit : dark, 0.0f, r.getY(), high ? dark : lit, 0.0f, r.getBottom(), false)); g.drawRoundedRectangle (r.reduced (0.7f), radius, 1.4f);
+}
+
 inline void drawEmblem (juce::Graphics& g, juce::Rectangle<float> area, Colour line, float weight = 1.7f)
 {
     auto p = juce::Drawable::parseSVGPath (identity.emblem);   // drawn on a 24 x 24 grid
@@ -272,6 +283,9 @@ inline void drawMaterial (juce::Graphics& g, float w, float h)
             }
             break;
     }
+    g.setGradientFill (ColourGradient (light.withAlpha (0.10f), 0, 0, dark.withAlpha (0.16f), 0, h, false)); g.fillRect (all);   // light from the top, and the chamfer of the plate
+    g.setColour (light.withAlpha (0.30f)); g.fillRect (0.0f, 0.0f, w, 1.6f); g.setColour (light.withAlpha (0.14f)); g.fillRect (0.0f, 0.0f, 1.6f, h);
+    g.setColour (dark.withAlpha (0.34f)); g.fillRect (0.0f, h - 2.0f, w, 2.0f); g.setColour (dark.withAlpha (0.20f)); g.fillRect (w - 1.6f, 0.0f, 1.6f, h);
     if (identity.screws)
         for (int k = 0; k < 4; ++k) drawScrew (g, { k % 2 == 0 ? 8.0f : w - 8.0f, k < 2 ? 8.0f : h - 7.0f }, 4.2f, 0.7f + 0.9f * (float) k, mix (face, Colours::silver, 0.6f));
 }
@@ -303,10 +317,11 @@ inline void drawHeader (juce::Graphics& g, float w, float titleWidth)
         case Header::Ruled:
             g.setColour (text); g.fillRect (16.0f, 3.0f, w - 32.0f, 2.0f); g.setColour (text.withAlpha (0.5f)); g.fillRect (16.0f, H - 3.0f, w - 32.0f, 1.0f); break;
     }
-    drawEmblem (g, { 16, 12, 32, 32 }, mark);
+    const auto cast = [] (Colour c) { return luma (c) > 0.5f ? Colours::black.withAlpha (0.45f) : Colours::white.withAlpha (0.40f); };   // relief: a dark letter is engraved, a light one stands out
+    drawEmblem (g, { 16.0f, 13.4f, 32, 32 }, cast (mark)); drawEmblem (g, { 16, 12, 32, 32 }, mark);
     const bool chequer = identity.material == Material::Chequer;
-    g.setColour (ink); g.setFont (titleFont (25.0f));
-    g.drawFittedText (identity.title, Rectangle<float> (58, chequer ? 1.0f : 5.0f, titleWidth, 28).toNearestInt(), Justification::centredLeft, 1, 0.6f);
+    g.setFont (titleFont (25.0f));
+    for (int k = 1; k >= 0; --k) { const Graphics::ScopedSaveState save (g); g.addTransform (AffineTransform::translation (0.0f, 1.3f * (float) k)); g.setColour (k == 1 ? cast (ink) : ink); g.drawFittedText (identity.title, Rectangle<float> (58, chequer ? 1.0f : 5.0f, titleWidth, 28).toNearestInt(), Justification::centredLeft, 1, 0.6f); }
     g.setColour (brand); g.setFont (uiFont (10.0f));
     g.drawFittedText ("XAZAINSPAIN AUDIO TECHNOLOGIES", Rectangle<float> (58, chequer ? 27.0f : 33.0f, titleWidth, 13).toNearestInt(), Justification::centredLeft, 1, 0.7f);
 }
@@ -317,7 +332,8 @@ inline void panelBox (juce::Graphics& g, juce::Rectangle<float> r, const juce::S
 {
     using namespace juce;
     const float rad = identity.radius;
-    Colour head = dim;
+    Colour head = dim; const bool plate = identity.panelStyle != Panel::Open && identity.panelStyle != Panel::Brackets && identity.panelStyle != Panel::Recess;
+    if (plate) plateShadow (g, r, rad);
     auto fill = [&] (Colour c) { g.setColour (c); g.fillRoundedRectangle (r, rad); };
     switch (identity.panelStyle)
     {
@@ -356,6 +372,7 @@ inline void panelBox (juce::Graphics& g, juce::Rectangle<float> r, const juce::S
         case Panel::Double:
             fill (panel); g.setColour (mix (panel, green, 0.7f)); g.drawRoundedRectangle (r.reduced (1.0f), rad, 1.0f); g.drawRoundedRectangle (r.reduced (4.0f), jmax (0.0f, rad - 3.0f), 0.8f); head = green; break;
     }
+    if (plate || identity.panelStyle == Panel::Recess) plateEdges (g, r, rad, plate);
     if (title.isNotEmpty())
     {
         g.setColour (head); g.setFont (uiFont (11.0f, Font::bold));
@@ -370,6 +387,7 @@ inline void screenBox (juce::Graphics& g, juce::Rectangle<float> r)
     const float rad = identity.screenRadius;
     g.setColour (scr::panel); g.fillRoundedRectangle (r, rad);
     g.setColour (luma (face) > 0.5f && luma (scr::panel) < 0.4f ? juce::Colours::black.withAlpha (0.5f) : scr::panelEdge); g.drawRoundedRectangle (r.reduced (0.5f), rad, 1.0f);
+    plateEdges (g, r, rad, false);
 }
 inline void screenBox (juce::Graphics& g, juce::Rectangle<int> r) { screenBox (g, r.toFloat()); }
 
@@ -379,7 +397,9 @@ inline void screenFill (juce::Graphics& g, juce::Rectangle<float> r)
     using namespace juce;
     g.setColour (scr::background); g.fillRect (r);
     if (r.getWidth() < 60.0f || r.getHeight() < 40.0f) return;
-    const auto ink = scr::text;
+    const auto ink = scr::text; const float deep = luma (scr::background) > 0.5f ? 0.16f : 0.34f;   // the glass lies below the bezel
+    g.setGradientFill (ColourGradient (Colours::black.withAlpha (deep), 0, r.getY(), Colours::transparentBlack, 0, r.getY() + 12.0f, false)); g.fillRect (r.withHeight (12.0f));
+    g.setGradientFill (ColourGradient (Colours::black.withAlpha (deep * 0.7f), r.getX(), 0, Colours::transparentBlack, r.getX() + 8.0f, 0, false)); g.fillRect (r.withWidth (8.0f));
     switch (identity.screenFx)
     {
         case Screen::Plain: break;
@@ -518,6 +538,14 @@ inline void reductionMeter (juce::Graphics& g, juce::Rectangle<float> r, float g
         }
     }
 }
+
+// ------------------------------------------------------------------------------------------------ solid controls
+/** Set by XazaSolid.h, which every plug-in with a 3D scene includes: controls rendered as solids. Without it the skin draws them flat.
+    "store" keeps the pictures already rendered, one store per window. */
+struct SolidKnob { juce::Rectangle<float> full; float pos, start, end; Colour on; float alpha; };
+struct SolidKey { juce::Rectangle<float> area; float radius; bool on, hot, down; Colour lit; float alpha; };
+inline void (*solidKnob) (juce::Graphics&, std::shared_ptr<void>& store, const SolidKnob&) = nullptr;
+inline void (*solidKey) (juce::Graphics&, std::shared_ptr<void>& store, const SolidKey&) = nullptr;
 
 // ------------------------------------------------------------------------------------------------ layout
 /** Rearranges the finished layout inside "body": mirrored in x and / or y. What belongs together moves as one unit, so knob rows
@@ -668,14 +696,20 @@ public:
 private:
     static float keyRadius (juce::Rectangle<float> r) { return identity.button == Button::Pill ? r.getHeight() * 0.5f : juce::jmin (identity.radius, 6.0f); }
 
-    static void key (juce::Graphics& g, juce::Rectangle<float> r, const juce::String& name, bool on, bool hot, bool down, bool enabled, Colour lit, Colour offText)
+    void key (juce::Graphics& g, juce::Rectangle<float> r, const juce::String& name, bool on, bool hot, bool down, bool enabled, Colour lit, Colour offText)
     {
         using namespace juce;
         const Graphics::ScopedSaveState save (g); if (! enabled) g.setOpacity (0.5f);
         const float al = enabled ? 1.0f : 0.45f, rad = keyRadius (r);
         Colour ink = on ? inkOn (lit) : (offText.isTransparent() ? (hot ? text : dim) : offText);
         const Colour rim = hot ? mix (panel, text, 0.6f) : mix (panel, text, 0.36f);
-        switch (identity.button)
+        if (solidKey != nullptr && r.getHeight() >= 12.0f)
+        {
+            solidKey (g, solids, { r, rad, on, hot, down, lit, al }); r = r.withTrimmedBottom (3.0f).translated (0.0f, down || on ? 1.0f : 0.0f);
+            if (! on) ink = legible (offText.isTransparent() ? text : offText, mix (panel, text, 0.16f), 4.5f);
+            if (identity.button == Button::Lamp || identity.button == Button::Underline) { ink = on ? text : ink; r = r.withTrimmedBottom (r.getHeight() > 18.0f ? 4.0f : 1.5f); }
+        }
+        else switch (identity.button)
         {
             case Button::Solid: g.setColour ((on ? lit : mix (panel, text, hot ? 0.20f : 0.12f)).withMultipliedAlpha (al)); g.fillRoundedRectangle (r, rad); break;
             case Button::Pill: case Button::Frame:
@@ -700,7 +734,7 @@ private:
         g.drawFittedText (name, r.reduced (3, 0).toNearestInt(), Justification::centred, name.length() > 12 && r.getHeight() > 26 ? 2 : 1, 0.65f);
     }
 
-    juce::Image cache;
+    juce::Image cache; std::shared_ptr<void> solids;
 };
 
 inline void LookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h, float pos, float start, float end, juce::Slider& s)
@@ -710,6 +744,7 @@ inline void LookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int 
     const auto full = Rectangle<float> ((float) x, (float) y, (float) w, (float) h);
     const auto bounds = full.reduced (5.0f);
     const float r = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f, a = start + pos * (end - start);
+    if (solidKnob != nullptr && r > 6.0f) { solidKnob (g, solids, { full, pos, start, end, (s.isColourSpecified (Slider::rotarySliderFillColourId) ? s.findColour (Slider::rotarySliderFillColourId) : green), al }); return; }
     const auto c = bounds.getCentre();
     const auto on = (s.isColourSpecified (Slider::rotarySliderFillColourId) ? s.findColour (Slider::rotarySliderFillColourId) : green).withMultipliedAlpha (al);
     const Colour body = Colour (identity.knobBody).withMultipliedAlpha (al), mark = Colour (identity.knobMark).withMultipliedAlpha (al), rail = mix (panel, text, 0.22f).withMultipliedAlpha (al), ink = text.withMultipliedAlpha (al);
@@ -811,3 +846,7 @@ inline void LookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int 
     }
 }
 } // namespace xazaui
+
+#ifndef XAZA_VISUAL_FIRST   // solid controls also for windows without a live scene
+ #include "Xaza3D.h"
+#endif

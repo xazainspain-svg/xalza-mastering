@@ -1,4 +1,8 @@
 # Changelog
+## 1.4.0 — 2026-12-23
+- Visualizador en 3D: «SKIN OF SCALES: EACH COLUMN IS A BAND, THE COLOUR TURNS WITH THE CORRECTION». Se gira arrastrando, la rueda acerca y el doble clic vuelve a la vista inicial.
+- Mandos, botones, marcos y pantallas con volumen. Sonido, parámetros y presets sin cambios.
+
 ## 1.3.0 — 2026-12-22
 - Botón nuevo **FULL AT LOW VOLUME**: compensa graves y aire en las partes suaves para que suenen llenas a bajo volumen. Escucha 12 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
 - Sonido, parámetros y presets sin cambios.

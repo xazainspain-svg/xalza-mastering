@@ -1,4 +1,4 @@
-# XAZA Stereo Widener 1.3.0 (catálogo 054)
+# XAZA Stereo Widener 1.4.0 (catálogo 054)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XWd1
 
 Ensanchador estéreo compatible con mono: crea señal de lado a partir de una copia decorrelacionada del centro, limitada a una banda (Low Cut / High Cut). La suma mono L+R es la de la entrada por construcción. Latencia 0.

@@ -1,4 +1,4 @@
-# XAZA Tone EQ 1.3.0 (catálogo 006)
+# XAZA Tone EQ 1.4.0 (catálogo 006)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XTn1
 
 EQ tonal de mastering de 4 bandas amplias (Low, Low Mid, High Mid, High) con tres estilos de curva por banda y ganancia automática que mantiene el nivel, para comparar tono y no volumen. Fase mínima, latencia 0. Diseño propio: no se copia código, aspecto, marca ni presets de ningún producto.

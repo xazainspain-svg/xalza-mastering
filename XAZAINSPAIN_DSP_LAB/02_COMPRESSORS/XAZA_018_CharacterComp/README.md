@@ -1,4 +1,4 @@
-# XAZA Character Comp 1.3.0 (catálogo 018)
+# XAZA Character Comp 1.4.0 (catálogo 018)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XCc1
 
 Compresor de carácter: juego de ratios desde 1:1 (solo armónicos) hasta Nuke, modos de armónicos y énfasis del detector. Diseño propio: no se modela ningún circuito. Latencia 47 muestras (constante, comunicada al host).

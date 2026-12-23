@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Tone EQ
 
+## 1.4.0 — 2026-12-23
+- Visualizador en 3D: «TUNING GLASS: NEEDLES AT THE CENTRE OF THE TONE, *BEFORE* AND *AFTER*». Se gira arrastrando, la rueda acerca y el doble clic vuelve a la vista inicial.
+- Mandos, botones, marcos y pantallas con volumen. Sonido, parámetros y presets sin cambios.
+
 ## 1.3.0 — 2026-12-22
 - Botón nuevo **BALANCE THE FOUR ZONES**: acerca graves, medios y agudos al equilibrio de una mezcla terminada. Escucha 10 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
 - Sonido, parámetros y presets sin cambios.

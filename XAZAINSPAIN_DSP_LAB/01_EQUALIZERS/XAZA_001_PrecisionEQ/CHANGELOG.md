@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA PRECISION EQ
 
+## 1.10.0 — 2026-12-23
+- Visualizador en 3D: «OUTPUT SPECTRUM, LAST 2.5 SECONDS». Se gira arrastrando, la rueda acerca y el doble clic vuelve a la vista inicial.
+- Mandos, botones, marcos y pantallas con volumen. Sonido, parámetros y presets sin cambios.
+
 ## 1.9.0 — 2026-12-22
 - Botón nuevo **FIND THE PROBLEMS**: encuentra las resonancias que molestan y las corta con la profundidad justa. Escucha 8 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
 - Sonido, parámetros y presets sin cambios.

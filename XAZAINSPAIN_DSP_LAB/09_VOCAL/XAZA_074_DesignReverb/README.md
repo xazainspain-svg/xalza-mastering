@@ -1,4 +1,4 @@
-# XAZA Design Reverb 1.3.0 (catálogo 074)
+# XAZA Design Reverb 1.4.0 (catálogo 074)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XDv1
 
 Reverb algorítmica en la que se diseña la curva de decaimiento (RT60 frente a frecuencia) y la red la cumple: cada una de las 8 líneas lleva un ecualizador de atenuación (estantería baja, 8 campanas de octava, estantería alta) ajustado por mínimos cuadrados a esa curva. Diseño propio; inspiración solo funcional (catálogo 074: reverb de diseño con control de decaimiento por frecuencia). No se copia código, curvas, aspecto, marca ni presets de ningún producto.

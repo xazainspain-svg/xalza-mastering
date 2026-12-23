@@ -1,7 +1,7 @@
 // XAZA XazaIdentityTypes.h - live scene of this plug-in.
-// Landscape of the last output spectra: the newest ridge stands in front.
+// Mountain range of the last output spectra: the newest ridge stands in front.
 #pragma once
-#include "XazaVisual.h"
+#include "Xaza3D.h"
 
 namespace xazaui
 {
@@ -9,15 +9,14 @@ inline constexpr Stage stage { Side::Bottom, 150, "OUTPUT SPECTRUM, LAST 2.5 SEC
 
 struct Scene
 {
+    World w;
     void draw (Graphics& g, Rect a, const Frame& f, auto&)
     {
-        for (int k = Frame::fallN - 1; k >= 0; --k)
-        {
-            const float z = (float) k / (float) (Frame::fallN - 1), y = a.getBottom() - 6.0f - z * a.getHeight() * 0.62f, in = 14.0f + z * a.getWidth() * 0.09f, h = a.getHeight() * (0.60f - 0.32f * z);
-            auto p = trace (Frame::bands * 2, [&] (int i) { const float b = (float) i * 0.5f; return Pt (a.getX() + in + (a.getWidth() - 2 * in) * b / 47.5f, y - h * std::pow (Frame::at (f.fall[(size_t) k], b), 1.4f)); });
-            auto body = p; body.lineTo (a.getRight() - in, y + 3); body.lineTo (a.getX() + in, y + 3); body.closeSubPath();
-            fill (g, body, mix (scr::panel, scr::green, 0.05f * (1.0f - z))); ink (g, p, k == 0 ? 2.0f : 1.0f, mix (scr::green, scr::panel, z * 0.88f));
-        }
+        w.begin (a, f, { .pitch = 0.46f, .yaw = 0.0f, .sway = 0.05f }); w.fog = 0.16f; w.set (scr::green, 0.5f);
+        auto h = [&] (int i, int j) { return std::pow (Frame::at (f.fall[(size_t) j], (float) i * 0.5f), 1.5f); };
+        w.mesh (95, Frame::fallN, [&] (int i, int j) { return V { w.ax * 0.97f * ((float) i / 47.0f - 1.0f), -0.62f + 1.15f * h (i, j), 0.55f - 0.075f * (float) j }; }, [&] (int i, int j) { const float v = h (i, j); return mix (mix (scr::panel, scr::green, 0.22f + 1.1f * unit (v)), scr::text, ramp (v, 0.55f, 1.0f)); });
+        for (int i = 0; i < 94; ++i) w.hair ({ w.ax * 0.97f * ((float) i / 47.0f - 1.0f), -0.61f + 1.15f * h (i, 0), 0.56f }, { w.ax * 0.97f * ((float) (i + 1) / 47.0f - 1.0f), -0.61f + 1.15f * h (i + 1, 0), 0.56f }, 1.8f, scr::green);
+        w.end (g);
     }
 };
 } // namespace xazaui

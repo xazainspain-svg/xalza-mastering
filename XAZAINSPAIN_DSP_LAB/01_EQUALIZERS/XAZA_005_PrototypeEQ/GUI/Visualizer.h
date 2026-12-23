@@ -1,24 +1,23 @@
 // XAZA XazaIdentityTypes.h - live scene of this plug-in.
-// The measured gain drawn like a cam on a blueprint: the dashed circle is 0 dB.
+// The measured gain and the output spectrum machined as cams; the wire circle of the upper one is 0 dB.
 #pragma once
-#include "XazaVisual.h"
+#include "Xaza3D.h"
 
 namespace xazaui
 {
-inline constexpr Stage stage { Side::Right, 250, "POLAR DRAWING: ANGLE = FREQUENCY, RADIUS = GAIN" };
+inline constexpr Stage stage { Side::Right, 250, "TWO CAMS ON ONE SHAFT: UPPER = GAIN, LOWER = OUTPUT; ANGLE = FREQUENCY" };
 
 struct Scene
 {
+    World w;
     void draw (Graphics& g, Rect a, const Frame& f, auto&)
     {
-        const Pt c = a.getCentre(); const float r = a.getWidth() * 0.29f, unitR = a.getWidth() * 0.0095f;
-        for (int k = -2; k <= 2; ++k) ring (g, c, r + unitR * 6.0f * (float) k, k == 0 ? 1.4f : 0.7f, scr::text.withAlpha (k == 0 ? 0.6f : 0.2f));
-        const float marks[] = { 50, 100, 200, 500, 1000, 2000, 5000, 10000 }; const char* names[] = { "50", "100", "200", "500", "1k", "2k", "5k", "10k" };
-        for (int i = 0; i < 8; ++i) { const float an = 0.3f + 5.7f * Frame::bandAt (marks[i]) / 47.0f; line (g, polar (c, r * 0.25f, an), polar (c, a.getWidth() * 0.43f, an), 0.7f, scr::text.withAlpha (0.25f)); words (g, names[i], Rect (30, 12).withCentre (polar (c, a.getWidth() * 0.46f, an)), 9.5f, scr::dim); }
-        auto cam = trace (142, [&] (int i) { const float b = (float) i / 3.0f; return polar (c, r + unitR * juce::jlimit (-14.0f, 12.0f, Frame::at (f.gain, b)), 0.3f + 5.7f * b / 47.0f); }); ink (g, cam, 2.0f, scr::green);
-        auto body = trace (142, [&] (int i) { const float b = (float) i / 3.0f; return polar (c, r * (0.22f + 0.72f * Frame::at (f.out, b)), 0.3f + 5.7f * b / 47.0f); }); body.closeSubPath(); fill (g, body, scr::green.withAlpha (0.16f)); ink (g, body, 0.8f, scr::green.withAlpha (0.6f));
-        line (g, c.translated (-9, 0), c.translated (9, 0), 1.0f, scr::text); line (g, c.translated (0, -9), c.translated (0, 9), 1.0f, scr::text);
-        words (g, "0 dB", Rect (34, 12).withCentre (c.translated (0, -r - 8.0f)), 9.5f, scr::text);
+        w.begin (a, f, { .pitch = 0.72f, .yaw = -0.3f, .sway = 0.35f, .size = 0.88f }); w.base (-1.75f, 0.35f); const float r = 0.62f, y1 = 0.62f, y0 = -0.62f; auto cam = [&] (float y, float thick, auto rad) { Path q = trace (142, [&] (int i) { const float b = (float) i / 3.0f; return polar ({}, rad (b), 0.3f + 5.7f * b / 47.0f); }); q.applyTransform (juce::AffineTransform::scale (1.0f, -1.0f)); q.closeSubPath(); w.push(); w.move ({ 0, y, 0 }); w.rotX (-halfPi); w.slab (q, thick); w.pop(); };
+        w.set (scr::green, 0.8f); cam (y1, 0.30f, [&] (float b) { return r + 0.024f * juce::jlimit (-14.0f, 11.0f, Frame::at (f.gain, b)); }); w.set (mix (scr::green, scr::panel, 0.45f), 0.6f); cam (y0, 0.30f, [&] (float b) { return 0.24f + 0.66f * Frame::at (f.out, b); });
+        w.set (mix (scr::text, scr::panel, 0.25f), 1.0f); w.rod ({ 0, -1.75f, 0 }, { 0, 1.35f, 0 }, 0.09f); w.set (scr::panel, 0.6f); for (float y : { y0, y1 }) w.rod ({ 0, y + 0.14f, 0 }, { 0, y + 0.27f, 0 }, 0.18f); w.set (mix (scr::text, scr::panel, 0.4f), 0.8f); w.lathe ({ 0, -1.75f, 0 }, { { 0.55f, 0.0f }, { 0.55f, 0.08f }, { 0.22f, 0.16f }, { 0.12f, 0.34f } });
+        for (int k = -2; k <= 2; ++k) { std::vector<V> c; for (int i = 0; i < 64; ++i) { const float an = tau * (float) i / 64.0f, q = r + 0.144f * (float) k; c.push_back ({ q * std::sin (an), y1 + 0.17f, -q * std::cos (an) }); } w.wire (c, k == 0 ? 2.0f : 0.8f, scr::text.withAlpha (k == 0 ? 0.9f : 0.28f), true); }
+        const float marks[] = { 50, 100, 200, 500, 1000, 2000, 5000, 10000 }; const char* names[] = { "50", "100", "200", "500", "1k", "2k", "5k", "10k" }; auto spot = [&] (int i, float q) { const float an = 0.3f + 5.7f * Frame::bandAt (marks[i]) / 47.0f; return V { q * std::sin (an), y1 + 0.17f, -q * std::cos (an) }; };
+        for (int i = 0; i < 8; ++i) w.hair (spot (i, 0.84f), spot (i, 0.92f), 1.4f, scr::text.withAlpha (0.7f)); w.end (g); for (int i = 0; i < 8; ++i) w.label (g, spot (i, 1.0f), names[i], 10.0f, scr::text);
     }
 };
 } // namespace xazaui

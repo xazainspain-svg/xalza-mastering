@@ -1,4 +1,4 @@
-# XAZA Program EQ 1.3.0 (catálogo 008)
+# XAZA Program EQ 1.4.0 (catálogo 008)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XPg1
 
 EQ de programa con frecuencias por pasos y controles separados de realce y atenuación que se pueden usar a la vez: en graves, realzar y atenuar en la misma frecuencia da una joroba por debajo y un valle por encima. Fase mínima, latencia 0. Diseño propio: no se copia código, circuito, aspecto, marca ni presets de ningún producto.

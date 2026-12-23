@@ -1,5 +1,9 @@
 # CHANGELOG — XAZA Opto Comp
 
+## 1.4.0 — 2026-12-23
+- Visualizador en 3D: «THE LAMP DRIVES THE CELL; THE CELL TURNS THE LEVEL DOWN». Se gira arrastrando, la rueda acerca y el doble clic vuelve a la vista inicial.
+- Mandos, botones, marcos y pantallas con volumen. Sonido, parámetros y presets sin cambios.
+
 ## 1.3.0 — 2026-12-22
 - Botón nuevo **HOLD EVERY WORD**: mantiene cada palabra de la voz a la misma distancia. Escucha 12 s, ensaya con el propio motor, ajusta los mandos y explica el resultado; BEFORE / AFTER para comparar.
 - Sonido, parámetros y presets sin cambios.

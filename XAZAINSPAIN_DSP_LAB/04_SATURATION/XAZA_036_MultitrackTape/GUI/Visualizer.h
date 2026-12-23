@@ -1,7 +1,7 @@
 // XAZA XazaIdentityTypes.h - live scene of this plug-in.
-// Tracks from low to high frequency; the recorded magnetisation of the last seconds scrolls to the left.
+// Tracks from low to high frequency; the recorded magnetisation of the last seconds stands on the tape and runs to the left.
 #pragma once
-#include "XazaVisual.h"
+#include "Xaza3D.h"
 
 namespace xazaui
 {
@@ -9,16 +9,17 @@ inline constexpr Stage stage { Side::Bottom, 170, "24 TRACKS OF TAPE RUNNING UND
 
 struct Scene
 {
+    World w;
     void draw (Graphics& g, Rect a, const Frame& f, auto&)
     {
-        const float top = a.getY() + 17.0f, h = (a.getHeight() - 20.0f) / 24.0f, x1 = a.getRight() - 74.0f, w = (x1 - a.getX() - 24.0f) / (float) Frame::fallN;
+        w.begin (a, f, { .pitch = 0.66f, .yaw = 0.0f, .sway = 0.05f }); w.fog = 0.0f; const float X = w.ax * 0.93f, x1 = X - 0.9f, dx = (x1 + X) / (float) Frame::fallN, dz = 0.094f; w.set (mix (scr::panel, scr::text, 0.14f), 0.5f); w.box ({ (x1 - X) * 0.5f, -0.44f, 0 }, { (x1 + X) * 0.5f, 0.02f, 1.18f }, 0.01f); w.ground (-0.42f, scr::panel.withAlpha (0.0f));
         for (int t = 0; t < 24; ++t)
         {
-            const float y = top + h * (float) t; g.setColour (mix (scr::panel, scr::text, t % 2 ? 0.05f : 0.09f)); g.fillRect (a.getX() + 24.0f, y, x1 - a.getX() - 24.0f, h - 1.0f); const auto col = hue (t / 6);
-            for (int k = 0; k < Frame::fallN; ++k) { const float v = f.fall[(size_t) k][(size_t) (2 * (23 - t) + 1)]; if (v < 0.05f) continue; g.setColour (col.withAlpha (unit (v * 1.15f))); const float hh = (h - 1.0f) * unit (0.3f + v); g.fillRect (x1 - w * (float) (k + 1), y + (h - 1.0f - hh) * 0.5f, w * 0.86f, hh); }
-            const float v = f.out[(size_t) (2 * (23 - t) + 1)]; g.setColour (scr::panelEdge); g.fillRect (x1 + 16.0f, y, 52.0f, h - 1.5f); g.setColour (v > 0.85f ? scr::red : col); g.fillRect (x1 + 16.0f, y, 52.0f * v, h - 1.5f); if (t % 3 == 0) words (g, juce::String (t + 1), Rect (a.getX(), y - 3.0f, 20.0f, 12.0f), 9.5f, scr::dim, juce::Justification::centredRight);
+            const float z = 1.09f - dz * (float) t; const auto col = hue ((23 - t) / 6); const auto b = (size_t) (2 * t + 1);
+            for (int k = 0; k < Frame::fallN; ++k) { const float v = f.fall[(size_t) k][b]; if (v < 0.05f) continue; w.set (mix (scr::panel, col, 0.25f + 0.75f * unit (v * 1.15f)), 0.4f, 0.15f * v); const float h = 0.36f * v * v + 0.01f; w.box ({ x1 - dx * ((float) k + 0.5f), -0.42f + h, z }, { dx * 0.43f, h, dz * 0.40f }); }
+            const float v = f.out[b]; w.set (v > 0.85f ? scr::red : col, 0.9f, 0.4f); w.rod ({ x1 + 0.40f, -0.40f, z }, { x1 + 0.40f + 0.55f * v, -0.40f, z }, 0.036f);
         }
-        g.setColour (scr::text.withAlpha (0.85f)); g.fillRoundedRectangle (x1 + 2.0f, top - 3.0f, 8.0f, h * 24.0f + 5.0f, 3.0f); g.setColour (scr::red); g.fillRect (x1 + 5.0f, top, 2.0f, h * 24.0f);
+        w.set (mix (scr::text, scr::panel, 0.15f), 1.0f); w.box ({ x1 + 0.12f, 0.06f, 0 }, { 0.13f, 0.40f, 1.25f }, 0.08f); w.set (scr::red, 0.5f, 0.6f); w.box ({ x1 - 0.015f, 0.0f, 0 }, { 0.01f, 0.30f, 1.12f }); w.end (g);
     }
 };
 } // namespace xazaui

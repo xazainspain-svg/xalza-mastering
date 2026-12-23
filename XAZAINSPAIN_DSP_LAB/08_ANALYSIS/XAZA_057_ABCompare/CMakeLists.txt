@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(XazaABCompare VERSION 1.3.0 LANGUAGES C CXX)
+project(XazaABCompare VERSION 1.4.0 LANGUAGES C CXX)
 
 # XAZA AB COMPARE (catalogue 057). Standalone project: depends only on XazaDSP Core (+ JUCE for the plugin).
 set(CMAKE_CXX_STANDARD 20)

@@ -1,4 +1,4 @@
-# XAZA Air EQ 1.3.0 (catálogo 009)
+# XAZA Air EQ 1.4.0 (catálogo 009)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XAr1
 
 EQ de mastering de bandas anchas a frecuencias fijas con una banda de "aire": estantería aguda solo de realce, seleccionable de 2,5 a 40 kHz, ajustada a su prototipo analógico hasta Nyquist (sin el aplastamiento de la transformación bilineal cerca de 20 kHz). Fase mínima, latencia 0. Diseño propio: no se copia código, circuito, aspecto, marca ni presets de ningún producto.

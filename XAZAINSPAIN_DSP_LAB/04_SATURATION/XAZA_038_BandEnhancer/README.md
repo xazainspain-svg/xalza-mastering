@@ -1,4 +1,4 @@
-# XAZA Band Enhancer 1.3.0 (catálogo 038)
+# XAZA Band Enhancer 1.4.0 (catálogo 038)
 XAZAINSPAIN AUDIO TECHNOLOGIES · VST3 / AU / Standalone · código XBe1
 
 Realzador armónico por bandas: hasta cinco bandas extraen su contenido con un pasa-banda (dos RBJ iguales en serie, 0 dB en el centro, faldas de 12 dB/oct), lo saturan por separado y lo suman a la señal con su propia cantidad. Solo se satura lo que hay en cada banda, así que un grave fuerte no ensucia los agudos. Sobremuestreo 4x (2x a 88,2 kHz o más) con ADAA. Diseño propio, inspiración solo funcional (catálogo 038): no se copia código, aspecto, marca ni presets de ningún producto.
