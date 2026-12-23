@@ -1,4 +1,9 @@
 # Changelog
+## 2.3.0 — 2026-12-23
+- **Live** casi inmediato: latencia de 8,2 a 0,5 ms (Alto/Tenor), retardo real medio de 8,5 a 3,1 ms con la voz de prueba.
+- Classic afina hasta 1,6 st solo con velocidad de lectura, sin recolocar periodos (escalas pentatónicas).
+- Sin Live ni Classic el sonido no cambia. Identificadores de parámetros sin cambios.
+
 ## 2.2.0 — 2026-12-22
 - Nuevo botón **Classic** (parámetro `classic`) y preset Classic Effect: la nota objetivo es siempre la más cercana. Con Classic apagado el sonido no cambia.
 

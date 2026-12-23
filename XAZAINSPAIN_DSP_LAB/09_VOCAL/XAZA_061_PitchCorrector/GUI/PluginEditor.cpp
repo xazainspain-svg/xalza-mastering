@@ -186,7 +186,7 @@ PitchCorrectorEditor::PitchCorrectorEditor (PitchCorrectorProcessor& p) : AudioP
     setupChoice (scale, "SCALE", "Notes the voice is tuned to. Chromatic = every semitone.", "scale");
     setupChoice (inputType, "VOICE", "Range of the voice. The right one tracks best; lower ranges need more latency.", "inputType");
     setupChoice (midiMode, "MIDI", "Target Notes: the nearest held MIDI note, any octave. Target Exact: the held note in its own octave.", "midiMode");
-    setupToggle (live, "LIVE", "Low latency for recording or singing through the plug-in. Off = most accurate, for mixing.", "live");
+    setupToggle (live, "LIVE", "Almost no delay, to sing hearing yourself tuned. Transpose, Formant, Throat and MIDI need a few milliseconds more. Off = most accurate, for mixing.", "live");
     useKey.setTooltip ("Key heard in the singing. Click to use it.");
     useKey.onClick = [this]
     {

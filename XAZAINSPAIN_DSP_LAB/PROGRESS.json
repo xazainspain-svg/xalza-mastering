@@ -547,9 +547,9 @@
       "id": "061",
       "name": "XAZA Pitch Corrector",
       "path": "09_VOCAL/XAZA_061_PitchCorrector",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "status": "implemented, validated on Linux; DAW test pending",
-      "tests": "Catch2 15 cases passing; ASan/UBSan clean; pluginval strictness 10: 3 of 3 serial",
+      "tests": "Catch2 16 cases passing; ASan/UBSan clean; pluginval strictness 10: 3 of 3 serial",
       "measurements": "Benchmarks/results/*.csv"
     },
     {
